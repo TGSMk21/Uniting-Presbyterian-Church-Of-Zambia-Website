@@ -45,7 +45,7 @@ export default function AnnouncementsTab({ profile, onOpenProfile, data, status,
         <h1 className="t-display">Announcements</h1>
         <p className="t-callout screen-lede">News from your branch.</p>
       </header>
-      {source === "cache" && <p className="t-caption offline-note">You're offline — showing what was saved on this phone.</p>}
+      {source === "cache" && <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>}
       {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
       {!loading && rows.length === 0 && (
         <div className="card empty-card">
@@ -57,14 +57,17 @@ export default function AnnouncementsTab({ profile, onOpenProfile, data, status,
           {rows.map((a, i) => (
             <motion.li key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
               transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-              <button type="button" className="list-row" onClick={() => onOpenAnnouncement(a)}>
+              <button type="button" className={`list-row notice-row${unread.has(String(a.id)) ? " is-new" : ""}`} onClick={() => onOpenAnnouncement(a)}>
                 <span className="grow">
-                  <motion.span layoutId={`announcement-title-${a.id}`} className="t-body block">
-                    {a.is_pinned && <PushPin size={14} className="pin-icon" aria-label="Pinned" />}
-                    {unread.has(String(a.id)) && <span className="new-badge">New</span>}
+                  <span className="notice-meta">
+                    {unread.has(String(a.id)) && <span className="new-mark">New</span>}
+                    {a.is_pinned && <span className="pin-mark"><PushPin size={12} weight="fill" aria-hidden="true" /> Pinned</span>}
+                    <span>{new Date(`${String(a.starts_on).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
+                  </span>
+                  <motion.span layoutId={`announcement-title-${a.id}`} className="notice-title block">
                     {a.title}
                   </motion.span>
-                  <span className="t-caption block">{new Date(`${String(a.starts_on).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
+                  {a.body && <span className="notice-excerpt block">{String(a.body).split(/\n/)[0]}</span>}
                 </span>
                 <CaretRight size={18} className="chev" />
               </button>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import BranchPicker from "../components/BranchPicker.jsx";
+import Crest from "../components/Crest.jsx";
 import { loadBranches } from "../lib/api.js";
 import { emptyProfile, profileErrors, profileFromForm } from "../lib/profile.js";
 import { FADE, SPRING } from "../lib/motion.js";
@@ -44,11 +45,12 @@ export default function FirstRun({ onDone }) {
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
       transition={reduced ? FADE : SPRING}
     >
-      <header className="screen-intro">
-        <p className="t-overline">Welcome</p>
-        <h1 className="t-display">Welcome to the UPCZ app.</h1>
+      <header className="welcome-head">
+        <Crest height={84} />
+        <p className="welcome-church">Uniting Presbyterian Church in Zambia</p>
+        <h1 className="t-display">Welcome.</h1>
         <p className="t-callout screen-lede">
-          Tell us your name and your congregation, and the app will show your church's news, sermons and events.
+          Tell us your name and your congregation, and the app will bring you its daily message, sermons, events and news.
         </p>
       </header>
 
@@ -72,7 +74,7 @@ export default function FirstRun({ onDone }) {
           <span className="field-label">Email <span className="field-optional">(optional)</span></span>
           <input className="input" type="email" autoComplete="email" placeholder="you@example.org"
             value={email} onChange={(event) => { setEmail(event.target.value); setError(null); }} />
-          <span className="field-hint">So the church can send you news, if you want. It stays on this phone — nothing is sent anywhere.</span>
+          <span className="field-hint">Optional. It stays on this phone. The app doesn't send it anywhere.</span>
           {error && <span className="field-error" role="alert">{error}</span>}
         </label>
       </div>

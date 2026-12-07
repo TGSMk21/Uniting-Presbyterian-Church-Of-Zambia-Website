@@ -2,6 +2,8 @@
 
 **Fixes:** F08, F11 (High), F19, F20, F21, plus the owner's no-em-dash rule · **Area:** app + website · **Branch:** `task/T09` · **Depends on:** T04, T05 (and T06/T07 if they're merged first; re-read `App.jsx` before you start)
 
+> **Redesign note (2026-12-07).** Claude redesigned the screens (see `mobile/DESIGN.md`). Already done: the FirstRun email hint wording (section 3) and the "You're offline. …" lines. Still yours: everything else, including "Added — tap to remove" and the Settings delete caption. **New for the privacy page (section 5):** sermon rows and the sermon page now show the video's picture, loaded from YouTube's image server (`i.ytimg.com`). Add to "What the app reads from the internet": "Sermon pictures come from YouTube, which hosts the church's videos. YouTube sees your phone's internet address when a picture loads, as it does when you watch a video."
+
 ## Decisions (don't change them)
 
 1. **Share** uses `@capacitor/share@8.0.3` on the phone (Android WebView has no `navigator.share`). The browser keeps today's Web Share → clipboard fallback.

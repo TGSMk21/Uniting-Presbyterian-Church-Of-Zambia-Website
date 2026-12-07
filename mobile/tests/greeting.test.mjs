@@ -1,8 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GREETINGS, PARTS, fillName, partOfDay, pickGreeting } from "../src/lib/greeting.js";
+import {
+  BLESSINGS, DAY_SALUTATIONS, LOCAL_SALUTATIONS, PARTS, SALUTATIONS, SEASON_BLESSINGS, SUNDAY_BLESSINGS,
+  fillName, partOfDay, pickGreetingSync,
+} from "../src/lib/greeting.js";
 
-const at = (hour, minute = 0) => new Date(2026, 10, 14, hour, minute);
+const at = (hour, minute = 0) => new Date(2026, 10, 18, hour, minute); // a Wednesday in Ordinary Time
+
+function memoryStorage() {
+  const store = {};
+  return { store, getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+}
+
+function seq(values) {
+  let i = 0;
+  return () => values[i++ % values.length];
+}
 
 test("five parts of the day by the phone's clock", () => {
   assert.equal(partOfDay(at(5)), "early-morning");
@@ -19,36 +32,97 @@ test("five parts of the day by the phone's clock", () => {
   assert.deepEqual(PARTS, ["early-morning", "morning", "afternoon", "evening", "night"]);
 });
 
-test("every part of the day has a pool of plain, warm greetings", () => {
-  for (const part of PARTS) {
-    const pool = GREETINGS[part];
-    assert.ok(Array.isArray(pool) && pool.length >= 4, `${part} needs at least 4`);
-    for (const line of pool) {
-      assert.ok(line.length <= 80, `too long: ${line}`);
-      assert.ok(!/\b(awesome|amazing|super|blessed be the|hallelujah)\b/i.test(line), `cliché: ${line}`);
-    }
+const allLines = () => [
+  ...Object.values(SALUTATIONS),
+  ...Object.values(LOCAL_SALUTATIONS).flat().map((l) => l.text),
+  ...Object.values(DAY_SALUTATIONS).flatMap((d) => [d.text, d.blessing]),
+  ...Object.values(BLESSINGS).flat(),
+  ...SUNDAY_BLESSINGS,
+  ...Object.values(SEASON_BLESSINGS).flat(),
+];
+
+test("every line is short, plain and follows the house style", () => {
+  for (const line of allLines()) {
+    assert.ok(line.length <= 80, `too long: ${line}`);
+    assert.ok(!line.includes("—"), `em dash: ${line}`);
+    assert.ok(!line.includes("!"), `exclamation mark: ${line}`);
+    assert.ok(!/\b(awesome|amazing|super|hallelujah)\b/i.test(line), `cliché: ${line}`);
   }
 });
 
-test("the pool never repeats the same greeting twice in a row", () => {
+test("each part of the day has at least 12 blessings, with no repeats", () => {
   for (const part of PARTS) {
-    let last = null;
-    for (let i = 0; i < 40; i += 1) {
-      const pick = pickGreeting(part, last, () => (i * 7 + 3) % 97 / 97);
-      assert.notEqual(pick.index, last);
-      last = pick.index;
-    }
+    assert.ok(BLESSINGS[part].length >= 12, part);
+    assert.equal(new Set(BLESSINGS[part]).size, BLESSINGS[part].length, `${part} has a duplicate`);
   }
 });
 
-test("an unknown part falls back to a real pool", () => {
-  const pick = pickGreeting("mars", null, () => 0.5);
-  assert.ok(GREETINGS.morning.includes(pick.text));
-});
-
-test("the person's first name fills the greeting, and a missing name reads cleanly", () => {
-  assert.equal(fillName("Good morning, {name}.", "Mary"), "Good morning, Mary.");
+test("a missing name reads cleanly in every salutation", () => {
+  const salutations = [
+    ...Object.values(SALUTATIONS),
+    ...Object.values(LOCAL_SALUTATIONS).flat().map((l) => l.text),
+    ...Object.values(DAY_SALUTATIONS).map((d) => d.text),
+  ];
+  for (const text of salutations) {
+    const empty = fillName(text, "");
+    for (const bad of [", .", ", ?", ", ,", ", !", ",.", ",?", "  "]) assert.ok(!empty.includes(bad), `${empty} has "${bad}"`);
+    assert.ok(fillName(text, "Mary").includes("Mary"), text);
+  }
   assert.equal(fillName("Good morning, {name}.", ""), "Good morning.");
-  assert.equal(fillName("Rise gently, {name}. Grace meets you here.", "Mary"), "Rise gently, Mary. Grace meets you here.");
-  assert.equal(fillName("Rise gently, {name}. Grace meets you here.", ""), "Rise gently. Grace meets you here.");
+  assert.equal(fillName("Mwauka bwanji, {name}?", ""), "Mwauka bwanji?");
+});
+
+test("an ordinary weekday morning: the English salutation and a morning blessing", () => {
+  const g = pickGreetingSync(at(9), "Mary", memoryStorage(), () => 0.9);
+  assert.equal(g.salutation, "Good morning, Mary.");
+  assert.equal(g.gloss, "");
+  assert.ok(BLESSINGS.morning.includes(g.blessing));
+});
+
+test("sometimes a local-language salutation, always with its meaning", () => {
+  const g = pickGreetingSync(at(9), "Mary", memoryStorage(), seq([0.1, 0, 0.9, 0.5]));
+  assert.equal(g.salutation, "Mwauka bwanji, Mary?");
+  assert.equal(g.gloss, "Good morning, in Nyanja");
+});
+
+test("evenings and nights stay in English", () => {
+  for (const hour of [19, 23]) {
+    const g = pickGreetingSync(at(hour), "Mary", memoryStorage(), () => 0);
+    assert.equal(g.gloss, "");
+  }
+  assert.equal(pickGreetingSync(at(23), "Mary", memoryStorage(), () => 0).salutation, "Peace to you tonight, Mary.");
+});
+
+test("special days have their own salutation", () => {
+  const christmas = pickGreetingSync(new Date(2026, 11, 25, 10), "Mary", memoryStorage(), () => 0);
+  assert.equal(christmas.salutation, "Happy Christmas, Mary.");
+  const easter = pickGreetingSync(new Date(2027, 2, 28, 9), "Mary", memoryStorage(), () => 0);
+  assert.equal(easter.salutation, "Christ is risen, Mary.");
+  assert.equal(easter.blessing, "He is risen indeed.");
+});
+
+test("Sunday mornings use the Sunday lines", () => {
+  const g = pickGreetingSync(new Date(2026, 10, 15, 9), "Mary", memoryStorage(), seq([0.9, 0.1, 0]));
+  assert.ok(SUNDAY_BLESSINGS.includes(g.blessing), g.blessing);
+});
+
+test("Advent weekdays can use the Advent lines", () => {
+  const g = pickGreetingSync(new Date(2026, 11, 9, 9), "Mary", memoryStorage(), seq([0.9, 0.1, 0]));
+  assert.ok(SEASON_BLESSINGS.advent.includes(g.blessing), g.blessing);
+});
+
+test("the same blessing never shows twice in a row", () => {
+  const storage = memoryStorage();
+  let last = null;
+  for (let i = 0; i < 50; i += 1) {
+    const g = pickGreetingSync(at(15), "Mary", storage, () => 0.99);
+    assert.notEqual(g.blessing, last);
+    last = g.blessing;
+  }
+});
+
+test("works when storage is missing or throws", () => {
+  const throwing = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
+  assert.equal(pickGreetingSync(at(9), "Mary", throwing, () => 0.9).salutation, "Good morning, Mary.");
+  assert.equal(pickGreetingSync(at(9), "", undefined, () => 0.9).salutation, "Good morning.");
 });

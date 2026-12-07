@@ -1,9 +1,10 @@
 /* The app's design tokens (MOBILE_APP_PLAN.md, Phase 0). Every colour, size, curve and
    duration used anywhere comes from here, so the whole app moves and reads as one thing.
 
-   Direction: "morning light on paper". Warm paper, deep crest navy for meaning and action,
-   the crest's red only for live and urgent moments. A serif with optical sizing carries
-   scripture and greetings; the phone's own sans-serif carries everything you tap. */
+   Direction: "a well-made church book" (DESIGN.md). Warm paper, deep crest navy for meaning
+   and action, the crest's red for rubrics (section labels, as service books print them) and
+   for live and urgent moments. Newsreader carries scripture, hymns and headings; Libre
+   Franklin, a sturdy newspaper sans, carries everything you tap. */
 
 :root {
   /* Colour: light. Navy and red are the crest's own; paper and ink are warmed to match. */
@@ -25,6 +26,13 @@
   --accent: #c0322a;
   --on-accent: #ffffff;
   --accent-tint: #f7e5e2;
+  --rubric: #b0281f;           /* red section labels on paper */
+  --crest: #1b2a6b;            /* the navy panel: today's verse, hymnbook covers */
+  --on-crest: #fbf8f1;
+  --on-crest-2: #c9d2f0;
+  --crest-line: rgba(251, 248, 241, 0.22);
+  --crest-mark: rgba(251, 248, 241, 0.07);
+  --seal: #fffdf8;             /* the disc behind the crest in the top bar */
   --scrim: rgba(13, 16, 23, 0.36);
   --bar: rgba(250, 247, 241, 0.86);
   --bar-solid: #faf7f1;
@@ -35,8 +43,8 @@
 
   /* Type. Sizes are in rem so they grow with the phone's font size setting. */
   --font-serif: "Newsreader Variable", "Newsreader", Georgia, serif;
-  --font-sans: system-ui, Roboto, "Segoe UI", sans-serif;
-  --t-display: 2.125rem;    /* greeting, big page titles */
+  --font-sans: "Libre Franklin Variable", system-ui, Roboto, "Segoe UI", sans-serif;
+  --t-display: 2.375rem;    /* greeting, big page titles */
   --t-title: 1.5rem;
   --t-headline: 1.1875rem;
   --t-body: 1rem;
@@ -56,10 +64,10 @@
   --gutter: 1.25rem;
 
   /* Shape. */
-  --r-s: 10px;
-  --r-m: 16px;
-  --r-l: 22px;
-  --r-xl: 28px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 18px;
+  --r-xl: 26px;
   --r-round: 999px;
 
   /* Motion. Springs live in src/lib/motion.js; these are for CSS-only moments. */
@@ -72,7 +80,7 @@
 
   /* Chrome sizes. */
   --top-bar-h: 3.5rem;
-  --tab-bar-h: 4.25rem;
+  --tab-bar-h: 4.5rem;
   --touch: 48px;
 
   /* Safe areas: Capacitor writes --safe-area-inset-*; browsers use env(). */
@@ -105,6 +113,13 @@
   --accent: #ea6b61;
   --on-accent: #0d1017;
   --accent-tint: #3b1e1c;
+  --rubric: #ef7e74;
+  --crest: #1a2558;
+  --on-crest: #ece8df;
+  --on-crest-2: #b8c2e3;
+  --crest-line: rgba(236, 232, 223, 0.2);
+  --crest-mark: rgba(236, 232, 223, 0.06);
+  --seal: #ece8df;
   --scrim: rgba(0, 0, 0, 0.55);
   --bar: rgba(16, 20, 28, 0.84);
   --bar-solid: #10141c;

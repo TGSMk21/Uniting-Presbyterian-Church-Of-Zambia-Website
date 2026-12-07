@@ -88,3 +88,13 @@ export function dotsFor({ events = [], sermons = [], added = [] }) {
 export function formatTime(value) {
   return String(value ?? "").slice(0, 5);
 }
+
+// "PT1H2M3S" → "1 h 2 min", "PT31M10S" → "31 min", "PT45S" → "Under 1 min"; anything else → "".
+export function formatDuration(iso) {
+  const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(String(iso ?? ""));
+  if (!match || !(match[1] || match[2] || match[3])) return "";
+  const hours = Number(match[1] ?? 0);
+  const minutes = Number(match[2] ?? 0);
+  if (!hours && !minutes) return "Under 1 min";
+  return [hours ? `${hours} h` : "", minutes ? `${minutes} min` : ""].filter(Boolean).join(" ");
+}

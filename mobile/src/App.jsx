@@ -344,6 +344,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
           title={TABS.find((t) => t.id === nav.tab).label}
           scrolled={scrolled}
           initial={initialOf(profile.name)}
+          branchName={home.data?.branch?.name ?? ""}
           onProfile={() => open("profile")}
           onFavourites={() => open("favourites")}
           onSettings={() => open("settings")}

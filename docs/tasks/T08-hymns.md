@@ -2,6 +2,8 @@
 
 **Fixes:** F04 (Critical), F13 (High), F15, F26 · **Area:** backend + website + app · **Branch:** `task/T08` · **Depends on:** T05
 
+> **Redesign note (2026-12-07).** Claude redesigned the Hymns tab and reader (see `mobile/DESIGN.md`). **Already done, skip:** app item 1 (`white-space: pre-line` on verses and the chorus). For app item 2, the cards are now the `.hymnal` "books" inside `.hymnal-shelf`: keep that markup and only change where the rows come from (the `COLLECTIONS` constant, with counts when known). The caption goes in `.hymnal-count`, using the wording in item 2.
+
 ## Why
 
 - **Dashboard:** `hymnPayload` splits the verses text on *every* line break, so a 4-line verse is saved as 4 verses. Editing re-saves an existing hymn the same broken way.
@@ -52,7 +54,7 @@
 
 ## App: `mobile/`
 
-1. `src/design/app.css`: add `.hymn-verse p, .hymn-chorus p { white-space: pre-line; }`.
+1. ~~`src/design/app.css`: add `white-space: pre-line`.~~ Done in the redesign.
 2. `src/screens/Hymns.jsx`, `HymnsTab`:
    - Show three cards always, from a constant `COLLECTIONS = [{ key: "tumbuka", label: "Tumbuka Hymns" }, { key: "chewa", label: "Chewa Hymns" }, { key: "english", label: "English Hymns" }]`. Take each count from the resource when it's available.
    - Caption: count known and 0 → "No hymns yet"; known and more than 0 → "N hymns"; unknown → "Tap to open".

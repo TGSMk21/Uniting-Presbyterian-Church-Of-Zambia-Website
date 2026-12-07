@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import Notice from "../components/Notice.jsx";
-import { fillName, partOfDay, GREETINGS } from "../lib/greeting.js";
+import { partOfDay, pickGreetingSync } from "../lib/greeting.js";
+import { seasonLine } from "../lib/season.js";
+import { CrestEmboss, DateStamp, SermonThumb } from "../components/Marks.jsx";
 import { homeSlots, timeAgo } from "../lib/home.js";
 import { shareText } from "../lib/share.js";
-import { eventsOnDate, formatTime, loadEvents, pastEvents, todayIso } from "../lib/events.js";
+import { eventsOnDate, formatDuration, formatTime, loadEvents, pastEvents, todayIso } from "../lib/events.js";
 import { useContentData } from "../lib/useContent.js";
 import HeartButton from "../components/HeartButton.jsx";
 import { isFaved, messageFavItem, verseFavItem } from "../lib/favourites.js";
@@ -45,26 +47,55 @@ function ShareButton({ title, text }) {
     }
   };
   return (
-    <button type="button" className="share-button" onClick={onShare}>
-      <ShareNetwork size={18} />
-      <span className="t-caption">{state ?? "Share"}</span>
+    <button type="button" className="share-button" onClick={onShare} aria-label={state ?? "Share"}>
+      <ShareNetwork size={20} />
+      {state && <span className="t-caption">{state}</span>}
     </button>
   );
 }
 
-function VerseCard({ verse, faved, onToggleFav }) {
+function Greeting({ now, name, season }) {
+  const part = partOfDay(now);
+  // Chosen once per part of the day, straight from the clock, so it never flickers.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const greeting = useMemo(() => pickGreetingSync(now, name), [part, name]);
   return (
-    <section className="card home-card verse-card" aria-label="Today's verse">
-      <div className="card-head">
-        <p className="t-overline">Today's verse</p>
-        <HeartButton active={faved} onToggle={onToggleFav} label="Save this verse" />
-      </div>
+    <header className="home-head">
+      <p className="home-date">
+        <span>{now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span>
+        <span className="home-season">{season}</span>
+      </p>
+      <h1 className="t-display home-greeting">{greeting.salutation}</h1>
+      {greeting.gloss && <p className="home-gloss">{greeting.gloss}</p>}
+      <p className="home-blessing">{greeting.blessing}</p>
+    </header>
+  );
+}
+
+// Today's verse on the crest's navy, with the crest pressed faintly into the corner.
+function VersePanel({ verse, faved, onToggleFav }) {
+  return (
+    <section className="verse-panel" aria-label="Today's verse">
+      <CrestEmboss className="verse-emboss" />
+      <p className="verse-rubric">Today's verse</p>
       <blockquote className="verse-text selectable">{verse.text}</blockquote>
-      <div className="card-foot">
-        <span className="t-caption verse-ref">{verse.ref}</span>
-        <ShareButton title={verse.ref} text={`${verse.text} — ${verse.ref}`} />
+      <div className="verse-foot">
+        <span className="verse-ref">{verse.ref}</span>
+        <span className="verse-actions">
+          <ShareButton title={verse.ref} text={`${verse.text}\n${verse.ref}`} />
+          <HeartButton active={faved} onToggle={onToggleFav} label="Save this verse" />
+        </span>
       </div>
     </section>
+  );
+}
+
+function SectionHead({ label, action, onAction }) {
+  return (
+    <div className="section-head">
+      <h2 className="t-overline">{label}</h2>
+      {action && <button type="button" className="see-all" onClick={onAction}>{action}</button>}
+    </div>
   );
 }
 
@@ -74,50 +105,44 @@ function TodayCard({ events, today, onOpen }) {
   const first = todays[0];
   const more = todays.length - 1;
   return (
-    <button type="button" className="card home-card today-card" onClick={() => onOpen(first)}>
-      <p className="t-overline">Today</p>
-      <span className="t-headline block">{first.title}{more > 0 ? ` (+${more} more)` : ""}</span>
-      <span className="t-callout read-more">{formatTime(first.start_time)} · {first.location} <ArrowRight size={14} className="chev" /></span>
+    <button type="button" className="home-flag" onClick={() => onOpen(first)}>
+      <DateStamp iso={first.date} tone="today" />
+      <span className="grow">
+        <span className="t-overline">Today at your branch</span>
+        <span className="flag-title block">{first.title}{more > 0 ? ` and ${more} more` : ""}</span>
+        <span className="t-caption block">{formatTime(first.start_time)}{first.location ? ` · ${first.location}` : ""}</span>
+      </span>
+      <ArrowRight size={18} className="chev" />
     </button>
   );
 }
 
 function LiveCard({ live, onOpen }) {
   return (
-    <button type="button" className="card home-card live-card" onClick={() => onOpen(live)}>
-      <p className="t-overline live-overline">Live now</p>
-      <span className="t-headline block">{live.title}</span>
-      <span className="t-callout read-more">Watch the service <ArrowRight size={14} className="chev" /></span>
+    <button type="button" className="home-flag live-flag" onClick={() => onOpen(live)}>
+      <SermonThumb videoId={live.video_id} live />
+      <span className="grow">
+        <span className="t-overline">Live now</span>
+        <span className="flag-title block">{live.title}</span>
+        <span className="t-caption block">Watch the service</span>
+      </span>
+      <ArrowRight size={18} className="chev" />
     </button>
   );
 }
 
 function MessageCard({ message, onOpen, faved, onToggleFav }) {
   return (
-    <div className="card home-card message-card-wrap">
-      <button type="button" className="card home-card message-card" onClick={() => onOpen(message)}>
-        <p className="t-overline">Daily message</p>
-        <motion.span layoutId={`message-title-${message.id}`} className="t-headline">{message.title}</motion.span>
-        {message.reference_verse && <span className="t-caption block">{message.reference_verse}</span>}
-        <span className="t-callout read-more">Read the message <ArrowRight size={14} className="chev" /></span>
-      </button>
-      <HeartButton active={faved} onToggle={onToggleFav} label="Save this message" />
-    </div>
-  );
-}
-
-function PreviewCard({ overline, rows, allLabel, onAll, renderRow }) {
-  return (
-    <section className="card home-card" aria-label={overline}>
-      <div className="card-head">
-        <p className="t-overline">{overline}</p>
-        <button type="button" className="t-caption see-all" onClick={onAll}>{allLabel}</button>
+    <section className="home-section" aria-label="Daily message">
+      <SectionHead label="Daily message" />
+      <div className="message-teaser-wrap">
+        <button type="button" className="message-teaser" onClick={() => onOpen(message)}>
+          <motion.span layoutId={`message-title-${message.id}`} className="teaser-title">{message.title}</motion.span>
+          {message.reference_verse && <span className="teaser-ref">{message.reference_verse}</span>}
+          <span className="read-more">Read the message <ArrowRight size={14} /></span>
+        </button>
+        <HeartButton active={faved} onToggle={onToggleFav} label="Save this message" />
       </div>
-      <ul className="preview-list">
-        {rows.map((row) => (
-          <li key={row.key} className="preview-row">{renderRow(row)}</li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -125,10 +150,9 @@ function PreviewCard({ overline, rows, allLabel, onAll, renderRow }) {
 function Skeletons() {
   return (
     <>
-      <div className="skeleton sk-title" aria-hidden="true" />
-      <div className="card home-card skeleton sk-card" aria-hidden="true" />
-      <div className="card home-card skeleton sk-card" aria-hidden="true" />
-      <div className="card home-card skeleton sk-card" aria-hidden="true" />
+      <div className="skeleton sk-panel" aria-hidden="true" />
+      <div className="skeleton sk-line" aria-hidden="true" />
+      <div className="skeleton sk-line short" aria-hidden="true" />
     </>
   );
 }
@@ -136,27 +160,16 @@ function Skeletons() {
 export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, onOpenSermon, onOpenEvent, onSelectTab, favs, onToggleFav }) {
   const [now] = useState(() => new Date());
   const first = profile?.name?.trim().split(/\s+/)[0] ?? "";
-  const part = partOfDay(now);
+  const season = seasonLine(now);
   const todayIsoLocal = todayIso(now);
   const loadEventsCb = useCallback((opts) => loadEvents(opts), []);
   const eventsCache = useContentData(loadEventsCb, profile?.branchSlug ?? "");
-  const { status, data, source, fetchedAt, greeting, chooseGreeting, pullRefresh } = home;
-
-  useEffect(() => {
-    chooseGreeting(part);
-  }, [part, chooseGreeting]);
-
-  const greetingText = greeting
-    ? fillName(greeting.text, first)
-    : fillName(GREETINGS[part][0], first);
+  const { status, data, source, fetchedAt, pullRefresh } = home;
 
   if (!profile?.branchSlug) {
     return (
       <>
-        <header className="screen-intro">
-          <p className="t-overline">{dayLabel(todayIsoLocal)}</p>
-          <h1 className="t-display">{greetingText}</h1>
-        </header>
+        <Greeting now={now} name={first} season={season} />
         <Notice kind="info" action={
           <button type="button" className="button button-primary notice-action" onClick={onOpenProfile}>
             Choose your branch
@@ -177,11 +190,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
 
   return (
     <>
-      <header className="screen-intro">
-        <p className="t-overline">{dayLabel(data?.date ?? todayIsoLocal)}</p>
-        <h1 className="t-display">{greetingText}</h1>
-      </header>
-      <UpdatedRow fetchedAt={fetchedAt} source={source} onRefresh={pullRefresh} refreshing={status === "refreshing"} />
+      <Greeting now={now} name={first} season={season} />
 
       {source === "offline" && !data && (
         <Notice kind="offline" action={
@@ -191,7 +200,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
         </Notice>
       )}
       {source === "cache" && (
-        <p className="t-caption offline-note">You're offline — showing what was saved on this phone.</p>
+        <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>
       )}
 
       {loading && <Skeletons />}
@@ -200,40 +209,54 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
         if (slot === "greeting") return null;
         if (slot === "today-event") return <TodayCard key={slot} events={data.events} today={data.date} onOpen={onOpenEvent} />;
         if (slot === "live") return <LiveCard key={slot} live={data.live} onOpen={onOpenSermon} />;
-        if (slot === "verse") return <VerseCard key={slot} verse={data.verse} faved={isFaved(favs, "verses", data.date)} onToggleFav={() => onToggleFav("verses", verseFavItem({ ...data.verse, date: data.date }))} />;
+        if (slot === "verse") return <VersePanel key={slot} verse={data.verse} faved={isFaved(favs, "verses", data.date)} onToggleFav={() => onToggleFav("verses", verseFavItem({ ...data.verse, date: data.date }))} />;
         if (slot === "message") return <MessageCard key={slot} message={data.daily_message} onOpen={onOpenMessage} faved={isFaved(favs, "messages", data.daily_message?.id)} onToggleFav={() => onToggleFav("messages", messageFavItem(data.daily_message))} />;
         if (slot === "sermons") {
           return (
-            <PreviewCard key={slot} overline="Latest sermons" allLabel="See all" onAll={() => onSelectTab("sermons")}
-              rows={data.sermons.slice(0, 3).map((s) => ({ key: s.video_id || s.title, s }))}
-              renderRow={({ s }) => (
-                <button type="button" className="preview-row preview-button" onClick={() => onOpenSermon(s)}>
-                  <span className="grow">
-                    <span className="t-body block">{s.title}</span>
-                    <span className="t-caption block">{dayLabel(s.preached_at?.slice(0, 10))}{s.reference_verse ? ` · ${s.reference_verse}` : ""}</span>
-                  </span>
-                  <ArrowRight size={16} className="chev" />
-                </button>
-              )} />
+            <section key={slot} className="home-section" aria-label="Latest sermons">
+              <SectionHead label="Latest sermons" action="All sermons" onAction={() => onSelectTab("sermons")} />
+              <ul className="list">
+                {data.sermons.slice(0, 3).map((s) => (
+                  <li key={s.id ?? s.video_id ?? s.title}>
+                    <button type="button" className="list-row" onClick={() => onOpenSermon(s)}>
+                      <SermonThumb videoId={s.video_id} live={s.is_live} />
+                      <span className="grow">
+                        <span className="row-title block">{s.title}</span>
+                        <span className="t-caption block">
+                          {[dayLabel(s.preached_at?.slice(0, 10)), formatDuration(s.duration)].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           );
         }
         if (slot === "events") {
           return (
-            <PreviewCard key={slot} overline={previewRecent ? "Recently at your branch" : "Coming up"} allLabel="See all" onAll={() => onSelectTab("events")}
-              rows={previewEvents.slice(0, 3).map((e) => ({ key: String(e.id), e }))}
-              renderRow={({ e }) => (
-                <button type="button" className="preview-row preview-button" onClick={() => onOpenEvent(e)}>
-                  <span className="grow">
-                    <span className="t-body block">{e.title}</span>
-                    <span className="t-caption block">{dayLabel(e.date)} · {e.start_time?.slice(0, 5)} · {e.location}</span>
-                  </span>
-                  <ArrowRight size={16} className="chev" />
-                </button>
-              )} />
+            <section key={slot} className="home-section" aria-label={previewRecent ? "Recently at your branch" : "Coming up"}>
+              <SectionHead label={previewRecent ? "Recently at your branch" : "Coming up"} action="All events" onAction={() => onSelectTab("events")} />
+              <ul className="list">
+                {previewEvents.slice(0, 3).map((e) => (
+                  <li key={e.id}>
+                    <button type="button" className="list-row" onClick={() => onOpenEvent(e)}>
+                      <DateStamp iso={e.date} tone={e.date === todayIsoLocal ? "today" : previewRecent ? "past" : undefined} />
+                      <span className="grow">
+                        <span className="row-title block">{e.title}</span>
+                        <span className="t-caption block">{[formatTime(e.start_time), e.location].filter(Boolean).join(" · ")}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           );
         }
         return null;
       })}
+
+      <UpdatedRow fetchedAt={fetchedAt} source={source} onRefresh={pullRefresh} refreshing={status === "refreshing"} />
     </>
   );
 }

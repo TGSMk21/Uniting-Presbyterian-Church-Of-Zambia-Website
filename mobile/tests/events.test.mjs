@@ -93,3 +93,15 @@ test("formatTime trims seconds", () => {
   assert.equal(formatTime("09:30"), "09:30");
   assert.equal(formatTime(""), "");
 });
+
+test("formatDuration reads YouTube's lengths in plain words", async () => {
+  const { formatDuration } = await import("../src/lib/events.js");
+  assert.equal(formatDuration("PT1H2M3S"), "1 h 2 min");
+  assert.equal(formatDuration("PT31M10S"), "31 min");
+  assert.equal(formatDuration("PT2H"), "2 h");
+  assert.equal(formatDuration("PT45S"), "Under 1 min");
+  assert.equal(formatDuration(""), "");
+  assert.equal(formatDuration("PT"), "");
+  assert.equal(formatDuration("soon"), "");
+  assert.equal(formatDuration(undefined), "");
+});

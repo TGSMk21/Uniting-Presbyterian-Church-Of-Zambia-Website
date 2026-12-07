@@ -2,6 +2,8 @@
 
 **Fixes:** F07 (High) · **Area:** app · **Branch:** `task/T06` · **Depends on:** T02 (sermon `id`, message `date`, `/api/app/favourites/check/`) and T05 (the store; the old stale effect is already deleted)
 
+> **Redesign note (2026-12-07).** Claude redesigned the screens (see `mobile/DESIGN.md`). Already done, don't redo: the heart no longer sits on top of rows (rows use `.row-with-action`, with the `HeartButton` beside the `list-row` button), and the nested `<li>` in the sermon list is gone. Keep that markup. In `MessagePage.jsx`, the page now opens with `<p className="t-overline">Daily message · …</p>`: wrap that line and the new `HeartButton` in a `<div className="card-head">`.
+
 ## Why
 
 - (a) Favourites were marked "No longer listed" by comparing against the latest 20 sermons and 100 messages, and also for favourites saved under a previous branch.
@@ -47,7 +49,7 @@
 
 - `Home.jsx`: the verse uses `verseFavItem({ ...data.verse, date: data.date }, branchSlug)` and `isFaved(favs, "verses", \`${branchSlug}:${data.date}\`)`. The message uses `messageFavItem(data.daily_message, branchSlug)`.
 - `Sermons.jsx` and `SermonPage.jsx`: `sermonFavItem(s, branchSlug)` and `isFaved(favs, "sermons", s.id)`. Keys in lists: `s.id`. The shared-element `layoutId` becomes `` `sermon-title-${s.id}` `` in both files.
-- `MessagePage.jsx`: add a `card-head` with the overline "Daily message" and a `HeartButton` (label "Save this message"), the same way as `SermonPage.jsx`. Use `messageFavItem(message, branchSlug)`.
+- `MessagePage.jsx`: wrap the existing "Daily message" rubric line and a new `HeartButton` (label "Save this message") in a `card-head`, the same way as `SermonPage.jsx`. Use `messageFavItem(message, branchSlug)`.
 
 ## Tests (write first, see them fail): `mobile/tests/favourites.test.mjs`
 

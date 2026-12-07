@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { motion } from "motion/react";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
-import { PlayCircle } from "@phosphor-icons/react/dist/csr/PlayCircle";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import Notice from "../components/Notice.jsx";
 import { filterMessages, loadMessageDetail, loadMessages, loadSermons } from "../lib/content.js";
 import { useContentData } from "../lib/useContent.js";
@@ -9,6 +9,8 @@ import { getPrefs } from "../lib/storage.js";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 import HeartButton from "../components/HeartButton.jsx";
 import { isFaved, sermonFavItem } from "../lib/favourites.js";
+import { formatDuration } from "../lib/events.js";
+import { SermonThumb } from "../components/Marks.jsx";
 
 const dayLabel = (iso) =>
   new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -35,25 +37,24 @@ function SubTabs({ value, onChange }) {
   );
 }
 
+// The row's content; the list item around it belongs to the list (so there is one <li>).
 function SermonRow({ sermon, onOpen, faved, onToggleFav }) {
   return (
-    <li className="sermon-row-wrap">
+    <div className="row-with-action">
       <button type="button" className="list-row sermon-row" onClick={() => onOpen(sermon)}>
+        <SermonThumb videoId={sermon.video_id} live={sermon.is_live} />
         <span className="grow">
-          <motion.span layoutId={`sermon-title-${sermon.video_id}`} className="t-body block">
-            {sermon.is_live && <span className="live-badge">Live</span>}
+          <motion.span layoutId={`sermon-title-${sermon.video_id}`} className="row-title block">
             {sermon.title}
           </motion.span>
           <span className="t-caption block">
-            {dayLabel(sermon.preached_at)}
-            {sermon.reference_verse ? ` · ${sermon.reference_verse}` : ""}
-            {sermon.duration ? ` · ${sermon.duration.replace("PT", "").replace("H", "h ").replace("M", "m").replace("S", "s")}` : ""}
+            {[dayLabel(sermon.preached_at), formatDuration(sermon.duration)].filter(Boolean).join(" · ")}
           </span>
+          {sermon.reference_verse && <span className="row-ref block">{sermon.reference_verse}</span>}
         </span>
-        <PlayCircle size={22} className="chev" />
       </button>
       <HeartButton active={faved} onToggle={onToggleFav} label="Save this sermon" />
-    </li>
+    </div>
   );
 }
 
@@ -62,9 +63,10 @@ function MessageRow({ row, onOpen }) {
     <li>
       <button type="button" className="list-row" onClick={() => onOpen(row)}>
         <span className="grow">
-          <span className="t-body block">{row.title}</span>
+          <span className="row-title row-title-serif block">{row.title}</span>
           <span className="t-caption block">{dayLabel(row.date)}{row.reference_verse ? ` · ${row.reference_verse}` : ""}</span>
         </span>
+        <CaretRight size={18} className="chev" />
       </button>
     </li>
   );
@@ -106,13 +108,13 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
     <>
       <header className="screen-intro">
         <h1 className="t-display">Sermons</h1>
-        <p className="t-callout screen-lede">Watch again, and read past daily messages.</p>
+        <p className="t-callout screen-lede">Watch sermons again, and read past daily messages.</p>
       </header>
       <SubTabs value={tab} onChange={setTab} />
 
       {tab === "sermons" && (
         <>
-          {sermons.source === "cache" && <p className="t-caption offline-note">You're offline — showing what was saved on this phone.</p>}
+          {sermons.source === "cache" && <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>}
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
           {!loading && sermonRows.length === 0 && (
             <div className="card empty-card">
@@ -142,7 +144,7 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
                 value={q} onChange={(event) => setQ(event.target.value)} aria-label="Search daily messages" />
             </span>
           </label>
-          {messages.source === "cache" && <p className="t-caption offline-note">You're offline — searching what was saved on this phone.</p>}
+          {messages.source === "cache" && <p className="t-caption offline-note">You're offline. Searching what was saved on this phone.</p>}
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
           {!loading && messageRows.length === 0 && (
             <div className="card empty-card">

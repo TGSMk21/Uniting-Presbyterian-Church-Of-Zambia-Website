@@ -20,11 +20,19 @@ export default function MessagePage({ message, onBack }) {
 
   return (
     <Page title="Daily message" onBack={onBack}>
-      <article className="message-article selectable">
-        <motion.h2 layoutId={`message-title-${message.id}`} className="t-title">{message.title}</motion.h2>
-        {message.reference_verse && <p className="t-caption message-ref">{message.reference_verse}</p>}
+      <article className="reading selectable">
+        <p className="t-overline">
+          Daily message{message.date ? ` · ${new Date(`${String(message.date).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : ""}
+        </p>
+        <motion.h2 layoutId={`message-title-${message.id}`} className="article-title">{message.title}</motion.h2>
+        {(message.verse_text || message.reference_verse) && (
+          <figure className="reading-verse">
+            {message.verse_text && <blockquote>{message.verse_text}</blockquote>}
+            {message.reference_verse && <figcaption>{message.reference_verse}</figcaption>}
+          </figure>
+        )}
         {paragraphs.map((p, i) => (
-          <p key={i} className="t-body message-para">{p}</p>
+          <p key={i} className="reading-para">{p}</p>
         ))}
       </article>
       <div className="form-actions">

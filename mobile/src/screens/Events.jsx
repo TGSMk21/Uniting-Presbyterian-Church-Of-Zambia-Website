@@ -7,6 +7,7 @@ import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
 import { MapPin } from "@phosphor-icons/react/dist/csr/MapPin";
 import Notice from "../components/Notice.jsx";
+import { DateStamp } from "../components/Marks.jsx";
 import { loadEvents, eventsOnDate, eventLabel, formatTime, monthGrid, dotsFor, sortRecentFirst, todayIso } from "../lib/events.js";
 import { loadSermons } from "../lib/content.js";
 import { useContentData } from "../lib/useContent.js";
@@ -229,13 +230,13 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent }) {
     <>
       <header className="screen-intro">
         <h1 className="t-display">Events</h1>
-        <p className="t-callout screen-lede">What's happening at your branch, newest first.</p>
+        <p className="t-callout screen-lede">What's happening at your branch.</p>
       </header>
       <ViewSwitch value={view} onChange={setView} />
 
       {view === "list" && (
         <>
-          {events.source === "cache" && <p className="t-caption offline-note">You're offline — showing what was saved on this phone.</p>}
+          {events.source === "cache" && <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>}
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
           {!loading && rows.length === 0 && (
             <div className="card empty-card">
@@ -248,15 +249,15 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent }) {
                 <motion.li key={event.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
                   <button type="button" className="list-row" onClick={() => onOpenEvent(event)}>
+                    <DateStamp iso={event.date} tone={event.date === today ? "today" : event.date < today ? "past" : undefined} />
                     <span className="grow">
-                      <motion.span layoutId={`event-title-${event.id}`} className="t-body block">
-                        {event.date === today && <span className="today-badge">Today</span>}
+                      <motion.span layoutId={`event-title-${event.id}`} className="row-title block">
                         {event.title}
                       </motion.span>
                       <span className="t-caption block">
-                        {eventLabel(event, today)} · {formatTime(event.start_time)} · {event.location}
-                        {added.includes(String(event.id)) ? " · Added" : ""}
+                        {eventLabel(event, today)} · {formatTime(event.start_time)}{event.location ? ` · ${event.location}` : ""}
                       </span>
+                      {added.includes(String(event.id)) && <span className="row-added block">In your events</span>}
                     </span>
                     <CaretRight size={18} className="chev" />
                   </button>

@@ -2,6 +2,8 @@
 
 **Fixes:** F14, F16, F17 (app part), F18, F25, F27 · **Area:** app · **Branch:** `task/T07` · **Depends on:** T02, T05 (T03/T04 merged first if open: this touches `EventBody`)
 
+> **Redesign note (2026-12-07).** Claude redesigned the screens and rewrote the greeting (see `mobile/DESIGN.md`). **Already done, skip these:** section 4 (`greeting.js`: the new greeting with `pickGreetingSync(now, name, storage, rng)`, its tests, and the church-season helper `season.js`), the greeting part of section 5 (Home already picks it synchronously with `useMemo`; `useHome.js` no longer has `chooseGreeting`), and section 7 (`formatDuration` is in `events.js`, tested, and used on Home, Sermons and the sermon page). Leave `greeting.js`, `season.js` and their tests alone. Event rows now start with a `<DateStamp>` (from `components/Marks.jsx`): keep it in both "Coming up" and "Earlier" rows. Section headings use `<h2 className="t-overline section-label">`, which now renders as a red rubric.
+
 ## Decisions (don't change them)
 
 1. **The Events list has two sections.** "Coming up" (today and later, **soonest first**), then "Earlier" (past, **most recent first**). An empty section isn't shown. This replaces the single newest-first list.

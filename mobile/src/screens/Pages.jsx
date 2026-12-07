@@ -157,15 +157,14 @@ export function FavouritesPage({ onBack, favs, onToggleFav, branchSlug, onOpenMe
             ) : (
               <ul className="list">
                 {items.map((item) => (
-                  <li key={`${kind}-${item.id}`} className="sermon-row-wrap">
+                  <li key={`${kind}-${item.id}`} className="row-with-action">
                     <button type="button" className="list-row" onClick={() => openers[kind](item)}>
                       <span className="grow">
-                        <span className="t-body block">{item.title}</span>
+                        <span className="row-title block">{item.title}</span>
                         <span className="t-caption block">
                           {item.sub}{item.stale ? " · No longer listed by your branch" : ""}
                         </span>
                       </span>
-                      <CaretRight size={18} className="chev" />
                     </button>
                     <HeartButton active onToggle={() => onToggleFav(kind, item)} label={`Remove ${item.title}`} />
                   </li>
