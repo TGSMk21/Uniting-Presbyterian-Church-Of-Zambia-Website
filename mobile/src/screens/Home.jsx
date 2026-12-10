@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
@@ -9,8 +9,8 @@ import { seasonLine } from "../lib/season.js";
 import { CrestEmboss, DateStamp, SermonThumb } from "../components/Marks.jsx";
 import { homeSlots, timeAgo } from "../lib/home.js";
 import { shareText } from "../lib/share.js";
-import { eventsOnDate, formatDuration, formatTime, loadEvents, pastEvents, todayIso } from "../lib/events.js";
-import { useContentData } from "../lib/useContent.js";
+import { eventsOnDate, formatDuration, formatTime, todayIso } from "../lib/events.js";
+import SavedNote from "../components/SavedNote.jsx";
 import HeartButton from "../components/HeartButton.jsx";
 import { isFaved, messageFavItem, verseFavItem } from "../lib/favourites.js";
 
@@ -162,8 +162,6 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
   const first = profile?.name?.trim().split(/\s+/)[0] ?? "";
   const season = seasonLine(now);
   const todayIsoLocal = todayIso(now);
-  const loadEventsCb = useCallback((opts) => loadEvents(opts), []);
-  const eventsCache = useContentData(loadEventsCb, profile?.branchSlug ?? "");
   const { status, data, source, fetchedAt, pullRefresh } = home;
 
   if (!profile?.branchSlug) {
@@ -182,7 +180,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
   }
 
   const upcomingEvents = data?.events ?? [];
-  const recentPast = upcomingEvents.length ? [] : pastEvents(eventsCache.data?.events ?? [], data?.date ?? todayIsoLocal).slice(0, 3);
+  const recentPast = upcomingEvents.length ? [] : (data?.recent_events ?? []).slice(0, 3);
   const previewEvents = upcomingEvents.length ? upcomingEvents : recentPast;
   const previewRecent = !upcomingEvents.length && recentPast.length > 0;
   const slots = homeSlots(data ? { ...data, events: previewEvents } : data);
@@ -192,16 +190,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
     <>
       <Greeting now={now} name={first} season={season} />
 
-      {source === "offline" && !data && (
-        <Notice kind="offline" action={
-          <button type="button" className="button button-quiet notice-action" onClick={pullRefresh}>Try again</button>
-        }>
-          No internet right now, and nothing saved for {profile.branchSlug} yet. The app will fill in when you're back online.
-        </Notice>
-      )}
-      {source === "cache" && (
-        <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>
-      )}
+      <SavedNote entry={home} onRetry={pullRefresh} />
 
       {loading && <Skeletons />}
 
