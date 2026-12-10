@@ -45,6 +45,10 @@ jobs:
           npm run lint
 
       - name: Build the app's screens and copy them into the Android project
+        env:
+          VITE_API_URL: ${{ vars.UPCZ_API_URL }}
+          VITE_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          VITE_SHOW_TEST_TOOLS: "1"
         run: |
           npm run build
           npx cap sync android

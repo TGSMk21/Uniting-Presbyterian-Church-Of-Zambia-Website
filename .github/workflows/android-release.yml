@@ -9,6 +9,15 @@ name: Android app (release)
 
 on:
   workflow_dispatch:
+    inputs:
+      version_code:
+        description: "Android versionCode (positive integer, one more than the last Play upload)"
+        required: true
+        type: number
+      version_name:
+        description: "Version shown to users (for example 1.0.0)"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,14 +25,32 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check release settings
+        env:
+          UPCZ_KEYSTORE_B64: ${{ secrets.UPCZ_KEYSTORE_B64 }}
+          UPCZ_KEYSTORE_PASSWORD: ${{ secrets.UPCZ_KEYSTORE_PASSWORD }}
+          UPCZ_KEY_ALIAS: ${{ secrets.UPCZ_KEY_ALIAS }}
+          UPCZ_KEY_PASSWORD: ${{ secrets.UPCZ_KEY_PASSWORD }}
+          UPCZ_API_URL: ${{ vars.UPCZ_API_URL }}
+          UPCZ_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          UPCZ_VERSION_CODE: ${{ inputs.version_code }}
+        run: bash mobile/scripts/check-release-env.sh
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
 
       - name: Install dependencies
         working-directory: mobile
@@ -37,6 +64,10 @@ jobs:
 
       - name: Build the app's screens and copy them into the Android project
         working-directory: mobile
+        env:
+          VITE_API_URL: ${{ vars.UPCZ_API_URL }}
+          VITE_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          VITE_APP_VERSION: ${{ inputs.version_name }}
         run: |
           npm run build
           npx cap sync android
@@ -53,6 +84,8 @@ jobs:
           UPCZ_KEYSTORE_PASSWORD: ${{ secrets.UPCZ_KEYSTORE_PASSWORD }}
           UPCZ_KEY_ALIAS: ${{ secrets.UPCZ_KEY_ALIAS }}
           UPCZ_KEY_PASSWORD: ${{ secrets.UPCZ_KEY_PASSWORD }}
+          UPCZ_VERSION_CODE: ${{ inputs.version_code }}
+          UPCZ_VERSION_NAME: ${{ inputs.version_name }}
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease
@@ -60,6 +93,6 @@ jobs:
       - name: Upload the bundle
         uses: actions/upload-artifact@v4
         with:
-          name: upcz-release-${{ github.run_number }}
+          name: upcz-release-${{ inputs.version_name }}-${{ inputs.version_code }}
           path: mobile/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 90

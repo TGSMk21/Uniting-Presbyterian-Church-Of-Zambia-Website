@@ -7,8 +7,8 @@ android {
         applicationId "org.upcz.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode ((System.getenv("UPCZ_VERSION_CODE") ?: "1") as Integer)
+        versionName (System.getenv("UPCZ_VERSION_NAME") ?: "1.0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,8 +25,8 @@ android {
 
     // Release signing reads the keystore from environment variables only — the keystore
     // and its passwords are GitHub secrets / the owner's safe, never this repository
-    // (MOBILE_APP_PLAN.md, Phase 9). With no keystore in the environment, release falls
-    // back to the debug key, which Google Play refuses; the release workflow always sets them.
+    // (MOBILE_APP_PLAN.md, Phase 9). Without a keystore in the environment, a release
+    // build stops rather than producing an unsigned or debug-signed bundle.
     def keystorePath = System.getenv("UPCZ_KEYSTORE_PATH")
     if (keystorePath) {
         signingConfigs {
@@ -38,6 +38,13 @@ android {
             }
         }
         buildTypes.release.signingConfig = signingConfigs.release
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def wantsRelease = graph.allTasks.any { it.name.toLowerCase().contains("release") }
+    if (wantsRelease && !System.getenv("UPCZ_KEYSTORE_PATH")) {
+        throw new GradleException("Release builds need the upload key (UPCZ_KEYSTORE_PATH). See mobile/RELEASE.md.")
     }
 }
 
