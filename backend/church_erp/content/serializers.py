@@ -42,6 +42,22 @@ class ActivitySerializer(serializers.ModelSerializer):
 
 
 
+class HymnListSerializer(serializers.ModelSerializer):
+    """Light row for the dashboard list; full verses come from the detail address."""
+    verse_count = serializers.SerializerMethodField()
+    has_chorus = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Hymn
+        fields = ["id", "collection", "number", "title", "verse_count", "has_chorus"]
+
+    def get_verse_count(self, obj):
+        return len(obj.verses or [])
+
+    def get_has_chorus(self, obj):
+        return bool((obj.chorus or "").strip())
+
+
 class HymnSerializer(serializers.ModelSerializer):
     """One hymn, full text (the app downloads a whole collection for offline use)."""
     class Meta:
@@ -67,4 +83,11 @@ class HymnSerializer(serializers.ModelSerializer):
     def validate_verses(self, value):
         if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
             raise serializers.ValidationError("Verses must be a list of texts.")
-        return [v for v in (verse.strip() for verse in value) if v]
+        cleaned = []
+        for verse in value:
+            normalised = verse.replace("\r\n", "\n").replace("\r", "\n")
+            lines = [line.rstrip(" \t") for line in normalised.split("\n")]
+            text = "\n".join(lines).strip()
+            if text:
+                cleaned.append(text)
+        return cleaned

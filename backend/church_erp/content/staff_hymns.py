@@ -11,12 +11,13 @@ from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import IsSuperuser, changed, editable_names, record
 
 from .models import Hymn
-from .serializers import HymnSerializer
+from .serializers import HymnListSerializer, HymnSerializer
 
 
 class StaffHymnViewSet(viewsets.ModelViewSet):
     """Church-wide hymns: superusers only. Hymns have no branch."""
     serializer_class = HymnSerializer
+    pagination_class = None
     permission_classes = [IsStaff, IsSuperuser]
     http_method_names = ["get", "post", "patch", "delete", "head", "options"]
 
@@ -25,12 +26,15 @@ class StaffHymnViewSet(viewsets.ModelViewSet):
         if not request.user.is_superuser:
             raise PermissionDenied("Only superusers manage the hymn collections.")
 
+    def get_serializer_class(self):
+        return HymnListSerializer if self.action == "list" else HymnSerializer
+
     def get_queryset(self):
         rows = Hymn.objects.all()
         collection = self.request.query_params.get("collection", "").strip()
         if collection:
             rows = rows.filter(collection=collection)
-        return rows
+        return rows.order_by("collection", "number")
 
     def create(self, request, *args, **kwargs):
         response = super().create(request, *args, **kwargs)

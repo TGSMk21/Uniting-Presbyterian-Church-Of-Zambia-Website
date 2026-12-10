@@ -2,7 +2,8 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { deleteHymn, importHymns, saveHymn } from "./hymns-actions";
+import { versesToText } from "@/Utilities/hymnText.mjs";
+import { deleteHymn, getHymn, importHymns, saveHymn } from "./hymns-actions";
 
 const COLLECTIONS = [
   { value: "tumbuka", label: "Tumbuka Hymns" },
@@ -38,17 +39,24 @@ export default function HymnsAdmin({ initialHymns }) {
   }
 
   function openEdit(hymn) {
-    setEditing({
-      id: String(hymn.id),
-      collection: hymn.collection,
-      number: String(hymn.number),
-      title: hymn.title,
-      verses: (hymn.verses ?? []).join("\n\n"),
-      chorus: hymn.chorus ?? "",
-      notes: hymn.notes ?? "",
-    });
-    setFormOpen(true);
     setMessage(null);
+    startTransition(async () => {
+      const full = await getHymn(hymn.id);
+      if (full?.error) {
+        setMessage(full);
+        return;
+      }
+      setEditing({
+        id: String(full.id),
+        collection: full.collection,
+        number: String(full.number),
+        title: full.title,
+        verses: versesToText(full.verses),
+        chorus: full.chorus ?? "",
+        notes: full.notes ?? "",
+      });
+      setFormOpen(true);
+    });
   }
 
   function onSave(previousState, formData) {
@@ -108,10 +116,10 @@ export default function HymnsAdmin({ initialHymns }) {
             <li key={hymn.id} className="dash-history-what">
               <span className="dash-row-meta">
                 {COLLECTIONS.find((c) => c.value === hymn.collection)?.label} {hymn.number} — {hymn.title}
-                {` · ${(hymn.verses ?? []).length} verse${(hymn.verses ?? []).length === 1 ? "" : "s"}`}
+                {` · ${hymn.verse_count ?? 0} verse${hymn.verse_count === 1 ? "" : "s"}`}
               </span>
               <span>
-                <button type="button" className="dash-link" onClick={() => openEdit(hymn)}>Edit</button>{" "}
+                <button type="button" className="dash-link" onClick={() => openEdit(hymn)} disabled={pending}>Edit</button>{" "}
                 <button type="button" className="dash-delete" onClick={() => onDelete(hymn)} disabled={pending}>Delete</button>
               </span>
             </li>
@@ -123,7 +131,7 @@ export default function HymnsAdmin({ initialHymns }) {
       {formOpen && (
         <section className="dash-panel dash-section">
           <h2 className="dash-subheading">{editing.id ? "Edit hymn" : "New hymn"}</h2>
-          <form action={onSave} className="dash-form">
+          <form key={editing.id || "new"} action={onSave} className="dash-form">
             <input type="hidden" name="id" value={editing.id} />
             <label className="dash-field">
               <span>Collection</span>
@@ -140,7 +148,7 @@ export default function HymnsAdmin({ initialHymns }) {
               <input name="title" required defaultValue={editing.title} />
             </label>
             <label className="dash-field">
-              <span>Verses, one per line (a blank line starts a new verse)</span>
+              <span>Verses (leave a blank line between verses)</span>
               <textarea name="verses" rows={6} required defaultValue={editing.verses} />
             </label>
             <label className="dash-field">
