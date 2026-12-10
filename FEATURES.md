@@ -189,3 +189,21 @@ One organised place for the church at branch, presbytery and synod level to plan
 
   The design is written in `AGENT_EXECUTION_PLAN.md` (Task 8.7). The app will use the same API and rules.
 - Later: email reminders, meetings that repeat on their own, and comparing two versions of a document.
+
+### Next feature set: social media management (noted 2026-12-10, not designed yet)
+
+An all-in-one tool in the staff dashboard for running the church's social media accounts from one place, instead of logging in to each platform separately. The idea, to be shaped with the owner before any work starts:
+
+- **Write once, post everywhere:** one post, sent to several accounts at once, with a preview of how it looks on each.
+- **Schedule posts** on a calendar, alongside the church's events.
+- **Reuse what the church already publishes:** turn a new sermon, the daily message, an event or an announcement into a ready-made draft post.
+- **Approval before posting:** drafts can be reviewed by a minister or a chosen role before they go out, following the dashboard's existing roles and branches.
+- **One inbox** for comments and messages from every account.
+- **Simple numbers:** reach and engagement per post and per account.
+
+Open questions for the owner:
+
+- Which platforms first (for example Facebook, YouTube, WhatsApp channels, Instagram, TikTok, X)?
+- National accounts only, or each branch's own accounts too?
+- Who may post, and who must approve?
+- Each platform's rules for connecting a business account (some need an app review that takes weeks), and any running costs.
