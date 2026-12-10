@@ -260,7 +260,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
         <li className="list-row static">
           <span className="grow">
             <span className="t-body">UPCZ app</span>
-            <span className="t-caption block">Version {pkg.version}</span>
+            <span className="t-caption block">Version {import.meta.env.VITE_APP_VERSION || pkg.version}</span>
           </span>
         </li>
         {PRIVACY_POLICY_URL ? (
