@@ -103,7 +103,7 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
         <>
           <button type="button" className={`button ${isAdded ? "button-quiet" : "button-primary"} add-button`}
             onClick={toggle} disabled={busy}>
-            {isAdded ? <><Check size={18} weight="bold" /> Added — tap to remove</> : <><CalendarPlus size={18} /> Add to calendar</>}
+            {isAdded ? <><Check size={18} weight="bold" /> Added. Tap to remove</> : <><CalendarPlus size={18} /> Add to calendar</>}
           </button>
           <p className="t-caption setting-note">
             {isAdded

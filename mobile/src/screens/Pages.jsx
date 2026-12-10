@@ -22,6 +22,7 @@ import HeartButton from "../components/HeartButton.jsx";
 import pkg from "../../package.json";
 
 export const PRIVACY_POLICY_URL = import.meta.env?.VITE_PRIVACY_URL || "";
+const SHOW_TEST_TOOLS = Boolean(import.meta.env?.DEV || import.meta.env?.VITE_SHOW_TEST_TOOLS === "1");
 
 export function ProfilePage({ onBack, profile, onSave }) {
   const prefs = useRef(getPrefs()).current;
@@ -65,7 +66,7 @@ export function ProfilePage({ onBack, profile, onSave }) {
     <Page title="Your profile" onBack={onBack}>
       <div className="profile-head">
         <span className="avatar avatar-big" aria-hidden="true">{initialOf(draft.name) || "?"}</span>
-        <p className="t-callout">This is only stored on this phone. It is never sent anywhere.</p>
+        <p className="t-callout">Your name and email stay on this phone. The app only uses your branch to fetch its news.</p>
       </div>
 
       <div className="form">
@@ -119,7 +120,7 @@ export function FavouritesPage({ onBack, favs, onToggleFav, onCheckStale, onOpen
 
   return (
     <Page title="Favourites" onBack={onBack}>
-      <p className="t-callout screen-lede">What you've kept. Favourites are saved on this phone only — they work offline.</p>
+      <p className="t-callout screen-lede">What you've kept. Favourites are saved on this phone only, so they work offline.</p>
       {KINDS.map((kind) => {
         const items = favs[kind] ?? [];
         return (
@@ -237,18 +238,22 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
       </ul>
       {needsBatteryGuide() && <p className="t-caption setting-note battery-guide">{BATTERY_GUIDE}</p>}
 
-      <h2 className="t-overline section-label">Testing</h2>
-      <ul className="list">
-        <li>
-          <button type="button" className="list-row" onClick={() => onOpen("motion-lab")}>
-            <span className="grow">
-              <span className="t-body">Smoothness test</span>
-              <span className="t-caption block">Animations to check on this phone</span>
-            </span>
-            <CaretRight size={18} className="chev" />
-          </button>
-        </li>
-      </ul>
+      {SHOW_TEST_TOOLS && (
+        <>
+          <h2 className="t-overline section-label">Testing</h2>
+          <ul className="list">
+            <li>
+              <button type="button" className="list-row" onClick={() => onOpen("motion-lab")}>
+                <span className="grow">
+                  <span className="t-body">Smoothness test</span>
+                  <span className="t-caption block">Animations to check on this phone</span>
+                </span>
+                <CaretRight size={18} className="chev" />
+              </button>
+            </li>
+          </ul>
+        </>
+      )}
 
       <h2 className="t-overline section-label">About</h2>
       <ul className="list">
@@ -283,7 +288,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
             <Trash size={20} className="row-icon" aria-hidden="true" />
             <span className="grow">
               <span className="t-body">{confirming ? "Tap again to erase everything on this phone" : "Delete my information from this phone"}</span>
-              <span className="t-caption block">Name, branch, email and saved lists — gone, and the app asks again</span>
+              <span className="t-caption block">Your name, branch, email, favourites, added events, reminders and saved content. Events you put in your phone's calendar stay there.</span>
             </span>
           </button>
         </li>

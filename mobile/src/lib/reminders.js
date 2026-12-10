@@ -87,6 +87,20 @@ export async function cancelEventReminders(eventId) {
   }
 }
 
+export async function cancelAllReminders() {
+  if (!isNative()) return;
+  try {
+    const pending = await LocalNotifications.getPending();
+    if (pending.notifications?.length) {
+      await LocalNotifications.cancel({
+        notifications: pending.notifications.map((n) => ({ id: n.id })),
+      });
+    }
+  } catch {
+    // Pending list unavailable.
+  }
+}
+
 // Pure: decides what to cancel and what to reschedule, for ONE branch only.
 // pending: [{ id, extra }] from getPending(). events: that branch's current list.
 // Reminders of other branches, or with no extra, are never touched.

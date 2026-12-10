@@ -22,7 +22,7 @@ test("the written wording has none, and typed wording is cleaned as it shows", (
     for (const field of section.fields) assert.ok(!/—/.test(field.default), `${field.key} still has an em dash`);
   }
   assert.equal(pageFields("national", "home", { hero_text: "A — B" }).hero_text, "A, B");
-  for (const path of ["app/not-found.js", "app/layout.js", "app/[branch]/layout.js", "app/[branch]/page.js"]) {
+  for (const path of ["app/not-found.js", "app/layout.js", "app/[branch]/layout.js", "app/[branch]/page.js", "app/(national)/privacy/page.js"]) {
     assert.doesNotMatch(read(path).replace(/title:.*\n/g, ""), /—/, path);
   }
 });

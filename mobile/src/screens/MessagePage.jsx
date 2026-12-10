@@ -9,7 +9,7 @@ import { useResource } from "../lib/useResource.js";
 import { messageResource } from "../lib/resources.js";
 
 export default function MessagePage({ message, onBack, favs, onToggleFav, branchSlug = "" }) {
-  const [shared, setShared] = useState(false);
+  const [shareState, setShareState] = useState(null);
   const hasBody = typeof message?.message === "string";
   const entry = useResource(!hasBody && branchSlug && message?.id != null ? messageResource(branchSlug, message.id) : null);
   const loaded = hasBody ? message : entry.data;
@@ -26,8 +26,8 @@ export default function MessagePage({ message, onBack, favs, onToggleFav, branch
       text: [loaded.title, loaded.reference_verse, loaded.message].filter(Boolean).join("\n\n"),
     });
     if (result === "copied" || result === "shared") {
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
+      setShareState(result === "copied" ? "Copied" : "Shared");
+      setTimeout(() => setShareState(null), 2000);
     }
   };
 
@@ -70,7 +70,7 @@ export default function MessagePage({ message, onBack, favs, onToggleFav, branch
       {ready && (
         <div className="form-actions">
           <button type="button" className="button button-quiet" onClick={onShare}>
-            <ShareNetwork size={18} /> {shared ? "Copied" : "Share this message"}
+            <ShareNetwork size={18} /> {shareState ?? "Share this message"}
           </button>
         </div>
       )}
