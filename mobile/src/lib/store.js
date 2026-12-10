@@ -111,7 +111,7 @@ export function createStore({
     } catch {
       // Never overwrite a good saved copy with a failed or invalid answer.
       const latest = entries.get(key);
-      if (latest.data != null) {
+      if (latest?.data != null) {
         setEntry(key, { ...latest, source: "cache", status: "ready", error: "unreachable" });
       } else {
         setEntry(key, { data: null, fetchedAt: null, source: "offline", status: "ready", error: "unreachable" });
@@ -131,5 +131,13 @@ export function createStore({
     await Promise.all(jobs);
   }
 
-  return { peek, subscribe, load, refreshWatched };
+  function reset() {
+    entries.clear();
+    inflight.clear();
+    for (const [, subs] of listeners) {
+      for (const fn of [...subs]) fn(undefined);
+    }
+  }
+
+  return { peek, subscribe, load, refreshWatched, reset };
 }

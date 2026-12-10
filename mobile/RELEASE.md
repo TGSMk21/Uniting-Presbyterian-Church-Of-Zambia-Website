@@ -23,7 +23,7 @@ One page for the owner, then the full steps. Everything here matches what the ap
 5. **Data safety form** — answer to match the policy page:
    - Data collected: **none**. No personal or sensitive data is collected, shared, or sold.
    - Data safety: app does not request access to photos, media, files, camera, microphone, or precise location. Calendar access is asked for only when you tap "Add to calendar"; the app writes that one event and reads nothing else. Notification permission is asked for only before reminders.
-   - Data deletion: everything is stored on the phone; deleting the app or using Settings → "Delete my info" removes it.
+   - Data deletion: everything is stored on the phone. In the app, Settings → "Delete my information from this phone" removes everything personal the app saved (profile, first-run flag, branch list, greeting memory, favourites, added events, calendar-id map, read marks, saved content copies and all scheduled reminders), keeping only non-personal display preferences (theme, reduce motion, text size and seen opening); events put in the phone's own calendar stay there until deleted. Uninstalling the app removes everything the app saved.
    - Security: data is not transmitted from the phone except public, non-personal reads of church content (branch name only); HTTPS everywhere.
    - Crash reports: anonymous technical reports via Google Play only.
 

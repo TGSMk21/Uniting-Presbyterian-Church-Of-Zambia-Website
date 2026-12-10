@@ -14,7 +14,7 @@ const dayLabel = (iso) =>
   new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
 export default function SermonPage({ sermon, onBack, favs, onToggleFav, branchSlug = "" }) {
-  const [shared, setShared] = useState(false);
+  const [shareState, setShareState] = useState(null);
   const onShare = async () => {
     const result = await shareText({
       title: sermon.title,
@@ -22,8 +22,8 @@ export default function SermonPage({ sermon, onBack, favs, onToggleFav, branchSl
         .filter(Boolean).join("\n"),
     });
     if (result === "copied" || result === "shared") {
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
+      setShareState(result === "copied" ? "Copied" : "Shared");
+      setTimeout(() => setShareState(null), 2000);
     }
   };
 
@@ -59,7 +59,7 @@ export default function SermonPage({ sermon, onBack, favs, onToggleFav, branchSl
         )}
         {sermon.video_id && (
           <button type="button" className="button button-quiet" onClick={onShare}>
-            <ShareNetwork size={18} /> {shared ? "Copied" : "Share the video"}
+            <ShareNetwork size={18} /> {shareState ?? "Share the video"}
           </button>
         )}
       </div>

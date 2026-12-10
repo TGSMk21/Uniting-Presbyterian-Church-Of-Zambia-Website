@@ -29,19 +29,21 @@ const AnnouncementBody = lazy(() => import("./screens/Announcements.jsx").then((
 import { useHome } from "./lib/useHome.js";
 import { useResource } from "./lib/useResource.js";
 import { announcementsResource, eventsResource } from "./lib/resources.js";
-import { appStore } from "./lib/appStore.js";
+import { appBlobs, appStore } from "./lib/appStore.js";
 import { removeLegacyCaches } from "./lib/blobStore.js";
 import { useForegroundRefresh } from "./lib/useContent.js";
 import { READ_ANNOUNCEMENTS, markRead, readMarks as readStoredMarks, unreadCount } from "./lib/marks.js";
 import { API_BASE, fetchJSON } from "./lib/api.js";
 import { applyStale, checkQuery, emptyFavs, readFavs, toggleFav } from "./lib/favourites.js";
 import { readAdded } from "./lib/calendarStore.js";
+import { cancelAllReminders } from "./lib/reminders.js";
+import { defaultListKeys, wipeLocalData } from "./lib/wipe.js";
 import { TABS, back, initialNav, openPage, selectTab } from "./lib/navigation.js";
 import { useTheme } from "./lib/useTheme.js";
 import { useReduceMotion } from "./lib/useSettings.js";
 import { isLowEnd, isNative, tap } from "./lib/device.js";
 import { SPRING, TAB_ENTER, TAB_ENTER_TRANSITION } from "./lib/motion.js";
-import { KEYS, getPrefs, readFlag, readJSON, removeKey, writeFlag, writeJSON } from "./lib/storage.js";
+import { KEYS, getPrefs, readFlag, readJSON, writeFlag, writeJSON } from "./lib/storage.js";
 import { emptyProfile, initialOf } from "./lib/profile.js";
 import { MODES, completeFirstRun, completeOpening, initialMode } from "./lib/gate.js";
 
@@ -320,14 +322,18 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
 
   const deleteMyInfo = useCallback(async () => {
     const prefs = getPrefs();
-    await Promise.all([
-      removeKey(prefs, KEYS.profile),
-      removeKey(prefs, KEYS.branches),
-      writeFlag(prefs, KEYS.firstRunDone, false),
-    ]).catch(() => {});
-    setAdded(await readAdded(prefs));
+    await wipeLocalData({
+      prefs,
+      listKeys: defaultListKeys,
+      blobs: appBlobs,
+      store: appStore,
+      cancelAllReminders,
+    });
     setGate((current) => ({ ...current, firstRunDone: false }));
     setProfile(emptyProfile());
+    setFavs(emptyFavs());
+    setReadMarks([]);
+    setAdded([]);
     setNav(initialNav());
     setStage(MODES.firstRun);
   }, []);

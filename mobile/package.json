@@ -20,6 +20,7 @@
     "@capacitor/haptics": "8.0.2",
     "@capacitor/local-notifications": "^8.3.1",
     "@capacitor/preferences": "8.0.1",
+    "@capacitor/share": "8.0.3",
     "@capacitor/splash-screen": "8.0.2",
     "@capgo/capacitor-calendar": "^8.0.17",
     "@fontsource-variable/libre-franklin": "5.3.1",
