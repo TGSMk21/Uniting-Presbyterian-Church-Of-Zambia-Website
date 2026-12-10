@@ -217,8 +217,8 @@ Accepted as-is: lists up to 100 rows are not virtualised (they are short in prac
 
 | Task | What it did | Merged |
 |---|---|---|
-| T01, T02 | Backend: the app's addresses and the extra fields (sermon `id`, message `date`, `recent_events`, the favourites check) | before 2026-11-27 |
-| T03, T04 | Add to calendar, reminders and the notification permission | `b4af9ba` |
+| T01, T02 | Backend: the app can reach the API; the extra fields (sermon `id`, message `date`, `recent_events`, the favourites check) | `aae1a4b`, `414a17f` |
+| T03, T04 | Add to calendar, reminders and the notification permission | `e1f9f9f`, `b4af9ba` |
 | Redesign | The app redesigned as "a well-made church book", the crest on every screen, new greetings with the church year and local languages (`mobile/DESIGN.md`) | `db92e41` |
 | T05 | One cache-first data store; screens open instantly from the saved copy | `41d547a` |
 | T06 | Favourites keyed by server ids, stale check through the server | `f20870c` |
