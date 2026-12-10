@@ -24,8 +24,37 @@ export function eventLabel(event, today) {
   const todayDate = new Date(`${today}T12:00:00`);
   const diffDays = Math.round((day - todayDate) / 86_400_000);
   if (diffDays === 1) return "Tomorrow";
-  if (diffDays < 0) return "Past";
-  return day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  if (diffDays === -1) return "Yesterday";
+  const base = day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  return day.getFullYear() === todayDate.getFullYear() ? base : `${base} ${day.getFullYear()}`;
+}
+
+export function splitEvents(events, today) {
+  const up = [];
+  const past = [];
+  for (const event of events) {
+    if (event.date >= today) up.push(event);
+    else past.push(event);
+  }
+  up.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return String(a.start_time ?? "").localeCompare(String(b.start_time ?? ""));
+  });
+  past.sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+    return String(b.start_time ?? "").localeCompare(String(a.start_time ?? ""));
+  });
+  return { upcoming: up, past };
+}
+
+export function dayAria(iso, dot) {
+  const label = new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", {
+    weekday: "long", day: "numeric", month: "long",
+  });
+  if (dot?.event && dot?.sermon) return `${label}, events and a sermon`;
+  if (dot?.event) return `${label}, events`;
+  if (dot?.sermon) return `${label}, sermon`;
+  return label;
 }
 
 export function upcoming(events, today) {

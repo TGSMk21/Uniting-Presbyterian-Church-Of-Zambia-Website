@@ -35,6 +35,7 @@ import { useForegroundRefresh } from "./lib/useContent.js";
 import { READ_ANNOUNCEMENTS, markRead, readMarks as readStoredMarks, unreadCount } from "./lib/marks.js";
 import { API_BASE, fetchJSON } from "./lib/api.js";
 import { applyStale, checkQuery, emptyFavs, readFavs, toggleFav } from "./lib/favourites.js";
+import { readAdded } from "./lib/calendarStore.js";
 import { TABS, back, initialNav, openPage, selectTab } from "./lib/navigation.js";
 import { useTheme } from "./lib/useTheme.js";
 import { useReduceMotion } from "./lib/useSettings.js";
@@ -48,7 +49,7 @@ const TAB_SCREENS = {
   home: HomeTab, events: EventsTab, sermons: SermonsTab, hymns: HymnsTab, announcements: AnnouncementsTab,
 };
 
-function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, onSelectTab, onPullRefresh, refreshing }) {
+function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
   const ref = useRef(null);
   const Screen = TAB_SCREENS[id];
   const reduced = useReducedMotion();
@@ -103,7 +104,7 @@ function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfi
         status={id === "announcements" ? announcements.status : undefined}
         source={id === "announcements" ? announcements.source : undefined}
         readMarks={readMarks} onOpenAnnouncement={onOpenAnnouncement} onOpenCollection={onOpenCollection}
-        favs={favs} onToggleFav={onToggleFav} onSelectTab={onSelectTab} />
+        favs={favs} onToggleFav={onToggleFav} added={added} onSelectTab={onSelectTab} />
     </motion.main>
   );
 }
@@ -133,6 +134,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
   const [hymn, setHymn] = useState(null);
   const [verseFav, setVerseFav] = useState(null);
   const [favs, setFavs] = useState(emptyFavs());
+  const [added, setAdded] = useState([]);
   const home = useHome(profile.branchSlug);
   const branch = profile.branchSlug || null;
   const announcements = useResource(branch ? announcementsResource(branch) : null);
@@ -167,6 +169,9 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
   useEffect(() => {
     readFavs(marksPrefs).then(setFavs);
   }, [marksPrefs, profile.branchSlug]);
+  useEffect(() => {
+    readAdded(marksPrefs).then(setAdded);
+  }, [marksPrefs]);
   const toggleFavHandler = useCallback(async (kind, item) => {
     const result = await toggleFav(marksPrefs, kind, item);
     setFavs(result.favs);
@@ -320,6 +325,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
       removeKey(prefs, KEYS.branches),
       writeFlag(prefs, KEYS.firstRunDone, false),
     ]).catch(() => {});
+    setAdded(await readAdded(prefs));
     setGate((current) => ({ ...current, firstRunDone: false }));
     setProfile(emptyProfile());
     setNav(initialNav());
@@ -367,7 +373,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
             onScrolled={setScrolled} profile={profile} onOpenProfile={() => open("profile")}
             home={home} onOpenMessage={setMessage} onOpenSermon={setSermon} onOpenEvent={setEvent}
             announcements={announcements} readMarks={readMarks} onOpenAnnouncement={openAnnouncement} onOpenCollection={setCollection}
-            favs={favs} onToggleFav={toggleFavHandler} onSelectTab={choose}
+            favs={favs} onToggleFav={toggleFavHandler} added={added} onSelectTab={choose}
             onPullRefresh={id === "home" ? home.pullRefresh : undefined}
             refreshing={id === "home" && home.status === "refreshing"} />
         ))}
@@ -407,7 +413,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
       </AnimatePresence>
 
       <Sheet open={Boolean(event)} onClose={() => setEvent(null)} title={event?.title ?? "Event"} titleLayoutId={event ? `event-title-${event.id}` : undefined}>
-        {event && <EventBody event={event} branchSlug={profile.branchSlug} />}
+        {event && <EventBody event={event} branchSlug={profile.branchSlug} added={added} onAddedChange={setAdded} />}
       </Sheet>
       <Sheet open={Boolean(announcement)} onClose={() => setAnnouncement(null)} title={announcement?.title ?? "Announcement"} titleLayoutId={announcement ? `announcement-title-${announcement.id}` : undefined}>
         {announcement && <AnnouncementBody announcement={announcement} />}

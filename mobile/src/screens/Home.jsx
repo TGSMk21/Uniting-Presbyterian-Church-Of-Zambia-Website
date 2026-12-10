@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
@@ -10,6 +10,7 @@ import { CrestEmboss, DateStamp, SermonThumb } from "../components/Marks.jsx";
 import { homeSlots, timeAgo } from "../lib/home.js";
 import { shareText } from "../lib/share.js";
 import { eventsOnDate, formatDuration, formatTime, todayIso } from "../lib/events.js";
+import { useForegroundRefresh } from "../lib/useContent.js";
 import SavedNote from "../components/SavedNote.jsx";
 import HeartButton from "../components/HeartButton.jsx";
 import { isFaved, messageFavItem, verseFavItem } from "../lib/favourites.js";
@@ -158,7 +159,8 @@ function Skeletons() {
 }
 
 export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, onOpenSermon, onOpenEvent, onSelectTab, favs, onToggleFav }) {
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
+  useForegroundRefresh(useCallback(() => setNow(new Date()), []));
   const first = profile?.name?.trim().split(/\s+/)[0] ?? "";
   const season = seasonLine(now);
   const todayIsoLocal = todayIso(now);

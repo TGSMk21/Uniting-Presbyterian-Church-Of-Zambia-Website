@@ -13,7 +13,11 @@ export default function Sheet({ open, onClose, title, titleLayoutId, children })
   const y = useMotionValue(0);
   const panel = useRef(null);
   const height = () => panel.current?.offsetHeight || 600;
-  const scrim = useTransform(y, (value) => 1 - Math.min(1, Math.max(0, value) / height()));
+  // While the sheet slides in, y is "100%" (a string), so turn percentages into pixels first.
+  const scrim = useTransform(y, (value) => {
+    const px = typeof value === "string" ? (parseFloat(value) / 100) * height() : value;
+    return Number.isFinite(px) ? 1 - Math.min(1, Math.max(0, px) / height()) : 1;
+  });
 
   useEffect(() => {
     if (!open) return undefined;

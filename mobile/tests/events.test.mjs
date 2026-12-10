@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  dotsFor, eventLabel, eventsOnDate, formatTime, monthGrid, pastEvents,
-  sortRecentFirst, todayIso, upcoming,
+  dayAria, dotsFor, eventLabel, eventsOnDate, formatTime, monthGrid, pastEvents,
+  sortRecentFirst, splitEvents, todayIso, upcoming,
 } from "../src/lib/events.js";
 import { eventsResource } from "../src/lib/resources.js";
 
@@ -34,11 +34,38 @@ test("most recent first: date descending, then start time descending", () => {
   assert.deepEqual(EVENTS.events.map((e) => e.id), [1, 2, 3, 4]);
 });
 
-test("labels: Today, Tomorrow, Past, or the full date", () => {
+test("labels: Today, Tomorrow, Yesterday, or the full date (with year when not this year)", () => {
   assert.equal(eventLabel(EVENTS.events[1], TODAY), "Today");
   assert.equal(eventLabel({ date: "2026-11-19" }, TODAY), "Tomorrow");
-  assert.equal(eventLabel(EVENTS.events[0], TODAY), "Past");
+  assert.equal(eventLabel({ date: "2026-11-17" }, TODAY), "Yesterday");
+  assert.equal(eventLabel(EVENTS.events[0], TODAY), "Tuesday 10 November");
+  assert.equal(eventLabel({ date: "2025-11-10" }, TODAY), "Monday 10 November 2025");
   assert.equal(eventLabel(EVENTS.events[3], TODAY), "Tuesday 24 November");
+  assert.equal(eventLabel({ date: "2027-01-10" }, TODAY), "Sunday 10 January 2027");
+});
+
+test("splitEvents orders upcoming soonest-first and past most-recent-first, breaking ties by start_time", () => {
+  const mixed = [
+    { id: 10, title: "Far future", date: "2026-12-20", start_time: "09:00:00" },
+    { id: 11, title: "Past early", date: "2026-11-10", start_time: "08:00:00" },
+    { id: 12, title: "Today afternoon", date: "2026-11-18", start_time: "14:00:00" },
+    { id: 13, title: "Past late", date: "2026-11-10", start_time: "16:00:00" },
+    { id: 14, title: "Today morning", date: "2026-11-18", start_time: "09:00:00" },
+    { id: 15, title: "Older past", date: "2026-10-01", start_time: "10:00:00" },
+    { id: 16, title: "Next week", date: "2026-11-24", start_time: "10:00:00" },
+  ];
+  const { upcoming: up, past } = splitEvents(mixed, TODAY);
+  assert.deepEqual(up.map((e) => e.id), [14, 12, 16, 10]);
+  assert.deepEqual(past.map((e) => e.id), [13, 11, 15]);
+  // input not mutated
+  assert.deepEqual(mixed.map((e) => e.id), [10, 11, 12, 13, 14, 15, 16]);
+});
+
+test("dayAria describes all four calendar day variants in plain words", () => {
+  assert.equal(dayAria("2026-11-22", undefined), "Sunday 22 November");
+  assert.equal(dayAria("2026-11-22", { event: true }), "Sunday 22 November, events");
+  assert.equal(dayAria("2026-11-22", { sermon: true }), "Sunday 22 November, sermon");
+  assert.equal(dayAria("2026-11-22", { event: true, sermon: true }), "Sunday 22 November, events and a sermon");
 });
 
 test("upcoming and past split at today; eventsOnDate filters", () => {
