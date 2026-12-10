@@ -5,8 +5,7 @@ import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import Notice from "../components/Notice.jsx";
 import { filterMessages } from "../lib/content.js";
 import { useResource } from "../lib/useResource.js";
-import { messageResource, messagesResource, sermonsResource } from "../lib/resources.js";
-import { appStore } from "../lib/appStore.js";
+import { messagesResource, sermonsResource } from "../lib/resources.js";
 import SavedNote from "../components/SavedNote.jsx";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 import HeartButton from "../components/HeartButton.jsx";
@@ -81,11 +80,6 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
   const sermons = useResource(branchSlug ? sermonsResource(branchSlug) : null);
   const messages = useResource(branchSlug ? messagesResource(branchSlug) : null);
 
-  const openMessage = async (row) => {
-    const entry = await appStore.load(messageResource(branchSlug, row.id));
-    onOpenMessage(entry.data ?? { ...row, message: "" });
-  };
-
   if (!branchSlug) {
     return (
       <>
@@ -152,7 +146,7 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
           )}
           {!loading && messageRows.length > 0 && (
             <ul className="list">
-              {messageRows.map((row) => <MessageRow key={row.id} row={row} onOpen={openMessage} />)}
+              {messageRows.map((row) => <MessageRow key={row.id} row={row} onOpen={onOpenMessage} />)}
             </ul>
           )}
         </>

@@ -8,12 +8,12 @@ import { Clock } from "@phosphor-icons/react/dist/csr/Clock";
 import { MapPin } from "@phosphor-icons/react/dist/csr/MapPin";
 import Notice from "../components/Notice.jsx";
 import { DateStamp } from "../components/Marks.jsx";
-import { eventsOnDate, eventLabel, formatTime, monthGrid, dotsFor, sortRecentFirst, todayIso } from "../lib/events.js";
+import { dayAria, eventsOnDate, eventLabel, formatTime, monthGrid, dotsFor, splitEvents, todayIso } from "../lib/events.js";
 import { useResource } from "../lib/useResource.js";
 import { eventsResource, sermonsResource } from "../lib/resources.js";
 import SavedNote from "../components/SavedNote.jsx";
 import { getPrefs } from "../lib/storage.js";
-import { readAdded, toggleAdded, addToPhoneCalendar, removeFromPhoneCalendar } from "../lib/calendarStore.js";
+import { toggleAdded, addToPhoneCalendar, removeFromPhoneCalendar } from "../lib/calendarStore.js";
 import { notificationPermission, notificationStatus, scheduleEventReminders, cancelEventReminders, syncReminders } from "../lib/reminders.js";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 
@@ -38,27 +38,24 @@ function ViewSwitch({ value, onChange }) {
   );
 }
 
-export function EventBody({ event, branchSlug }) {
+export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
   const [prefs] = useState(() => getPrefs());
-  const [added, setAdded] = useState(false);
+  const isAdded = added.includes(String(event.id));
   const [remindersOn, setRemindersOn] = useState(false);
   const [phoneCal, setPhoneCal] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    readAdded(prefs).then((list) => {
-      const isAdded = list.includes(String(event.id));
-      setAdded(isAdded);
-      if (isAdded) notificationStatus().then((status) => setRemindersOn(status === "granted"));
-    });
-  }, [prefs, event.id]);
+    if (!isAdded) return;
+    notificationStatus().then((status) => setRemindersOn(status === "granted"));
+  }, [isAdded]);
 
   const toggle = async () => {
     setBusy(true);
-    const wasAdded = added;
+    const wasAdded = isAdded;
     const list = await toggleAdded(prefs, event.id);
     const nowAdded = list.includes(String(event.id));
-    setAdded(nowAdded);
+    onAddedChange?.(list);
     if (!wasAdded && nowAdded) {
       setPhoneCal(await addToPhoneCalendar(event, prefs));
       const perm = await notificationPermission();
@@ -72,8 +69,10 @@ export function EventBody({ event, branchSlug }) {
     setBusy(false);
   };
 
+  const today = todayIso();
+  const past = event.date < today;
   const paragraphs = String(event.details ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const when = `${eventLabel(event, todayIso())} · ${formatTime(event.start_time)}–${formatTime(event.end_time)}`;
+  const when = `${eventLabel(event, today)} · ${formatTime(event.start_time)}–${formatTime(event.end_time)}`;
 
   return (
     <>
@@ -91,22 +90,35 @@ export function EventBody({ event, branchSlug }) {
           ))}
         </div>
       )}
-      <button type="button" className={`button ${added ? "button-quiet" : "button-primary"} add-button`}
-        onClick={toggle} disabled={busy}>
-        {added ? <><Check size={18} weight="bold" /> Added — tap to remove</> : <><CalendarPlus size={18} /> Add to calendar</>}
-      </button>
-      <p className="t-caption setting-note">
-        {added
-          ? <>
-              {phoneCal === "added" && "In your phone's calendar. "}
-              {phoneCal === "denied" && "Not put in your phone's calendar, because calendar access is off. You can allow it in your phone's settings. "}
-              {phoneCal === "failed" && "Your phone's calendar couldn't be updated. The event is still saved in this app. "}
-              {remindersOn
-                ? "Reminders are set for the evening before and the morning of."
-                : "Reminders are off. Allow notifications in Settings to get them."}
-            </>
-          : "Adding it puts it in your phone's calendar and sets a reminder the evening before and the morning of. We'll ask your phone's permission first."}
-      </p>
+      {past ? (
+        <>
+          <p className="t-caption setting-note">This event has passed.</p>
+          {isAdded && (
+            <button type="button" className="button button-quiet add-button" onClick={toggle} disabled={busy}>
+              Remove from my events
+            </button>
+          )}
+        </>
+      ) : (
+        <>
+          <button type="button" className={`button ${isAdded ? "button-quiet" : "button-primary"} add-button`}
+            onClick={toggle} disabled={busy}>
+            {isAdded ? <><Check size={18} weight="bold" /> Added — tap to remove</> : <><CalendarPlus size={18} /> Add to calendar</>}
+          </button>
+          <p className="t-caption setting-note">
+            {isAdded
+              ? <>
+                  {phoneCal === "added" && "In your phone's calendar. "}
+                  {phoneCal === "denied" && "Not put in your phone's calendar, because calendar access is off. You can allow it in your phone's settings. "}
+                  {phoneCal === "failed" && "Your phone's calendar couldn't be updated. The event is still saved in this app. "}
+                  {remindersOn
+                    ? "Reminders are set for the evening before and the morning of."
+                    : "Reminders are off. Allow notifications in Settings to get them."}
+                </>
+              : "Adding it puts it in your phone's calendar and sets a reminder the evening before and the morning of. We'll ask your phone's permission first."}
+          </p>
+        </>
+      )}
     </>
   );
 }
@@ -137,14 +149,14 @@ function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
       <div className="cal-weekdays" aria-hidden="true">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d} className="t-micro">{d}</span>)}
       </div>
-      <div className="cal-grid" role="grid" aria-label={monthName}>
+      <div className="cal-grid" aria-label={monthName}>
         {weeks.flat().map((cell) => {
           const dot = dots[cell.iso];
           const on = cell.iso === day;
           const isTodayCell = cell.iso === today;
           return (
-            <button key={cell.iso} type="button" role="gridcell" aria-selected={on}
-              aria-label={`${cell.iso}${dot ? ", has events" : ""}`}
+            <button key={cell.iso} type="button" aria-pressed={on}
+              aria-label={dayAria(cell.iso, dot)}
               className={`cal-cell${cell.inMonth ? "" : " cal-out"}${on ? " cal-on" : ""}${isTodayCell ? " cal-today" : ""}`}
               onClick={() => onPickDay(cell.iso)}>
               <span className="cal-day">{cell.day}</span>
@@ -188,18 +200,41 @@ function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
   );
 }
 
-export default function EventsTab({ profile, onOpenProfile, onOpenEvent }) {
+function EventSection({ title, items, today, pastSection, added, onOpenEvent }) {
+  if (items.length === 0) return null;
+  return (
+    <section aria-label={title}>
+      <h2 className="t-overline section-label">{title}</h2>
+      <ul className="list">
+        {items.map((event, i) => (
+          <motion.li key={event.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
+            <button type="button" className="list-row" onClick={() => onOpenEvent(event)}>
+              <DateStamp iso={event.date} tone={pastSection ? "past" : event.date === today ? "today" : undefined} />
+              <span className="grow">
+                <motion.span layoutId={`event-title-${event.id}`} className="row-title block">
+                  {event.title}
+                </motion.span>
+                <span className="t-caption block">
+                  {eventLabel(event, today)} · {formatTime(event.start_time)}{event.location ? ` · ${event.location}` : ""}
+                </span>
+                {added.includes(String(event.id)) && <span className="row-added block">In your events</span>}
+              </span>
+              <CaretRight size={18} className="chev" />
+            </button>
+          </motion.li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default function EventsTab({ profile, onOpenProfile, onOpenEvent, added = [] }) {
   const branchSlug = profile?.branchSlug ?? "";
   const [view, setView] = useState("list");
-  const [added, setAdded] = useState([]);
   const [day, setDay] = useState(() => todayIso());
-  const [prefs] = useState(() => getPrefs());
   const events = useResource(branchSlug ? eventsResource(branchSlug) : null);
   const sermons = useResource(branchSlug ? sermonsResource(branchSlug) : null);
-
-  useEffect(() => {
-    readAdded(prefs).then(setAdded);
-  }, [prefs, branchSlug]);
 
   useEffect(() => {
     // Fresh answers only: never reconcile against the saved offline copy.
@@ -221,9 +256,10 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent }) {
     );
   }
 
-  const rows = sortRecentFirst(events.data?.events ?? []);
-  const loading = events.status === "loading" && !events.data;
   const today = todayIso();
+  const { upcoming, past } = splitEvents(events.data?.events ?? [], today);
+  const hasEvents = upcoming.length > 0 || past.length > 0;
+  const loading = events.status === "loading" && !events.data;
 
   return (
     <>
@@ -237,32 +273,16 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent }) {
         <>
           <SavedNote entry={events} onRetry={events.refresh} />
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
-          {!loading && rows.length === 0 && (
+          {!loading && !hasEvents && (
             <div className="card empty-card">
               <p className="t-callout">{events.source === "offline" ? "No internet right now, and no events saved yet." : "No events yet. They appear here when your branch adds them."}</p>
             </div>
           )}
-          {!loading && rows.length > 0 && (
-            <ul className="list">
-              {rows.map((event, i) => (
-                <motion.li key={event.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-                  <button type="button" className="list-row" onClick={() => onOpenEvent(event)}>
-                    <DateStamp iso={event.date} tone={event.date === today ? "today" : event.date < today ? "past" : undefined} />
-                    <span className="grow">
-                      <motion.span layoutId={`event-title-${event.id}`} className="row-title block">
-                        {event.title}
-                      </motion.span>
-                      <span className="t-caption block">
-                        {eventLabel(event, today)} · {formatTime(event.start_time)}{event.location ? ` · ${event.location}` : ""}
-                      </span>
-                      {added.includes(String(event.id)) && <span className="row-added block">In your events</span>}
-                    </span>
-                    <CaretRight size={18} className="chev" />
-                  </button>
-                </motion.li>
-              ))}
-            </ul>
+          {!loading && hasEvents && (
+            <>
+              <EventSection title="Coming up" items={upcoming} today={today} added={added} onOpenEvent={onOpenEvent} />
+              <EventSection title="Earlier" items={past} today={today} pastSection added={added} onOpenEvent={onOpenEvent} />
+            </>
           )}
         </>
       )}
