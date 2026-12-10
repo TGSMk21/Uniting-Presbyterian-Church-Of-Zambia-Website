@@ -28,10 +28,14 @@ function pageFieldSpecs(kind, page) {
 export function pageFields(kind, page, overrides, { branchName } = {}) {
   const name = branchName || "our church";
   return Object.fromEntries(
-    pageFieldSpecs(kind, page).map(({ key, default: original }) => [
-      key,
-      plainDashes((overrides?.[key] || original).replaceAll("{branch}", name)),
-    ]),
+    pageFieldSpecs(kind, page).flatMap(({ key, type, default: original }) => {
+      const value = plainDashes((overrides?.[key] || original).replaceAll("{branch}", name));
+      if (type !== "image") return [[key, value]];
+      return [
+        [key, value],
+        [`${key}_srcset`, overrides?.[key] ? (overrides?.[`${key}_srcset`] || "") : ""],
+      ];
+    }),
   );
 }
 

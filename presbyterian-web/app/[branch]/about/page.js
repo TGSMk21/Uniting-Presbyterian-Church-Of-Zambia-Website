@@ -3,6 +3,7 @@ import { ScrollReveal } from "@/components/UniversalComponents/scroll-reveal";
 import RichText from "@/components/UniversalComponents/rich-text";
 import { getBranch, getMinisters, getPageContent } from "@/Services/api";
 import { listLines, pageFields } from "@/Utilities/pageContent.mjs";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import { branchMapView, directionsUrl } from "@/Utilities/churchLocator";
 import { formatTime } from "@/Utilities/timeFormat";
 
@@ -83,7 +84,13 @@ export default async function About({ params }) {
                   <div className="reverend-portrait">
                     <div className="reverend-portrait-card">
                       <div className="reverend-portrait-img">
-                        {reverend.photo && <img src={reverend.photo} alt={reverend.name} />}
+                        {reverend.photo && (
+                          <img
+                            src={reverend.photo}
+                            {...imgSizeProps(reverend.photo_srcset, "(max-width: 1024px) 100vw, 42vw")}
+                            alt={reverend.name}
+                          />
+                        )}
                       </div>
                       <h3 className="reverend-portrait-name" style={{ fontFamily: "var(--font-playfair)" }}>
                         Rev. {reverend.name}

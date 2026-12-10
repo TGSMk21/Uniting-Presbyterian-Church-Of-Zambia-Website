@@ -4,10 +4,11 @@
 // own logo sees that instead.
 
 import { MOTTO, isOwnLogo } from "@/Utilities/crest.mjs";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 
-export default function CrestLogo({ src, className = "", motto = true }) {
+export default function CrestLogo({ src, srcset, className = "", motto = true }) {
   if (isOwnLogo(src)) {
-    return <img src={src} alt="Church logo" className={`crest-own ${className}`.trim()} />;
+    return <img src={src} {...imgSizeProps(srcset, "160px")} alt="Church logo" className={`crest-own ${className}`.trim()} />;
   }
   return (
     <span className={`crest ${className}`.trim()} role="img" aria-label={motto ? `Church crest: ${MOTTO}` : "Church crest"}>

@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from church_erp.ai_messages.models import DailyMessage
+from church_erp.content.image_sizes import thumb
 from church_erp.content.models import Activity, Announcement, Hymn, Sermon
 from church_erp.core.models import Branch
 
@@ -90,7 +91,14 @@ def event_row(activity):
         "end_time": activity.end_time,
         "location": activity.location,
         "details": activity.details,
-        "photos": [{"id": p.pk, "url": p.image.url} for p in activity.photos.all()],
+        "photos": [
+            {
+                "id": p.pk,
+                "url": p.image.url,
+                "thumb": p.image.storage.url(thumb(p.image.name)) if p.image.name else "",
+            }
+            for p in activity.photos.all()
+        ],
     }
 
 

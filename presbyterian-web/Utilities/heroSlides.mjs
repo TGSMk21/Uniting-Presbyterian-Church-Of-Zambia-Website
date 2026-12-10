@@ -20,6 +20,7 @@ function extraSlides(f) {
     return [{
       key: `slide${n}`,
       image,
+      imageSrcset: f[`slide${n}_image_srcset`] || "",
       title,
       text: f[`slide${n}_text`] || "",
       actions: button && href ? [{ label: button, href, primary: true }] : [],
@@ -32,6 +33,7 @@ export function nationalSlides(f) {
     {
       key: "hero",
       image: f.hero_image || "",
+      imageSrcset: f.hero_image_srcset || "",
       title: f.hero_title,
       text: f.hero_text,
       actions: [{ label: f.hero_button, href: "/find-a-branch", primary: true }].filter((a) => a.label),
@@ -45,6 +47,7 @@ export function branchSlides(f, { hasServices = false }) {
     {
       key: "hero",
       image: f.hero_image || "",
+      imageSrcset: f.hero_image_srcset || "",
       title: f.tagline,
       text: f.welcome_text,
       actions: [hasServices && { label: f.schedule_button, href: "#schedule", primary: true }].filter((a) => a && a.label),

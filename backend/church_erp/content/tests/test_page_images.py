@@ -212,7 +212,7 @@ class WhatGetsStoredTests(PageImageTestCase):
     def test_uploads_are_saved_as_webp_under_a_new_name(self):
         self.upload(self.editor, picture(name="../../evil name.jpg"))
         name = self.stored_hero()
-        self.assertRegex(name, r"^page_images/[0-9a-f]{32}\.webp$")
+        self.assertRegex(name, r"^page_images/[0-9a-f]{32}_\d+\.webp$")
         self.assertEqual(self.stored(name).format, "WEBP")
 
     def test_every_format_allowed_is_read(self):

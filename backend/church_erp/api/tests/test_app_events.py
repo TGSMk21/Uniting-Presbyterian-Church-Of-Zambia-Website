@@ -50,7 +50,7 @@ class AppEventsTests(APITestCase):
         self.assertEqual(row["location"], "Main Hall")
         self.assertEqual(row["details"], "Details of Today.")
         last = rows[2]
-        self.assertEqual(last["photos"], [{"id": photo.pk, "url": photo.image.url}])
+        self.assertEqual(last["photos"], [{"id": photo.pk, "url": photo.image.url, "thumb": photo.image.url}])
         self.assertEqual(rows[0]["photos"], [])
 
     def test_limit_is_capped(self):

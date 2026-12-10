@@ -6,6 +6,7 @@ import { glimpseItems } from "@/Utilities/projectItems.mjs";
 import { branchSlides } from "@/Utilities/heroSlides.mjs";
 import HeroCarousel from "@/components/UniversalComponents/hero-carousel";
 import { pageFields } from "@/Utilities/pageContent.mjs";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import ContactForm from "@/components/UniversalComponents/contact-form";
 import { dateFormat } from "@/Utilities/DateFormatter";
 import { formatTime } from "@/Utilities/timeFormat";
@@ -42,6 +43,7 @@ export default async function BranchHome({ params }) {
       year_theme_title: branch?.year_theme_title,
       year_theme_text: branch?.year_theme_text,
       hero_image: branch?.hero_image,
+      hero_image_srcset: branch?.hero_image_srcset,
     },
     { branchName: branch?.name },
   );
@@ -233,7 +235,12 @@ export default async function BranchHome({ params }) {
                   <a href={`/${slug}/projects-and-events#${item.key}`} className="pa-card">
                     <span className="pa-media">
                       {item.cover ? (
-                        <img src={item.cover} alt="" loading="lazy" />
+                        <img
+                          src={item.cover}
+                          {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 33vw")}
+                          alt=""
+                          loading="lazy"
+                        />
                       ) : (
                         <span className="pa-media-empty" aria-hidden="true">
                           {item.kind === "Project" ? <FolderKanban size={32} strokeWidth={1.25} /> : <CalendarDays size={32} strokeWidth={1.25} />}

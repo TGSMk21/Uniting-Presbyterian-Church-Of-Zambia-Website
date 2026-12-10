@@ -6,7 +6,6 @@ location where it was taken.
 """
 import io
 import logging
-import uuid
 
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -29,8 +28,16 @@ TOO_LARGE = "This photo is too large. Please use a smaller one."
 NOT_A_PHOTO = "This file can't be used. Please choose a JPG, PNG or WebP photo."
 
 
-def prepared_image(uploaded, max_side):
-    """The upload as a clean WebP file, or a ValidationError saying what's wrong with it."""
+def encode_webp(image):
+    data = io.BytesIO()
+    image.save(data, "WEBP", quality=WEBP_QUALITY)
+    content = ContentFile(data.getvalue())
+    content.content_type = "image/webp"
+    return content
+
+
+def prepared_pil(uploaded, max_side):
+    """The upload as a clean, shrunk PIL image, or a ValidationError saying what's wrong with it."""
     if uploaded.size > MAX_BYTES:
         raise ValidationError(TOO_LARGE)
     try:
@@ -49,12 +56,12 @@ def prepared_image(uploaded, max_side):
     image = image.convert("RGBA" if transparent else "RGB")
     image.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
     image.info.clear()
+    return image
 
-    data = io.BytesIO()
-    image.save(data, "WEBP", quality=WEBP_QUALITY)
-    content = ContentFile(data.getvalue())
-    content.content_type = "image/webp"
-    return content
+
+def prepared_image(uploaded, max_side):
+    """The upload as a clean WebP file, or a ValidationError saying what's wrong with it."""
+    return encode_webp(prepared_pil(uploaded, max_side))
 
 
 def set_image(branch, page, spec, name, user):
@@ -92,16 +99,19 @@ def delete_quietly(name):
 
 def replace_image(branch, page, spec, uploaded, user):
     """Returns the stored file's name."""
-    content = prepared_image(uploaded, spec["max_side"])
-    name = default_storage.save(f"page_images/{uuid.uuid4().hex}.webp", content)
+    from .image_sizes import delete_photo, save_photo
+
+    name = save_photo(uploaded, spec["max_side"], "page_images")
     try:
         previous = set_image(branch, page, spec, name, user)
     except Exception:
-        delete_quietly(name)
+        delete_photo(name)
         raise
-    delete_quietly(previous)
+    delete_photo(previous)
     return name
 
 
 def remove_image(branch, page, spec, user):
-    delete_quietly(set_image(branch, page, spec, "", user))
+    from .image_sizes import delete_photo
+
+    delete_photo(set_image(branch, page, spec, "", user))

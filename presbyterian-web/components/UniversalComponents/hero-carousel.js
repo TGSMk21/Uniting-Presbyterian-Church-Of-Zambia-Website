@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import RichText from "./rich-text";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import { SLIDE_SECONDS, prefersReducedMotion, shouldAdvance, step } from "@/Utilities/slideshow.mjs";
 
 // The banner slides at the top of the national and branch home pages (owner's
@@ -71,7 +72,16 @@ export default function HeroCarousel({ slides, label = "Welcome" }) {
             aria-hidden={current ? undefined : true}
             inert={current ? undefined : true}
           >
-            {slide.image && <img className="hero-slide-photo" src={slide.image} alt="" fetchPriority={i === 0 ? "high" : "low"} loading={i === 0 ? "eager" : "lazy"} />}
+            {slide.image && (
+              <img
+                className="hero-slide-photo"
+                src={slide.image}
+                {...imgSizeProps(slide.imageSrcset, "100vw")}
+                alt=""
+                fetchPriority={i === 0 ? "high" : "low"}
+                loading={i === 0 ? "eager" : "lazy"}
+              />
+            )}
             <div className="hero-slide-inner">
               <div className="hero-slide-copy">
                 {slide.title && (
