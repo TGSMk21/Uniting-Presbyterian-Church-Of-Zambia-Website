@@ -21,12 +21,23 @@ import { useReducedMotion } from "motion/react";
 const TEXT_SCALES = [0.9, 1, 1.15, 1.3];
 const TEXT_SIZE_KEY = "upcz.textSize";
 
-export default function HymnsTab({ onOpenCollection }) {
+const COLLECTIONS = [
+  { key: "tumbuka", label: "Tumbuka Hymns" },
+  { key: "chewa", label: "Chewa Hymns" },
+  { key: "english", label: "English Hymns" },
+];
+
+function countCaption(count) {
+  if (typeof count !== "number") return "Tap to open";
+  if (count === 0) return "No hymns yet";
+  return count === 1 ? "1 hymn" : `${count} hymns`;
+}
+
+export default function HymnsTab({ active = true, onOpenCollection }) {
   const collections = useResource(hymnCollectionsResource());
   const reduced = useReducedMotion();
-  const tilt = useDeviceTilt(!reduced && !isLowEnd());
-  const rows = collections.data?.collections ?? [];
-  const loading = collections.status === "loading" && !collections.data;
+  const tilt = useDeviceTilt(active && !reduced && !isLowEnd());
+  const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
 
   return (
     <>
@@ -35,32 +46,28 @@ export default function HymnsTab({ onOpenCollection }) {
         <p className="t-callout screen-lede">The church's hymn collections. They download once and work offline.</p>
       </header>
       <SavedNote entry={collections} onRetry={collections.refresh} />
-      {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
-      {!loading && rows.length === 0 && (
-        <div className="card empty-card">
-          <p className="t-callout">{collections.source === "offline" ? "No internet right now, and no hymns saved yet." : "No hymns yet. They appear here when the church adds them."}</p>
-        </div>
-      )}
       {/* The three collections stand side by side like hymnbooks on a shelf. */}
       <div className="hymnal-shelf">
-        {rows.map(({ collection, label, count }) => (
-          <motion.button key={collection} type="button" className="hymnal"
-            whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}
-            style={tilt ? { rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformPerspective: 900 } : undefined}
-            onClick={() => onOpenCollection({ key: collection, label, count })}
-            aria-label={`${label}, ${count === 0 ? "no hymns yet" : `${count} hymn${count === 1 ? "" : "s"}`}`}>
-            <span className="hymnal-frame" aria-hidden="true">
-              <span className="hymnal-seal"><Crest height={22} label="" /></span>
-              <span className="hymnal-title">{label.replace(/ Hymns$/, "")}</span>
-              <span className="hymnal-sub">Hymns</span>
-              <span className="hymnal-count">{count === 0 ? "No hymns yet" : `${count} hymn${count === 1 ? "" : "s"}`}</span>
-            </span>
-          </motion.button>
-        ))}
+        {COLLECTIONS.map(({ key, label }) => {
+          const count = counts.get(key);
+          const caption = countCaption(count);
+          return (
+            <motion.button key={key} type="button" className="hymnal"
+              whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}
+              style={tilt ? { rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformPerspective: 900 } : undefined}
+              onClick={() => onOpenCollection({ key, label, count })}
+              aria-label={`${label}, ${caption.toLowerCase()}`}>
+              <span className="hymnal-frame" aria-hidden="true">
+                <span className="hymnal-seal"><Crest height={22} label="" /></span>
+                <span className="hymnal-title">{label.replace(/ Hymns$/, "")}</span>
+                <span className="hymnal-sub">Hymns</span>
+                <span className="hymnal-count">{caption}</span>
+              </span>
+            </motion.button>
+          );
+        })}
       </div>
-      {rows.length > 0 && (
-        <p className="t-caption shelf-note">Open a book to search by number or title. The words stay on your phone, so you can sing along without internet.</p>
-      )}
+      <p className="t-caption shelf-note">Open a book to search by number or title. The words stay on your phone, so you can sing along without internet.</p>
     </>
   );
 }
@@ -68,7 +75,7 @@ export default function HymnsTab({ onOpenCollection }) {
 export function HymnCollectionPage({ collection, label, onBack, onOpenHymn }) {
   const [q, setQ] = useState("");
   const data = useResource(hymnsResource(collection));
-  const rows = sortHymns(filterHymns(data.data?.hymns ?? [], q));
+  const rows = filterHymns(sortHymns(data.data?.hymns ?? []), q);
   const loading = data.status === "loading" && !data.data;
 
   return (

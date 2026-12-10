@@ -46,3 +46,13 @@ test("search matches title or number; list sorts by number then title", () => {
   assert.deepEqual(sortHymns(hymns).map((h) => h.number), [1, 2]);
   assert.deepEqual(sortHymns([{ number: 3, title: "B" }, { number: 3, title: "A" }]).map((h) => h.title), ["A", "B"]);
 });
+
+test("searching a number puts the exact number match first", () => {
+  const hymns = [
+    { id: 21, number: 21, title: "Twenty-one" },
+    { id: 10, number: 10, title: "Ten" },
+    { id: 1, number: 1, title: "One" },
+    { id: 5, number: 5, title: "Psalm 1" },
+  ];
+  assert.deepEqual(filterHymns(hymns, "1").map((h) => h.number), [1, 21, 10, 5]);
+});

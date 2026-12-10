@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { parseVerses } from "@/Utilities/hymnText.mjs";
 import { currentStaff, staffRequest } from "../../session";
 
 async function requireSuperuser() {
@@ -13,10 +14,7 @@ function failure(message) {
 }
 
 function hymnPayload(formData) {
-  const verses = String(formData.get("verses") ?? "")
-    .split(/\n{2,}|\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const verses = parseVerses(formData.get("verses"));
   return {
     collection: String(formData.get("collection") ?? ""),
     number: Number(formData.get("number") ?? 0),
@@ -25,6 +23,13 @@ function hymnPayload(formData) {
     chorus: String(formData.get("chorus") ?? "").trim(),
     notes: String(formData.get("notes") ?? "").trim(),
   };
+}
+
+export async function getHymn(id) {
+  if (!(await requireSuperuser())) return failure("Only superusers can change hymns.");
+  const { status, data } = await staffRequest(`/staff-hymns/${id}/`);
+  if (status !== 200) return failure(data?.error || `The API answered ${status}.`);
+  return data;
 }
 
 export async function saveHymn(previousState, formData) {

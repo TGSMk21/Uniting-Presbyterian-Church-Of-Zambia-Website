@@ -151,3 +151,40 @@ class StaffHymnTests(APITestCase):
         self.assertTrue(Hymn.objects.filter(collection="tumbuka", number=3).exists())
         entry = StaffChange.objects.filter(section="hymns", action="bulk_import").get()
         self.assertIn("2", entry.target)
+
+    def test_staff_list_returns_all_hymns_unpaginated_and_light(self):
+        for i in range(1, 26):
+            hymn("english", i, f"Hymn {i}", verses=["Line one\nLine two", "Verse two"], chorus="Chorus" if i == 1 else "")
+        self.client.force_authenticate(self.root)
+        response = self.client.get(STAFF_URL)
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(response.data, list)
+        self.assertEqual(len(response.data), 25)
+        self.assertEqual([row["number"] for row in response.data], list(range(1, 26)))
+        first = response.data[0]
+        self.assertNotIn("verses", first)
+        self.assertEqual(set(first), {"id", "collection", "number", "title", "verse_count", "has_chorus"})
+        self.assertEqual(first["verse_count"], 2)
+        self.assertIs(first["has_chorus"], True)
+        self.assertIs(response.data[1]["has_chorus"], False)
+
+    def test_staff_detail_returns_full_verses(self):
+        created = hymn("english", 1, "Amazing Grace", verses=["Line one\nLine two", "Verse two"], chorus="How sweet")
+        self.client.force_authenticate(self.root)
+        detail = reverse("staff-hymns-detail", args=[created.pk])
+        response = self.client.get(detail)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["verses"], ["Line one\nLine two", "Verse two"])
+        self.assertEqual(response.data["chorus"], "How sweet")
+
+    def test_validate_verses_preserves_inner_line_breaks_and_normalises_crlf(self):
+        self.client.force_authenticate(self.root)
+        response = self.client.post(STAFF_URL, {
+            "collection": "english",
+            "number": 1,
+            "title": "Line Breaks",
+            "verses": ["Line one\r\nLine two  ", ""],
+        }, format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["verses"], ["Line one\nLine two"])
+        self.assertEqual(Hymn.objects.get(pk=response.data["id"]).verses, ["Line one\nLine two"])

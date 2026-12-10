@@ -19,7 +19,7 @@ export default async function HymnsPage() {
         change history under “Hymns”. The app downloads a collection the first time someone opens it, so members
         can read offline.
       </p>
-      <HymnsAdmin initialHymns={data.results ?? data ?? []} />
+      <HymnsAdmin initialHymns={data ?? []} />
     </main>
   );
 }

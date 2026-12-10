@@ -98,7 +98,7 @@ function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfi
           <ArrowsClockwise size={18} className={refreshing ? "spin" : ""} />
         </div>
       )}
-      <Screen profile={profile} onOpenProfile={onOpenProfile} home={home}
+      <Screen active={active} profile={profile} onOpenProfile={onOpenProfile} home={home}
         onOpenMessage={onOpenMessage} onOpenSermon={onOpenSermon} onOpenEvent={onOpenEvent}
         data={id === "announcements" ? announcements.data : undefined}
         status={id === "announcements" ? announcements.status : undefined}
