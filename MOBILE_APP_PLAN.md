@@ -213,6 +213,25 @@ Findings fixed the same day: (1) light `--ink-3` failed WCAG AA (3.62:1 on paper
 
 Accepted as-is: lists up to 100 rows are not virtualised (they are short in practice and rows are plain); the tab bar was already checked at 360 px in Phase 0.
 
+**Review fixes T01 to T11, finished 2026-12-11.** Every finding in `docs/review/MOBILE_APP_REVIEW_2026-11-22.md` was turned into a task (`docs/tasks/`), built by the coding agent on its own `task/T0X` branch, reviewed, re-tested and merged with `--no-ff` into `claude/phase-5-dashboard-gxzpfx`. Each task's report, with the reviewer's notes, is in `docs/tasks/reports/`.
+
+| Task | What it did | Merged |
+|---|---|---|
+| T01, T02 | Backend: the app's addresses and the extra fields (sermon `id`, message `date`, `recent_events`, the favourites check) | before 2026-11-27 |
+| T03, T04 | Add to calendar, reminders and the notification permission | `b4af9ba` |
+| Redesign | The app redesigned as "a well-made church book", the crest on every screen, new greetings with the church year and local languages (`mobile/DESIGN.md`) | `db92e41` |
+| T05 | One cache-first data store; screens open instantly from the saved copy | `41d547a` |
+| T06 | Favourites keyed by server ids, stale check through the server | `f20870c` |
+| T07 | Events in "Coming up" and "Earlier", past events, message pages open at once | `08be00e` |
+| T08 | Hymn verses keep their lines, the full staff list, three hymnbooks always shown | `cc3f570` |
+| T09 | Native share, full "Delete my information", test tools hidden in release, privacy page | `8088a37` |
+| T10 | Release workflow with version inputs and checks, pinned plugins, synced Android project | `b46750c` |
+| T11 | Photos saved in 480 and 960 px copies; each screen downloads the size it needs | `d2067f6` |
+
+Fixed by the reviewer while merging: the store could stop refreshing after a fresh start-up and lost answers when the phone was full; cache keys for branch slugs with capitals or underscores; a NaN opacity on the event sheet; the release job's keystore path (the first signed release would have failed). Final suites: app 141 tests, website 340, backend 930, all lint and builds clean.
+
+**Still with the owner before release:** "Yes, push to master"; confirm the cron-job.org sync job; set the `UPCZ_API_URL` and `UPCZ_PRIVACY_URL` repository variables; create the upload key and its four secrets (`mobile/RELEASE.md`); the Phase 0 phone check; a native speaker's check of the Nyanja, Tumbuka and Bemba greetings and a read of the blessing lines; Decision 1 (hymn permission).
+
 ## 5. Out of scope for version 1
 
 No staff features or editing inside the app, no passwords or accounts, no workspace (meetings, deliverables, documents), no server push notifications, no payments or giving, no in-app comments, and no languages other than English for the app's own wording. These can be planned as version 2.
