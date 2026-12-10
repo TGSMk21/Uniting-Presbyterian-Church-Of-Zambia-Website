@@ -14,6 +14,7 @@ from django.core.files.storage import default_storage
 from django.core.validators import validate_email
 from django.db import transaction
 
+from .image_sizes import srcset
 from .models import PageContent
 
 SCHEMA = json.loads((Path(__file__).parent / "page_schema.json").read_text(encoding="utf-8"))
@@ -46,10 +47,14 @@ def image_link(name, absolute):
 def with_image_links(fields, kind, page, absolute):
     """Images are stored by file name; anything reading them needs a link."""
     specs = field_specs(kind, page)
-    return {
-        key: image_link(value, absolute) if key in specs and is_image(specs[key]) and value else value
-        for key, value in fields.items()
-    }
+    out = {}
+    for key, value in fields.items():
+        if key in specs and is_image(specs[key]) and value:
+            out[key] = image_link(value, absolute)
+            out[f"{key}_srcset"] = srcset(value, lambda name: image_link(name, absolute))
+        else:
+            out[key] = value
+    return out
 
 
 def can_edit(user, branch):

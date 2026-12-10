@@ -21,10 +21,10 @@ export default async function BranchLayout({ children, params }) {
   const { branch } = await params;
   const [data, content] = await Promise.all([getBranch(branch), getPageContent(branch)]);
   if (!data) notFound();
-  const { footer_text, logo } = pageFields(
+  const { footer_text, logo, logo_srcset } = pageFields(
     "branch",
     "home",
-    { ...content?.pages?.home, logo: data.logo },
+    { ...content?.pages?.home, logo: data.logo, logo_srcset: data.logo_srcset },
     { branchName: data.name },
   );
 
@@ -35,6 +35,7 @@ export default async function BranchLayout({ children, params }) {
     href: base,
     description: footer_text,
     logo,
+    logoSrcset: logo_srcset,
   };
   const links = [
     { label: "Home", href: base },

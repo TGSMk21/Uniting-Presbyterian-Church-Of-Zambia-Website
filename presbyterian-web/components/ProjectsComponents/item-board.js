@@ -5,6 +5,7 @@ import {
   CalendarDays, ChevronLeft, ChevronRight, Clock, FolderKanban, GalleryHorizontal, LayoutGrid, MapPin, Pause, Play, X,
 } from "lucide-react";
 import RichText from "@/components/UniversalComponents/rich-text";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import { SLIDE_SECONDS, prefersReducedMotion, shouldAdvance, step } from "@/Utilities/slideshow.mjs";
 
 // Projects and events (once called activities) as cards that open into an overlay with their photos and
@@ -15,7 +16,12 @@ function Media({ item, children }) {
   return (
     <div className="pa-media">
       {item.cover ? (
-        <img src={item.cover} alt="" loading="lazy" />
+        <img
+          src={item.cover}
+          {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 33vw")}
+          alt=""
+          loading="lazy"
+        />
       ) : (
         <div className="pa-media-empty" aria-hidden="true">
           {item.kind === "Project" ? <FolderKanban size={32} strokeWidth={1.25} /> : <CalendarDays size={32} strokeWidth={1.25} />}
@@ -119,7 +125,7 @@ function Gallery({ item }) {
               <li key={p.id}>
                 <button type="button" onClick={() => { setIndex(i); setPlaying(false); setView("slides"); }}
                   aria-label={`Open photo ${i + 1} of ${count}`}>
-                  <img src={p.url} alt="" loading="lazy" />
+                  <img src={p.url} {...imgSizeProps(p.srcset, "(max-width: 640px) 45vw, 180px")} alt="" loading="lazy" />
                 </button>
               </li>
             ))}
@@ -138,8 +144,21 @@ function Gallery({ item }) {
           }}
         >
           {/* The same photo, blurred, fills the space a tall or wide photo leaves. */}
-          <img key={`b${photo.id}`} className="pa-gallery-backdrop" src={photo.url} alt="" aria-hidden="true" />
-          <img key={photo.id} className="pa-gallery-photo" src={photo.url} alt={`${item.title}, photo ${index + 1} of ${count}`} />
+          <img
+            key={`b${photo.id}`}
+            className="pa-gallery-backdrop"
+            src={photo.url}
+            {...imgSizeProps(photo.srcset, "480px")}
+            alt=""
+            aria-hidden="true"
+          />
+          <img
+            key={photo.id}
+            className="pa-gallery-photo"
+            src={photo.url}
+            {...imgSizeProps(photo.srcset, "(max-width: 900px) 100vw, 620px")}
+            alt={`${item.title}, photo ${index + 1} of ${count}`}
+          />
           {count > 1 && (
             <>
               <button type="button" className="pa-gallery-arrow" data-side="left" onClick={() => choose(-1)} aria-label="Previous photo">
@@ -167,7 +186,7 @@ function Gallery({ item }) {
                   <li key={p.id}>
                     <button type="button" onClick={() => { setPlaying(false); setIndex(i); }} aria-label={`Show photo ${i + 1}`}
                       aria-current={i === index || undefined}>
-                      <img src={p.url} alt="" loading="lazy" />
+                      <img src={p.url} {...imgSizeProps(p.srcset, "60px")} alt="" loading="lazy" />
                     </button>
                   </li>
                 ))}

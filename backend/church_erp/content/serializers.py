@@ -1,5 +1,7 @@
+from django.core.files.storage import default_storage
 from rest_framework import serializers
 
+from .image_sizes import srcset, thumb
 from .models import Activity, Announcement, Hymn, Project, Sermon
 
 
@@ -10,9 +12,26 @@ class SermonSerializer(serializers.ModelSerializer):
 
 
 class PhotoSerializer(serializers.Serializer):
-    """A project's or activity's photo: its id and full address."""
+    """A project's or activity's photo: its id, full address, sizes and thumbnail."""
     id = serializers.IntegerField(read_only=True)
     url = serializers.ImageField(source='image', read_only=True)
+    srcset = serializers.SerializerMethodField()
+    thumb = serializers.SerializerMethodField()
+
+    def _url(self, name):
+        url = default_storage.url(name)
+        request = self.context.get("request")
+        return request.build_absolute_uri(url) if request else url
+
+    def get_srcset(self, obj):
+        if not obj.image or not obj.image.name:
+            return ""
+        return srcset(obj.image.name, self._url)
+
+    def get_thumb(self, obj):
+        if not obj.image or not obj.image.name:
+            return ""
+        return self._url(thumb(obj.image.name))
 
 
 class ProjectSerializer(serializers.ModelSerializer):

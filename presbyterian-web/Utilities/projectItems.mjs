@@ -19,7 +19,7 @@ function paragraphs(text) {
 }
 
 function photos(list) {
-  return (list || []).map(({ id, url }) => ({ id, url }));
+  return (list || []).map(({ id, url, srcset = "", thumb = "" }) => ({ id, url, srcset, thumb }));
 }
 
 function clock(time) {
@@ -43,6 +43,7 @@ export function projectItem(project) {
     when,
     photos: pics,
     cover: pics[0]?.url || null,
+    coverSrcset: pics[0]?.srcset || "",
     paragraphs: paragraphs(project.description),
   };
 }
@@ -64,6 +65,7 @@ export function activityItem(activity) {
     location: activity.location || "",
     photos: pics,
     cover: pics[0]?.url || null,
+    coverSrcset: pics[0]?.srcset || "",
     paragraphs: paragraphs(activity.details),
   };
 }

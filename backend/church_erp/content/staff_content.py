@@ -6,7 +6,6 @@ through here, under /api/staff/<branch>/. Who may manage a branch follows the sa
 rule as its pages (`page_content.can_edit`).
 """
 import re
-import uuid
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from urllib.parse import parse_qs, urlsplit
 
@@ -25,9 +24,9 @@ from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import changed, editable_names, record, row_title
 from church_erp.core.models import Branch, Minister, ServiceTime
 
+from .image_sizes import delete_photo, save_photo, srcset
 from .models import Activity, ActivityPhoto, Announcement, Project, ProjectPhoto, Sermon
 from .page_content import can_edit
-from .page_images import delete_quietly, prepared_image
 from .serializers import PhotoSerializer
 from .staff_export import EXPORT_LIMIT, csv_response, export_filename
 
@@ -246,15 +245,14 @@ class ItemPhotosMixin:
         if existing.count() >= MAX_ITEM_PHOTOS:
             raise serializers.ValidationError({"image": [f"Each one can have up to {MAX_ITEM_PHOTOS} photos. Remove one first."]})
         try:
-            content = prepared_image(uploaded, ITEM_PHOTO_SIDE)
+            name = save_photo(uploaded, ITEM_PHOTO_SIDE, "item_photos")
         except DjangoValidationError as exc:
             raise serializers.ValidationError({"image": exc.messages})
-        name = default_storage.save(f"item_photos/{uuid.uuid4().hex}.webp", content)
         try:
             last = existing.order_by("-order").values_list("order", flat=True).first()
             self.photo_model.objects.create(**{self.photo_link: item}, image=name, order=(last + 1) if last is not None else 0)
         except Exception:
-            delete_quietly(name)
+            delete_photo(name)
             raise
         record(request.user, self.section_name(), "changed", branch=self.branch, target=item.title,
                target_id=item.pk, changes=["photos"])
@@ -268,7 +266,7 @@ class ItemPhotosMixin:
         photo = get_object_or_404(self.photo_model, pk=photo_id, **{self.photo_link: item})
         name = photo.image.name
         photo.delete()
-        delete_quietly(name)
+        delete_photo(name)
         record(request.user, self.section_name(), "changed", branch=self.branch, target=item.title,
                target_id=item.pk, changes=["photos"])
         return self.photo_answer(item)
@@ -277,7 +275,7 @@ class ItemPhotosMixin:
         names = list(self.photo_model.objects.filter(**{self.photo_link: instance}).values_list("image", flat=True))
         instance.delete()
         for name in names:
-            delete_quietly(name)
+            delete_photo(name)
 
 
 class StaffProjectViewSet(ItemPhotosMixin, BranchContentViewSet):
@@ -299,13 +297,25 @@ class MinisterSerializer(serializers.ModelSerializer):
     style_notes = serializers.CharField(max_length=LONG_TEXT, allow_blank=True, required=False)
     # Which login they use (Task 7.1); linked by superusers on the staff page.
     account_username = serializers.CharField(source="account.username", read_only=True, default="")
+    photo_srcset = serializers.SerializerMethodField()
 
     class Meta:
         model = Minister
-        fields = ["id", "name", "bio", "order", "photo", "ai_drafts", "style_notes", "account_username"]
+        fields = ["id", "name", "bio", "order", "photo", "photo_srcset", "ai_drafts", "style_notes", "account_username"]
         # Photos change through their own upload, which checks them.
         read_only_fields = ["photo"]
         extra_kwargs = {"order": {"min_value": 0, "max_value": MAX_ORDER}}
+
+    def get_photo_srcset(self, obj):
+        if not obj.photo or not obj.photo.name:
+            return ""
+        request = self.context.get("request")
+
+        def url_for(name):
+            url = default_storage.url(name)
+            return request.build_absolute_uri(url) if request else url
+
+        return srcset(obj.photo.name, url_for)
 
 
 class ServiceTimeSerializer(serializers.ModelSerializer):
@@ -350,7 +360,7 @@ class StaffMinisterViewSet(BranchContentViewSet):
             raise HasWrittenSermons()
         photo = instance.photo.name
         instance.delete()
-        delete_quietly(photo)
+        delete_photo(photo)
 
     @action(detail=True, methods=["post", "delete"], parser_classes=[MultiPartParser])
     def photo(self, request, *args, **kwargs):
@@ -358,7 +368,7 @@ class StaffMinisterViewSet(BranchContentViewSet):
         previous = minister.photo.name
         if request.method == "DELETE":
             Minister.objects.filter(pk=minister.pk).update(photo="")
-            delete_quietly(previous)
+            delete_photo(previous)
             record(request.user, "ministers", "changed", branch=self.branch, target=minister.name,
                    target_id=minister.pk, changes=["photo"])
             return Response({"url": ""})
@@ -367,16 +377,15 @@ class StaffMinisterViewSet(BranchContentViewSet):
         if not uploaded:
             raise serializers.ValidationError({"image": ["Please choose a photo."]})
         try:
-            content = prepared_image(uploaded, MINISTER_PHOTO_SIDE)
+            name = save_photo(uploaded, MINISTER_PHOTO_SIDE, "ministers")
         except DjangoValidationError as exc:
             raise serializers.ValidationError({"image": exc.messages})
-        name = default_storage.save(f"ministers/{uuid.uuid4().hex}.webp", content)
         try:
             Minister.objects.filter(pk=minister.pk).update(photo=name)
         except Exception:
-            delete_quietly(name)
+            delete_photo(name)
             raise
-        delete_quietly(previous)
+        delete_photo(previous)
         record(request.user, "ministers", "changed", branch=self.branch, target=minister.name,
                target_id=minister.pk, changes=["photo"])
         return Response({"url": request.build_absolute_uri(default_storage.url(name))})

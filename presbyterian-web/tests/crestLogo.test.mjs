@@ -47,7 +47,7 @@ test("the motto takes the theme's colour and stays readable", () => {
 
 test("the phone menu shows the crest too", () => {
   const nav = read("components/UniversalComponents/nav-client.js");
-  assert.match(nav, /<CrestLogo src=\{brand\.logo\} className="drawer-crest" \/>/);
+  assert.match(nav, /<CrestLogo src=\{brand\.logo\} srcset=\{brand\.logoSrcset\} className="drawer-crest" \/>/);
   assert.match(read("app/globals.css"), /\.drawer-crest \{[^}]*color: rgba\(255, 255, 255/);
 });
 

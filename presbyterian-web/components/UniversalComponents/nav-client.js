@@ -23,7 +23,7 @@ export default function NavClient({ brand, links }) {
       <nav className="nav">
         <div className="nav-inner">
           <Link href={brand.href} className="nav-brand">
-            <CrestLogo src={brand.logo} className="nav-crest" />
+            <CrestLogo src={brand.logo} srcset={brand.logoSrcset} className="nav-crest" />
             <div className="nav-title">
               {brand.name}
               {brand.sub && <span>{brand.sub}</span>}
@@ -56,7 +56,7 @@ export default function NavClient({ brand, links }) {
         <div className="drawer-header">
           <Link href={brand.href} className="nav-brand" onClick={closeDrawer}>
             {/* The menu is always navy, so the crest's motto is white here. */}
-            <CrestLogo src={brand.logo} className="drawer-crest" />
+            <CrestLogo src={brand.logo} srcset={brand.logoSrcset} className="drawer-crest" />
             <div className="nav-title" style={{ color: "white" }}>
               {brand.name}
               {brand.sub && <span style={{ color: "rgba(255,255,255,0.6)" }}>{brand.sub}</span>}

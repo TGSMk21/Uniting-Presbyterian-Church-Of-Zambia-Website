@@ -173,7 +173,7 @@ class MinisterPhotoTests(PeopleTestCase):
         self.assertEqual(response.status_code, 200)
         self.minister_a.refresh_from_db()
         name = self.minister_a.photo.name
-        self.assertRegex(name, r"^ministers/[0-9a-f]{32}\.webp$")
+        self.assertRegex(name, r"^ministers/[0-9a-f]{32}_\d+\.webp$")
         self.assertTrue(response.data["url"].endswith(name))
         with default_storage.open(name) as stored, Image.open(stored) as image:
             self.assertEqual(image.format, "WEBP")

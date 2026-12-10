@@ -5,6 +5,7 @@ import RichText from "@/components/UniversalComponents/rich-text";
 import { getPageContent, getUpcomingActivities } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 import { nationalSlides } from "@/Utilities/heroSlides.mjs";
+import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import HeroCarousel from "@/components/UniversalComponents/hero-carousel";
 
 const EVENTS_SHOWN = 6;
@@ -65,7 +66,12 @@ export default async function NationalLanding() {
               <ScrollReveal key={id} delay={i + 1}>
                 <div className="ministry-card">
                   <div className="ministry-img">
-                    <img loading="lazy" src={f[`${id}_image`]} alt={f[`${id}_title`]} />
+                    <img
+                      loading="lazy"
+                      src={f[`${id}_image`]}
+                      {...imgSizeProps(f[`${id}_image_srcset`], "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw")}
+                      alt={f[`${id}_title`]}
+                    />
                   </div>
                   <div className="ministry-body">
                     <h3 className="ministry-title">{f[`${id}_title`]}</h3>

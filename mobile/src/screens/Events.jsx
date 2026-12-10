@@ -86,7 +86,7 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
       {event.photos?.length > 0 && (
         <div className="photo-row" aria-label="Photos">
           {event.photos.map((photo) => (
-            <img key={photo.id} className="event-photo" src={photo.url} alt="" width={256} height={168} loading="lazy" />
+            <img key={photo.id} className="event-photo" src={photo.thumb || photo.url} alt="" width={256} height={168} loading="lazy" />
           ))}
         </div>
       )}
