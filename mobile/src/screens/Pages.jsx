@@ -99,9 +99,10 @@ export function ProfilePage({ onBack, profile, onSave }) {
   );
 }
 
-export function FavouritesPage({ onBack, favs, onToggleFav, onOpenMessage, onOpenSermon, onOpenHymn, onOpenVerse }) {
-  // T06 rebuilds stale-marking properly against the shared store.
-  const marked = favs;
+export function FavouritesPage({ onBack, favs, onToggleFav, onCheckStale, onOpenMessage, onOpenSermon, onOpenHymn, onOpenVerse }) {
+  useEffect(() => {
+    onCheckStale?.();
+  }, [onCheckStale]);
 
   const openers = {
     messages: (item) => onOpenMessage(item.snapshot ?? item),
@@ -120,7 +121,7 @@ export function FavouritesPage({ onBack, favs, onToggleFav, onOpenMessage, onOpe
     <Page title="Favourites" onBack={onBack}>
       <p className="t-callout screen-lede">What you've kept. Favourites are saved on this phone only — they work offline.</p>
       {KINDS.map((kind) => {
-        const items = marked[kind] ?? [];
+        const items = favs[kind] ?? [];
         return (
           <section key={kind} aria-label={sectionLabel(kind)}>
             <h2 className="t-overline section-label">{sectionLabel(kind)}</h2>

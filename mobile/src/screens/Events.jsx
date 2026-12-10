@@ -173,7 +173,7 @@ function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
             </li>
           ))}
           {daySermons.map((s) => (
-            <li key={`s${s.video_id}`} className="cal-sermon">
+            <li key={`s${s.id}`} className="cal-sermon">
               <div className="list-row static">
                 <span className="grow">
                   <span className="t-body block">{s.title}</span>

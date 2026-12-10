@@ -179,6 +179,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
     );
   }
 
+  const branchSlug = profile.branchSlug;
   const upcomingEvents = data?.events ?? [];
   const recentPast = upcomingEvents.length ? [] : (data?.recent_events ?? []).slice(0, 3);
   const previewEvents = upcomingEvents.length ? upcomingEvents : recentPast;
@@ -198,8 +199,8 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
         if (slot === "greeting") return null;
         if (slot === "today-event") return <TodayCard key={slot} events={data.events} today={data.date} onOpen={onOpenEvent} />;
         if (slot === "live") return <LiveCard key={slot} live={data.live} onOpen={onOpenSermon} />;
-        if (slot === "verse") return <VersePanel key={slot} verse={data.verse} faved={isFaved(favs, "verses", data.date)} onToggleFav={() => onToggleFav("verses", verseFavItem({ ...data.verse, date: data.date }))} />;
-        if (slot === "message") return <MessageCard key={slot} message={data.daily_message} onOpen={onOpenMessage} faved={isFaved(favs, "messages", data.daily_message?.id)} onToggleFav={() => onToggleFav("messages", messageFavItem(data.daily_message))} />;
+        if (slot === "verse") return <VersePanel key={slot} verse={data.verse} faved={isFaved(favs, "verses", `${branchSlug}:${data.date}`)} onToggleFav={() => onToggleFav("verses", verseFavItem({ ...data.verse, date: data.date }, branchSlug))} />;
+        if (slot === "message") return <MessageCard key={slot} message={data.daily_message} onOpen={onOpenMessage} faved={isFaved(favs, "messages", data.daily_message?.id)} onToggleFav={() => onToggleFav("messages", messageFavItem(data.daily_message, branchSlug))} />;
         if (slot === "sermons") {
           return (
             <section key={slot} className="home-section" aria-label="Latest sermons">
