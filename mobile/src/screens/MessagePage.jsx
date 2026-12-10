@@ -3,8 +3,10 @@ import { motion } from "motion/react";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import Page from "./Page.jsx";
 import { shareText } from "../lib/share.js";
+import HeartButton from "../components/HeartButton.jsx";
+import { isFaved, messageFavItem } from "../lib/favourites.js";
 
-export default function MessagePage({ message, onBack }) {
+export default function MessagePage({ message, onBack, favs, onToggleFav, branchSlug = "" }) {
   const [shared, setShared] = useState(false);
   const paragraphs = message.message.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
   const onShare = async () => {
@@ -21,9 +23,12 @@ export default function MessagePage({ message, onBack }) {
   return (
     <Page title="Daily message" onBack={onBack}>
       <article className="reading selectable">
-        <p className="t-overline">
-          Daily message{message.date ? ` · ${new Date(`${String(message.date).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : ""}
-        </p>
+        <div className="card-head">
+          <p className="t-overline">
+            Daily message{message.date ? ` · ${new Date(`${String(message.date).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}` : ""}
+          </p>
+          <HeartButton active={isFaved(favs, "messages", message.id)} onToggle={() => onToggleFav("messages", messageFavItem(message, branchSlug))} label="Save this message" />
+        </div>
         <motion.h2 layoutId={`message-title-${message.id}`} className="article-title">{message.title}</motion.h2>
         {(message.verse_text || message.reference_verse) && (
           <figure className="reading-verse">

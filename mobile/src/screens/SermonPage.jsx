@@ -13,7 +13,7 @@ import { SermonThumb } from "../components/Marks.jsx";
 const dayLabel = (iso) =>
   new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 
-export default function SermonPage({ sermon, onBack, favs, onToggleFav }) {
+export default function SermonPage({ sermon, onBack, favs, onToggleFav, branchSlug = "" }) {
   const [shared, setShared] = useState(false);
   const onShare = async () => {
     const result = await shareText({
@@ -40,9 +40,9 @@ export default function SermonPage({ sermon, onBack, favs, onToggleFav }) {
           <p className={`t-overline${sermon.is_live ? " live-overline" : ""}`}>
             {[sermon.is_live ? "Live now" : "Sermon", formatDuration(sermon.duration)].filter(Boolean).join(" · ")}
           </p>
-          <HeartButton active={isFaved(favs, "sermons", sermon.video_id)} onToggle={() => onToggleFav("sermons", sermonFavItem(sermon))} label="Save this sermon" />
+          <HeartButton active={isFaved(favs, "sermons", sermon.id)} onToggle={() => onToggleFav("sermons", sermonFavItem(sermon, branchSlug))} label="Save this sermon" />
         </div>
-        <motion.h2 layoutId={`sermon-title-${sermon.video_id}`} className="article-title">{sermon.title}</motion.h2>
+        <motion.h2 layoutId={`sermon-title-${sermon.id}`} className="article-title">{sermon.title}</motion.h2>
         <dl className="sermon-facts">
           {sermon.minister_name && <><dt>Preacher</dt><dd>{sermon.minister_name}</dd></>}
           <dt>Preached</dt><dd>{dayLabel(sermon.preached_at)}</dd>

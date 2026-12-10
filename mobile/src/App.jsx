@@ -33,7 +33,8 @@ import { appStore } from "./lib/appStore.js";
 import { removeLegacyCaches } from "./lib/blobStore.js";
 import { useForegroundRefresh } from "./lib/useContent.js";
 import { READ_ANNOUNCEMENTS, markRead, readMarks as readStoredMarks, unreadCount } from "./lib/marks.js";
-import { emptyFavs, readFavs, toggleFav } from "./lib/favourites.js";
+import { API_BASE, fetchJSON } from "./lib/api.js";
+import { applyStale, checkQuery, emptyFavs, readFavs, toggleFav } from "./lib/favourites.js";
 import { TABS, back, initialNav, openPage, selectTab } from "./lib/navigation.js";
 import { useTheme } from "./lib/useTheme.js";
 import { useReduceMotion } from "./lib/useSettings.js";
@@ -170,6 +171,20 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
     const result = await toggleFav(marksPrefs, kind, item);
     setFavs(result.favs);
   }, [marksPrefs]);
+  const checkStale = useCallback(async () => {
+    const branchSlug = profile.branchSlug;
+    if (!branchSlug) return;
+    const current = await readFavs(marksPrefs);
+    const path = checkQuery(current, branchSlug);
+    if (!path) return;
+    try {
+      const answer = await fetchJSON(`${API_BASE}${path}`, { timeoutMs: 10000 });
+      if (!answer || !Array.isArray(answer.sermons) || !Array.isArray(answer.messages)) return;
+      setFavs(await applyStale(marksPrefs, branchSlug, answer));
+    } catch {
+      // Offline or any error means no change.
+    }
+  }, [marksPrefs, profile.branchSlug]);
   const verseFavRef = useRef(verseFav);
   useEffect(() => { verseFavRef.current = verseFav; }, [verseFav]);
   const reduced = useReducedMotion();
@@ -372,6 +387,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
         {page === "profile" && <ProfilePage key="profile" onBack={close} profile={profile} onSave={saveProfile} />}
         {page === "favourites" && (
           <FavouritesPage key="favourites" onBack={close} favs={favs} onToggleFav={toggleFavHandler}
+            onCheckStale={checkStale}
             onOpenMessage={setMessage} onOpenSermon={setSermon}
             onOpenHymn={setHymn} onOpenVerse={setVerseFav} />
         )}
@@ -381,8 +397,8 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
             onDeleteMyInfo={deleteMyInfo} />
         )}
         {page === "motion-lab" && <MotionLab key="motion-lab" onBack={close} />}
-        {message && <MessagePage key="message" message={message} onBack={() => setMessage(null)} />}
-        {sermon && <SermonPage key="sermon" sermon={sermon} onBack={() => setSermon(null)} favs={favs} onToggleFav={toggleFavHandler} />}
+        {message && <MessagePage key="message" message={message} onBack={() => setMessage(null)} favs={favs} onToggleFav={toggleFavHandler} branchSlug={profile.branchSlug} />}
+        {sermon && <SermonPage key="sermon" sermon={sermon} onBack={() => setSermon(null)} favs={favs} onToggleFav={toggleFavHandler} branchSlug={profile.branchSlug} />}
         {collection && (
           <HymnCollectionPage key="hymn-collection" collection={collection.key} label={collection.label}
             onBack={() => setCollection(null)} onOpenHymn={setHymn} />
