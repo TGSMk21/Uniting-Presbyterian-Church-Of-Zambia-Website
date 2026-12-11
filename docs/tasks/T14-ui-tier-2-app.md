@@ -23,7 +23,7 @@ The app is already the best-looking surface. This task removes the few things th
 2. **Labels (rubrics) are sentence case:** Libre Franklin 600, 13px, `letter-spacing: 0`, in `--rubric`. Never `text-transform: uppercase`.
 3. **Smallest text is 13px.** The one exception is tab labels, at 12px.
 4. **Dark mode primary buttons are warm ivory on navy text, not lavender.**
-5. **Home blessings are Scripture, quoted exactly from the King James Version, with a reference.** The full list is given below. Don't add, change or paraphrase lines.
+5. **Home blessings are Scripture, quoted exactly from the King James Version (confirmed by the owner, 2026-12-11), with a reference.** The full list is given below. Don't add, change or paraphrase lines.
 6. No new dependencies.
 
 ## Part A: motion
