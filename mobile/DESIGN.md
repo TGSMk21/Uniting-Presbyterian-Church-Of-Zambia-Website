@@ -23,7 +23,7 @@ The app should feel like the hymnal and the order of service people already hold
 | Paper | `#f6f3ec` warm off-white | `#0d1017` deep ink-navy | The background everywhere |
 | Surface | `#fffdf8` | `#151a24` | Sheets, inputs, date stamps |
 | Ink | `#17191f` | `#ece8df` warm white | Text |
-| Navy (crest) | `#1b2a6b` | `#b3c3f2` | Meaning and action: buttons, the selected tab, links |
+| Navy (crest) | `#1b2a6b` | `#ece8df` | Meaning and action: buttons, the selected tab, links |
 | Crest panel | `#1b2a6b` | `#1a2558` | Today's verse, hymnbook covers, video panels (always navy) |
 | Red (crest) | `#c0322a` | `#ea6b61` | The ribbon, "today", "live", "new" |
 | Rubric red | `#b0281f` | `#ef7e74` | Section labels, verse numbers |

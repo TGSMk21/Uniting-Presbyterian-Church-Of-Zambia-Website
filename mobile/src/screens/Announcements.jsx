@@ -1,10 +1,10 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import Notice from "../components/Notice.jsx";
-import { SPRING_SNAPPY } from "../lib/motion.js";
 import { PushPin } from "@phosphor-icons/react/dist/csr/PushPin";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { sortAnnouncements } from "../lib/announcements.js";
 import { unreadOf } from "../lib/marks.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 
 export function AnnouncementBody({ announcement }) {
   const paragraphs = String(announcement.body ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -22,6 +22,9 @@ export function AnnouncementBody({ announcement }) {
 }
 
 export default function AnnouncementsTab({ profile, onOpenProfile, data, status, source, readMarks, onOpenAnnouncement }) {
+  const reduced = useReducedMotionConfig();
+  const [pressedId, markPressed] = usePressedRow();
+
   if (!profile?.branchSlug) {
     return (
       <>
@@ -45,7 +48,7 @@ export default function AnnouncementsTab({ profile, onOpenProfile, data, status,
         <h1 className="t-display">Announcements</h1>
         <p className="t-callout screen-lede">News from your branch.</p>
       </header>
-      {source === "cache" && <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>}
+      {source === "cache" && <p className="t-callout offline-note">You're offline. Showing what was saved on this phone.</p>}
       {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
       {!loading && rows.length === 0 && (
         <div className="card empty-card">
@@ -53,27 +56,26 @@ export default function AnnouncementsTab({ profile, onOpenProfile, data, status,
         </div>
       )}
       {!loading && rows.length > 0 && (
-        <ul className="list">
-          {rows.map((a, i) => (
-            <motion.li key={a.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-              <button type="button" className={`list-row notice-row${unread.has(String(a.id)) ? " is-new" : ""}`} onClick={() => onOpenAnnouncement(a)}>
+        <motion.ul className="list" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>
+          {rows.map((a) => (
+            <li key={a.id}>
+              <button type="button" className={`list-row notice-row${unread.has(String(a.id)) ? " is-new" : ""}`}
+                data-pressed={pressedId === String(a.id) || undefined}
+                onClick={() => { markPressed(a.id); onOpenAnnouncement(a); }}>
                 <span className="grow">
                   <span className="notice-meta">
                     {unread.has(String(a.id)) && <span className="new-mark">New</span>}
                     {a.is_pinned && <span className="pin-mark"><PushPin size={12} weight="fill" aria-hidden="true" /> Pinned</span>}
                     <span>{new Date(`${String(a.starts_on).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long" })}</span>
                   </span>
-                  <motion.span layoutId={`announcement-title-${a.id}`} className="notice-title block">
-                    {a.title}
-                  </motion.span>
+                  <span className="notice-title block">{a.title}</span>
                   {a.body && <span className="notice-excerpt block">{String(a.body).split(/\n/)[0]}</span>}
                 </span>
                 <CaretRight size={18} className="chev" />
               </button>
-            </motion.li>
+            </li>
           ))}
-        </ul>
+        </motion.ul>
       )}
     </>
   );

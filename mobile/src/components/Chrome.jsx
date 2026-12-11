@@ -25,7 +25,6 @@ export function TopBar({ title, scrolled, initial, branchName, onProfile, onFavo
         <span className="brand-seal" aria-hidden="true"><Crest height={26} label="" /></span>
         <span className="brand-words">
           <span className="brand-lines" aria-hidden={scrolled || undefined}>
-            <span className="brand-name">UPCZ</span>
             <span className="brand-branch">{branchName || "Uniting Presbyterian Church"}</span>
           </span>
           <span className="top-bar-title" aria-hidden={!scrolled}>{title}</span>

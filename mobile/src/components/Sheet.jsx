@@ -1,16 +1,16 @@
-// A bottom sheet that follows the finger (apple-design skill §2–§6): 1:1 drag, rubber-band
+// A bottom sheet that follows the finger (apple-design skill §2 to §6): 1:1 drag, rubber-band
 // at the top, momentum decides whether it closes, and it can be grabbed mid-flight.
 // Events and announcements open their details in this (specs 10 and 14).
 import { useEffect, useId, useRef } from "react";
 import {
-  AnimatePresence, motion, useDragControls, useMotionValue, useReducedMotionConfig, useTransform,
+  AnimatePresence, animate, motion, useDragControls, useMotionValue, useReducedMotionConfig, useTransform,
 } from "motion/react";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { sheetShouldClose } from "../lib/gestures.js";
-import { FADE, SPRING_SHEET } from "../lib/motion.js";
+import { FADE, SPRING_SHEET, SPRING_SHEET_FLICK } from "../lib/motion.js";
 import { tap } from "../lib/device.js";
 
-export default function Sheet({ open, onClose, title, titleLayoutId, initialFocusRef, children }) {
+export default function Sheet({ open, onClose, title, initialFocusRef, children }) {
   const titleId = useId();
   const reduced = useReducedMotionConfig();
   const dragControls = useDragControls();
@@ -111,17 +111,15 @@ export default function Sheet({ open, onClose, title, titleLayoutId, initialFocu
               if (sheetShouldClose({ offset: info.offset.y, velocity: info.velocity.y, height: height() })) {
                 tap();
                 onClose();
+              } else if (!reduced) {
+                animate(y, 0, info.velocity.y < -300 ? SPRING_SHEET_FLICK : SPRING_SHEET);
               }
             }}
           >
             <div className="sheet-head" onPointerDown={startHeaderDrag}>
               <div className="sheet-grip" aria-hidden="true" />
               <div className="sheet-head-row">
-                {titleLayoutId ? (
-                  <motion.h2 ref={titleRef} id={titleId} tabIndex={-1} layoutId={titleLayoutId} className="t-title sheet-title">{title}</motion.h2>
-                ) : (
-                  <h2 ref={titleRef} id={titleId} tabIndex={-1} className="t-title sheet-title">{title}</h2>
-                )}
+                <h2 ref={titleRef} id={titleId} tabIndex={-1} className="t-title sheet-title">{title}</h2>
                 <button type="button" className="icon-button sheet-close" onClick={onClose} aria-label="Close">
                   <X size={20} aria-hidden="true" />
                 </button>

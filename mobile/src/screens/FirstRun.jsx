@@ -86,7 +86,7 @@ export default function FirstRun({ onDone, deletedNotice = false }) {
       <div className="form-actions">
         <button type="button" className="button button-primary form-continue" onClick={submit}>Continue</button>
         <button type="button" className="button button-quiet" onClick={skip}>Skip for now</button>
-        <p className="t-caption form-skip-note">You can set all of this later, any time, from your profile.</p>
+        <p className="t-callout form-skip-note">You can set all of this later, any time, from your profile.</p>
       </div>
     </motion.main>
   );

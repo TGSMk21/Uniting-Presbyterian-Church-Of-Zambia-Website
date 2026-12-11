@@ -20,6 +20,7 @@ import { notificationPermission, notificationStatus } from "../lib/reminders.js"
 import { useForegroundRefresh } from "../lib/useContent.js";
 import { BATTERY_GUIDE, needsBatteryGuide } from "../lib/phoneMake.js";
 import { KINDS, sectionLabel } from "../lib/favourites.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 import HeartButton from "../components/HeartButton.jsx";
 import pkg from "../../package.json";
 
@@ -103,6 +104,8 @@ export function ProfilePage({ onBack, profile, onSave }) {
 }
 
 export function FavouritesPage({ onBack, favs, onToggleFav, onCheckStale, onOpenMessage, onOpenSermon, onOpenHymn, onOpenVerse }) {
+  const [pressedId, markPressed] = usePressedRow();
+
   useEffect(() => {
     onCheckStale?.();
   }, [onCheckStale]);
@@ -132,19 +135,23 @@ export function FavouritesPage({ onBack, favs, onToggleFav, onCheckStale, onOpen
               <div className="card empty-card"><p className="t-callout">{emptyWords[kind]}</p></div>
             ) : (
               <ul className="list">
-                {items.map((item) => (
-                  <li key={`${kind}-${item.id}`} className="row-with-action">
-                    <button type="button" className="list-row" onClick={() => openers[kind](item)}>
-                      <span className="grow">
-                        <span className="row-title block">{item.title}</span>
-                        <span className="t-caption block">
-                          {item.sub}{item.stale ? " · No longer listed by your branch" : ""}
+                {items.map((item) => {
+                  const key = `${kind}-${item.id}`;
+                  return (
+                    <li key={key} className="row-with-action">
+                      <button type="button" className="list-row" data-pressed={pressedId === key || undefined}
+                        onClick={() => { markPressed(key); openers[kind](item); }}>
+                        <span className="grow">
+                          <span className="row-title block">{item.title}</span>
+                          <span className="t-caption block">
+                            {item.sub}{item.stale ? " · No longer listed by your branch" : ""}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                    <HeartButton active onToggle={() => onToggleFav(kind, item)} label={`Remove ${item.title}`} />
-                  </li>
-                ))}
+                      </button>
+                      <HeartButton active onToggle={() => onToggleFav(kind, item)} label={`Remove ${item.title}`} />
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
@@ -195,7 +202,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
           );
         })}
       </div>
-      <p className="t-caption setting-note">
+      <p className="t-callout setting-note">
         {theme.pref === "system" ? "Follows your phone's light or dark setting." : `Always ${theme.pref}.`}
       </p>
 
@@ -206,7 +213,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
             onClick={() => onToggleReduceMotion(!reduceMotion)}>
             <span className="grow">
               <span className="t-body">Reduce motion</span>
-              <span className="t-caption block">Gentle fades instead of movement</span>
+              <span className="t-callout block">Gentle fades instead of movement</span>
             </span>
             <span className={`switch ${reduceMotion ? "switch-on" : ""}`} aria-hidden="true"><span className="switch-knob" /></span>
           </button>
@@ -225,7 +232,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
               <Bell size={20} className="row-icon" aria-hidden="true" />
               <span className="grow">
                 <span className="t-body">Event reminders</span>
-                <span className="t-caption block">{NOTIFICATION_WORDS[notif] ?? notif}</span>
+                <span className="t-callout block">{NOTIFICATION_WORDS[notif] ?? notif}</span>
               </span>
             </button>
           ) : (
@@ -233,13 +240,13 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
               <Bell size={20} className="row-icon" aria-hidden="true" />
               <span className="grow">
                 <span className="t-body">Event reminders</span>
-                <span className="t-caption block">{NOTIFICATION_WORDS[notif] ?? notif}</span>
+                <span className="t-callout block">{NOTIFICATION_WORDS[notif] ?? notif}</span>
               </span>
             </div>
           )}
         </li>
       </ul>
-      {needsBatteryGuide() && <p className="t-caption setting-note battery-guide">{BATTERY_GUIDE}</p>}
+      {needsBatteryGuide() && <p className="t-callout setting-note battery-guide">{BATTERY_GUIDE}</p>}
 
       {SHOW_TEST_TOOLS && (
         <>
@@ -249,7 +256,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
               <button type="button" className="list-row" onClick={() => onOpen("motion-lab")}>
                 <span className="grow">
                   <span className="t-body">Smoothness test</span>
-                  <span className="t-caption block">Animations to check on this phone</span>
+                  <span className="t-callout block">Animations to check on this phone</span>
                 </span>
                 <CaretRight size={18} className="chev" />
               </button>
@@ -277,11 +284,12 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
           <li className="list-row static">
             <span className="grow">
               <span className="t-body">Privacy policy</span>
-              <span className="t-caption block">Published on the church's website with the app's release</span>
+              <span className="t-callout block">Published on the church's website with the app's release</span>
             </span>
           </li>
         )}
       </ul>
+      <p className="t-callout setting-note">The Bible verses under the greeting are from the King James Version.</p>
 
       <h2 className="t-overline section-label">Your data</h2>
       <ul className="list">
@@ -290,7 +298,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
             <Trash size={20} className="row-icon" aria-hidden="true" />
             <span className="grow">
               <span className="t-body">Delete my information from this phone</span>
-              <span className="t-caption block">Your name, branch, email, favourites, added events, reminders and saved content. Events you put in your phone's calendar stay there.</span>
+              <span className="t-callout block">Your name, branch, email, favourites, added events, reminders and saved content. Events you put in your phone's calendar stay there.</span>
             </span>
           </button>
         </li>

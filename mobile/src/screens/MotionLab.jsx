@@ -73,7 +73,7 @@ function TiltCrest() {
         <Crest height={150} />
         {!off && <motion.div className="tilt-glare" style={{ backgroundImage: glare }} aria-hidden="true" />}
       </motion.div>
-      <p className="t-caption tilt-note">
+      <p className="t-callout tilt-note">
         {off ? "Tilt is off: this phone asks for less motion, or is a lighter phone." : "Move your finger over the crest, or tilt the phone."}
       </p>
     </div>
@@ -120,7 +120,7 @@ export default function MotionLab({ onBack }) {
       <div className="card lab-card">
         <button type="button" className="button button-primary press" onClick={openSheet}>Open a sheet</button>
         {sheetResult !== null || sheet ? <Result result={sheetResult} /> : null}
-        <p className="t-caption">Drag it down to close, or flick it. Grab it while it moves.</p>
+        <p className="t-callout">Drag it down to close, or flick it. Grab it while it moves.</p>
       </div>
 
       <h2 className="t-overline section-label">3. Depth</h2>

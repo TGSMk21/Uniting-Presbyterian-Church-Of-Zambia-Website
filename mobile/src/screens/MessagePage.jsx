@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "motion/react";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import Page from "./Page.jsx";
 import { shareText } from "../lib/share.js";
@@ -42,7 +41,7 @@ export default function MessagePage({ message, onBack, favs, onToggleFav, branch
             <HeartButton active={isFaved(favs, "messages", loaded.id)} onToggle={() => onToggleFav("messages", messageFavItem(loaded, branchSlug))} label="Save this message" />
           )}
         </div>
-        <motion.h2 layoutId={`message-title-${current.id}`} className="article-title">{current.title}</motion.h2>
+        <h2 className="article-title">{current.title}</h2>
         {loading && (
           <>
             <div className="skeleton sk-line" aria-hidden="true" />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { CalendarPlus } from "@phosphor-icons/react/dist/csr/CalendarPlus";
 import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
@@ -11,6 +11,7 @@ import { DateStamp } from "../components/Marks.jsx";
 import { dayAria, eventsOnDate, eventLabel, formatTime, monthGrid, dotsFor, splitEvents, todayIso } from "../lib/events.js";
 import { useResource } from "../lib/useResource.js";
 import { eventsResource, sermonsResource } from "../lib/resources.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 import SavedNote from "../components/SavedNote.jsx";
 import { getPrefs } from "../lib/storage.js";
 import { toggleAdded, addToPhoneCalendar, removeFromPhoneCalendar } from "../lib/calendarStore.js";
@@ -97,13 +98,22 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
       {event.photos?.length > 0 && (
         <div className="photo-row" aria-label="Photos">
           {event.photos.map((photo) => (
-            <img key={photo.id} className="event-photo" src={photo.thumb || photo.url} alt="" width={256} height={168} loading="lazy" />
+            <img
+              key={photo.id}
+              className="event-photo"
+              src={photo.thumb || photo.url}
+              alt=""
+              width={256}
+              height={168}
+              loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = "none"; }}
+            />
           ))}
         </div>
       )}
       {past ? (
         <>
-          <p className="t-caption setting-note">This event has passed.</p>
+          <p className="t-body sheet-para setting-note">This event has passed.</p>
           {isAdded && (
             <button type="button" className="button button-quiet add-button" onClick={toggle} disabled={busy}>
               Remove from my events
@@ -116,7 +126,7 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
             onClick={toggle} disabled={busy}>
             {isAdded ? <><Check size={18} weight="bold" /> Added. Tap to remove</> : <><CalendarPlus size={18} /> Add to calendar</>}
           </button>
-          <p className="t-caption setting-note">
+          <p className="t-body sheet-para setting-note">
             {isAdded
               ? <>
                   {phoneCal === "added" && "In your phone's calendar. "}
@@ -134,7 +144,7 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
   );
 }
 
-function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
+function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent, pressedId, markPressed }) {
   const now = new Date();
   const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const weeks = monthGrid(cursor.y, cursor.m);
@@ -183,11 +193,12 @@ function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
       </div>
       <div className="cal-day-list">
         <h2 className="t-overline section-label">{new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</h2>
-        {dayEvents.length === 0 && daySermons.length === 0 && <p className="t-caption">Nothing this day.</p>}
+        {dayEvents.length === 0 && daySermons.length === 0 && <p className="t-callout">Nothing this day.</p>}
         <ul className="list">
           {dayEvents.map((event) => (
             <li key={`e${event.id}`}>
-              <button type="button" className="list-row" onClick={() => onOpenEvent(event)}>
+              <button type="button" className="list-row" data-pressed={pressedId === String(event.id) || undefined}
+                onClick={() => { markPressed(event.id); onOpenEvent(event); }}>
                 <span className="grow">
                   <span className="t-body block">{event.title}</span>
                   <span className="t-caption block">{formatTime(event.start_time)} · {event.location}{added.includes(String(event.id)) ? " · Added" : ""}</span>
@@ -211,21 +222,19 @@ function CalendarView({ events, sermons, added, onPickDay, day, onOpenEvent }) {
   );
 }
 
-function EventSection({ title, items, today, pastSection, added, onOpenEvent }) {
+function EventSection({ title, items, today, pastSection, added, onOpenEvent, pressedId, markPressed }) {
   if (items.length === 0) return null;
   return (
     <section aria-label={title}>
       <h2 className="t-overline section-label">{title}</h2>
       <ul className="list">
-        {items.map((event, i) => (
-          <motion.li key={event.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-            <button type="button" className="list-row" onClick={() => onOpenEvent(event)}>
+        {items.map((event) => (
+          <li key={event.id}>
+            <button type="button" className="list-row" data-pressed={pressedId === String(event.id) || undefined}
+              onClick={() => { markPressed(event.id); onOpenEvent(event); }}>
               <DateStamp iso={event.date} tone={pastSection ? "past" : event.date === today ? "today" : undefined} />
               <span className="grow">
-                <motion.span layoutId={`event-title-${event.id}`} className="row-title block">
-                  {event.title}
-                </motion.span>
+                <span className="row-title block">{event.title}</span>
                 <span className="t-caption block">
                   {eventLabel(event, today)} · {formatTime(event.start_time)}{event.location ? ` · ${event.location}` : ""}
                 </span>
@@ -233,7 +242,7 @@ function EventSection({ title, items, today, pastSection, added, onOpenEvent }) 
               </span>
               <CaretRight size={18} className="chev" />
             </button>
-          </motion.li>
+          </li>
         ))}
       </ul>
     </section>
@@ -242,8 +251,10 @@ function EventSection({ title, items, today, pastSection, added, onOpenEvent }) 
 
 export default function EventsTab({ profile, onOpenProfile, onOpenEvent, added = [] }) {
   const branchSlug = profile?.branchSlug ?? "";
+  const reduced = useReducedMotionConfig();
   const [view, setView] = useState("list");
   const [day, setDay] = useState(() => todayIso());
+  const [pressedId, markPressed] = usePressedRow();
   const events = useResource(branchSlug ? eventsResource(branchSlug) : null);
   const sermons = useResource(branchSlug ? sermonsResource(branchSlug) : null);
 
@@ -290,10 +301,10 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent, added =
             </div>
           )}
           {!loading && hasEvents && (
-            <>
-              <EventSection title="Coming up" items={upcoming} today={today} added={added} onOpenEvent={onOpenEvent} />
-              <EventSection title="Earlier" items={past} today={today} pastSection added={added} onOpenEvent={onOpenEvent} />
-            </>
+            <motion.div initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>
+              <EventSection title="Coming up" items={upcoming} today={today} added={added} onOpenEvent={onOpenEvent} pressedId={pressedId} markPressed={markPressed} />
+              <EventSection title="Earlier" items={past} today={today} pastSection added={added} onOpenEvent={onOpenEvent} pressedId={pressedId} markPressed={markPressed} />
+            </motion.div>
           )}
         </>
       )}
@@ -306,6 +317,8 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent, added =
           day={day}
           onPickDay={setDay}
           onOpenEvent={onOpenEvent}
+          pressedId={pressedId}
+          markPressed={markPressed}
         />
       )}
     </>

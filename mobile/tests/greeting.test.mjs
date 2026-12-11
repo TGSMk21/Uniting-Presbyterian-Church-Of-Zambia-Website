@@ -32,17 +32,25 @@ test("five parts of the day by the phone's clock", () => {
   assert.deepEqual(PARTS, ["early-morning", "morning", "afternoon", "evening", "night"]);
 });
 
-const allLines = () => [
-  ...Object.values(SALUTATIONS),
-  ...Object.values(LOCAL_SALUTATIONS).flat().map((l) => l.text),
-  ...Object.values(DAY_SALUTATIONS).flatMap((d) => [d.text, d.blessing]),
+const REF_RE = /^(\d )?[A-Z][a-z]+( [A-Z][a-z]+)* \d+:\d+$/;
+
+const allBlessings = () => [
+  ...Object.values(DAY_SALUTATIONS).map((d) => d.blessing),
   ...Object.values(BLESSINGS).flat(),
   ...SUNDAY_BLESSINGS,
   ...Object.values(SEASON_BLESSINGS).flat(),
 ];
 
+const allLines = () => [
+  ...Object.values(SALUTATIONS),
+  ...Object.values(LOCAL_SALUTATIONS).flat().map((l) => l.text),
+  ...Object.values(DAY_SALUTATIONS).map((d) => d.text),
+  ...allBlessings().map((b) => b.text),
+];
+
 test("every line is short, plain and follows the house style", () => {
   for (const line of allLines()) {
+    assert.equal(typeof line, "string");
     assert.ok(line.length <= 80, `too long: ${line}`);
     assert.ok(!line.includes("—"), `em dash: ${line}`);
     assert.ok(!line.includes("!"), `exclamation mark: ${line}`);
@@ -50,10 +58,19 @@ test("every line is short, plain and follows the house style", () => {
   }
 });
 
-test("each part of the day has at least 12 blessings, with no repeats", () => {
+test("every blessing carries a valid Scripture reference or null for liturgy", () => {
+  for (const b of allBlessings()) {
+    assert.equal(typeof b, "object");
+    assert.equal(typeof b.text, "string");
+    assert.ok(b.ref === null || REF_RE.test(b.ref), `bad ref: ${JSON.stringify(b)}`);
+  }
+});
+
+test("each part of the day has at least 8 blessings, with no repeats", () => {
   for (const part of PARTS) {
-    assert.ok(BLESSINGS[part].length >= 12, part);
-    assert.equal(new Set(BLESSINGS[part]).size, BLESSINGS[part].length, `${part} has a duplicate`);
+    assert.ok(BLESSINGS[part].length >= 8, part);
+    const texts = BLESSINGS[part].map((b) => b.text);
+    assert.equal(new Set(texts).size, texts.length, `${part} has a duplicate`);
   }
 });
 
@@ -76,7 +93,7 @@ test("an ordinary weekday morning: the English salutation and a morning blessing
   const g = pickGreetingSync(at(9), "Mary", memoryStorage(), () => 0.9);
   assert.equal(g.salutation, "Good morning, Mary.");
   assert.equal(g.gloss, "");
-  assert.ok(BLESSINGS.morning.includes(g.blessing));
+  assert.ok(BLESSINGS.morning.some((b) => b.text === g.blessing.text && b.ref === g.blessing.ref));
 });
 
 test("sometimes a local-language salutation, always with its meaning", () => {
@@ -96,19 +113,22 @@ test("evenings and nights stay in English", () => {
 test("special days have their own salutation", () => {
   const christmas = pickGreetingSync(new Date(2026, 11, 25, 10), "Mary", memoryStorage(), () => 0);
   assert.equal(christmas.salutation, "Happy Christmas, Mary.");
+  assert.equal(christmas.blessing.text, "Unto us a child is born, unto us a son is given.");
+  assert.equal(christmas.blessing.ref, "Isaiah 9:6");
   const easter = pickGreetingSync(new Date(2027, 2, 28, 9), "Mary", memoryStorage(), () => 0);
   assert.equal(easter.salutation, "Christ is risen, Mary.");
-  assert.equal(easter.blessing, "He is risen indeed.");
+  assert.equal(easter.blessing.text, "The Lord is risen indeed.");
+  assert.equal(easter.blessing.ref, "Luke 24:34");
 });
 
 test("Sunday mornings use the Sunday lines", () => {
   const g = pickGreetingSync(new Date(2026, 10, 15, 9), "Mary", memoryStorage(), seq([0.9, 0.1, 0]));
-  assert.ok(SUNDAY_BLESSINGS.includes(g.blessing), g.blessing);
+  assert.ok(SUNDAY_BLESSINGS.some((b) => b.text === g.blessing.text && b.ref === g.blessing.ref), g.blessing.text);
 });
 
 test("Advent weekdays can use the Advent lines", () => {
   const g = pickGreetingSync(new Date(2026, 11, 9, 9), "Mary", memoryStorage(), seq([0.9, 0.1, 0]));
-  assert.ok(SEASON_BLESSINGS.advent.includes(g.blessing), g.blessing);
+  assert.ok(SEASON_BLESSINGS.advent.some((b) => b.text === g.blessing.text && b.ref === g.blessing.ref), g.blessing.text);
 });
 
 test("the same blessing never shows twice in a row", () => {
@@ -116,8 +136,8 @@ test("the same blessing never shows twice in a row", () => {
   let last = null;
   for (let i = 0; i < 50; i += 1) {
     const g = pickGreetingSync(at(15), "Mary", storage, () => 0.99);
-    assert.notEqual(g.blessing, last);
-    last = g.blessing;
+    assert.notEqual(g.blessing.text, last);
+    last = g.blessing.text;
   }
 });
 

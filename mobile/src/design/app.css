@@ -40,8 +40,7 @@
 .brand-seal .crest { width: auto; height: 1.5rem; }
 .brand-words { position: relative; display: grid; min-width: 0; }
 .brand-lines, .top-bar-title { grid-area: 1 / 1; transition: opacity var(--dur-quick) var(--ease-out), transform var(--dur-base) var(--ease-out); }
-.brand-lines { display: grid; line-height: 1.15; }
-.brand-name { font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.18em; color: var(--ink-3); }
+.brand-lines { display: grid; align-items: center; line-height: 1.15; }
 .brand-branch {
   font-family: var(--font-serif);
   font-size: 1.0625rem;
@@ -132,11 +131,12 @@
 .tab-icon svg { position: relative; }
 .tab-label {
   white-space: nowrap;
-  font-size: var(--t-micro);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-2);
 }
-.tab[aria-current="page"] .tab-label { font-weight: 700; }
+.tab[aria-current="page"] .tab-label { font-weight: 700; color: var(--brand); }
 
 /* Lighter phones: solid bars instead of blur (blur is costly on older web views). */
 :root[data-fx="low"] .tab-bar,
@@ -320,7 +320,7 @@
 .field { display: grid; gap: var(--s-2); }
 .field-label { font-size: var(--t-caption); font-weight: 600; color: var(--ink-2); }
 .field-optional { color: var(--ink-3); font-weight: 500; }
-.field-hint { font-size: var(--t-caption); color: var(--ink-3); }
+.field-hint { font-size: var(--t-callout); color: var(--ink-3); }
 .field-error { font-size: var(--t-caption); color: var(--accent); }
 .input {
   width: 100%;
@@ -439,9 +439,8 @@
   column-gap: 0.9em;
   margin: 0 0 var(--s-3);
   font-size: var(--t-micro);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--ink-3);
 }
 .home-season { color: var(--rubric); }
@@ -457,6 +456,7 @@
   color: var(--ink-2);
   text-wrap: pretty;
 }
+.home-blessing-ref { margin-top: var(--s-1); }
 
 /* Today's verse: flat crest navy, the crest pressed faintly into the corner. */
 .verse-panel {
@@ -483,9 +483,8 @@
   position: relative;
   margin: 0;
   font-size: var(--t-micro);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0;
   color: var(--on-crest-2);
 }
 .verse-panel .verse-text {
@@ -508,7 +507,7 @@
   padding-top: var(--s-2);
   border-top: 1px solid var(--crest-line);
 }
-.verse-ref { font-size: var(--t-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-crest-2); }
+.verse-ref { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--on-crest-2); }
 .verse-actions { display: flex; align-items: center; margin-right: calc(var(--s-3) * -1); }
 .verse-panel .share-button, .verse-panel .heart-button { color: var(--on-crest); }
 .verse-panel .heart-button.heart-on { color: var(--on-crest); }
@@ -528,10 +527,10 @@
   border-bottom: 1px solid var(--hairline-strong);
 }
 .message-teaser { flex: 1; display: grid; gap: var(--s-1); padding: var(--s-4) var(--s-1); text-align: left; }
-.message-teaser:active { background: var(--brand-wash); }
+.message-teaser:active, .message-teaser[data-pressed] { background: var(--brand-wash); }
 .message-teaser-wrap .heart-button { margin-top: var(--s-3); }
 .teaser-title { font-family: var(--font-serif); font-size: 1.5rem; font-weight: 450; line-height: 1.2; letter-spacing: -0.01em; }
-.teaser-ref { font-size: var(--t-caption); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.teaser-ref { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--ink-3); }
 
 /* A single flagged item at the top of Home: today's event, or a live service. */
 .home-flag {
@@ -574,7 +573,7 @@
 .share-button:active { background: var(--brand-wash); }
 .read-more { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--brand); font-size: var(--t-callout); font-weight: 700; margin-top: var(--s-2); }
 
-/* A date set like a stamp: the day large in the serif, the month in small capitals. */
+/* A date set like a stamp: the day large in the serif, the month in sentence case. */
 .date-stamp {
   flex: none;
   display: grid;
@@ -588,7 +587,7 @@
   line-height: 1;
 }
 .date-stamp-day { font-family: var(--font-serif); font-size: 1.375rem; font-weight: 500; font-variant-numeric: lining-nums; }
-.date-stamp-month { margin-top: 3px; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rubric); }
+.date-stamp-month { margin-top: 3px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0; color: var(--rubric); }
 .date-stamp[data-tone="today"] { background: var(--accent); box-shadow: none; color: var(--on-accent); }
 .date-stamp[data-tone="today"] .date-stamp-month { color: var(--on-accent); }
 .date-stamp[data-tone="past"] { background: transparent; color: var(--ink-3); }
@@ -630,10 +629,9 @@
   border-radius: 4px;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .skeleton { background: var(--surface-sunk); animation: sk-pulse 1.2s ease-in-out infinite; }
@@ -755,8 +753,8 @@
 .hymnal-seal { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--r-round); background: var(--seal); }
 .hymnal-seal .crest { height: 1.25rem; width: auto; }
 .hymnal-title { align-self: end; font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.005em; }
-.hymnal-sub { font-size: 0.625rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--on-crest-2); margin-top: 2px; }
-.hymnal-count { margin-top: var(--s-3); padding-top: var(--s-2); width: 100%; border-top: 1px solid var(--crest-line); font-size: 0.6875rem; white-space: nowrap; color: var(--on-crest-2); }
+.hymnal-sub { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--on-crest-2); margin-top: 2px; }
+.hymnal-count { margin-top: var(--s-3); padding-top: var(--s-2); width: 100%; border-top: 1px solid var(--crest-line); font-size: var(--t-micro); color: var(--on-crest-2); }
 .shelf-note { margin: var(--s-5) var(--s-1) 0; max-width: 34ch; }
 /* The number column reads like the hymn board at the front of church. */
 .hymn-number {
@@ -804,6 +802,7 @@
 /* A row with its own small action (a heart) beside it, never on top of it. */
 .row-with-action { display: flex; align-items: center; }
 .row-with-action .list-row { flex: 1; min-width: 0; }
+.list > li { content-visibility: auto; contain-intrinsic-size: auto 3.75rem; }
 .list > .row-with-action + .row-with-action, .list > li + li { border-top: 1px solid var(--hairline); }
 /* ----- Phase 8: landscape and large screens ----- */
 @media (orientation: landscape) {
@@ -820,7 +819,7 @@
 
 /* ----- Lists: titles, references and marks inside rows ----- */
 .row-title-serif { font-family: var(--font-serif); font-size: 1.1875rem; font-weight: 450; }
-.row-ref { margin-top: 2px; font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.row-ref { margin-top: 2px; font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--ink-3); }
 .row-added { margin-top: 2px; font-size: var(--t-caption); font-weight: 700; color: var(--brand); }
 .sermon-row { align-items: flex-start; }
 .sermon-row .thumb { margin-top: 2px; }
@@ -850,7 +849,7 @@
 .notice-row { align-items: flex-start; padding-block: var(--s-4); }
 .notice-row .chev { margin-top: var(--s-5); }
 .notice-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); font-size: var(--t-caption); color: var(--ink-3); }
-.new-mark { font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rubric); }
+.new-mark { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--rubric); }
 .new-mark::before { content: ""; display: inline-block; width: 0.4375rem; height: 0.4375rem; margin-right: 0.375rem; border-radius: var(--r-round); background: var(--accent); vertical-align: 0.05em; }
 .pin-mark { display: inline-flex; align-items: center; gap: 3px; font-weight: 700; color: var(--brand); }
 .notice-title { margin-top: var(--s-1); font-family: var(--font-serif); font-size: 1.25rem; font-weight: 450; line-height: 1.25; }
@@ -887,17 +886,17 @@
   border-top: 1px solid var(--hairline-strong);
   border-bottom: 1px solid var(--hairline-strong);
 }
-.sermon-facts dt { font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); padding-top: 0.2em; }
+.sermon-facts dt { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--ink-3); padding-top: 0.2em; }
 .sermon-facts dd { margin: 0; font-size: var(--t-callout); }
 
 .reading { display: grid; gap: var(--s-4); margin-top: var(--s-3); }
 .reading-verse { margin: var(--s-2) 0; padding: var(--s-5) 0; border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline-strong); text-align: center; }
 .reading-verse blockquote { margin: 0 auto; max-width: 28ch; font-family: var(--font-serif); font-style: italic; font-size: 1.3125rem; line-height: 1.4; color: var(--ink); text-wrap: balance; }
-.reading-verse figcaption { margin-top: var(--s-3); font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rubric); }
+.reading-verse figcaption { margin-top: var(--s-3); font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--rubric); }
 .reading-para { margin: 0; font-family: var(--font-serif); font-size: 1.1875rem; line-height: 1.62; font-optical-sizing: auto; text-wrap: pretty; }
 /* ----- Welcome ----- */
 .welcome-head { display: grid; justify-items: start; gap: var(--s-2); padding-bottom: var(--s-4); }
 .welcome-head .crest { margin-bottom: var(--s-4); }
-.welcome-church { margin: 0; font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rubric); }
+.welcome-church { margin: 0; font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--rubric); }
 /* ----- Sheets ----- */
 .sheet-title { font-family: var(--font-serif); font-weight: 450; }
