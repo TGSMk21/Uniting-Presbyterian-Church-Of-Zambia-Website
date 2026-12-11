@@ -207,3 +207,23 @@ Open questions for the owner:
 - National accounts only, or each branch's own accounts too?
 - Who may post, and who must approve?
 - Each platform's rules for connecting a business account (some need an app review that takes weeks), and any running costs.
+
+### Next feature set: offering and tithe (noted 2026-12-11, not designed yet)
+
+Let members give their tithe and offering through the website and the app, and give each branch's treasurer a clear record of what came in. The backend already has a simple giving record that staff can fill in by hand (amount, tithe, offering or project, Mobile Money, bank or cash, and a reference number). This feature set would build on it. The idea, to be shaped with the owner before any work starts:
+
+- **Give from the app and the website:** choose a branch, tithe or offering (or a named project such as a building fund), enter the amount and pay by Mobile Money (Airtel Money, MTN MoMo, Zamtel Kwacha) or card.
+- **Give without an account:** a name and phone number are optional, so people can give anonymously.
+- **Receipts:** an SMS or on-screen receipt with a reference number after each payment.
+- **Personal giving history** for members who choose to sign in, with a yearly statement they can download.
+- **Recording cash and bank giving** in the dashboard, so Sunday collections and online giving sit in one record.
+- **Treasurer's view:** totals per branch, per week and per month, split by tithe, offering and project, with export to a spreadsheet. Branch staff see their own branch only, following the dashboard's existing roles and branches.
+- **Corrections without deleting:** a wrong entry is voided with a reason, never removed, so the record stays complete.
+
+Open questions for the owner:
+
+- Which payment provider (for example a Zambian Mobile Money aggregator, or a provider that also takes cards), and who holds the merchant account: the national church or each branch?
+- Does money go to one national account and get shared out, or straight to each branch's own account?
+- Who may see individual givers' names and amounts: only the treasurer, or also the minister?
+- Which projects should members be able to give to, and who can add new ones?
+- Any reports the synod or presbytery already asks for, so the exports match them.
