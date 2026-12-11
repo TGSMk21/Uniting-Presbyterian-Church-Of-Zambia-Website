@@ -3,7 +3,7 @@
 /* ----- Layers ----- */
 .tabs-layer { position: absolute; inset: 0; will-change: transform; }
 
-/* ----- Top bar: the crest and the congregation's name; once scrolled, the page's name ----- */
+/* ----- Top bar: the crest and the branch's name; once scrolled, the page's name ----- */
 .top-bar {
   position: absolute;
   top: 0;
@@ -227,20 +227,38 @@
   right: 0;
   bottom: 0;
   max-height: 88%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
-  padding: var(--s-2) calc(var(--gutter) + var(--safe-right)) calc(var(--safe-bottom) + var(--s-6)) calc(var(--gutter) + var(--safe-left));
+  padding: var(--s-2) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   background: var(--sheet);
   box-shadow: var(--shadow-3);
-  touch-action: none;
   outline: none;
 }
 /* A little sheet below the bottom edge, so a quick upward pull never shows a gap. */
 .sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 120px; background: var(--sheet); }
-.sheet-grip { width: 2.5rem; height: 0.3125rem; margin: 0 auto var(--s-4); border-radius: var(--r-round); background: var(--hairline-strong); }
-.sheet-title { margin-bottom: var(--s-1); }
-.sheet-body { display: grid; gap: var(--s-4); }
+.sheet-head { flex: none; touch-action: none; }
+.sheet-head-row { display: flex; align-items: flex-start; gap: var(--s-2); }
+.sheet-grip { width: 2.5rem; height: 0.3125rem; margin: 0 auto var(--s-3); border-radius: var(--r-round); background: var(--hairline-strong); }
+.sheet-title { flex: 1; min-width: 0; margin-bottom: var(--s-1); outline: none; }
+.sheet-close { flex: none; margin: calc(var(--s-1) * -1) calc(var(--s-2) * -1) 0 0; }
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding-top: var(--s-2);
+  padding-bottom: calc(var(--safe-bottom) + var(--s-6));
+}
 .sheet-para { color: var(--ink-2); }
+.sheet-actions { display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+.sheet-actions .button { width: 100%; }
 /* ----- Smoothness test ----- */
 .lab-card { display: grid; justify-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-4); text-align: center; }
 .lab-crest { display: grid; place-items: center; min-height: 172px; }
@@ -283,9 +301,20 @@
   z-index: 60;
   overflow-y: auto;
   background: var(--paper);
-  padding: calc(var(--safe-top) + var(--s-8)) calc(var(--gutter) + var(--safe-right)) calc(var(--safe-bottom) + var(--s-8)) calc(var(--gutter) + var(--safe-left));
+  padding: calc(var(--safe-top) + var(--s-5)) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
 }
 .first-run .screen-intro { padding: 0 0 var(--s-4); }
+.first-run .welcome-head { gap: var(--s-1); padding-bottom: var(--s-2); }
+.first-run .welcome-head .crest { margin-bottom: var(--s-2); }
+.first-run .form { gap: var(--s-3); margin-top: var(--s-3); }
+.first-run .form-actions {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--s-4);
+  padding: var(--s-3) 0 calc(var(--safe-bottom) + var(--s-4));
+  background: var(--paper);
+  border-top: 1px solid var(--hairline);
+}
 
 .form { display: grid; gap: var(--s-5); margin-top: var(--s-4); }
 .field { display: grid; gap: var(--s-2); }
@@ -324,7 +353,7 @@
   align-items: center;
   gap: var(--s-3);
   width: 100%;
-  min-height: 3.25rem;
+  min-height: var(--touch);
   padding: var(--s-2) var(--s-4);
   text-align: left;
 }
@@ -332,8 +361,9 @@
 .branch-row:active { background: var(--brand-wash); }
 .branch-row .grow { flex: 1; min-width: 0; }
 .branch-row .chev { color: var(--brand); flex: none; }
-.branch-row.skeleton { height: 3.25rem; }
+.branch-row.skeleton { height: var(--touch); }
 .picker-empty { padding: var(--s-2) var(--s-1); }
+.picker-more { padding: 0 var(--s-1); }
 
 .form-actions { display: grid; gap: var(--s-3); margin-top: var(--s-6); justify-items: stretch; }
 .form-continue { width: 100%; }
@@ -361,7 +391,6 @@
 .list-row.static:active { background: none; }
 .row-icon { color: var(--ink-3); flex: none; }
 .list-row.danger .t-body { color: var(--accent); }
-.list-row.danger-armed { background: var(--accent-tint); }
 
 .switch {
   flex: none;
@@ -634,7 +663,11 @@
 .search-box:focus-within { outline: 2px solid var(--brand); outline-offset: 1px; }
 
 /* ----- Phase 4: events, calendar, reminders ----- */
+.inline-icon { display: inline-block; }
 .sheet-para .inline-icon { vertical-align: -0.2em; margin-right: 2px; }
+.event-meta { display: grid; gap: var(--s-2); }
+.event-meta-row { display: flex; align-items: flex-start; gap: var(--s-2); color: var(--ink-2); }
+.event-meta-icon { flex: none; margin-top: 2px; color: var(--ink-3); }
 .photo-row {
   display: flex;
   gap: var(--s-2);

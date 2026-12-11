@@ -2,7 +2,7 @@
 // phone in use. It plays the opening crest, a bottom sheet and the 3D tilt, and counts how
 // many frames were drawn on time.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useReducedMotionConfig, useSpring, useTransform } from "motion/react";
 import Page from "./Page.jsx";
 import Crest from "../components/Crest.jsx";
 import Sheet from "../components/Sheet.jsx";
@@ -38,7 +38,7 @@ function useFrameMeter() {
 
 // The crest tilts toward the finger, or with the phone, and catches a little light.
 function TiltCrest() {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const off = reduced || isLowEnd();
   const px = useMotionValue(0);
   const py = useMotionValue(0);

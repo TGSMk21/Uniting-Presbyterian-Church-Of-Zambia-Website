@@ -13,7 +13,7 @@
   --d-border-strong: #c9c4bb;
   --d-text: #1b1f27;
   --d-text-2: #4a5160;
-  --d-text-3: #737a86;
+  --d-text-3: #5f6672;
   --d-brand: #182868;
   --d-brand-hover: #0f1a44;
   --d-brand-tint: #eef1f7;
@@ -278,9 +278,14 @@ body:has(.dash)::after { display: none; }
   border-right: 1px solid var(--d-border);
   overflow-y: auto;
   transform: translateX(-100%);
-  transition: transform 0.2s ease;
+  visibility: hidden;
+  transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 300ms;
 }
-.dash-sidebar[data-open] { transform: none; }
+.dash-sidebar[data-open] {
+  transform: none;
+  visibility: visible;
+  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
+}
 .dash-scrim {
   position: fixed;
   inset: 0;
@@ -344,7 +349,7 @@ body:has(.dash)::after { display: none; }
 
 @media (min-width: 1024px) {
   .dash-topbar, .dash-scrim { display: none; }
-  .dash-sidebar { transform: none; transition: none; width: var(--d-sidebar); }
+  .dash-sidebar { transform: none; visibility: visible; transition: none; width: var(--d-sidebar); }
   .dash-content { margin-left: var(--d-sidebar); }
 }
 
@@ -428,7 +433,7 @@ body:has(.dash)::after { display: none; }
 .dash-page-list a::after { content: "›"; color: var(--d-text-3); font-size: 1.25rem; line-height: 1; }
 .dash-page-list a:hover { color: var(--d-brand); }
 .dash-prewrap { white-space: pre-wrap; }
-.dash-help { color: var(--d-text-3); font-size: 0.8125rem; line-height: 1.45; }
+.dash-help { color: var(--d-text-3); font-size: 0.875rem; line-height: 1.45; }
 .dash-align-start { align-self: flex-start; }
 
 /* ===== Notices and labels ===== */
@@ -491,7 +496,7 @@ body:has(.dash)::after { display: none; }
   box-shadow: 0 0 0 3px var(--d-focus);
 }
 .dash-field [aria-invalid="true"] { border-color: var(--d-danger); }
-.dash-field small { color: var(--d-text-3); font-size: 0.8125rem; font-weight: 400; line-height: 1.45; }
+.dash-field small { color: var(--d-text-3); font-size: 0.875rem; font-weight: 400; line-height: 1.45; }
 .dash-field-error { color: var(--d-danger); font-size: 0.8125rem; font-weight: 400; }
 .dash-optional { color: var(--d-text-3); font-weight: 400; }
 .dash-check {
@@ -602,7 +607,7 @@ body:has(.dash)::after { display: none; }
   align-items: center;
   gap: 0.375rem 0.5rem;
   color: var(--d-text-3);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
 }
 .dash-row-failed {
   display: flex;
@@ -715,7 +720,7 @@ body:has(.dash)::after { display: none; }
   align-items: flex-start;
   gap: 0.5rem;
 }
-.dash-image-controls small { color: var(--d-text-3); font-size: 0.8125rem; line-height: 1.45; }
+.dash-image-controls small { color: var(--d-text-3); font-size: 0.875rem; line-height: 1.45; }
 .dash-image-input { max-width: 100%; min-height: 2.75rem; font-size: 0.875rem; }
 .dash-image-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .dash-image-actions:empty,
@@ -938,7 +943,7 @@ body:has(.dash)::after { display: none; }
 .dash-card-link svg { margin-top: 0.125rem; color: var(--d-brand); flex: none; }
 .dash-card-link span { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; }
 .dash-card-link strong { font-size: 0.9375rem; font-weight: 600; }
-.dash-card-link small { color: var(--d-text-3); font-size: 0.8125rem; line-height: 1.4; }
+.dash-card-link small { color: var(--d-text-3); font-size: 0.875rem; line-height: 1.4; }
 .dash-badge-neutral { background: var(--d-neutral-bg); color: var(--d-text-2); }
 .dash-empty {
   display: flex;
@@ -1035,7 +1040,7 @@ body:has(.dash)::after { display: none; }
 .ws-offices { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--d-border); }
 .ws-office { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--d-border); }
 .ws-office-main { flex: 1; min-width: 12rem; display: flex; flex-direction: column; gap: 0.125rem; }
-.ws-office-title { font-size: 0.8125rem; color: var(--d-text-3); }
+.ws-office-title { font-size: 0.875rem; color: var(--d-text-3); }
 .ws-office-holder { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 600; color: var(--d-text); }
 .ws-office-vacant { color: var(--d-text-3); font-style: italic; }
 .ws-office-actions { display: flex; align-items: center; gap: 0.25rem; }
@@ -1058,12 +1063,13 @@ body:has(.dash)::after { display: none; }
 .ws-picker-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; width: 100%; padding: 0.625rem 0.75rem; border: 0; background: none; text-align: left; font: inherit; color: var(--d-text); cursor: pointer; }
 .ws-picker-list button:hover, .ws-picker-list button:focus-visible { background: var(--d-brand-tint); }
 .ws-picker-name { font-weight: 600; font-size: 0.9375rem; }
-.ws-picker-meta { font-size: 0.8125rem; color: var(--d-text-3); }
+.ws-picker-meta { font-size: 0.875rem; color: var(--d-text-3); }
 .ws-picker-empty { padding: 0.75rem; color: var(--d-text-3); font-size: 0.875rem; }
 
 /* The bell and the notifications list (Task 8.2). */
 .ws-bell { position: relative; display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--d-radius); color: var(--d-text-2); }
 .ws-bell:hover { background: var(--d-surface-2); color: var(--d-text); }
+.ws-bell[aria-current="page"] { background: var(--d-brand-tint); color: var(--d-brand); }
 .ws-bell-count { position: absolute; top: 0.2rem; right: 0.15rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.3rem; border-radius: 999px; background: var(--d-danger); color: var(--d-on-danger); font-size: 0.6875rem; font-weight: 700; line-height: 1.15rem; text-align: center; font-variant-numeric: tabular-nums; }
 .ws-bell-top { margin-left: auto; margin-right: 0.25rem; }
 /* On computers the bell sits beside the brand at the top of the sidebar; on phones it's in the top bar. */
@@ -1082,7 +1088,7 @@ body:has(.dash)::after { display: none; }
 .ws-note[data-unread] { color: var(--d-text); background: color-mix(in srgb, var(--d-brand-tint) 55%, transparent); }
 .ws-note[data-unread] .ws-note-text { font-weight: 600; }
 .ws-note[data-unread] svg { color: var(--d-brand); }
-.ws-note-when { font-size: 0.8125rem; color: var(--d-text-3); white-space: nowrap; }
+.ws-note-when { font-size: 0.875rem; color: var(--d-text-3); white-space: nowrap; }
 
 
 /* ----- Meetings and the calendar (Task 8.3) ----- */
@@ -1169,12 +1175,12 @@ body:has(.dash)::after { display: none; }
 @media (min-width: 640px) { .ws-panel { padding: 1.5rem; } }
 .ws-panel .dash-subheading { margin: 0 0 0.25rem; }
 .ws-panel .dash-prewrap { margin: 0.5rem 0 0; line-height: 1.65; }
-.ws-counts { margin: 0; font-size: 0.8125rem; color: var(--d-text-3); }
+.ws-counts { margin: 0; font-size: 0.875rem; color: var(--d-text-3); }
 .ws-people { list-style: none; margin: 0.75rem 0 0; padding: 0; border-top: 1px solid var(--d-border); }
 .ws-people li { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding: 0.375rem 0; border-bottom: 1px solid var(--d-border); }
 .ws-person { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .ws-person-name { font-weight: 500; overflow-wrap: anywhere; }
-.ws-person-meta { font-size: 0.8125rem; color: var(--d-text-3); }
+.ws-person-meta { font-size: 0.875rem; color: var(--d-text-3); }
 .ws-invite-more { margin-top: 1rem; }
 
 /* ----- Deliverables and checklists (Task 8.4) ----- */
@@ -1184,7 +1190,7 @@ body:has(.dash)::after { display: none; }
 .ws-people li.ws-deliverable { flex-wrap: wrap; align-items: flex-start; padding: 0.75rem 0; }
 .ws-deliverable-main { display: flex; flex-direction: column; gap: 0.125rem; flex: 1; min-width: 0; }
 .ws-deliverable-title { font-weight: 500; overflow-wrap: anywhere; }
-.ws-deliverable-note { font-size: 0.8125rem; color: var(--d-text-2); overflow-wrap: anywhere; }
+.ws-deliverable-note { font-size: 0.875rem; color: var(--d-text-2); overflow-wrap: anywhere; }
 .ws-deliverable-back { color: var(--d-danger); }
 .ws-deliverable .dash-badge { margin-top: 0.125rem; }
 .ws-row-tools { display: inline-flex; margin-top: -0.375rem; }
@@ -1305,7 +1311,8 @@ div.dash-savebar {
 }
 
 /* The phone menu moves like a sheet (fast start, soft landing) and the dimmer fades in. */
-.dash-sidebar { transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1); }
+.dash-sidebar { transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 300ms; }
+.dash-sidebar[data-open] { transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s; }
 @keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
 .dash-scrim { animation: dash-fade 0.25s ease-out; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 
@@ -1323,7 +1330,7 @@ div.dash-savebar {
   .dash { --d-border: var(--d-border-strong); --d-text-3: var(--d-text-2); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dash-sidebar { transition: none; }
+  .dash-sidebar, .dash-sidebar[data-open] { transform: none; transition: none; }
   .dash-scrim, .dash-dialog[open] { animation: none; }
   .dash-card-link:hover, .dash-card-link:active { transform: none; }
 }

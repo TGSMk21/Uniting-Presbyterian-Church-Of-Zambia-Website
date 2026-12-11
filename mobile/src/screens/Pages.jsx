@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "motion/react";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
@@ -9,6 +10,7 @@ import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { ArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import Page from "./Page.jsx";
 import BranchPicker from "../components/BranchPicker.jsx";
+import Sheet from "../components/Sheet.jsx";
 import { loadBranches } from "../lib/api.js";
 import { initialOf, profileErrors, profileFromForm } from "../lib/profile.js";
 import { SPRING_SNAPPY } from "../lib/motion.js";
@@ -168,7 +170,8 @@ const NOTIFICATION_WORDS = {
 };
 
 export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion, onOpen, onDeleteMyInfo }) {
-  const [confirming, setConfirming] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const keepBtnRef = useRef(null);
   const [notif, setNotif] = useState("loading");
   const refreshNotif = useCallback(() => {
     notificationStatus().then(setNotif);
@@ -283,16 +286,49 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
       <h2 className="t-overline section-label">Your data</h2>
       <ul className="list">
         <li>
-          <button type="button" className={`list-row danger ${confirming ? "danger-armed" : ""}`}
-            onClick={() => (confirming ? onDeleteMyInfo() : setConfirming(true))}>
+          <button type="button" className="list-row danger" onClick={() => setDeleteOpen(true)}>
             <Trash size={20} className="row-icon" aria-hidden="true" />
             <span className="grow">
-              <span className="t-body">{confirming ? "Tap again to erase everything on this phone" : "Delete my information from this phone"}</span>
+              <span className="t-body">Delete my information from this phone</span>
               <span className="t-caption block">Your name, branch, email, favourites, added events, reminders and saved content. Events you put in your phone's calendar stay there.</span>
             </span>
           </button>
         </li>
       </ul>
+
+      {typeof document !== "undefined" && createPortal(
+        <Sheet
+          open={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+          title="Delete everything on this phone?"
+          initialFocusRef={keepBtnRef}
+        >
+          <p className="t-body sheet-para">
+            Your name, branch, email, favourites, added events, reminders and saved content will be removed. Events you put in your phone's calendar stay there.
+          </p>
+          <div className="sheet-actions">
+            <button
+              ref={keepBtnRef}
+              type="button"
+              className="button button-quiet"
+              onClick={() => setDeleteOpen(false)}
+            >
+              Keep my information
+            </button>
+            <button
+              type="button"
+              className="button button-danger"
+              onClick={() => {
+                setDeleteOpen(false);
+                onDeleteMyInfo();
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </Sheet>,
+        document.body,
+      )}
     </Page>
   );
 }

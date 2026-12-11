@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { ScrollReveal } from "@/components/UniversalComponents/scroll-reveal";
 import RichText from "@/components/UniversalComponents/rich-text";
 import { getPageContent, getUpcomingActivities } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
@@ -36,17 +35,15 @@ export default async function NationalLanding() {
   return (
     <main>
       {/* ===== BANNER SLIDES (edited under Pages in the dashboard) ===== */}
-      <HeroCarousel slides={nationalSlides(f)} label="Uniting Presbyterian Church In Zambia" />
+      <HeroCarousel slides={nationalSlides(f)} label="Uniting Presbyterian Church in Zambia" />
 
       {/* ===== MANIFESTO / WELCOME ===== */}
       <section className="nat-manifesto" id="welcome">
         <div className="nat-manifesto-inner">
           <span className="nat-eyebrow">{f.welcome_label}</span>
-          <ScrollReveal>
-            <p className="nat-manifesto-text">
-              <RichText text={f.welcome_text} />
-            </p>
-          </ScrollReveal>
+          <p className="nat-manifesto-text">
+            <RichText text={f.welcome_text} />
+          </p>
         </div>
       </section>
 
@@ -62,24 +59,22 @@ export default async function NationalLanding() {
             </div>
           </div>
           <div className="ministries-grid">
-            {fellowships.map((id, i) => (
-              <ScrollReveal key={id} delay={i + 1}>
-                <div className="ministry-card">
-                  <div className="ministry-img">
-                    <img
-                      loading="lazy"
-                      src={f[`${id}_image`]}
-                      {...imgSizeProps(f[`${id}_image_srcset`], "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw")}
-                      alt={f[`${id}_title`]}
-                    />
-                  </div>
-                  <div className="ministry-body">
-                    <h3 className="ministry-title">{f[`${id}_title`]}</h3>
-                    <p className="ministry-verse">{f[`${id}_verse`]}</p>
-                    <p className="ministry-desc">{f[`${id}_text`]}</p>
-                  </div>
+            {fellowships.map((id) => (
+              <div key={id} className="ministry-card">
+                <div className="ministry-img">
+                  <img
+                    loading="lazy"
+                    src={f[`${id}_image`]}
+                    {...imgSizeProps(f[`${id}_image_srcset`], "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw")}
+                    alt={f[`${id}_title`]}
+                  />
                 </div>
-              </ScrollReveal>
+                <div className="ministry-body">
+                  <h3 className="ministry-title">{f[`${id}_title`]}</h3>
+                  <p className="ministry-verse">{f[`${id}_verse`]}</p>
+                  <p className="ministry-desc">{f[`${id}_text`]}</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>
@@ -98,20 +93,18 @@ export default async function NationalLanding() {
 
           {events.length === 0 && <p className="nat-events-empty">{f.events_empty}</p>}
           <div className="nat-event-list">
-            {events.map((e, i) => (
-              <ScrollReveal key={e.id} delay={(i % 3) + 1}>
-                <div className="nat-event-row">
-                  <div className="nat-event-date">
-                    <span className="nat-event-day">{e.day}</span>
-                    <span className="nat-event-month">{e.month}</span>
-                    <span className="nat-event-year">{e.year}</span>
-                  </div>
-                  <div className="nat-event-main">
-                    <h3 className="nat-event-title">{e.title}</h3>
-                    <span className="nat-event-loc">{e.location}</span>
-                  </div>
+            {events.map((e) => (
+              <div key={e.id} className="nat-event-row">
+                <div className="nat-event-date">
+                  <span className="nat-event-day">{e.day}</span>
+                  <span className="nat-event-month">{e.month}</span>
+                  <span className="nat-event-year">{e.year}</span>
                 </div>
-              </ScrollReveal>
+                <div className="nat-event-main">
+                  <h3 className="nat-event-title">{e.title}</h3>
+                  <span className="nat-event-loc">{e.location}</span>
+                </div>
+              </div>
             ))}
           </div>
         </div>

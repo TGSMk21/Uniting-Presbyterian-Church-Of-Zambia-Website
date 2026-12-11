@@ -58,7 +58,7 @@ export default async function MeetingPage({ params, searchParams }) {
         {meeting.organiser && <p className="dash-help">Planned by {meeting.organiser.name}</p>}
       </header>
 
-      {invited && meeting.status === "scheduled" && !meeting.has_started && !meeting.is_organiser && (
+      {invited && meeting.status === "scheduled" && !meeting.has_started && (
         <MyAnswer meeting={meeting} />
       )}
 

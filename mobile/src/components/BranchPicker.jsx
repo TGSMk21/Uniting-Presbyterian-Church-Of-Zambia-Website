@@ -1,16 +1,13 @@
 import { useMemo, useState } from "react";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import Notice from "./Notice.jsx";
+import { filterBranches, visibleBranches } from "../lib/branchPicker.js";
 
-export function filterBranches(branches, query) {
-  const q = query.trim().toLowerCase();
-  if (!q) return branches;
-  return branches.filter((b) => b.name.toLowerCase().includes(q) || b.slug.includes(q));
-}
+export { filterBranches };
 
 export default function BranchPicker({ status, branches, source, onRetry, value, onChange }) {
   const [query, setQuery] = useState("");
-  const shown = useMemo(() => filterBranches(branches, query), [branches, query]);
+  const { items: shown, hasMore } = useMemo(() => visibleBranches(branches, query), [branches, query]);
 
   return (
     <div className="branch-picker">
@@ -19,7 +16,7 @@ export default function BranchPicker({ status, branches, source, onRetry, value,
         <input
           className="input"
           type="search"
-          placeholder="Search for your congregation"
+          placeholder="Search for your branch"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           autoComplete="off"
@@ -40,23 +37,26 @@ export default function BranchPicker({ status, branches, source, onRetry, value,
         </Notice>
       )}
       {status === "ready" && shown.length === 0 && (
-        <p className="t-callout picker-empty">No congregation matches “{query.trim()}”. Check the spelling, or choose Skip for now and set it later in your profile.</p>
+        <p className="t-callout picker-empty">No branch matches “{query.trim()}”. Check the spelling, or choose Skip for now and set it later in your profile.</p>
       )}
       {status === "ready" && shown.length > 0 && (
-        <ul className="branch-list" role="radiogroup" aria-label="Branches">
-          {shown.map((branch) => {
-            const on = branch.slug === value;
-            return (
-              <li key={branch.slug}>
-                <button type="button" role="radio" aria-checked={on} className="branch-row"
-                  onClick={() => onChange(branch.slug)}>
-                  <span className="grow t-body">{branch.name}</span>
-                  {on && <Check size={20} weight="bold" className="chev" />}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ul className="branch-list" role="radiogroup" aria-label="Branches">
+            {shown.map((branch) => {
+              const on = branch.slug === value;
+              return (
+                <li key={branch.slug}>
+                  <button type="button" role="radio" aria-checked={on} className="branch-row"
+                    onClick={() => onChange(branch.slug)}>
+                    <span className="grow t-body">{branch.name}</span>
+                    {on && <Check size={20} weight="bold" className="chev" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {hasMore && <p className="t-caption picker-more">Search to find your branch</p>}
+        </>
       )}
     </div>
   );

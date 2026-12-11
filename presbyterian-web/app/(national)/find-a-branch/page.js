@@ -5,7 +5,7 @@ import { getBranches, getPageContent } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 
 export const metadata = {
-  title: "Find a Branch — Uniting Presbyterian Church In Zambia",
+  title: "Find a Branch · Uniting Presbyterian Church in Zambia",
   description: "Find a Uniting Presbyterian Church branch near you, anywhere in Zambia.",
 };
 

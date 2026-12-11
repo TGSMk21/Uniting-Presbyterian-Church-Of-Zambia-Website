@@ -13,7 +13,7 @@ export default async function LoginPage() {
       <div className="dash-card">
         <CrestLogo className="dash-card-crest" />
         <h1 className="dash-title">Staff sign in</h1>
-        <p className="dash-text">Uniting Presbyterian Church In Zambia</p>
+        <p className="dash-text">Uniting Presbyterian Church in Zambia</p>
         <LoginForm />
         <p className="dash-text dash-card-footer">
           New minister or branch staff? <Link href="/dashboard/request-access" prefetch={false}>Ask for access</Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -27,10 +27,44 @@ const ICONS = {
 export default function DashboardShell({ groups, person, signOut, notifications = null, children }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const active = activeHref(pathname, groups.flatMap((group) => group.items.map((item) => item.href)));
+  const [narrow, setNarrow] = useState(false);
+  const menuBtnRef = useRef(null);
+  const sidebarRef = useRef(null);
 
-  // The phone menu closes when a link in it is chosen.
-  const close = () => setOpen(false);
+  const onNotifications = pathname === "/dashboard/notifications" || pathname.startsWith("/dashboard/notifications/");
+  const active = onNotifications
+    ? null
+    : activeHref(pathname, groups.flatMap((group) => group.items.map((item) => item.href)));
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 1023px)");
+    const sync = () => setNarrow(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  // The phone menu closes when a link in it is chosen, or on Escape / scrim tap.
+  const close = useCallback((restoreFocus = false) => {
+    setOpen(false);
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => menuBtnRef.current?.focus());
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const firstLink = sidebarRef.current?.querySelector(".dash-sidenav a");
+    firstLink?.focus();
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, close]);
 
   return (
     <div className="dash-shell">
@@ -39,24 +73,40 @@ export default function DashboardShell({ groups, person, signOut, notifications 
           <CrestLogo className="dash-crest" motto={false} />
           <span>UPCZ Staff</span>
         </Link>
-        {notifications && <NotificationBell unread={notifications.unread} className="ws-bell-top" />}
-        <button type="button" className="dash-menu-button" aria-expanded={open} aria-controls="dash-sidebar"
-          onClick={() => setOpen((value) => !value)}>
+        {notifications && (
+          <NotificationBell unread={notifications.unread} current={onNotifications} className="ws-bell-top" />
+        )}
+        <button
+          ref={menuBtnRef}
+          type="button"
+          className="dash-menu-button"
+          aria-expanded={open}
+          aria-controls="dash-sidebar"
+          onClick={() => setOpen((value) => !value)}
+        >
           {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           <span>{open ? "Close" : "Menu"}</span>
         </button>
       </div>
 
-      <aside id="dash-sidebar" className="dash-sidebar" data-open={open || undefined}>
+      <aside
+        id="dash-sidebar"
+        ref={sidebarRef}
+        className="dash-sidebar"
+        data-open={open || undefined}
+        inert={narrow && !open ? true : undefined}
+      >
         <div className="ws-sidebar-head">
-          <Link href="/dashboard" className="dash-brand dash-brand-side" prefetch={false} onClick={close}>
+          <Link href="/dashboard" className="dash-brand dash-brand-side" prefetch={false} onClick={() => close(false)}>
             <CrestLogo className="dash-crest" motto={false} />
             <span>
               <strong>UPCZ Staff</strong>
               <small>{person.place}</small>
             </span>
           </Link>
-          {notifications && <NotificationBell unread={notifications.unread} className="ws-bell-side" onClick={close} />}
+          {notifications && (
+            <NotificationBell unread={notifications.unread} current={onNotifications} className="ws-bell-side" onClick={() => close(false)} />
+          )}
         </div>
         <nav aria-label="Dashboard" className="dash-sidenav">
           {groups.map((group) => (
@@ -67,7 +117,7 @@ export default function DashboardShell({ groups, person, signOut, notifications 
                   const Icon = ICONS[icon];
                   return (
                     <li key={href}>
-                      <Link href={href} prefetch={false} aria-current={href === active ? "page" : undefined} onClick={close}>
+                      <Link href={href} prefetch={false} aria-current={href === active ? "page" : undefined} onClick={() => close(false)}>
                         <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                         <span>{label}</span>
                       </Link>
@@ -83,7 +133,7 @@ export default function DashboardShell({ groups, person, signOut, notifications 
             <strong>{person.name}</strong>
             <small>{person.role}</small>
           </p>
-          <Link href="/dashboard/change-password" className="dash-sidebar-action" prefetch={false} onClick={close}>
+          <Link href="/dashboard/change-password" className="dash-sidebar-action" prefetch={false} onClick={() => close(false)}>
             <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" /> Change password
           </Link>
           <ThemeToggle className="dash-sidebar-action" withLabel iconSize={16} />
@@ -94,7 +144,7 @@ export default function DashboardShell({ groups, person, signOut, notifications 
           </form>
         </div>
       </aside>
-      {open && <button type="button" className="dash-scrim" aria-label="Close the menu" onClick={close} />}
+      {open && <button type="button" className="dash-scrim" aria-label="Close the menu" onClick={() => close(true)} />}
 
       <div className="dash-content">{children}</div>
     </div>

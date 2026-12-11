@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import Crest, { DRAW } from "../components/Crest.jsx";
 import { useDeviceTilt } from "../lib/tilt.js";
 import { isLowEnd } from "../lib/device.js";
@@ -9,7 +9,7 @@ export const OPENING_QUICK_MS = 650;
 export const OPENING_REDUCED_MS = 500;
 
 export default function Opening({ quick, onDone }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const tilt = useDeviceTilt(!reduced && !isLowEnd());
 
   useEffect(() => {

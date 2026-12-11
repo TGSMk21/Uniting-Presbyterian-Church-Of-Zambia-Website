@@ -65,13 +65,13 @@ export default async function Person({ params, searchParams }) {
             twoFactor={person.two_factor_enabled}
           />
         </>
-      ) : (
+      ) : person.username === staff.username ? (
         <p className="dash-text">
-          {person.username === staff.username
-            ? "This is your own account. Change your password from the Overview page."
-            : "This account is managed in the Django admin."}
+          This is your own account. Change your password from the Overview page.
         </p>
-      )}
+      ) : staff.is_superuser ? (
+        <p className="dash-text">This account is managed by the national office.</p>
+      ) : null}
     </main>
   );
 }

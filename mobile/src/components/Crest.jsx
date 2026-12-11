@@ -1,7 +1,7 @@
 // The church crest as live shapes, so it can be drawn in (MOBILE_APP_PLAN.md, spec 2).
 // The cross is traced as a pen line, the navy flames rise, the red flames sweep up, then
 // the cross fills. With "reduce motion" it simply fades in.
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { CREST_SIZE, CROSS, NAVY, RED, WHITE } from "./crestPaths.js";
 
 const INK = "#141414";
@@ -23,7 +23,7 @@ function rise(delay, reduced) {
 }
 
 export default function Crest({ draw = false, height = 132, onDrawn, label = "The church crest", className = "" }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const width = (height * CREST_SIZE.width) / CREST_SIZE.height;
   const still = !draw;
   const box = { transformBox: "fill-box", transformOrigin: "50% 100%" };

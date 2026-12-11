@@ -29,7 +29,7 @@ export default async function Staff({ searchParams }) {
       <h1 className="dash-heading">Staff</h1>
       <p className="dash-text">
         {staff.is_superuser
-          ? "Everyone who can sign in to the dashboard. Superusers and finance roles are managed in the Django admin."
+          ? "Everyone who can sign in to the dashboard. Superusers and finance roles are managed by the national office."
           : `${staff.branch.name}'s dashboard accounts. You can add, change and suspend content editors.`}
       </p>
       <div className="dash-toolbar">

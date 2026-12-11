@@ -72,14 +72,25 @@ export function EventBody({ event, branchSlug, added = [], onAddedChange }) {
   const today = todayIso();
   const past = event.date < today;
   const paragraphs = String(event.details ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const when = `${eventLabel(event, today)} · ${formatTime(event.start_time)}–${formatTime(event.end_time)}`;
+  const start = formatTime(event.start_time);
+  const end = formatTime(event.end_time);
+  const timeRange = start && end ? `${start} to ${end}` : start || end;
+  const when = timeRange ? `${eventLabel(event, today)}, ${timeRange}` : eventLabel(event, today);
 
   return (
     <>
-      <p className="t-caption sheet-para">
-        <Clock size={14} className="inline-icon" aria-hidden="true" /> {when}
-        {event.location && <> · <MapPin size={14} className="inline-icon" aria-hidden="true" /> {event.location}</>}
-      </p>
+      <div className="event-meta">
+        <p className="t-caption event-meta-row">
+          <Clock size={16} className="event-meta-icon" aria-hidden="true" />
+          <span>{when}</span>
+        </p>
+        {event.location && (
+          <p className="t-caption event-meta-row">
+            <MapPin size={16} className="event-meta-icon" aria-hidden="true" />
+            <span>{event.location}</span>
+          </p>
+        )}
+      </div>
       {paragraphs.map((p, i) => (
         <p key={i} className="t-body sheet-para">{p}</p>
       ))}

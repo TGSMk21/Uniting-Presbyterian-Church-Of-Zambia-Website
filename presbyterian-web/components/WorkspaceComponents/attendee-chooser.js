@@ -61,7 +61,11 @@ export default function AttendeeChooser({ place, chosen, onChange, fixed = [] })
           ))}
         </ul>
       ) : (
-        <p className="dash-help">Nobody chosen yet. Tap a group above, or find people by name.</p>
+        <p className="dash-help">
+          {groups.length > 0
+            ? "Nobody chosen yet. Tap a group above, or find people by name."
+            : "Find people by name to invite them."}
+        </p>
       )}
 
       {finding ? (
