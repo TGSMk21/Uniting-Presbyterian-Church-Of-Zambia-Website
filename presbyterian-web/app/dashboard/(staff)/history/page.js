@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { HISTORY_SECTIONS, changeSummary, historyQuery } from "@/Utilities/staffAdmin.mjs";
+import AutoSubmit from "@/components/DashboardComponents/auto-submit";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
+import { HISTORY_SECTIONS, changeSummary, collapseChanges, historyQuery } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff, staffRequest } from "../../session";
 import { allBranches } from "../../staff-data";
 
@@ -26,8 +29,9 @@ export default async function History({ searchParams }) {
   if (status === 403) notFound();
   if (status !== 200) throw new Error(`The staff API answered ${status}`);
 
-  const rows = data.results || [];
+  const rows = collapseChanges(data.results || []);
   const filtered = current.has("branch") || current.has("person") || current.has("section");
+  const emptyUnfiltered = rows.length === 0 && !filtered;
   const pageLink = (number) => {
     const next = new URLSearchParams(current);
     next.set("page", String(number));
@@ -36,40 +40,42 @@ export default async function History({ searchParams }) {
 
   return (
     <main className="dash-main">
-      <h1 className="dash-heading">Change history</h1>
-      <p className="dash-text">
-        Every change made in this dashboard: who, what and when.
-        {staff.is_superuser && " Changes made by the national office are in their own history."}
-      </p>
-      <form method="get" action="/dashboard/history" className="dash-media-filters" role="search">
-        <label className="dash-field">
-          <span>Branch</span>
-          <select name="branch" defaultValue={current.get("branch") || ""}>
-            <option value="">All branches</option>
-            {branches.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
-          </select>
-        </label>
-        <label className="dash-field">
-          <span>Section</span>
-          <select name="section" defaultValue={current.get("section") || ""}>
-            <option value="">Everything</option>
-            {HISTORY_SECTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="dash-field">
-          <span>Username</span>
-          <input type="search" name="person" defaultValue={current.get("person") || ""} maxLength={150} />
-        </label>
-        <button type="submit" className="dash-quiet-button">Show</button>
-        {filtered && <Link href="/dashboard/history" className="dash-link" prefetch={false}>Show everything</Link>}
-      </form>
+      <PageHeader
+        title="Change history"
+        lede={`Every change made in this dashboard: who, what and when.${staff.is_superuser ? " Changes made by the national office are in their own history." : ""}`}
+      />
+      {!emptyUnfiltered && (
+        <AutoSubmit action="/dashboard/history" className="dash-media-filters" role="search">
+          <label className="dash-field">
+            <span>Branch</span>
+            <select name="branch" defaultValue={current.get("branch") || ""}>
+              <option value="">All branches</option>
+              {branches.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
+            </select>
+          </label>
+          <label className="dash-field">
+            <span>Section</span>
+            <select name="section" defaultValue={current.get("section") || ""}>
+              <option value="">Everything</option>
+              {HISTORY_SECTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label className="dash-field">
+            <span>Person</span>
+            <input type="search" name="person" defaultValue={current.get("person") || ""} maxLength={150} />
+          </label>
+          {filtered && <Link href="/dashboard/history" className="dash-link" prefetch={false}>Show everything</Link>}
+        </AutoSubmit>
+      )}
 
       {rows.length === 0 ? (
-        <p className="dash-text">{filtered ? "No changes match." : "No changes yet."}</p>
+        <EmptyState title={filtered ? "No changes match" : "No changes yet"}>
+          {filtered ? "Try clearing the filters." : "Changes made in this dashboard will appear here."}
+        </EmptyState>
       ) : (
         <ol className="dash-history">
           {rows.map((entry) => (
-            <li key={entry.id}>
+            <li key={entry.id} title={entry.username}>
               <span className="dash-history-what">{changeSummary(entry)}</span>
               <span className="dash-row-meta">
                 {when(entry.at)}

@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
 import PageEditor from "@/components/DashboardComponents/page-editor";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { pageSchema, scopeKind, viewPath } from "@/Utilities/pageContent.mjs";
 import { requireStaff, staffRequest } from "../../../../session";
 
@@ -18,20 +19,20 @@ export default async function EditPage({ params }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/pages" className="dash-link">← All pages</Link>
-      <h1 className="dash-heading dash-heading-spaced">{schema.label}</h1>
-      <p className="dash-text">
-        Change any box and save. To go back to the original wording, clear the box and save.
-        Photos save on their own as soon as you confirm them.
-        {data.updated_by && ` Last edited by ${data.updated_by}.`}
-      </p>
-      <PageEditor
-        scope={scope}
-        page={page}
-        sections={schema.sections}
-        values={data.fields}
-        viewHref={viewPath(scope, page)}
+      <PageHeader
+        back={{ href: "/dashboard/pages", label: "Back to pages" }}
+        title={schema.label}
+        lede={`Change any box and save. To go back to the original wording, clear the box and save. Photos save on their own as soon as you confirm them.${data.updated_by ? ` Last edited by ${data.updated_by}.` : ""}`}
       />
+      <FormPage>
+        <PageEditor
+          scope={scope}
+          page={page}
+          sections={schema.sections}
+          values={data.fields}
+          viewHref={viewPath(scope, page)}
+        />
+      </FormPage>
     </main>
   );
 }

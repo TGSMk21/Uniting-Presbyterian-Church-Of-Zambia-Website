@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen, Building2, FileText, History, Image as ImageIcon, KeyRound, Layers, LayoutDashboard,
@@ -21,6 +21,24 @@ const ICONS = {
   overview: LayoutDashboard, messages: MessageSquareText, announcements: Megaphone, writings: BookOpen, content: Layers, media: ImageIcon,
   pages: FileText, staff: Users, requests: UserPlus, branches: Building2, history: History, hymns: Music,
 };
+
+// Shows a pending sidebar nav link as current with a small spinner after 300 ms (T15, U-39).
+function NavLinkContent({ icon, label }) {
+  const { pending } = useLinkStatus();
+  const Icon = ICONS[icon];
+  return (
+    <>
+      <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span>{label}</span>
+      {pending && (
+        <span className="dash-nav-pending" data-pending="true">
+          <span className="dash-spinner" aria-hidden="true" />
+          <span className="sr-only">Loading</span>
+        </span>
+      )}
+    </>
+  );
+}
 
 // The sidebar on computers, and a menu that slides in on phones (Task 7.3).
 // The server decides which links each person gets; this only draws them.
@@ -118,17 +136,13 @@ export default function DashboardShell({ groups, person, signOut, notifications 
             <div key={group.label || "main"} className="dash-sidenav-group">
               {group.label && <p className="dash-sidenav-label">{group.label}</p>}
               <ul>
-                {group.items.map(({ href, label, icon }) => {
-                  const Icon = ICONS[icon];
-                  return (
-                    <li key={href}>
-                      <Link href={href} prefetch={false} aria-current={href === active ? "page" : undefined} onClick={() => close(false)}>
-                        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
-                        <span>{label}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
+                {group.items.map(({ href, label, icon }) => (
+                  <li key={href}>
+                    <Link href={href} prefetch={false} aria-current={href === active ? "page" : undefined} onClick={() => close(false)}>
+                      <NavLinkContent icon={icon} label={label} />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           ))}
@@ -139,7 +153,7 @@ export default function DashboardShell({ groups, person, signOut, notifications 
             <small>{person.role}</small>
           </p>
           <Link href="/dashboard/change-password" className="dash-sidebar-action" prefetch={false} onClick={() => close(false)}>
-            <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" /> Change password
+            <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" /> Your account
           </Link>
           <ThemeToggle className="dash-sidebar-action" withLabel iconSize={16} />
           <form action={signOut}>

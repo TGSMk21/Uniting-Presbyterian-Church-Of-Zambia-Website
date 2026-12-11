@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { getBranches } from "@/Services/api";
 import { editableScopes, pageSchema, scopeKind } from "@/Utilities/pageContent.mjs";
 import { requireStaff } from "../../session";
@@ -10,8 +11,7 @@ export default async function PagesList() {
 
   return (
     <main className="dash-main">
-      <h1 className="dash-heading">Pages</h1>
-      <p className="dash-text">Choose a page to change its wording.</p>
+      <PageHeader title="Pages" lede="Choose a page to change its wording." />
       {scopes.length === 0 && (
         <p className="dash-text">Your role doesn&apos;t include editing pages.</p>
       )}

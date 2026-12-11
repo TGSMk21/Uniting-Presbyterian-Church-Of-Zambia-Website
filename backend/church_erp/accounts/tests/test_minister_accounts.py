@@ -83,7 +83,8 @@ class LinkingFromTheStaffPageTests(MinisterAccountTestCase):
 
     def test_a_new_ministers_account_can_be_made_already_linked(self):
         response = self.client.post(LIST, {
-            "username": "rev_banda", "role": "branch_admin", "branch": "alpha", "minister": self.banda.pk,
+            "username": "rev_banda", "first_name": "John", "last_name": "Banda",
+            "role": "branch_admin", "branch": "alpha", "minister": self.banda.pk,
         }, format="json")
         self.assertEqual(response.status_code, 201, response.data)
         self.banda.refresh_from_db()

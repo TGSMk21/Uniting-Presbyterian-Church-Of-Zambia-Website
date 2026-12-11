@@ -1,9 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { addPerson, savePerson } from "@/app/dashboard/staff-actions";
-import { BRANCH_ROLES, STAFF_ROLES, ministerGroups } from "@/Utilities/staffAdmin.mjs";
+import { BRANCH_ROLES, STAFF_ROLES, ministerGroups, suggestUsername } from "@/Utilities/staffAdmin.mjs";
 import { LinkMessage } from "./link-message";
 
 function Field({ label, help, error, optional, children }) {
@@ -36,7 +36,7 @@ function Added({ added }) {
 }
 
 // `id` is null when adding someone. `branches` and `ministers` are only given to superusers.
-export default function PersonForm({ id, values, superuser, branches = [], ministers = [], branchName }) {
+export default function PersonForm({ id, values, superuser, branches = [], ministers = [] }) {
   const isNew = id === null;
   const [state, action, pending] = useActionState(isNew ? addPerson : savePerson.bind(null, id), {
     added: null,
@@ -44,66 +44,144 @@ export default function PersonForm({ id, values, superuser, branches = [], minis
     fields: {},
     values: null,
   });
+  const [firstName, setFirstName] = useState(values.first_name ?? "");
+  const [lastName, setLastName] = useState(values.last_name ?? "");
+  const [email, setEmail] = useState(values.email ?? "");
+  const [branch, setBranch] = useState(values.branch ?? "");
+  const [role, setRole] = useState(values.role || "content_editor");
+  const [minister, setMinister] = useState(values.minister ?? "");
+  const [username, setUsername] = useState(values.username ?? "");
+  const [usernameEdited, setUsernameEdited] = useState(Boolean(values.username));
+
   if (state.added) return <Added added={state.added} />;
 
-  const shown = { ...values, ...(state.values || {}) };
   const hasErrors = state.error || Object.keys(state.fields).length > 0;
   const invalid = (key) => (state.fields[key] ? true : undefined);
-  // The keys put typed values back after React clears the form.
-  const box = (key, props) => (
-    <input key={shown[key] ?? ""} name={key} defaultValue={shown[key] ?? ""} aria-invalid={invalid(key)} {...props} />
-  );
+  const roleChoices = superuser ? STAFF_ROLES : BRANCH_ROLES;
+
+  const onFirstNameChange = (event) => {
+    const next = event.target.value;
+    setFirstName(next);
+    if (isNew && !usernameEdited) setUsername(suggestUsername(next, lastName));
+  };
+
+  const onLastNameChange = (event) => {
+    const next = event.target.value;
+    setLastName(next);
+    if (isNew && !usernameEdited) setUsername(suggestUsername(firstName, next));
+  };
+
+  const onUsernameChange = (event) => {
+    setUsernameEdited(true);
+    setUsername(event.target.value);
+  };
 
   return (
     <form action={action} className="dash-editor">
       <div className="dash-section">
-        {isNew && (
-          <Field label="Username" help="What they'll sign in with. Small letters, numbers and . _ - only; it can't be changed later."
-            error={state.fields.username}>
-            {box("username", { type: "text", required: true, maxLength: 150, autoComplete: "off", autoCapitalize: "none", spellCheck: false })}
-          </Field>
-        )}
-        <Field label="First name" optional error={state.fields.first_name}>
-          {box("first_name", { type: "text", maxLength: 150 })}
+        <Field label="First name" error={state.fields.first_name}>
+          <input
+            name="first_name"
+            type="text"
+            required={isNew}
+            maxLength={150}
+            value={firstName}
+            onChange={onFirstNameChange}
+            aria-invalid={invalid("first_name")}
+          />
         </Field>
-        <Field label="Last name" optional error={state.fields.last_name}>
-          {box("last_name", { type: "text", maxLength: 150 })}
+        <Field label="Last name" error={state.fields.last_name}>
+          <input
+            name="last_name"
+            type="text"
+            required={isNew}
+            maxLength={150}
+            value={lastName}
+            onChange={onLastNameChange}
+            aria-invalid={invalid("last_name")}
+          />
         </Field>
         <Field label="Email" optional error={state.fields.email}>
-          {box("email", { type: "email", maxLength: 254 })}
+          <input
+            name="email"
+            type="email"
+            maxLength={254}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={invalid("email")}
+          />
         </Field>
-        {superuser ? (
-          <>
-            <Field label="Role" error={state.fields.role}
-              help="Branch admins can also add and suspend their branch's content editors.">
-              <select key={shown.role ?? ""} name="role" defaultValue={shown.role || "content_editor"} aria-invalid={invalid("role")}>
-                {STAFF_ROLES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </Field>
-            <Field label="Branch" error={state.fields.branch}>
-              <select key={shown.branch ?? ""} name="branch" defaultValue={shown.branch || ""} required aria-invalid={invalid("branch")}>
-                <option value="">Choose a branch</option>
-                {branches.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
-              </select>
-            </Field>
-            <Field label="Minister" optional error={state.fields.minister}
-              help="For a minister's own account: choose them here. It must be a Branch Admin of the minister's branch.">
-              <select key={shown.minister ?? ""} name="minister" defaultValue={shown.minister ?? ""} aria-invalid={invalid("minister")}>
-                <option value="">Not a minister</option>
-                {ministerGroups(ministers, branches, values.username).map((group) => (
-                  <optgroup key={group.label} label={group.label}>
-                    {group.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-            </Field>
-          </>
-        ) : (
-          <Field label="Role" error={state.fields.role}
-            help="Content editors help with the website. Elders and office bearers use the shared workspace only.">
-            <select key={shown.role ?? ""} name="role" defaultValue={shown.role || "content_editor"} aria-invalid={invalid("role")}>
-              {BRANCH_ROLES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        {superuser && (
+          <Field label="Branch" error={state.fields.branch}>
+            <select
+              name="branch"
+              value={branch}
+              onChange={(event) => setBranch(event.target.value)}
+              required
+              aria-invalid={invalid("branch")}
+            >
+              <option value="">Choose a branch</option>
+              {branches.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
             </select>
+          </Field>
+        )}
+        <fieldset className="dash-role-group" aria-invalid={invalid("role")}>
+          <legend>Role</legend>
+          <div className="dash-role-cards">
+            {roleChoices.map((option) => (
+              <label key={option.value} className="dash-role-card">
+                <input
+                  type="radio"
+                  name="role"
+                  value={option.value}
+                  checked={role === option.value}
+                  onChange={(event) => setRole(event.target.value)}
+                />
+                <span className="dash-role-card-body">
+                  <span className="dash-role-card-title">{option.label}</span>
+                  <span className="dash-role-card-desc">{option.description}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          {state.fields.role && <span className="dash-field-error" role="alert">{state.fields.role}</span>}
+        </fieldset>
+        {superuser && (
+          <Field label="Minister" optional error={state.fields.minister}
+            help="For a minister's own account: choose them here. It must be a branch admin of the minister's branch.">
+            <select
+              name="minister"
+              value={minister}
+              onChange={(event) => setMinister(event.target.value)}
+              aria-invalid={invalid("minister")}
+            >
+              <option value="">Not a minister</option>
+              {ministerGroups(ministers, branches, values.username).map((group) => (
+                <optgroup key={group.label} label={group.label}>
+                  {group.options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </optgroup>
+              ))}
+            </select>
+          </Field>
+        )}
+        {isNew && (
+          <Field
+            label="Username"
+            help="What they'll sign in with. You can change it now, but not later."
+            error={state.fields.username}
+          >
+            <input
+              name="username"
+              type="text"
+              required
+              maxLength={150}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={username}
+              onChange={onUsernameChange}
+              aria-invalid={invalid("username")}
+            />
           </Field>
         )}
       </div>

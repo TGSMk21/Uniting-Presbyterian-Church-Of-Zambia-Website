@@ -168,6 +168,16 @@ class AddTests(PeopleTestCase):
         self.assertFalse(newbie.is_superuser)
         self.assertTrue(newbie.is_staff)
 
+    def test_new_person_requires_first_and_last_name(self):
+        self.client.force_authenticate(self.admin_a)
+        response = self.client.post(LIST, {"username": "noname"}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("first_name", response.data)
+        self.assertIn("last_name", response.data)
+        # Updating an existing person without resending names still works.
+        edit = self.client.patch(detail(self.editor_a.pk), {"email": "ed@example.org"}, format="json")
+        self.assertEqual(edit.status_code, 200)
+
     def test_usernames_are_unique_whatever_their_capitals(self):
         self.client.force_authenticate(self.admin_a)
         response = self.client.post(LIST, self.new(username="Editor_A"), format="json")

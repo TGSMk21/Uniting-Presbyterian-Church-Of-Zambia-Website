@@ -4,10 +4,11 @@ import { useActionState, useEffect, useId, useState, useTransition } from "react
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { useConfirm } from "@/components/DashboardComponents/confirm-dialog";
+import StatusChip from "@/components/DashboardComponents/status-chip";
 import Link from "next/link";
 import { addDeliverable, applyChecklist, changeDeliverable, handInWithFile, removeDeliverable, reviewDeliverable }
   from "@/app/dashboard/workspace-actions";
-import { deliverableState, dueText } from "@/Utilities/deliverables.mjs";
+import { deliverableState, dueText, primaryHandInId } from "@/Utilities/deliverables.mjs";
 
 function useRun() {
   const router = useRouter();
@@ -32,7 +33,7 @@ function NoteStep({ label, required = false, placeholder, confirmLabel, pending,
   return (
     <div className="ws-note-step">
       <label className="dash-field" htmlFor={id}>
-        <span>{label} {!required && <span className="dash-optional">optional</span>}</span>
+        <span>{label} {!required && <span className="dash-optional">(optional)</span>}</span>
         <textarea id={id} rows={2} maxLength={1000} value={note} placeholder={placeholder} autoFocus
           onChange={(event) => setNote(event.target.value)} />
       </label>
@@ -54,12 +55,12 @@ function HandInStep({ pending, onSubmit, onCancel }) {
   return (
     <form className="ws-note-step" onSubmit={submit}>
       <label className="dash-field">
-        <span>The file <span className="dash-optional">optional</span></span>
+        <span>The file <span className="dash-optional">(optional)</span></span>
         <input name="file" type="file" accept=".pdf,.docx,.xlsx,.pptx,.txt,.jpg,.jpeg,.png,.webp,application/pdf,image/*" />
         <span className="dash-help">It&apos;s shared with the people at this meeting.</span>
       </label>
       <label className="dash-field">
-        <span>A note for the organiser <span className="dash-optional">optional</span></span>
+        <span>A note for the organiser <span className="dash-optional">(optional)</span></span>
         <textarea name="note" rows={2} maxLength={1000} placeholder="e.g. Printed copies will be at the meeting" />
       </label>
       <div className="ws-actions">
@@ -70,7 +71,7 @@ function HandInStep({ pending, onSubmit, onCancel }) {
   );
 }
 
-function Row({ row, meeting }) {
+function Row({ row, meeting, primary = false }) {
   const { pending, error, run } = useRun();
   const [confirm, dialog] = useConfirm();
   const [step, setStep] = useState(null);
@@ -104,7 +105,7 @@ function Row({ row, meeting }) {
           <span className="ws-deliverable-note ws-deliverable-back">Sent back: {row.review_note}</span>
         )}
       </div>
-      <span className={`dash-badge ${state.tone === "danger" ? "ws-badge-danger" : `dash-badge-${state.tone}`}`}>{state.label}</span>
+      <StatusChip tone={state.tone}>{state.label}</StatusChip>
       {manage && (
         <span className="ws-row-tools">
           {open && (
@@ -123,7 +124,9 @@ function Row({ row, meeting }) {
       {step === null && (
         <div className="ws-actions ws-deliverable-actions">
           {row.is_mine && open && (
-            <button type="button" className="btn-primary" onClick={() => setStep("hand-in")}>Hand it in</button>
+            <button type="button" className={primary ? "btn-primary" : "btn-ghost"} onClick={() => setStep("hand-in")}>
+              Hand it in
+            </button>
           )}
           {manage && !row.is_mine && row.status === "submitted" && (
             <>
@@ -205,7 +208,7 @@ function AddForm({ meeting, onDone }) {
         <label className="dash-field"><span>Who prepares it</span><PersonSelect meeting={meeting} name="assignee" /></label>
         <label className="dash-field"><span>Due</span><input name="due_on" type="date" required /></label>
       </div>
-      <label className="dash-field"><span>Notes <span className="dash-optional">optional</span></span>
+      <label className="dash-field"><span>Notes <span className="dash-optional">(optional)</span></span>
         <textarea name="notes" rows={2} maxLength={1000} />
       </label>
       {state.error && <p className="dash-error" role="alert">{state.error}</p>}
@@ -224,6 +227,7 @@ export default function DeliverablePanel({ meeting, templates = [] }) {
   const rows = meeting.deliverables;
   const manage = meeting.can_manage && meeting.status !== "cancelled";
   const done = rows.filter((row) => row.status === "accepted").length;
+  const primaryId = primaryHandInId(rows);
   if (!rows.length && !manage) return null;
 
   return (
@@ -235,7 +239,7 @@ export default function DeliverablePanel({ meeting, templates = [] }) {
         </p>
       )}
       {rows.length > 0 ? (
-        <ul className="ws-people">{rows.map((row) => <Row key={row.id} row={row} meeting={meeting} />)}</ul>
+        <ul className="ws-people">{rows.map((row) => <Row key={row.id} row={row} meeting={meeting} primary={row.id === primaryId} />)}</ul>
       ) : (
         <p className="dash-help">Nothing to bring yet.</p>
       )}

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { attentionItems, greeting } from "@/Utilities/overview.mjs";
+import PageHeader from "@/components/DashboardComponents/page-header";
+import StatusChip from "@/components/DashboardComponents/status-chip";
+import { attentionItems, greeting, groupAttention } from "@/Utilities/overview.mjs";
 import { workspaceAttention } from "@/Utilities/deliverables.mjs";
 import { handlesContent } from "@/Utilities/dashboardNav.mjs";
-import { changeSummary } from "@/Utilities/staffAdmin.mjs";
+import { changeSummary, collapseChanges } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff, staffRequest } from "../session";
 
 const TIME_ZONE = "Africa/Lusaka";
@@ -28,36 +30,51 @@ export default async function DashboardHome() {
   // Workspace reminders first: they're about people waiting on each other.
   const items = [...workspaceAttention(workspace.status === 200 ? workspace.data : null),
     ...(overview ? attentionItems(overview) : [])];
+  const groups = groupAttention(items);
   const failed = (content && status !== 200) || (staff.workspace_member && workspace.status !== 200);
   const today = new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const own = !staff.is_superuser && overview?.branches?.length === 1 ? overview.branches[0] : null;
   const base = own ? `/dashboard/content/${encodeURIComponent(own.slug)}` : null;
+  const recentChanges = staff.is_superuser ? collapseChanges(overview?.recent_changes || []) : [];
 
   return (
     <main className="dash-main">
-      <header className="dash-page-head">
-        <h1 className="dash-heading">{greeting(staff.name)}</h1>
-        <p className="dash-text">{today}{own ? ` · ${own.name}` : staff.is_superuser ? " · All branches" : ""}</p>
-      </header>
+      <PageHeader
+        title={greeting(staff.name)}
+        lede={`${today}${own ? ` · ${own.name}` : staff.is_superuser ? " · All branches" : ""}`}
+      />
+
+      {!staff.two_factor_enabled && (
+        <p className="dash-notice dash-notice-ai">
+          Two-step login is off. <Link href="/dashboard/two-factor" prefetch={false}>Turn it on</Link>
+        </p>
+      )}
 
       <section className="dash-panel" aria-labelledby="attention">
         <h2 id="attention" className="dash-subheading">Needs your attention</h2>
         {failed && items.length === 0 ? (
           <p className="dash-text">This couldn&apos;t be loaded right now. Please try again in a moment.</p>
-        ) : items.length === 0 ? (
+        ) : groups.length === 0 ? (
           <p className="dash-text">You&apos;re up to date. Nothing needs your attention.</p>
         ) : (
-          <ul className="dash-attention">
-            {items.map((item) => (
-              <li key={item.text}>
-                <Link href={item.href} prefetch={false} data-tone={item.tone}>
-                  <span className="dash-attention-dot" aria-hidden="true" />
-                  <span className="dash-attention-text">{item.text}</span>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          groups.map((group) => (
+            <div key={group.key} className="dash-attention-group">
+              <h3 className="dash-attention-group-title">{group.label}</h3>
+              <ul className="dash-attention">
+                {group.items.map((item) => (
+                  <li key={`${item.href}-${item.text}`}>
+                    <Link href={item.href} prefetch={false}>
+                      <span className="dash-attention-text">{item.text}</span>
+                      <span className="dash-attention-end">
+                        <StatusChip tone={item.chip.tone}>{item.chip.text}</StatusChip>
+                        <ChevronRight size={16} aria-hidden="true" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
         )}
       </section>
 
@@ -73,15 +90,15 @@ export default async function DashboardHome() {
         </section>
       )}
 
-      {overview?.recent_changes?.length > 0 && (
+      {recentChanges.length > 0 && (
         <section className="dash-panel" aria-labelledby="recent">
           <div className="dash-panel-head">
             <h2 id="recent" className="dash-subheading">Recent changes</h2>
             <Link href="/dashboard/history" className="dash-link" prefetch={false}>See all</Link>
           </div>
           <ul className="dash-history dash-history-flat">
-            {overview.recent_changes.map((change) => (
-              <li key={`${change.at}-${change.target}-${change.action}`}>
+            {recentChanges.map((change) => (
+              <li key={`${change.at}-${change.target}-${change.action}`} title={change.username}>
                 <span className="dash-history-what">{changeSummary(change)}</span>
                 <span className="dash-row-meta">{[change.branch, when(change.at)].filter(Boolean).join(" · ")}</span>
               </li>
@@ -89,22 +106,6 @@ export default async function DashboardHome() {
           </ul>
         </section>
       )}
-
-      <section className="dash-panel" aria-labelledby="account">
-        <h2 id="account" className="dash-subheading">Your account</h2>
-        <dl className="dash-details">
-          <div><dt>Username</dt><dd>{staff.username}</dd></div>
-          <div><dt>Role</dt><dd>{staff.is_superuser ? "Developer (superuser)" : staff.role_label}</dd></div>
-          <div><dt>Branch</dt><dd>{staff.branch?.name || "All branches"}</dd></div>
-          <div><dt>Two-step login</dt><dd>{staff.two_factor_enabled ? "On" : "Off"}</dd></div>
-        </dl>
-        <div className="dash-links">
-          <Link href="/dashboard/change-password" className="dash-link" prefetch={false}>Change your password</Link>
-          {!staff.two_factor_enabled && (
-            <Link href="/dashboard/two-factor" className="dash-link" prefetch={false}>Turn on two-step login</Link>
-          )}
-        </div>
-      </section>
     </main>
   );
 }

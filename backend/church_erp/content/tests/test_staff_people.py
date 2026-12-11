@@ -14,7 +14,7 @@ from rest_framework.test import APITestCase
 from church_erp.accounts.models import User
 from church_erp.ai_messages.models import DailyMessage
 from church_erp.content.staff_content import MINISTER_PHOTO_SIDE
-from church_erp.core.models import Minister, ServiceTime
+from church_erp.core.models import Minister, ServiceTime, StaffChange
 from church_erp.core.tests.helpers import make_branch
 
 IN_MEMORY = {**settings.STORAGES, "default": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}
@@ -278,3 +278,62 @@ class ServiceTimeTests(PeopleTestCase):
         self.client.force_authenticate(None)
         response = self.client.get(reverse("branch-detail", args=["alpha"]))
         self.assertIn("Prayer meeting", [s["title"] for s in response.data["service_times"]])
+
+
+class ReorderTests(PeopleTestCase):
+    def reorder(self, section, ids, scope="alpha"):
+        return self.client.post(reverse(f"staff-{section}-reorder", args=[scope]), {"ids": ids}, format="json")
+
+    def test_reorder_ministers_updates_order_and_records_history(self):
+        second = Minister.objects.create(branch=self.alpha, name="Mwale", order=1)
+        third = Minister.objects.create(branch=self.alpha, name="Phiri", order=2)
+        response = self.reorder("ministers", [third.pk, self.minister_a.pk, second.pk])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.ids(self.client.get(list_url("alpha", "ministers"))), [third.pk, self.minister_a.pk, second.pk])
+        orders = list(Minister.objects.filter(branch=self.alpha).order_by("order").values_list("pk", "order"))
+        self.assertEqual(orders, [(third.pk, 0), (self.minister_a.pk, 1), (second.pk, 2)])
+        entry = StaffChange.objects.filter(section="ministers", action="reordered", branch=self.alpha).first()
+        self.assertIsNotNone(entry)
+        self.assertEqual(entry.target, self.alpha.name)
+
+    def test_reorder_services_updates_order_and_records_history(self):
+        second = ServiceTime.objects.create(
+            branch=self.alpha, day="Every Wednesday", title="Prayer", start_time=time(18), end_time=time(19), order=1,
+        )
+        response = self.reorder("services", [second.pk, self.service_a.pk])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.ids(self.client.get(list_url("alpha", "services"))), [second.pk, self.service_a.pk])
+        orders = list(ServiceTime.objects.filter(branch=self.alpha).order_by("order").values_list("pk", "order"))
+        self.assertEqual(orders, [(second.pk, 0), (self.service_a.pk, 1)])
+        self.assertTrue(StaffChange.objects.filter(section="services", action="reordered", branch=self.alpha).exists())
+
+    def test_reorder_rejects_missing_extra_duplicate_or_other_branch_ids(self):
+        second = Minister.objects.create(branch=self.alpha, name="Mwale", order=1)
+        bad_payloads = [
+            [self.minister_a.pk],  # missing
+            [self.minister_a.pk, second.pk, 999999],  # extra
+            [self.minister_a.pk, self.minister_b.pk],  # cross-branch
+            [self.minister_a.pk, self.minister_a.pk],  # duplicate
+            "not-a-list",
+        ]
+        for ids in bad_payloads:
+            response = self.reorder("ministers", ids)
+            self.assertEqual(response.status_code, 400, ids)
+        # Original order unchanged
+        self.minister_a.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual((self.minister_a.order, second.order), (0, 1))
+
+    def test_new_minister_and_service_go_last_when_order_omitted(self):
+        Minister.objects.filter(pk=self.minister_a.pk).update(order=4)
+        response = self.client.post(list_url("alpha", "ministers"), {"name": "Tembo"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(Minister.objects.get(pk=response.data["id"]).order, 5)
+
+        ServiceTime.objects.filter(pk=self.service_a.pk).update(order=3)
+        response = self.client.post(list_url("alpha", "services"), {
+            "day": "Every Friday", "title": "Youth", "start_time": "17:00", "end_time": "18:00",
+        }, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(ServiceTime.objects.get(pk=response.data["id"]).order, 4)
+

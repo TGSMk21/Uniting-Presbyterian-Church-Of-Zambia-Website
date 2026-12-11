@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { Bell, CalendarDays, CheckCircle2, ClipboardList, FileText } from "lucide-react";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { openNotification, readAllNotifications } from "../../workspace-actions";
 import { requireStaff, staffRequest } from "../../session";
 
@@ -23,17 +24,16 @@ export default async function Notifications() {
 
   return (
     <main className="dash-main">
-      <h1 className="dash-heading">Notifications</h1>
-      <div className="dash-toolbar ws-toolbar">
-        <p className="dash-text">{data.unread ? `${data.unread} unread` : "You're up to date."}</p>
-        {data.unread > 0 && (
-          <form action={readAllNotifications}><button type="submit" className="dash-quiet-button">Mark all as read</button></form>
+      <PageHeader
+        title="Notifications"
+        lede={data.unread ? `${data.unread} unread` : "You're up to date."}
+        actions={data.unread > 0 && (
+          <form action={readAllNotifications}>
+            <button type="submit" className="dash-quiet-button">Mark all as read</button>
+          </form>
         )}
-      </div>
-      {data.results.length === 0 ? (
-        <p className="dash-empty">Nothing yet. You&apos;ll be told here when you&apos;re added to a meeting, asked to prepare
-          something, or sent a document.</p>
-      ) : (
+      />
+      {data.results.length > 0 && (
         <ul className="ws-notes">
           {data.results.map((note) => {
             const Icon = ICONS[note.kind] || Bell;

@@ -1,5 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AutoSubmit from "@/components/DashboardComponents/auto-submit";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
+import ReorderList from "@/components/DashboardComponents/reorder-list";
 import { getBranch } from "@/Services/api";
 import { apiPath, isBranchSlug, listQuery, rowBadges, rowSummary, rowTitle, section } from "@/Utilities/branchContent.mjs";
 import { exportHref } from "@/Utilities/csvExport.mjs";
@@ -30,6 +34,8 @@ export default async function SectionList({ params, searchParams }) {
   // Private sections, such as written sermons, aren't on the website.
   const publicHref = spec.publicPath ? spec.publicPath(branch) : null;
   const rows = data.results || [];
+  const emptyUnfiltered = rows.length === 0 && !filter;
+  const emptyActionLabel = name === "ministers" ? "Add a minister" : `Add the first ${spec.singular}`;
   const link = (extra) => {
     const params = new URLSearchParams(keep);
     for (const [key, value] of Object.entries(extra)) {
@@ -42,26 +48,35 @@ export default async function SectionList({ params, searchParams }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/content" className="dash-link" prefetch={false}>← Branch content</Link>
-      <h1 className="dash-heading dash-heading-spaced">{spec.label}</h1>
-      <p className="dash-text">
-        <strong>{branchData?.name || branch}.</strong> {spec.intro}
-      </p>
+      <PageHeader
+        back={{ href: "/dashboard/content", label: "Back to branch content" }}
+        context={branchData?.name || branch}
+        title={spec.label}
+        lede={spec.intro}
+        actions={
+          <>
+            {!emptyUnfiltered && (
+              <Link href={`${base}/new`} className="btn-primary" prefetch={false}>{spec.adding}</Link>
+            )}
+            {spec.uploads && <Link href={`${base}/upload`} className="btn-ghost" prefetch={false}>Add files</Link>}
+          </>
+        }
+      />
       {saved && (
         <p className="dash-notice" role="status">
           {saved} {publicHref && <a href={publicHref} target="_blank" rel="noopener">View the page</a>}
         </p>
       )}
-      <div className="dash-toolbar">
-        <Link href={`${base}/new`} className="btn-primary" prefetch={false}>{spec.adding}</Link>
-        {spec.uploads && <Link href={`${base}/upload`} className="btn-ghost" prefetch={false}>Add files</Link>}
-        {publicHref && <a href={publicHref} target="_blank" rel="noopener" className="dash-link">View on the website</a>}
-        {rows.length > 0 && (
-          <a href={exportHref(branch, name)} className="dash-link" download>Download as a spreadsheet (CSV)</a>
-        )}
-      </div>
+      {(publicHref || rows.length > 0) && (
+        <div className="dash-toolbar">
+          {publicHref && <a href={publicHref} target="_blank" rel="noopener" className="dash-link">View on the website</a>}
+          {rows.length > 0 && (
+            <a href={exportHref(branch, name)} className="dash-link" download>Download as a spreadsheet (CSV)</a>
+          )}
+        </div>
+      )}
 
-      {spec.filters && (
+      {spec.filters && !emptyUnfiltered && (
         <nav className="dash-tabs" aria-label={`${spec.label} by status`}>
           {spec.filters.map(({ value, label }) => (
             <Link key={value || "all"} href={link({ status: value })} prefetch={false}
@@ -73,7 +88,7 @@ export default async function SectionList({ params, searchParams }) {
       )}
 
       {spec.sorts && rows.length > 1 && (
-        <form method="get" action={base} className="dash-sort">
+        <AutoSubmit action={base} className="dash-sort">
           {filter && <input type="hidden" name="status" value={filter} />}
           <label>
             <span>Sort</span>
@@ -81,21 +96,23 @@ export default async function SectionList({ params, searchParams }) {
               {spec.sorts.map(({ value, label }) => <option key={value || "usual"} value={value}>{label}</option>)}
             </select>
           </label>
-          <button type="submit" className="dash-quiet-button">Apply</button>
-        </form>
+        </AutoSubmit>
       )}
 
       {rows.length === 0 && filter ? (
-        <p className="dash-text">None here.</p>
+        <EmptyState title={`No ${spec.label.toLowerCase()} in this view`} />
       ) : rows.length === 0 ? (
-        <div className="dash-empty">
-          <p className="dash-subheading">No {spec.label.toLowerCase()} yet</p>
-          <p className="dash-text">When you add one, it appears here.</p>
-          <Link href={`${base}/new`} className="btn-primary" prefetch={false}>{spec.adding}</Link>
-        </div>
+        <EmptyState
+          title={`No ${spec.label.toLowerCase()} yet`}
+          action={<Link href={`${base}/new`} className="btn-primary" prefetch={false}>{emptyActionLabel}</Link>}
+        >
+          When you add one, it appears here.
+        </EmptyState>
+      ) : spec.reorderable && !data.previous && !data.next ? (
+        <ReorderList branch={branch} sectionName={name} base={base} initialRows={rows} />
       ) : (
         <ul className="dash-rows">
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <li key={row.id}>
               <Link href={`${base}/${row.id}`} prefetch={false}>
                 <span className="dash-row-title">{rowTitle(row)}</span>
@@ -103,7 +120,7 @@ export default async function SectionList({ params, searchParams }) {
                   {rowBadges(name, row).map(({ text, tone }) => (
                     <span key={text} className={`dash-badge dash-badge-${tone}`}>{text}</span>
                   ))}
-                  {rowSummary(name, row)}
+                  {rowSummary(name, row, { first: page === 1 && index === 0 })}
                 </span>
               </Link>
             </li>

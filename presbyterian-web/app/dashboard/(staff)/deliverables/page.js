@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
+import StatusChip from "@/components/DashboardComponents/status-chip";
 import { deliverableState, dueText } from "@/Utilities/deliverables.mjs";
 import { requireStaff, staffRequest } from "../../session";
 
@@ -21,10 +24,10 @@ export default async function Deliverables({ searchParams }) {
 
   return (
     <main className="dash-main">
-      <header className="dash-page-head">
-        <h1 className="dash-heading">Deliverables</h1>
-        <p className="dash-text">Reports, minutes and anything else to bring to a meeting. Open one to hand it in.</p>
-      </header>
+      <PageHeader
+        title="Deliverables"
+        lede="Reports, minutes and anything else to bring to a meeting. Open one to hand it in."
+      />
       <nav className="dash-tabs" aria-label="Show">
         {VIEWS.map((v) => (
           <Link key={v.value} href={`/dashboard/deliverables?view=${v.value}`}
@@ -32,10 +35,11 @@ export default async function Deliverables({ searchParams }) {
         ))}
       </nav>
       {data.length === 0 ? (
-        <div className="dash-empty">
-          <p>{view.value === "mine" ? "Nothing to prepare. When you're asked to bring something to a meeting, it appears here."
-            : "Nothing waiting. When someone hands in work for a meeting you organise, it appears here."}</p>
-        </div>
+        <EmptyState title={view.value === "mine" ? "Nothing to prepare" : "Nothing waiting to check"}>
+          {view.value === "mine"
+            ? "When you're asked to bring something to a meeting, it appears here."
+            : "When someone hands in work for a meeting you organise, it appears here."}
+        </EmptyState>
       ) : (
         <ul className="dash-rows">
           {data.map((row) => {
@@ -47,9 +51,7 @@ export default async function Deliverables({ searchParams }) {
                   <span className="dash-row-meta">
                     <span>{row.meeting.title}</span>
                     <span>{view.value === "review" && row.assignee ? `From ${row.assignee.name}` : `Due ${dueText(row.due_on)}`}</span>
-                    <span className={`dash-badge ${state.tone === "danger" ? "ws-badge-danger" : `dash-badge-${state.tone}`}`}>
-                      {state.label}
-                    </span>
+                    <StatusChip tone={state.tone}>{state.label}</StatusChip>
                   </span>
                 </Link>
               </li>

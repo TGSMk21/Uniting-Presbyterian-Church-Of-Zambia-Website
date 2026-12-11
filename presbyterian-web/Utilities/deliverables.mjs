@@ -11,6 +11,22 @@ export function deliverableState(row) {
   return { label: STATUS[row.status] ?? "", tone: TONE[row.status] ?? "neutral" };
 }
 
+// One primary "Hand it in" button per meeting page (T15, U-36): the single most
+// urgent open deliverable owed by the signed-in person (overdue first, then earliest due).
+export function primaryHandInId(rows) {
+  const mine = (rows || []).filter(
+    (row) => row.is_mine && (row.status === "todo" || row.status === "changes"),
+  );
+  if (!mine.length) return null;
+  mine.sort((a, b) => {
+    const lateDiff = Number(Boolean(b.overdue)) - Number(Boolean(a.overdue));
+    if (lateDiff !== 0) return lateDiff;
+    return String(a.due_on ?? "").localeCompare(String(b.due_on ?? ""));
+  });
+  return mine[0].id;
+}
+
+
 export function dueText(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? ""))) return "";
   return new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })
@@ -45,14 +61,41 @@ export function workspaceAttention(attention) {
   const late = (attention.deliverables || []).filter((d) => d.overdue);
   const due = (attention.deliverables || []).filter((d) => !d.overdue);
   return [
-    ...late.map((d) => ({ text: `${d.title} for ${d.meeting.title} was due ${dueText(d.due_on)}`, href: link(d), tone: "danger" })),
-    ...(attention.to_review ? [{ text: `${plural(attention.to_review, "deliverable", "deliverables")} handed in for you to check`,
-      href: "/dashboard/deliverables?view=review", tone: "warning" }] : []),
-    ...(attention.answer_needed ? [{ text: `${plural(attention.answer_needed, "meeting invitation", "meeting invitations")} to answer`,
-      href: "/dashboard/meetings", tone: "warning" }] : []),
-    ...(attention.unread_documents ? [{ text: `${plural(attention.unread_documents, "new document", "new documents")} shared with you`,
-      href: "/dashboard/documents?view=shared", tone: "info" }] : []),
-    ...due.map((d) => ({ text: `${d.title} for ${d.meeting.title} is due ${dueText(d.due_on)}`, href: link(d), tone: "neutral" })),
-    ...(attention.meetings || []).map((m) => ({ text: `${m.title}, ${meetingWhen(m)}`, href: `/dashboard/meetings/${m.id}`, tone: "info" })),
+    ...late.map((d) => ({
+      text: `${d.title} for ${d.meeting.title} was due ${dueText(d.due_on)}`,
+      href: link(d),
+      chip: { text: "Overdue", tone: "danger" },
+      group: "overdue",
+    })),
+    ...(attention.to_review ? [{
+      text: `${plural(attention.to_review, "deliverable", "deliverables")} handed in for you to check`,
+      href: "/dashboard/deliverables?view=review",
+      chip: { text: "To check", tone: "warning" },
+      group: "waiting",
+    }] : []),
+    ...(attention.answer_needed ? [{
+      text: `${plural(attention.answer_needed, "meeting invitation", "meeting invitations")} to answer`,
+      href: "/dashboard/meetings",
+      chip: { text: "Reply needed", tone: "warning" },
+      group: "waiting",
+    }] : []),
+    ...due.map((d) => ({
+      text: `${d.title} for ${d.meeting.title} is due ${dueText(d.due_on)}`,
+      href: link(d),
+      chip: { text: `Due ${dueText(d.due_on)}`, tone: "neutral" },
+      group: "upcoming",
+    })),
+    ...(attention.meetings || []).map((m) => ({
+      text: `${m.title}, ${meetingWhen(m)}`,
+      href: `/dashboard/meetings/${m.id}`,
+      chip: { text: "Next meeting", tone: "info" },
+      group: "upcoming",
+    })),
+    ...(attention.unread_documents ? [{
+      text: `${plural(attention.unread_documents, "new document", "new documents")} shared with you`,
+      href: "/dashboard/documents?view=shared",
+      chip: { text: "New", tone: "info" },
+      group: "upcoming",
+    }] : []),
   ];
 }

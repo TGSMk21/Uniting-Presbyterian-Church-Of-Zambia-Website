@@ -14,7 +14,7 @@ export default function WrittenEditor({ document }) {
         <textarea name="text" rows={18} required maxLength={100000} defaultValue={document.text} />
       </label>
       <label className="dash-field">
-        <span>What changed <span className="dash-optional">optional</span></span>
+        <span>What changed <span className="dash-optional">(optional)</span></span>
         <input name="note" type="text" maxLength={300} placeholder="e.g. Added the date of the next meeting" />
       </label>
       {state.error && <p className="dash-error" role="alert">{state.error}</p>}

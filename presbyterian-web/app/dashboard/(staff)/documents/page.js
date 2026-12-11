@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { FilePlus2, Search } from "lucide-react";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { FILE_LABELS } from "@/Utilities/documents.mjs";
 import { requireStaff, staffRequest } from "../../session";
 
@@ -26,18 +28,19 @@ export default async function Documents({ searchParams }) {
   if (status === 403) notFound();
   if (status !== 200) throw new Error("The workspace API didn't answer");
   const rows = data.results;
+  const emptyUnfiltered = rows.length === 0 && !q;
 
   return (
     <main className="dash-main">
-      <header className="dash-page-head ws-page-head">
-        <div>
-          <h1 className="dash-heading">Documents</h1>
-          <p className="dash-text">Minutes, reports and letters, shared only with the people who need them.</p>
-        </div>
-        <Link href="/dashboard/documents/new" className="btn-primary">
-          <FilePlus2 size={18} aria-hidden="true" /> Add a document
-        </Link>
-      </header>
+      <PageHeader
+        title="Documents"
+        lede="Minutes, reports and letters, shared only with the people who need them."
+        actions={!emptyUnfiltered && (
+          <Link href="/dashboard/documents/new" className="btn-primary">
+            <FilePlus2 size={18} aria-hidden="true" /> Add a document
+          </Link>
+        )}
+      />
       {params.deleted === "1" && <p className="dash-notice" role="status">The document was deleted.</p>}
 
       <nav className="dash-tabs" aria-label="Show">
@@ -47,21 +50,30 @@ export default async function Documents({ searchParams }) {
           </Link>
         ))}
       </nav>
-      <form className="ws-search" role="search" action="/dashboard/documents">
-        <input type="hidden" name="view" value={view} />
-        <label>
-          <Search size={16} aria-hidden="true" />
-          <span className="sr-only">Search documents</span>
-          <input type="search" name="q" defaultValue={q} placeholder="Search by name" />
-        </label>
-      </form>
+      {!emptyUnfiltered && (
+        <form className="ws-search" role="search" action="/dashboard/documents">
+          <input type="hidden" name="view" value={view} />
+          <label>
+            <Search size={16} aria-hidden="true" />
+            <span className="sr-only">Search documents</span>
+            <input type="search" name="q" defaultValue={q} placeholder="Search by name" />
+          </label>
+        </form>
+      )}
 
       {rows.length === 0 ? (
-        <div className="dash-empty">
-          <p>{q ? "No documents match that search." : view === "mine"
-            ? "You haven't added any documents yet. Add one, read it through, then choose who can see it."
-            : "Nothing has been shared with you yet. Documents shared with you, your branch or your meetings appear here."}</p>
-        </div>
+        <EmptyState
+          title={q ? "No documents match that search" : view === "mine" ? "You haven't added any documents yet" : "Nothing has been shared with you yet"}
+          action={!q ? (
+            <Link href="/dashboard/documents/new" className="btn-primary">Add a document</Link>
+          ) : null}
+        >
+          {q
+            ? "Try a shorter word or clear the search."
+            : view === "mine"
+              ? "Add one, read it through, then choose who can see it."
+              : "Documents shared with you, your branch or your meetings appear here."}
+        </EmptyState>
       ) : (
         <ul className="dash-rows">
           {rows.map((d) => (

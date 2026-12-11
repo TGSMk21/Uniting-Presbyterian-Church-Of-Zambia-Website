@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { STATUS, deliverableFromForm, deliverableState, dueText, templateFor, workspaceAttention }
+import { STATUS, deliverableFromForm, deliverableState, dueText, primaryHandInId, templateFor, workspaceAttention }
   from "../Utilities/deliverables.mjs";
 import { handlesContent, navGroups } from "../Utilities/dashboardNav.mjs";
 
@@ -49,19 +49,25 @@ test("the Overview gathers the workspace's reminders, most urgent first", () => 
   const items = workspaceAttention({
     answer_needed: 2,
     to_review: 1,
+    unread_documents: 1,
     deliverables: [
       { id: 7, title: "Minutes", overdue: true, due_on: "2026-11-10", meeting: { id: 3, title: "Session meeting" } },
       { id: 8, title: "Budget", overdue: false, due_on: "2026-11-17", meeting: { id: 4, title: "Finance" } },
     ],
     meetings: [{ id: 4, title: "Finance", starts_at: "2026-11-14T08:00:00Z", ends_at: null, my_response: "attending" }],
   });
-  assert.deepEqual(items.map((i) => [i.text, i.href, i.tone]), [
-    ["Minutes for Session meeting was due Tue 10 Nov", "/dashboard/meetings/3", "danger"],
-    ["1 deliverable handed in for you to check", "/dashboard/deliverables?view=review", "warning"],
-    ["2 meeting invitations to answer", "/dashboard/meetings", "warning"],
-    ["Budget for Finance is due Tue 17 Nov", "/dashboard/meetings/4", "neutral"],
-    ["Finance, Sat 14 Nov, 10:00", "/dashboard/meetings/4", "info"],
+  assert.deepEqual(items.map((i) => [i.text, i.href, i.chip, i.group]), [
+    ["Minutes for Session meeting was due Tue 10 Nov", "/dashboard/meetings/3", { text: "Overdue", tone: "danger" }, "overdue"],
+    ["1 deliverable handed in for you to check", "/dashboard/deliverables?view=review", { text: "To check", tone: "warning" }, "waiting"],
+    ["2 meeting invitations to answer", "/dashboard/meetings", { text: "Reply needed", tone: "warning" }, "waiting"],
+    ["Budget for Finance is due Tue 17 Nov", "/dashboard/meetings/4", { text: "Due Tue 17 Nov", tone: "neutral" }, "upcoming"],
+    ["Finance, Sat 14 Nov, 10:00", "/dashboard/meetings/4", { text: "Next meeting", tone: "info" }, "upcoming"],
+    ["1 new document shared with you", "/dashboard/documents?view=shared", { text: "New", tone: "info" }, "upcoming"],
   ]);
+  for (const item of items) {
+    assert.ok(item.chip?.text);
+    assert.equal("tone" in item, false);
+  }
   assert.deepEqual(workspaceAttention(null), []);
 });
 
@@ -81,4 +87,31 @@ test("only the superuser edits the checklists", () => {
   const items = (staff) => (navGroups(staff).find((g) => g.label === "Workspace")?.items ?? []).map((i) => i.href);
   assert.ok(items({ is_superuser: true, workspace_member: true }).includes("/dashboard/checklists"));
   assert.ok(!items({ role: "branch_admin", workspace_member: true }).includes("/dashboard/checklists"));
+});
+
+test("only the single most urgent open deliverable owed by the user gets the primary Hand it in button", () => {
+  assert.equal(primaryHandInId([]), null);
+  assert.equal(primaryHandInId([
+    { id: 1, is_mine: false, status: "todo", overdue: true, due_on: "2026-11-01" },
+    { id: 2, is_mine: true, status: "submitted", overdue: true, due_on: "2026-11-01" },
+    { id: 3, is_mine: true, status: "accepted", overdue: false, due_on: "2026-11-02" },
+  ]), null);
+  // Overdue beats earlier non-overdue; among overdue, earliest due_on wins.
+  assert.equal(primaryHandInId([
+    { id: 10, is_mine: true, status: "todo", overdue: false, due_on: "2026-11-12" },
+    { id: 11, is_mine: true, status: "todo", overdue: true, due_on: "2026-11-09" },
+    { id: 12, is_mine: true, status: "changes", overdue: true, due_on: "2026-11-05" },
+  ]), 12);
+  // When none are overdue, earliest due_on wins.
+  assert.equal(primaryHandInId([
+    { id: 20, is_mine: true, status: "todo", overdue: false, due_on: "2026-11-20" },
+    { id: 21, is_mine: true, status: "changes", overdue: false, due_on: "2026-11-15" },
+  ]), 21);
+});
+
+test("checklists save in one form with one Save checklists bar", () => {
+  const editor = read("components/WorkspaceComponents/checklist-editor.js");
+  assert.match(editor, /Save checklists/);
+  assert.match(editor, /useUnsavedChanges/);
+  assert.match(editor, /dash-savebar/);
 });

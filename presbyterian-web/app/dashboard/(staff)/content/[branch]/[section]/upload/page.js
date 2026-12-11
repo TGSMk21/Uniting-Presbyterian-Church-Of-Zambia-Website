@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import SermonUpload from "@/components/DashboardComponents/sermon-upload";
 import { apiPath, isBranchSlug, ministerChoices, section } from "@/Utilities/branchContent.mjs";
 import { sectionChoices } from "../../../../../content-choices";
@@ -24,21 +26,22 @@ export default async function UploadFiles({ params }) {
   const back = `/dashboard/content/${branch}/${name}`;
   return (
     <main className="dash-main">
-      <Link href={back} className="dash-link" prefetch={false}>← All {spec.label.toLowerCase()}</Link>
-      <h1 className="dash-heading dash-heading-spaced">Add sermon files</h1>
+      <PageHeader
+        back={{ href: back, label: `Back to ${spec.label.toLowerCase()}` }}
+        title="Add sermon files"
+        lede={ministers && ministers.length === 0
+          ? null
+          : "Choose one file or many at once, such as a minister's past sermons. Each file becomes a sermon titled after the file's name, which you can change afterwards. Only your branch's staff can see them."}
+      />
       {ministers && ministers.length === 0 ? (
         <p className="dash-text">
           Each sermon comes from one of your ministers, and this branch has none yet.{" "}
           <Link href={`/dashboard/content/${branch}/ministers/new`} prefetch={false}>Add a minister first</Link>.
         </p>
       ) : (
-        <>
-          <p className="dash-text">
-            Choose one file or many at once, such as a minister&apos;s past sermons. Each file becomes a sermon titled
-            after the file&apos;s name, which you can change afterwards. Only your branch&apos;s staff can see them.
-          </p>
+        <FormPage>
           <SermonUpload branch={branch} ministers={ministerChoices(ministers)} listHref={back} />
-        </>
+        </FormPage>
       )}
     </main>
   );

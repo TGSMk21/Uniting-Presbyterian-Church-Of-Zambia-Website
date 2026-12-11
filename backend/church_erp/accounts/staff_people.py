@@ -130,11 +130,19 @@ class PersonSerializer(serializers.ModelSerializer):
         return value
 
     def validate(self, attrs):
+        creating = self.instance is None
+        if creating:
+            missing = {}
+            if not str(attrs.get("first_name") or "").strip():
+                missing["first_name"] = ["Please enter their first name."]
+            if not str(attrs.get("last_name") or "").strip():
+                missing["last_name"] = ["Please enter their last name."]
+            if missing:
+                raise serializers.ValidationError(missing)
         if not self.context["request"].user.is_superuser:
             if attrs.get("role") not in BRANCH_GIVEN_ROLES:
                 attrs.pop("role", None)
             return attrs
-        creating = self.instance is None
         role = attrs.get("role", None if creating else self.instance.role)
         branch = attrs.get("branch", None if creating else self.instance.branch)
         if creating and "role" not in attrs:

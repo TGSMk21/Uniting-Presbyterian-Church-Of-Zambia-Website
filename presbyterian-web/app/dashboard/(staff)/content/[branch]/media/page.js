@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import MediaUpload from "@/components/DashboardComponents/media-upload";
+import AutoSubmit from "@/components/DashboardComponents/auto-submit";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import MediaUpload, { MediaLibraryHeader } from "@/components/DashboardComponents/media-upload";
 import { getBranch } from "@/Services/api";
 import { isBranchSlug } from "@/Utilities/branchContent.mjs";
 import { exportHref } from "@/Utilities/csvExport.mjs";
@@ -33,6 +35,7 @@ export default async function MediaLibrary({ params, searchParams }) {
   const rows = data.results || [];
   const tagNames = Array.isArray(tags.data) ? tags.data : [];
   const filtered = current.has("type") || current.has("tag") || current.has("q");
+  const emptyUnfiltered = rows.length === 0 && !filtered;
   const here = `/dashboard/content/${branch}/media`;
   const pageLink = (number) => {
     const next = new URLSearchParams(current);
@@ -42,39 +45,33 @@ export default async function MediaLibrary({ params, searchParams }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/content" className="dash-link" prefetch={false}>← Branch content</Link>
-      <h1 className="dash-heading dash-heading-spaced">Media library</h1>
-      <p className="dash-text">
-        <strong>{branchData?.name || branch}.</strong> Photos, documents and recordings for your branch&apos;s staff.
-        They aren&apos;t shown on the website, and links to them stop working after an hour.
-      </p>
+      <MediaLibraryHeader branch={branch} branchName={branchData?.name || branch} showUploadButton={!emptyUnfiltered} />
       {saved && <p className="dash-notice" role="status">{saved}</p>}
 
-      <MediaUpload branch={branch} />
-
-      <form method="get" action={here} className="dash-media-filters" role="search">
-        <label className="dash-field">
-          <span>Kind</span>
-          <select name="type" defaultValue={current.get("type") || ""}>
-            {MEDIA_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        {tagNames.length > 0 && (
+      {!emptyUnfiltered && (
+        <AutoSubmit action={here} className="dash-media-filters" role="search">
           <label className="dash-field">
-            <span>Tag</span>
-            <select name="tag" defaultValue={current.get("tag") || ""}>
-              <option value="">Any tag</option>
-              {tagNames.map((name) => <option key={name} value={name}>{name}</option>)}
+            <span>Kind</span>
+            <select name="type" defaultValue={current.get("type") || ""}>
+              {MEDIA_TYPES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-        )}
-        <label className="dash-field">
-          <span>Words</span>
-          <input type="search" name="q" defaultValue={current.get("q") || ""} maxLength={100} />
-        </label>
-        <button type="submit" className="dash-quiet-button">Show</button>
-        {filtered && <Link href={here} className="dash-link" prefetch={false}>Show everything</Link>}
-      </form>
+          {tagNames.length > 0 && (
+            <label className="dash-field">
+              <span>Tag</span>
+              <select name="tag" defaultValue={current.get("tag") || ""}>
+                <option value="">Any tag</option>
+                {tagNames.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+            </label>
+          )}
+          <label className="dash-field">
+            <span>Words</span>
+            <input type="search" name="q" defaultValue={current.get("q") || ""} maxLength={100} />
+          </label>
+          {filtered && <Link href={here} className="dash-link" prefetch={false}>Show everything</Link>}
+        </AutoSubmit>
+      )}
       {rows.length > 0 && (
         <p className="dash-text">
           <a href={exportHref(branch, "media", filters)} className="dash-link" download>
@@ -84,7 +81,12 @@ export default async function MediaLibrary({ params, searchParams }) {
       )}
 
       {rows.length === 0 ? (
-        <p className="dash-text">{filtered ? "No files match." : "There are no files yet."}</p>
+        <EmptyState
+          title={filtered ? "No files match" : "No files yet"}
+          action={!filtered ? <MediaUpload branch={branch} triggerLabel="Upload the first file" /> : null}
+        >
+          {filtered ? "Try clearing the filters." : "Photos, documents and recordings you upload appear here."}
+        </EmptyState>
       ) : (
         <ul className="dash-rows dash-media-rows">
           {rows.map((row) => (

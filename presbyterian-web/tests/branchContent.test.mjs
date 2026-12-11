@@ -63,12 +63,12 @@ test("form limits match the API's", () => {
   assert.equal(limits.activities.location, 300);
   assert.equal(limits.ministers.name, 200);
   assert.equal(limits.ministers.bio, 5000);
-  assert.equal(limits.ministers.order, 999);
+  assert.equal("order" in limits.ministers, false);
   assert.equal(limits.services.day, 50);
   assert.equal(limits.services.title, 200);
   assert.equal(limits.services.location, 200);
   assert.equal(limits.services.details, 200);
-  assert.equal(limits.services.order, 999);
+  assert.equal("order" in limits.services, false);
   assert.equal(MINISTER_PHOTO.max_side, 800);
 });
 
@@ -183,24 +183,28 @@ test("list rows say when, and how far along", () => {
   assert.equal(rowSummary("projects", { status: "ONGOING", progress: 40 }), "In progress · 40%");
   assert.equal(
     rowSummary("activities", { date: "2026-12-20", start_time: "08:00:00", end_time: "17:00:00", location: "Hall" }),
-    "Sun, 20 Dec 2026 · 08:00–17:00 · Hall",
+    "Sun, 20 Dec 2026 · 08:00 to 17:00 · Hall",
   );
 });
 
 test("ministers and service times are listed plainly", () => {
   assert.equal(rowTitle({ name: "Banda" }), "Banda");
   assert.equal(rowTitle({ title: "Roof" }), "Roof");
-  assert.equal(rowSummary("ministers", { order: 0, photo: null }), "Order 0 · No photo yet");
-  assert.equal(rowSummary("ministers", { order: 2, photo: "https://x/y.webp" }), "Order 2 · Has a photo");
+  assert.equal(rowSummary("ministers", { photo: null }, { first: true }), "Shown first on the About page · No photo yet");
+  assert.equal(rowSummary("ministers", { photo: "https://x/y.webp" }, { first: true }), "Shown first on the About page · Has a photo");
+  assert.equal(rowSummary("ministers", { photo: null }), "No photo yet");
+  assert.equal(rowSummary("ministers", { photo: "https://x/y.webp" }), "Has a photo");
   assert.equal(
     rowSummary("services", { day: "Every Sunday", start_time: "09:00:00", end_time: "11:00:00", location: "" }),
-    "Every Sunday · 09:00–11:00",
+    "Every Sunday · 09:00 to 11:00",
   );
+  assert.equal(SECTIONS.ministers.reorderable, true);
+  assert.equal(SECTIONS.services.reorderable, true);
 });
 
 test("a minister's photo can't be typed into the form", () => {
   assert.equal(SECTIONS.ministers.fields.some(({ key }) => key === "photo"), false);
-  assert.equal("photo" in valuesFromForm("ministers", form({ name: "Banda", photo: "x.webp", order: "0" }), { isNew: false }), false);
+  assert.equal("photo" in valuesFromForm("ministers", form({ name: "Banda", photo: "x.webp" }), { isNew: false }), false);
 });
 
 test("people manage only the branches the API lets them", () => {

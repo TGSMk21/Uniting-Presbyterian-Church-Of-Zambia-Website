@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import PersonActions from "@/components/DashboardComponents/person-actions";
 import PersonForm from "@/components/DashboardComponents/person-form";
 import { isRowId } from "@/Utilities/branchContent.mjs";
@@ -35,43 +36,47 @@ export default async function Person({ params, searchParams }) {
   const name = [person.first_name, person.last_name].filter(Boolean).join(" ") || person.username;
   return (
     <main className="dash-main">
-      <Link href="/dashboard/staff" className="dash-link" prefetch={false}>← Staff</Link>
-      <h1 className="dash-heading dash-heading-spaced">{name}</h1>
-      <p className="dash-text">{personSummary(person)}</p>
+      <PageHeader
+        back={{ href: "/dashboard/staff", label: "Back to staff" }}
+        title={name}
+        lede={personSummary(person)}
+      />
       {saved && <p className="dash-notice" role="status">Saved.</p>}
-      <dl className="dash-details">
-        <div><dt>Username</dt><dd>{person.username}</dd></div>
-        <div><dt>Last signed in</dt><dd>{when(person.last_login)}</dd></div>
-        <div><dt>Account made</dt><dd>{when(person.date_joined)}</dd></div>
-      </dl>
-      {person.can_manage ? (
-        <>
-          <PersonForm
-            id={id}
-            values={{
-              first_name: person.first_name, last_name: person.last_name, email: person.email,
-              role: person.role, branch: person.branch || "",
-              minister: person.minister ? String(person.minister) : "", username: person.username,
-            }}
-            superuser={staff.is_superuser}
-            branches={usable}
-            ministers={ministers}
-          />
-          <PersonActions
-            id={id}
-            username={person.username}
-            isActive={person.is_active}
-            superuser={staff.is_superuser}
-            twoFactor={person.two_factor_enabled}
-          />
-        </>
-      ) : person.username === staff.username ? (
-        <p className="dash-text">
-          This is your own account. Change your password from the Overview page.
-        </p>
-      ) : staff.is_superuser ? (
-        <p className="dash-text">This account is managed by the national office.</p>
-      ) : null}
+      <FormPage>
+        <dl className="dash-details">
+          <div><dt>Username</dt><dd>{person.username}</dd></div>
+          <div><dt>Last signed in</dt><dd>{when(person.last_login)}</dd></div>
+          <div><dt>Account made</dt><dd>{when(person.date_joined)}</dd></div>
+        </dl>
+        {person.can_manage ? (
+          <>
+            <PersonForm
+              id={id}
+              values={{
+                first_name: person.first_name, last_name: person.last_name, email: person.email,
+                role: person.role, branch: person.branch || "",
+                minister: person.minister ? String(person.minister) : "", username: person.username,
+              }}
+              superuser={staff.is_superuser}
+              branches={usable}
+              ministers={ministers}
+            />
+            <PersonActions
+              id={id}
+              username={person.username}
+              isActive={person.is_active}
+              superuser={staff.is_superuser}
+              twoFactor={person.two_factor_enabled}
+            />
+          </>
+        ) : person.username === staff.username ? (
+          <p className="dash-text">
+            This is your own account. Change your password from Your account.
+          </p>
+        ) : staff.is_superuser ? (
+          <p className="dash-text">This account is managed by the national office.</p>
+        ) : null}
+      </FormPage>
     </main>
   );
 }

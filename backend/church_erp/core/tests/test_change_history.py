@@ -145,7 +145,11 @@ class PagesAndDetailsTests(HistoryTestCase):
 class PeopleAndBranchesTests(HistoryTestCase):
     def test_staff_changes(self):
         self.client.force_authenticate(self.admin_a)
-        response = self.client.post(reverse("staff-people-list"), {"username": "newbie"}, format="json")
+        response = self.client.post(
+            reverse("staff-people-list"),
+            {"username": "newbie", "first_name": "Mary", "last_name": "Banda"},
+            format="json",
+        )
         pk = response.data["id"]
         secrets = [response.data["link_token"]]
         self.assertEqual(
@@ -208,4 +212,17 @@ class ReadingTests(HistoryTestCase):
         StaffChange.objects.create(user=self.editor_a, username="editor_a", branch=self.alpha, section="projects", action="added", target="A")
         self.editor_a.delete()
         self.client.force_authenticate(self.boss)
-        self.assertEqual(self.client.get(CHANGES).data["results"][0]["username"], "editor_a")
+        row = self.client.get(CHANGES).data["results"][0]
+        self.assertEqual(row["username"], "editor_a")
+        self.assertEqual(row["name"], "editor_a")
+
+    def test_entries_include_full_name_or_username_when_blank(self):
+        named = User.objects.create_user("grace.b", password="pw", first_name="Grace", last_name="Banda", is_staff=True)
+        StaffChange.objects.create(user=named, username="grace.b", branch=self.alpha, section="pages", action="changed", target="home")
+        StaffChange.objects.create(user=self.boss, username="boss", branch=None, section="pages", action="changed", target="home")
+        self.client.force_authenticate(self.boss)
+        rows = self.client.get(CHANGES).data["results"]
+        self.assertEqual([(r["username"], r["name"]) for r in rows], [
+            ("boss", "boss"),
+            ("grace.b", "Grace Banda"),
+        ])

@@ -57,6 +57,26 @@ export async function deleteBranchContent(branch, name, id) {
   return { error: "It couldn't be deleted right now. Please try again in a moment." };
 }
 
+export async function reorderBranchContent(branch, name, ids) {
+  if (!allowed(branch, name, null) || !section(name)?.reorderable) {
+    return { error: "This list can't be reordered." };
+  }
+  if (!Array.isArray(ids) || !ids.every((id) => Number.isInteger(id) && id > 0)) {
+    return { error: "The order couldn't be saved." };
+  }
+  const { status, data } = await staffRequest(`${apiPath(branch, name)}reorder/`, {
+    method: "POST",
+    body: { ids },
+  });
+  if (status === 200) {
+    for (const tag of tagsToClear(name, branch)) updateTag(tag);
+    return { ok: true };
+  }
+  if (status === 401) return { signedOut: true };
+  if (status === 403) return { error: "You can't change this branch's content." };
+  return { error: data?.ids?.[0] || data?.detail || "The order couldn't be saved. Please try again in a moment." };
+}
+
 // The API re-saves the photo and sends it to storage, and may be waking from sleep.
 const UPLOAD_TIMEOUT_MS = 45000;
 

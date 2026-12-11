@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import PersonForm from "@/components/DashboardComponents/person-form";
 import { canManageStaff } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff } from "../../../session";
@@ -13,17 +14,21 @@ export default async function AddPerson() {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/staff" className="dash-link" prefetch={false}>← Staff</Link>
-      <h1 className="dash-heading dash-heading-spaced">Add someone</h1>
-      <p className="dash-text">They get a link to choose their own password, for you to send them by WhatsApp or SMS.</p>
-      <PersonForm
-        id={null}
-        values={{ role: "content_editor" }}
-        superuser={staff.is_superuser}
-        branches={branches}
-        ministers={ministers}
-        branchName={staff.branch?.name}
+      <PageHeader
+        back={{ href: "/dashboard/staff", label: "Back to staff" }}
+        title="Add someone"
+        lede="They get a link to choose their own password, for you to send them by WhatsApp or SMS."
       />
+      <FormPage>
+        <PersonForm
+          id={null}
+          values={{ role: "content_editor" }}
+          superuser={staff.is_superuser}
+          branches={branches}
+          ministers={ministers}
+          branchName={staff.branch?.name}
+        />
+      </FormPage>
     </main>
   );
 }
