@@ -5,7 +5,7 @@ import { getBranches, getPageContent } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 
 export const metadata = {
-  title: "Find a Branch · Uniting Presbyterian Church in Zambia",
+  title: "Find a branch · Uniting Presbyterian Church in Zambia",
   description: "Find a Uniting Presbyterian Church branch near you, anywhere in Zambia.",
 };
 
@@ -20,11 +20,10 @@ export default async function FindABranch() {
     <main>
       <section className="page-banner">
         <div className="page-banner-inner">
-          <span className="page-banner-label">{f.banner_label}</span>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>
+          <h1>
             <RichText text={f.banner_title} />
           </h1>
-          <p className="page-banner-desc">{f.banner_text}</p>
+          {f.banner_text && <p className="page-banner-desc">{f.banner_text}</p>}
         </div>
       </section>
 

@@ -15,7 +15,7 @@ test("a project becomes a card and overlay with plain labels", () => {
   assert.equal(item.kind, "Project");
   assert.deepEqual(item.status, { text: "In progress", tone: "ongoing" });
   assert.equal(item.progress, 40);
-  assert.equal(item.when, "Jan 2026 – Jun 2026");
+  assert.equal(item.when, "Jan 2026 to Jun 2026");
   assert.deepEqual(item.photos.map((p) => p.url), ["https://cdn.example/3.webp", "https://cdn.example/4.webp"]);
   assert.equal(item.cover, "https://cdn.example/3.webp");
   assert.deepEqual(item.paragraphs, ["New iron sheets.", "Phase two."]);
@@ -34,12 +34,12 @@ test("an activity says its day, time and place", () => {
   const item = activityItem({
     id: 7, title: "Youth Rally", date: "2026-11-21", start_time: "09:00:00", end_time: "12:30:00",
     location: "Church grounds", details: "Games and lunch.", photos: [],
-  });
+  }, new Date("2026-06-01T10:00:00Z"));
   assert.equal(item.key, "event-7");
   assert.equal(item.kind, "Event");
   assert.deepEqual(item.day, { number: "21", month: "Nov", weekday: "Saturday" });
-  assert.equal(item.when, "Saturday 21 November 2026");
-  assert.equal(item.time, "9:00 AM – 12:30 PM");
+  assert.equal(item.when, "Saturday 21 November");
+  assert.equal(item.time, "09:00 to 12:30");
   assert.equal(item.location, "Church grounds");
 });
 

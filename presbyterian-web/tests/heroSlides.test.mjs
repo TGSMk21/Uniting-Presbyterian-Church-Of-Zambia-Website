@@ -13,7 +13,7 @@ test("with nothing added, each home page has one slide made of its usual heading
   const national = nationalSlides(pageFields("national", "home", {}));
   assert.equal(national.length, 1);
   assert.equal(national[0].image, "");
-  assert.match(national[0].title, /One family/);
+  assert.match(national[0].title, /One church/);
   assert.deepEqual(national[0].actions.map((a) => a.href), ["/find-a-branch"]);
 
   const branch = branchSlides(pageFields("branch", "home", {}, { branchName: "Chilanga" }), { hasServices: true });

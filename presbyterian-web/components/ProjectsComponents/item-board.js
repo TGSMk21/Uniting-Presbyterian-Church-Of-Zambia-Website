@@ -2,34 +2,46 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Clock, FolderKanban, GalleryHorizontal, LayoutGrid, MapPin, Pause, Play, X,
+  CalendarDays, ChevronLeft, ChevronRight, Clock, GalleryHorizontal, LayoutGrid, MapPin, Pause, Play, X,
 } from "lucide-react";
 import RichText from "@/components/UniversalComponents/rich-text";
 import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import { SLIDE_SECONDS, prefersReducedMotion, shouldAdvance, step } from "@/Utilities/slideshow.mjs";
 
-// Projects and events (once called activities) as cards that open into an overlay with their photos and
-// details (owner's request, 2026-11-08). Each card has its own address (#project-12),
-// so a link from the home page can open it straight away.
+// Projects (cards) and events (dated rows) that open into an overlay with their photos
+// and details (owner's request, 2026-11-08; event rows and no placeholders in T13 / U-13).
+// Each item has its own address (#project-12), so a link from the home page can open it.
 
-function Media({ item, children }) {
+function ProjectMedia({ item }) {
+  const [failed, setFailed] = useState(false);
+  if (!item.cover || failed) return null;
   return (
-    <div className="pa-media">
-      {item.cover ? (
-        <img
-          src={item.cover}
-          {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 33vw")}
-          alt=""
-          loading="lazy"
-        />
-      ) : (
-        <div className="pa-media-empty" aria-hidden="true">
-          {item.kind === "Project" ? <FolderKanban size={32} strokeWidth={1.25} /> : <CalendarDays size={32} strokeWidth={1.25} />}
-        </div>
-      )}
+    <span className="pa-media">
+      <img
+        src={item.cover}
+        {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 33vw")}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
       {item.photos.length > 1 && <span className="pa-media-count">{item.photos.length} photos</span>}
-      {children}
-    </div>
+    </span>
+  );
+}
+
+function EventThumb({ item }) {
+  const [failed, setFailed] = useState(false);
+  if (!item.cover || failed) return null;
+  return (
+    <span className="event-row-thumb">
+      <img
+        src={item.cover}
+        {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 96px, 160px")}
+        alt=""
+        loading="lazy"
+        onError={() => setFailed(true)}
+      />
+    </span>
   );
 }
 
@@ -50,31 +62,44 @@ function Progress({ value, label = true }) {
   );
 }
 
-function Card({ item, onOpen, muted }) {
+function ProjectCard({ item, onOpen, muted }) {
   return (
     <li>
       <button type="button" className="pa-card" data-muted={muted || undefined} onClick={() => onOpen(item)}
         aria-haspopup="dialog" id={`card-${item.key}`}>
-        <Media item={item}>
-          {item.kind === "Event" && (
-            <span className="pa-date" aria-hidden="true">
-              <strong>{item.day.number}</strong>
-              <span>{item.day.month}</span>
-            </span>
-          )}
-        </Media>
+        <ProjectMedia item={item} />
         <span className="pa-card-body">
-          {item.kind === "Project" && <span className={`pa-status pa-status-${item.status.tone}`}>{item.status.text}</span>}
+          <span className={`pa-status pa-status-${item.status.tone}`}>{item.status.text}</span>
           <span className="pa-card-title">{item.title}</span>
-          {item.kind === "Project" ? (
-            <>
-              <span className="pa-card-meta">{item.when}</span>
-              <Progress value={item.progress} label={false} />
-            </>
-          ) : (
-            <span className="pa-card-meta">{[item.day.weekday, item.time, item.location].filter(Boolean).join(" · ")}</span>
-          )}
+          <span className="pa-card-meta">{item.when}</span>
+          <Progress value={item.progress} label={false} />
         </span>
+      </button>
+    </li>
+  );
+}
+
+function EventRow({ item, onOpen, muted }) {
+  const meta = [item.when, item.time, item.location].filter(Boolean).join(", ");
+  return (
+    <li className="event-row-item">
+      <button
+        type="button"
+        className="event-row"
+        data-muted={muted || undefined}
+        onClick={() => onOpen(item)}
+        aria-haspopup="dialog"
+        id={`card-${item.key}`}
+      >
+        <span className="event-row-stamp" aria-hidden="true">
+          <strong className="event-row-day">{item.day.number}</strong>
+          <span className="event-row-month">{item.day.month}</span>
+        </span>
+        <span className="event-row-body">
+          <span className="event-row-title">{item.title}</span>
+          {meta && <span className="event-row-meta">{meta}</span>}
+        </span>
+        <EventThumb item={item} />
       </button>
     </li>
   );
@@ -125,7 +150,13 @@ function Gallery({ item }) {
               <li key={p.id}>
                 <button type="button" onClick={() => { setIndex(i); setPlaying(false); setView("slides"); }}
                   aria-label={`Open photo ${i + 1} of ${count}`}>
-                  <img src={p.url} {...imgSizeProps(p.srcset, "(max-width: 640px) 45vw, 180px")} alt="" loading="lazy" />
+                  <img
+                    src={p.url}
+                    {...imgSizeProps(p.srcset, "(max-width: 640px) 45vw, 180px")}
+                    alt=""
+                    loading="lazy"
+                    onError={(event) => { event.currentTarget.style.display = "none"; }}
+                  />
                 </button>
               </li>
             ))}
@@ -151,6 +182,7 @@ function Gallery({ item }) {
             {...imgSizeProps(photo.srcset, "480px")}
             alt=""
             aria-hidden="true"
+            onError={(event) => { event.currentTarget.style.display = "none"; }}
           />
           <img
             key={photo.id}
@@ -158,6 +190,7 @@ function Gallery({ item }) {
             src={photo.url}
             {...imgSizeProps(photo.srcset, "(max-width: 900px) 100vw, 620px")}
             alt={`${item.title}, photo ${index + 1} of ${count}`}
+            onError={(event) => { event.currentTarget.style.display = "none"; }}
           />
           {count > 1 && (
             <>
@@ -186,7 +219,13 @@ function Gallery({ item }) {
                   <li key={p.id}>
                     <button type="button" onClick={() => { setPlaying(false); setIndex(i); }} aria-label={`Show photo ${i + 1}`}
                       aria-current={i === index || undefined}>
-                      <img src={p.url} {...imgSizeProps(p.srcset, "60px")} alt="" loading="lazy" />
+                      <img
+                        src={p.url}
+                        {...imgSizeProps(p.srcset, "60px")}
+                        alt=""
+                        loading="lazy"
+                        onError={(event) => { event.currentTarget.style.display = "none"; }}
+                      />
                     </button>
                   </li>
                 ))}
@@ -292,23 +331,29 @@ export default function ItemBoard({ sections }) {
 
   return (
     <>
-      {sections.map((section) => (
-        <section key={section.id} className="pa-section" aria-labelledby={`pa-${section.id}`}>
-          <div className="pa-section-head">
-            <div className="section-label">{section.eyebrow}</div>
-            <h2 id={`pa-${section.id}`} className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
-              <RichText text={section.title} />
-            </h2>
-          </div>
-          {section.items.length === 0 ? (
-            <p className="pa-empty">{section.empty}</p>
-          ) : (
-            <ul className="pa-grid">
-              {section.items.map((item) => <Card key={item.key} item={item} onOpen={show} muted={section.muted} />)}
-            </ul>
-          )}
-        </section>
-      ))}
+      {sections.map((section) => {
+        const isEvents = section.kind === "events" || (section.items.length > 0 && section.items[0].kind === "Event");
+        return (
+          <section key={section.id} className="pa-section" aria-labelledby={`pa-${section.id}`}>
+            <div className="pa-section-head">
+              <h2 id={`pa-${section.id}`} className="section-title">
+                <RichText text={section.title} />
+              </h2>
+            </div>
+            {section.items.length === 0 ? (
+              <p className="pa-empty">{section.empty}</p>
+            ) : isEvents ? (
+              <ul className="event-rows">
+                {section.items.map((item) => <EventRow key={item.key} item={item} onOpen={show} muted={section.muted} />)}
+              </ul>
+            ) : (
+              <ul className="pa-grid">
+                {section.items.map((item) => <ProjectCard key={item.key} item={item} onOpen={show} muted={section.muted} />)}
+              </ul>
+            )}
+          </section>
+        );
+      })}
       {open && <Overlay key={open.key} item={open} onClose={close} />}
     </>
   );

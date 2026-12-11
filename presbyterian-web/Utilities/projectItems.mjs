@@ -1,7 +1,8 @@
-// The public Projects & Events page (owner's request, 2026-11-08; "activities" were
+// The public Events and projects page (owner's request, 2026-11-08; "activities" were
 // renamed "events" the same day, but keep their name in the code and API): projects and
-// events as cards that open into an overlay with their photos and details.
+// events that open into an overlay with their photos and details.
 import { todayInZambia } from "./branchContent.mjs";
+import { dateParts, longDate, monthYear, timeRange } from "./dates.mjs";
 import { plainDashes } from "./plainText.mjs";
 
 const STATUS = {
@@ -9,10 +10,6 @@ const STATUS = {
   COMPLETED: { text: "Finished", tone: "done" },
   PENDING: { text: "Not started", tone: "planned" },
 };
-
-const utcDate = (iso) => new Date(`${iso}T12:00:00Z`);
-const format = (iso, options) => new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", ...options }).format(utcDate(iso));
-const monthYear = (iso) => format(iso, { month: "short", year: "numeric" });
 
 function paragraphs(text) {
   return plainDashes(text).split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
@@ -22,17 +19,10 @@ function photos(list) {
   return (list || []).map(({ id, url, srcset = "", thumb = "" }) => ({ id, url, srcset, thumb }));
 }
 
-function clock(time) {
-  if (!time) return "";
-  const [hours, minutes] = time.split(":").map(Number);
-  const suffix = hours >= 12 ? "PM" : "AM";
-  return `${hours % 12 || 12}:${String(minutes).padStart(2, "0")} ${suffix}`;
-}
-
 export function projectItem(project) {
   const pics = photos(project.photos);
   const when = project.end_date
-    ? `${monthYear(project.start_date)} – ${monthYear(project.end_date)}`
+    ? `${monthYear(project.start_date)} to ${monthYear(project.end_date)}`
     : `From ${monthYear(project.start_date)}`;
   return {
     key: `project-${project.id}`,
@@ -48,20 +38,21 @@ export function projectItem(project) {
   };
 }
 
-export function activityItem(activity) {
+export function activityItem(activity, now = new Date()) {
   const pics = photos(activity.photos);
+  const parts = dateParts(activity.date) || { day: "", month: "", weekday: "" };
   return {
     key: `event-${activity.id}`,
     kind: "Event",
     title: plainDashes(activity.title),
     date: activity.date,
     day: {
-      number: format(activity.date, { day: "numeric" }),
-      month: format(activity.date, { month: "short" }),
-      weekday: format(activity.date, { weekday: "long" }),
+      number: parts.day,
+      month: parts.month,
+      weekday: parts.weekday,
     },
-    when: format(activity.date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }).replace(",", ""),
-    time: [clock(activity.start_time), clock(activity.end_time)].filter(Boolean).join(" – "),
+    when: longDate(activity.date, now),
+    time: timeRange(activity.start_time, activity.end_time),
     location: activity.location || "",
     photos: pics,
     cover: pics[0]?.url || null,
@@ -72,7 +63,7 @@ export function activityItem(activity) {
 
 export function splitActivities(activities, now = new Date()) {
   const today = todayInZambia(now);
-  const items = (activities || []).map(activityItem);
+  const items = (activities || []).map((a) => activityItem(a, now));
   return {
     upcoming: items.filter((a) => a.date >= today).sort((a, b) => a.date.localeCompare(b.date)),
     past: items.filter((a) => a.date < today).sort((a, b) => b.date.localeCompare(a.date)),

@@ -59,19 +59,19 @@ test("the proxy only redirects the home address and never caches that answer", (
   assert.equal((read("components/UniversalComponents/my-branch.js").match(/href="\/\?all=1" prefetch=\{false\}/g) || []).length, 2);
 });
 
-test("branch pages, the branch finder and the national pages let people choose", () => {
+test("branch pages, the branch finder and the national home page let people choose without floating cards", () => {
   assert.match(read("app/[branch]/layout.js"), /<MyBranchBar /);
-  assert.match(read("app/[branch]/layout.js"), /<MyBranchPrompt /);
-  assert.match(read("app/(national)/layout.js"), /<BranchPicker /);
+  assert.doesNotMatch(read("app/[branch]/layout.js"), /<MyBranchPrompt /);
+  assert.doesNotMatch(read("app/(national)/layout.js"), /<BranchPicker /);
+  assert.match(read("app/(national)/page.js"), /<BranchPicker /);
   assert.match(read("components/LocatorComponents/church-locator.js"), /<MakeMyBranch /);
   // A removed branch can't trap anyone: "Back to home" skips the redirect.
   assert.match(read("app/not-found.js"), /href="\/\?all=1"/);
   const ui = read("components/UniversalComponents/my-branch.js");
   assert.match(ui, /Church-wide site/);
-  // Short labels (owner's request, 2026-11-09): the branch name is only read out, not shown.
-  assert.match(ui, /Set as my branch/);
-  assert.match(ui, /aria-label=\{`Set \$\{name\} as my branch`\}/);
-  assert.doesNotMatch(ui, /Make \{name\} my branch/);
+  assert.match(ui, /Make \{name\} my branch/);
+  assert.match(ui, /\{name\} is your branch\./);
+  assert.doesNotMatch(ui, /mybranch-prompt/);
 });
 
 // Found on the owner's phone (2026-11-09): the branch list ran off the card. It is now

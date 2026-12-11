@@ -82,7 +82,7 @@ export function detailsFailure(status, data) {
   return { error: "Nothing was saved. Please try again in a moment.", fields: {} };
 }
 
-// The branch's own pages and Find a Branch both show these details.
+// The branch's own pages and Find a branch both show these details.
 export function detailsTags(branch) {
   return [branchTag(branch), BRANCH_LIST_TAG];
 }

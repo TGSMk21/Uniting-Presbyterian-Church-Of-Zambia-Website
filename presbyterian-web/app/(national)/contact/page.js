@@ -13,11 +13,10 @@ export default async function ContactPage() {
     <main>
       <section className="page-banner">
         <div className="page-banner-inner">
-          <span className="page-banner-label">{f.banner_label}</span>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>
+          <h1>
             <RichText text={f.banner_title} />
           </h1>
-          <p className="page-banner-desc">{f.banner_text}</p>
+          {f.banner_text && <p className="page-banner-desc">{f.banner_text}</p>}
         </div>
       </section>
 

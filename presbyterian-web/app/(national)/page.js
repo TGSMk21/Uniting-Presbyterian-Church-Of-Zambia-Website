@@ -1,46 +1,52 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import RichText from "@/components/UniversalComponents/rich-text";
-import { getPageContent, getUpcomingActivities } from "@/Services/api";
+import { getBranches, getPageContent, getUpcomingActivities } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 import { nationalSlides } from "@/Utilities/heroSlides.mjs";
 import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
+import { dateParts } from "@/Utilities/dates.mjs";
 import HeroCarousel from "@/components/UniversalComponents/hero-carousel";
+import { BranchPicker } from "@/components/UniversalComponents/my-branch";
 
 const EVENTS_SHOWN = 6;
 
 const fellowships = ["youth", "children", "men", "women"];
 
-// "2026-12-06" → { day: "06", month: "Dec", year: "2026" }, without timezone shifts.
-function eventDate(isoDate) {
-  const [year, month, day] = isoDate.split("-");
-  const monthName = new Date(Date.UTC(year, month - 1, 1))
-    .toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  return { day, month: monthName, year };
-}
-
 export default async function NationalLanding() {
   // Render on request, not at build time: a build that misses the API would
   // publish the page without its events. Good answers are still cached.
   await connection();
-  const [activities, content] = await Promise.all([getUpcomingActivities(), getPageContent("national")]);
+  const [activities, content, branchData] = await Promise.all([
+    getUpcomingActivities(),
+    getPageContent("national"),
+    getBranches(),
+  ]);
+  const branches = (branchData?.results || []).map(({ slug, name }) => ({ slug, name }));
   const f = pageFields("national", "home", content?.pages?.home);
-  const events = (activities?.results || []).slice(0, EVENTS_SHOWN).map((a) => ({
-    id: a.id,
-    title: a.title,
-    location: [a.location, a.branch_name].filter(Boolean).join(" · "),
-    ...eventDate(a.date),
-  }));
+  const events = (activities?.results || []).slice(0, EVENTS_SHOWN).map((a) => {
+    const parts = dateParts(a.date) || { day: "", month: "", year: "" };
+    return {
+      id: a.id,
+      title: a.title,
+      location: [a.location, a.branch_name].filter(Boolean).join(", "),
+      day: parts.day,
+      month: parts.month,
+      year: parts.year,
+    };
+  });
 
   return (
     <main>
       {/* ===== BANNER SLIDES (edited under Pages in the dashboard) ===== */}
       <HeroCarousel slides={nationalSlides(f)} label="Uniting Presbyterian Church in Zambia" />
 
+      {/* ===== INLINE BRANCH STRIP ===== */}
+      <BranchPicker branches={branches} />
+
       {/* ===== MANIFESTO / WELCOME ===== */}
       <section className="nat-manifesto" id="welcome">
         <div className="nat-manifesto-inner">
-          <span className="nat-eyebrow">{f.welcome_label}</span>
           <p className="nat-manifesto-text">
             <RichText text={f.welcome_text} />
           </p>
@@ -52,8 +58,7 @@ export default async function NationalLanding() {
         <div className="section-inner">
           <div className="section-header">
             <div>
-              <div className="section-label">{f.fellowships_label}</div>
-              <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+              <h2 className="section-title">
                 <RichText text={f.fellowships_title} />
               </h2>
             </div>
@@ -84,7 +89,6 @@ export default async function NationalLanding() {
       <section className="nat-events" id="events">
         <div className="nat-events-inner">
           <div className="nat-events-head">
-            <span className="nat-eyebrow">{f.events_label}</span>
             <h2 className="nat-h2">
               <RichText text={f.events_title} />
             </h2>
@@ -113,7 +117,6 @@ export default async function NationalLanding() {
       {/* ===== CLOSING ===== */}
       <section className="nat-closing">
         <div className="nat-closing-inner">
-          <span className="nat-eyebrow light">{f.closing_label}</span>
           <h2 className="nat-closing-title">
             <RichText text={f.closing_title} />
           </h2>

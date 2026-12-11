@@ -4,13 +4,12 @@ export default function NotFound() {
   return (
     <main className="nat-notfound">
       <div className="nat-notfound-inner">
-        <span className="nat-eyebrow">404</span>
         <h1 className="nat-h1" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)" }}>
-          We couldn&apos;t find <em>that page.</em>
+          We couldn&apos;t find that page.
         </h1>
         <p className="nat-lede">
           The branch or page you&apos;re looking for doesn&apos;t exist, but
-          you&apos;re always welcome at one of our homes.
+          you&apos;re always welcome at one of our branches.
         </p>
         <div className="nat-hero-actions" style={{ justifyContent: "center" }}>
           <Link href="/?all=1" className="btn-primary">Back to home</Link>

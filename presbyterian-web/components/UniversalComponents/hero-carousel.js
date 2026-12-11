@@ -21,17 +21,55 @@ function Action({ action }) {
   return <a href={action.href} className="btn-primary">{action.label}</a>;
 }
 
-export default function HeroCarousel({ slides, label = "Welcome" }) {
+function HeroFactCard({ card }) {
+  return (
+    <aside className="hero-fact-card" aria-label="Service times and address">
+      {card.service && (
+        <div className="hero-fact-block">
+          <p className="hero-fact-label">
+            {[card.service.title, card.service.day].filter(Boolean).join(", ")}
+          </p>
+          {card.service.time && <p className="hero-fact-time">{card.service.time}</p>}
+        </div>
+      )}
+      {card.address && (
+        <div className="hero-fact-block">
+          <p className="hero-fact-address">{card.address}</p>
+        </div>
+      )}
+      {card.directionsHref && (
+        <a
+          href={card.directionsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hero-fact-link"
+        >
+          Get directions
+        </a>
+      )}
+    </aside>
+  );
+}
+
+export default function HeroCarousel({ slides, label = "Welcome", factCard = null }) {
   const count = slides.length;
   const [index, setIndex] = useState(0);
+  const [changed, setChanged] = useState(false);
   // Visitors who prefer less motion start paused; Play and Pause override that.
   const reduced = useSyncExternalStore(watchMotion, prefersReducedMotion, () => false);
   const [choice, setChoice] = useState(null);
   const playing = choice ?? !reduced;
   const [held, setHeld] = useState(false);
   const start = useRef(null);
-  const go = useCallback((by) => setIndex((current) => step(current, by, count)), [count]);
-  const choose = useCallback((to) => { setChoice(false); setIndex(to); }, []);
+  const go = useCallback((by) => {
+    setChanged(true);
+    setIndex((current) => step(current, by, count));
+  }, [count]);
+  const choose = useCallback((to) => {
+    setChanged(true);
+    setChoice(false);
+    setIndex(to);
+  }, []);
 
   useEffect(() => {
     if (!shouldAdvance({ count, playing, held })) return undefined;
@@ -43,6 +81,7 @@ export default function HeroCarousel({ slides, label = "Welcome" }) {
   return (
     <section
       className="hero-carousel"
+      data-initial={!changed || undefined}
       aria-roledescription="carousel"
       aria-label={label}
       onPointerEnter={(event) => { if (event.pointerType === "mouse") setHeld(true); }}
@@ -60,12 +99,14 @@ export default function HeroCarousel({ slides, label = "Welcome" }) {
       {slides.map((slide, i) => {
         const Heading = i === 0 ? "h1" : "h2";
         const current = i === index;
+        const showFact = i === 0 && !slide.image && Boolean(factCard);
         return (
           <div
             key={slide.key}
             className="hero-slide"
             data-current={current || undefined}
             data-photo={slide.image ? true : undefined}
+            data-has-fact={showFact || undefined}
             role={multiple ? "group" : undefined}
             aria-roledescription={multiple ? "slide" : undefined}
             aria-label={multiple ? `${i + 1} of ${count}` : undefined}
@@ -82,7 +123,7 @@ export default function HeroCarousel({ slides, label = "Welcome" }) {
                 loading={i === 0 ? "eager" : "lazy"}
               />
             )}
-            <div className="hero-slide-inner">
+            <div className={`hero-slide-inner${showFact ? " hero-slide-inner-split" : ""}`}>
               <div className="hero-slide-copy">
                 {slide.title && (
                   <Heading className="hero-slide-title">
@@ -96,6 +137,7 @@ export default function HeroCarousel({ slides, label = "Welcome" }) {
                   </div>
                 )}
               </div>
+              {showFact && <HeroFactCard card={factCard} />}
             </div>
           </div>
         );

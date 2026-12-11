@@ -18,7 +18,7 @@ const GROUPS = [
 ];
 const EXTRA = {
   media: { label: "Media library", summary: "Photos, documents and recordings for staff" },
-  details: { label: "Contact details and map", summary: "Phone, email, address and Find a Branch pin" },
+  details: { label: "Contact details and map", summary: "Phone, email, address and Find a branch pin" },
 };
 
 function card(slug, key) {

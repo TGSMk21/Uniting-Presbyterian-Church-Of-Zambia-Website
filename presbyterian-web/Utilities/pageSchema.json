@@ -8,9 +8,9 @@
           "title": "Banner slide 1",
           "fields": [
             { "key": "hero_image", "label": "Banner photo", "type": "image", "max_side": 2000, "default": "" },
-            { "key": "hero_title", "label": "Main heading", "type": "title", "max": 120, "default": "One family.\n*Many houses.*" },
-            { "key": "hero_text", "label": "Introduction", "type": "text", "max": 400, "default": "Wherever you are in Zambia, there is a branch of our family near you, a place to worship, to grow, and to belong." },
-            { "key": "hero_button", "label": "Button", "type": "line", "max": 40, "default": "Find a branch near you" }
+            { "key": "hero_title", "label": "Main heading", "type": "title", "max": 120, "default": "One church, many branches across Zambia" },
+            { "key": "hero_text", "label": "Introduction", "type": "text", "max": 400, "default": "Find the branch nearest you, with its Sunday service times and address." },
+            { "key": "hero_button", "label": "Button", "type": "line", "max": 40, "default": "Find a branch" }
           ]
         },
         {
@@ -46,62 +46,57 @@
         {
           "title": "Welcome",
           "fields": [
-            { "key": "welcome_label", "label": "Small heading", "type": "line", "max": 80, "default": "Welcome home" },
-            { "key": "welcome_text", "label": "Message", "type": "title", "max": 800, "default": "Faith is not a building you visit on a Sunday. It is a family you belong to every day. Across Zambia, our branches gather to worship, to serve, and to walk together. *And there is always room for one more.*" }
+            { "key": "welcome_text", "label": "Message", "type": "title", "max": 800, "default": "The Uniting Presbyterian Church in Zambia is a Reformed church with branches across the country. Visitors are welcome at every one of them." }
           ]
         },
         {
           "title": "Fellowships",
           "fields": [
-            { "key": "fellowships_label", "label": "Small heading", "type": "line", "max": 80, "default": "Our Fellowships" },
-            { "key": "fellowships_title", "label": "Heading", "type": "title", "max": 120, "default": "Every generation, *every season*" },
+            { "key": "fellowships_title", "label": "Heading", "type": "title", "max": 120, "default": "Fellowships" },
             { "key": "youth_image", "label": "Youth photo", "type": "image", "max_side": 1200, "default": "/youthMin.png" },
-            { "key": "youth_title", "label": "Youth: name", "type": "line", "max": 80, "default": "Youth Fellowship" },
+            { "key": "youth_title", "label": "Youth: name", "type": "line", "max": 80, "default": "Youth fellowship" },
             { "key": "youth_verse", "label": "Youth: verse", "type": "line", "max": 80, "default": "1 Timothy 4:12" },
-            { "key": "youth_text", "label": "Youth: description", "type": "text", "max": 400, "default": "Empowering young hearts to live boldly for Christ through worship, discipleship, and fellowship that transforms lives." },
+            { "key": "youth_text", "label": "Youth: description", "type": "text", "max": 400, "default": "Worship, Bible study and service for young people in every branch." },
             { "key": "children_image", "label": "Children photo", "type": "image", "max_side": 1200, "default": "/cm.png" },
-            { "key": "children_title", "label": "Children: name", "type": "line", "max": 80, "default": "Children's Fellowship" },
+            { "key": "children_title", "label": "Children: name", "type": "line", "max": 80, "default": "Children's fellowship" },
             { "key": "children_verse", "label": "Children: verse", "type": "line", "max": 80, "default": "Matthew 19:14" },
-            { "key": "children_text", "label": "Children: description", "type": "text", "max": 400, "default": "Planting seeds of faith in young hearts through engaging Bible lessons, worship, and activities that make God's love real." },
+            { "key": "children_text", "label": "Children: description", "type": "text", "max": 400, "default": "Sunday school and Bible lessons for children." },
             { "key": "men_image", "label": "Men photo", "type": "image", "max_side": 1200, "default": "/mm.png" },
-            { "key": "men_title", "label": "Men: name", "type": "line", "max": 80, "default": "Men's Fellowship" },
+            { "key": "men_title", "label": "Men: name", "type": "line", "max": 80, "default": "Men's fellowship" },
             { "key": "men_verse", "label": "Men: verse", "type": "line", "max": 80, "default": "1 Corinthians 16:13" },
-            { "key": "men_text", "label": "Men: description", "type": "text", "max": 400, "default": "Building godly men of integrity through brotherhood, accountability, and purpose-driven discipleship in Christ." },
+            { "key": "men_text", "label": "Men: description", "type": "text", "max": 400, "default": "Prayer, Bible study and service for the men of the church." },
             { "key": "women_image", "label": "Women photo", "type": "image", "max_side": 1200, "default": "/wm.png" },
-            { "key": "women_title", "label": "Women: name", "type": "line", "max": 80, "default": "Women's Fellowship" },
+            { "key": "women_title", "label": "Women: name", "type": "line", "max": 80, "default": "Women's fellowship" },
             { "key": "women_verse", "label": "Women: verse", "type": "line", "max": 80, "default": "Proverbs 31:25" },
-            { "key": "women_text", "label": "Women: description", "type": "text", "max": 400, "default": "Nurturing women of faith to discover their God-given purpose through prayer, study, and authentic community." }
+            { "key": "women_text", "label": "Women: description", "type": "text", "max": 400, "default": "Prayer, Bible study and service for the women of the church." }
           ]
         },
         {
           "title": "Events",
           "fields": [
-            { "key": "events_label", "label": "Small heading", "type": "line", "max": 80, "default": "Events" },
-            { "key": "events_title", "label": "Heading", "type": "title", "max": 120, "default": "Gather *together*" },
-            { "key": "events_text", "label": "Introduction", "type": "text", "max": 400, "default": "Across the year, we come together as one family for conferences, assemblies, and celebrations." },
+            { "key": "events_title", "label": "Heading", "type": "title", "max": 120, "default": "Events across the church" },
+            { "key": "events_text", "label": "Introduction", "type": "text", "max": 400, "default": "Conferences, assemblies and celebrations from every branch." },
             { "key": "events_empty", "label": "When nothing is coming up", "type": "text", "max": 300, "default": "Nothing is planned just now. New events appear here as branches add them, so please check back soon." }
           ]
         },
         {
           "title": "Closing invitation",
           "fields": [
-            { "key": "closing_label", "label": "Small heading", "type": "line", "max": 80, "default": "An open invitation" },
-            { "key": "closing_title", "label": "Heading", "type": "title", "max": 120, "default": "Come as you are.\n*Leave as family.*" },
-            { "key": "closing_text", "label": "Message", "type": "text", "max": 400, "default": "No matter your story, you are welcome at any of our branches this week." },
-            { "key": "closing_button", "label": "Button", "type": "line", "max": 40, "default": "Find your branch" }
+            { "key": "closing_title", "label": "Heading", "type": "title", "max": 120, "default": "Visit a branch this Sunday" },
+            { "key": "closing_text", "label": "Message", "type": "text", "max": 400, "default": "Each branch's page has its service times and address." },
+            { "key": "closing_button", "label": "Button", "type": "line", "max": 40, "default": "Find a branch" }
           ]
         }
       ]
     },
     "find-a-branch": {
-      "label": "Find a Branch page",
+      "label": "Find a branch page",
       "path": "/find-a-branch",
       "sections": [
         {
           "title": "Top of the page",
           "fields": [
-            { "key": "banner_label", "label": "Small heading", "type": "line", "max": 80, "default": "Find a Branch" },
-            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "There's a place for you *near you*" },
+            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Find a branch" },
             { "key": "banner_text", "label": "Introduction", "type": "text", "max": 400, "default": "Search by name or area, or find the branch closest to where you are." }
           ]
         }
@@ -114,9 +109,8 @@
         {
           "title": "Top of the page",
           "fields": [
-            { "key": "banner_label", "label": "Small heading", "type": "line", "max": 80, "default": "Contact Us" },
-            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "We'd love to *hear* from you" },
-            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 400, "default": "A question, a prayer request, or simply a hello. Reach out and we'll be in touch." }
+            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Contact the national office" },
+            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 400, "default": "Send a question or a prayer request. The office replies by email." }
           ]
         },
         {
@@ -125,13 +119,13 @@
             { "key": "email", "label": "Email address", "type": "email", "max": 254, "default": "hello@upcz.org" },
             { "key": "phone", "label": "Phone number", "type": "phone", "max": 30, "default": "+260 977 681 606" },
             { "key": "office", "label": "Office", "type": "line", "max": 120, "default": "National Office, Lusaka, Zambia" },
-            { "key": "form_text", "label": "Text above the message form", "type": "text", "max": 400, "default": "Have a question, prayer request, or just want to say hello? Reach out to us." }
+            { "key": "form_text", "label": "Text above the message form", "type": "text", "max": 400, "default": "Send a question or a prayer request. The office replies by email." }
           ]
         },
         {
           "title": "Footer",
           "fields": [
-            { "key": "footer_text", "label": "Footer description", "type": "text", "max": 400, "default": "A family of branches across Zambia, rooted in the Gospel. Wherever you are, there is a place for you here." }
+            { "key": "footer_text", "label": "Footer description", "type": "text", "max": 400, "default": "Uniting Presbyterian Church in Zambia." }
           ]
         }
       ]
@@ -152,9 +146,9 @@
           "title": "Banner slide 1",
           "fields": [
             { "key": "hero_image", "label": "Banner photo", "type": "image", "max_side": 2000, "store": "branch", "default": "" },
-            { "key": "tagline", "label": "Main heading", "type": "title", "max": 200, "store": "branch", "default": "A place of *grace,* belonging & purpose." },
-            { "key": "welcome_text", "label": "Welcome message", "type": "text", "max": 1000, "store": "branch", "default": "Whether you are exploring faith or looking for a church home, you are welcome here at {branch}." },
-            { "key": "schedule_button", "label": "Button to the service times", "type": "line", "max": 40, "default": "Join Us This Sunday" }
+            { "key": "tagline", "label": "Main heading", "type": "title", "max": 200, "store": "branch", "default": "{branch}" },
+            { "key": "welcome_text", "label": "Welcome message", "type": "text", "max": 1000, "store": "branch", "default": "Everyone is welcome at {branch}." },
+            { "key": "schedule_button", "label": "Button to the service times", "type": "line", "max": 40, "default": "Sunday service times" }
           ]
         },
         {
@@ -197,7 +191,6 @@
         {
           "title": "Scripture",
           "fields": [
-            { "key": "verse_label", "label": "Small heading", "type": "line", "max": 80, "default": "Today's Scripture" },
             { "key": "verse_text", "label": "Verse shown when there's no daily message", "type": "text", "max": 400, "default": "The Lord is my shepherd; I shall not want." },
             { "key": "verse_ref", "label": "Where that verse is from", "type": "line", "max": 80, "default": "Psalm 23:1" }
           ]
@@ -205,45 +198,40 @@
         {
           "title": "Announcements",
           "fields": [
-            { "key": "announcements_label", "label": "Small heading", "type": "line", "max": 80, "default": "Announcements" },
-            { "key": "announcements_title", "label": "Heading", "type": "title", "max": 120, "default": "News from *our church*" },
+            { "key": "announcements_title", "label": "Heading", "type": "title", "max": 120, "default": "Announcements" },
             { "key": "announcements_empty", "label": "When there are none", "type": "line", "max": 160, "default": "No announcements right now. Check back soon." }
           ]
         },
         {
           "title": "Daily devotion",
           "fields": [
-            { "key": "devotion_label", "label": "Small heading", "type": "line", "max": 80, "default": "Daily Devotion" },
-            { "key": "devotion_title", "label": "Heading", "type": "title", "max": 120, "default": "Words to carry *through your day*" }
+            { "key": "devotion_title", "label": "Heading", "type": "title", "max": 120, "default": "Today's message" }
           ]
         },
         {
           "title": "Weekly schedule",
           "fields": [
-            { "key": "schedule_label", "label": "Small heading", "type": "line", "max": 80, "default": "Weekly Schedule" },
-            { "key": "schedule_title", "label": "Heading", "type": "title", "max": 120, "default": "Gather with *us*" }
+            { "key": "schedule_title", "label": "Heading", "type": "title", "max": 120, "default": "Service times" }
           ]
         },
         {
-          "title": "Projects & Events",
+          "title": "Events and projects",
           "fields": [
-            { "key": "glimpse_label", "label": "Small heading", "type": "line", "max": 80, "default": "Projects & Events" },
-            { "key": "glimpse_title", "label": "Heading", "type": "title", "max": 120, "default": "Life in *our church*" },
-            { "key": "glimpse_button", "label": "Button to the page", "type": "line", "max": 60, "default": "See all projects & events" }
+            { "key": "glimpse_title", "label": "Heading", "type": "title", "max": 120, "default": "Events and projects" },
+            { "key": "glimpse_button", "label": "Button to the page", "type": "line", "max": 60, "default": "All events and projects" }
           ]
         },
         {
           "title": "Get in touch",
           "fields": [
-            { "key": "contact_label", "label": "Small heading", "type": "line", "max": 80, "default": "Get In Touch" },
-            { "key": "contact_title", "label": "Heading", "type": "title", "max": 120, "default": "We'd love to *hear* from you" },
-            { "key": "contact_text", "label": "Text above the message form", "type": "text", "max": 400, "default": "Have a question, prayer request, or just want to say hello? Reach out to us." }
+            { "key": "contact_title", "label": "Heading", "type": "title", "max": 120, "default": "Contact {branch}" },
+            { "key": "contact_text", "label": "Text above the message form", "type": "text", "max": 400, "default": "Send a question or a prayer request." }
           ]
         },
         {
           "title": "Footer",
           "fields": [
-            { "key": "footer_text", "label": "Footer description", "type": "text", "max": 400, "default": "Walking in Faith, Living in Love. A community of believers rooted in the Gospel." }
+            { "key": "footer_text", "label": "Footer description", "type": "text", "max": 400, "default": "A branch of the Uniting Presbyterian Church in Zambia." }
           ]
         }
       ]
@@ -255,34 +243,31 @@
         {
           "title": "Top of the page",
           "fields": [
-            { "key": "banner_label", "label": "Small heading", "type": "line", "max": 80, "default": "About Us" },
-            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Our story, our *vision*" },
-            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 600, "default": "Founded on faith and sustained by grace, {branch} is a community dedicated to worship, discipleship, and service." }
+            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "About {branch}" },
+            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 600, "default": "" }
           ]
         },
         {
           "title": "Mission and vision",
           "fields": [
-            { "key": "mission_title", "label": "Mission heading", "type": "line", "max": 80, "default": "Our Mission" },
+            { "key": "mission_title", "label": "Mission heading", "type": "line", "max": 80, "default": "Our mission" },
             { "key": "mission_text", "label": "Mission", "type": "text", "max": 800, "default": "To glorify God by making disciples of Jesus Christ through faithful teaching, loving fellowship, and selfless service to our community and beyond." },
-            { "key": "vision_title", "label": "Vision heading", "type": "line", "max": 80, "default": "Our Vision" },
-            { "key": "vision_text", "label": "Vision", "type": "text", "max": 800, "default": "We envision a vibrant, Christ-centered church where every believer is equipped to live out their faith and impact the world for God's kingdom." },
-            { "key": "vision_list", "label": "Vision points", "type": "list", "max": 800, "default": "A house of prayer for all nations\nGrowing together in spiritual maturity\nLoving our neighbours through tangible action\nRaising the next generation of godly leaders\nReaching the unreached with the gospel" }
+            { "key": "vision_title", "label": "Vision heading", "type": "line", "max": 80, "default": "Our vision" },
+            { "key": "vision_text", "label": "Vision", "type": "text", "max": 800, "default": "" },
+            { "key": "vision_list", "label": "Vision points", "type": "list", "max": 800, "default": "" }
           ]
         },
         {
           "title": "Minister",
           "fields": [
-            { "key": "minister_label", "label": "Small heading", "type": "line", "max": 80, "default": "Meet Our Minister" },
-            { "key": "minister_title", "label": "Heading", "type": "title", "max": 120, "default": "Shepherding with *heart*" },
-            { "key": "minister_role", "label": "Minister's role", "type": "line", "max": 80, "default": "Lead Pastor" }
+            { "key": "minister_title", "label": "Heading", "type": "title", "max": 120, "default": "Our minister" },
+            { "key": "minister_role", "label": "Minister's role", "type": "line", "max": 80, "default": "Minister" }
           ]
         },
         {
           "title": "Find us",
           "fields": [
-            { "key": "find_label", "label": "Small heading", "type": "line", "max": 80, "default": "Find Us" },
-            { "key": "find_title", "label": "Heading", "type": "title", "max": 120, "default": "Join us *Sunday*" }
+            { "key": "find_title", "label": "Heading", "type": "title", "max": 120, "default": "Find us" }
           ]
         }
       ]
@@ -294,50 +279,36 @@
         {
           "title": "Top of the page",
           "fields": [
-            { "key": "banner_label", "label": "Small heading", "type": "line", "max": 80, "default": "Sermons & Messages" },
-            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Teaching that *transforms*" },
-            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 400, "default": "Explore biblical teaching and grow in your faith through the Word of God" }
-          ]
-        },
-        {
-          "title": "When nothing is live",
-          "fields": [
-            { "key": "offline_title", "label": "Heading", "type": "line", "max": 120, "default": "No Live Stream Currently" },
-            { "key": "offline_text", "label": "Message", "type": "text", "max": 400, "default": "Check back during service times or browse our sermon archive" },
-            { "key": "offline_button", "label": "Button", "type": "line", "max": 40, "default": "Browse Archive" }
+            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Sermons" },
+            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 400, "default": "Sermons preached at {branch}, newest first." }
           ]
         },
         {
           "title": "Archive",
           "fields": [
-            { "key": "archive_label", "label": "Small heading", "type": "line", "max": 80, "default": "Archive" },
-            { "key": "archive_title", "label": "Heading", "type": "title", "max": 120, "default": "Past Sermons" }
+            { "key": "archive_title", "label": "Heading", "type": "title", "max": 120, "default": "Earlier sermons" }
           ]
         }
       ]
     },
     "projects": {
-      "label": "Projects & Events page",
+      "label": "Events and projects page",
       "path": "/projects-and-events",
       "sections": [
         {
           "title": "Top of the page",
           "fields": [
-            { "key": "banner_label", "label": "Small heading", "type": "line", "max": 80, "default": "Projects & Events" },
-            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Faith in *action*" },
-            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 600, "default": "We believe faith is made visible through service. From community development to spiritual growth, every initiative is an opportunity to live out the Gospel and transform lives." }
+            { "key": "banner_title", "label": "Main heading", "type": "title", "max": 120, "default": "Events and projects" },
+            { "key": "banner_text", "label": "Introduction", "type": "text", "max": 600, "default": "" }
           ]
         },
         {
           "title": "Projects and events",
           "fields": [
-            { "key": "projects_label", "label": "Projects: small heading", "type": "line", "max": 80, "default": "Current Projects" },
-            { "key": "projects_title", "label": "Projects: heading", "type": "title", "max": 120, "default": "Making a *difference*" },
-            { "key": "activities_label", "label": "Events: small heading", "type": "line", "max": 80, "default": "Upcoming Events" },
-            { "key": "activities_title", "label": "Events: heading", "type": "title", "max": 120, "default": "What's *happening*" },
+            { "key": "projects_title", "label": "Projects: heading", "type": "title", "max": 120, "default": "Projects" },
+            { "key": "activities_title", "label": "Events: heading", "type": "title", "max": 120, "default": "Coming up" },
             { "key": "activities_empty", "label": "When no events are coming up", "type": "text", "max": 300, "default": "Nothing is planned just now. Please check back soon." },
-            { "key": "past_label", "label": "Past events: small heading", "type": "line", "max": 80, "default": "Past events" },
-            { "key": "past_title", "label": "Past events: heading", "type": "title", "max": 120, "default": "Moments *we have shared*" },
+            { "key": "past_title", "label": "Past events: heading", "type": "title", "max": 120, "default": "Past events" },
             { "key": "projects_empty", "label": "When there are no projects", "type": "text", "max": 300, "default": "There are no projects to show yet." }
           ]
         }
