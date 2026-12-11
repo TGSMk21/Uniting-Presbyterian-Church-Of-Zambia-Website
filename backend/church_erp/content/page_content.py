@@ -102,9 +102,10 @@ def clean_fields(kind, page, submitted):
 
 def current_fields(branch, page, kind):
     """What the edit form starts from: everything that differs from the defaults."""
+    specs = field_specs(kind, page)
     row = PageContent.objects.filter(branch=branch, page=page).first()
-    fields = dict(row.fields) if row else {}
-    for key, spec in field_specs(kind, page).items():
+    fields = {key: value for key, value in row.fields.items() if key in specs} if row else {}
+    for key, spec in specs.items():
         if spec.get("store") == "branch" and getattr(branch, key):
             value = getattr(branch, key)
             fields[key] = value.name if is_image(spec) else value

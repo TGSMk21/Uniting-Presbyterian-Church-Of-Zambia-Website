@@ -13,8 +13,7 @@ export default function PrivacyPolicy() {
     <main>
       <section className="page-banner">
         <div className="page-banner-inner">
-          <span className="page-banner-label">UPCZ app</span>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>Privacy policy</h1>
+          <h1>Privacy policy</h1>
           <p>Last updated: 10 December 2026</p>
         </div>
       </section>

@@ -1,27 +1,29 @@
 // Fonts ship with the site (@fontsource packages) rather than next/font/google,
 // whose build-time download made about 1 build in 6 fail at random.
+// One type system across the website, dashboard and app: Newsreader + Libre Franklin.
 import localFont from "next/font/local";
 
-export const inter = localFont({
-  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
-  weight: "100 900",
-  display: "swap",
-});
-
-export const playfair = localFont({
-  src: "../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2",
-  weight: "400 900",
-  display: "swap",
-  variable: "--font-playfair",
-});
-
-export const cormorant = localFont({
+export const newsreader = localFont({
   src: [
-    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2", weight: "500" },
-    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2", weight: "600" },
-    { path: "../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-700-normal.woff2", weight: "700" },
+    {
+      path: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2",
+      weight: "200 800",
+      style: "normal",
+    },
+    {
+      path: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2",
+      weight: "200 800",
+      style: "italic",
+    },
   ],
   display: "swap",
-  variable: "--font-cormorant",
+  variable: "--font-serif",
+});
+
+export const libreFranklin = localFont({
+  src: "../node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2",
+  weight: "100 900",
+  style: "normal",
+  display: "swap",
+  variable: "--font-sans",
 });

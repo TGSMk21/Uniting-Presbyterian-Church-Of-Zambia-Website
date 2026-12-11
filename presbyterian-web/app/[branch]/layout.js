@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import NavClient from "@/components/UniversalComponents/nav-client";
 import FooterClient from "@/components/UniversalComponents/footer-client";
-import { MyBranchBar, MyBranchPrompt } from "@/components/UniversalComponents/my-branch";
+import { MyBranchBar } from "@/components/UniversalComponents/my-branch";
 import { getBranch, getPageContent } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 
@@ -31,7 +31,6 @@ export default async function BranchLayout({ children, params }) {
   const base = `/${branch}`;
   const brand = {
     name: data.name,
-    sub: "Church",
     href: base,
     description: footer_text,
     logo,
@@ -40,7 +39,7 @@ export default async function BranchLayout({ children, params }) {
   const links = [
     { label: "Home", href: base },
     { label: "Sermons", href: `${base}/sermons` },
-    { label: "Projects & Events", href: `${base}/projects-and-events` },
+    { label: "Events and projects", href: `${base}/projects-and-events` },
     { label: "About", href: `${base}/about` },
   ];
   const contact = { email: data.contact_email };
@@ -50,7 +49,6 @@ export default async function BranchLayout({ children, params }) {
       <NavClient brand={brand} links={links} />
       {children}
       <MyBranchBar slug={branch} name={data.name} />
-      <MyBranchPrompt slug={branch} name={data.name} />
       <FooterClient brand={brand} links={links} contact={contact} />
     </>
   );

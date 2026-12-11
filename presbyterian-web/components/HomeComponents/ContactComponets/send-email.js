@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { limiter } from "@/Utilities/ratelimit";
 import { getBranch } from "@/Services/api";
 import { clientIp, resolveRecipient, validateContact } from "@/Utilities/contactMessage";
+import { longDate, time } from "@/Utilities/dates.mjs";
 
 // Resend's sandbox sender only delivers to the Resend account owner; set
 // RESEND_FROM_EMAIL to an address on a verified domain before going live.
@@ -39,8 +40,8 @@ export default async function sendEmail({ branch, website, ...input }) {
   }
 
   const now = new Date();
-  const currentDate = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "2-digit" }).format(now);
-  const currentTime = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: true }).format(now);
+  const currentDate = longDate(now, now);
+  const currentTime = time(now);
 
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);

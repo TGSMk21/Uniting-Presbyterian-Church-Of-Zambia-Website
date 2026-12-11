@@ -21,7 +21,7 @@ export default async function BranchDetails({ params }) {
       <Link href="/dashboard/content" className="dash-link" prefetch={false}>← Branch content</Link>
       <h1 className="dash-heading dash-heading-spaced">Contact details and map position</h1>
       <p className="dash-text">
-        <strong>{data.name}.</strong> These show on your About page, at the foot of every page, and in Find a Branch.
+        <strong>{data.name}.</strong> These show on your About page, at the foot of every page, and in Find a branch.
       </p>
       <BranchDetailsForm
         branch={branch}

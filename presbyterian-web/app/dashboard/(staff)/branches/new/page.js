@@ -14,7 +14,7 @@ export default async function AddBranch() {
       <Link href="/dashboard/branches" className="dash-link" prefetch={false}>← Branches</Link>
       <h1 className="dash-heading dash-heading-spaced">Add a branch</h1>
       <p className="dash-text">
-        It appears on the website and in Find a Branch straight away. Then add its first branch admin from Staff, and
+        It appears on the website and in Find a branch straight away. Then add its first branch admin from Staff, and
         they fill in the rest.
       </p>
       <BranchAdminForm slug={null} values={{}} presbyteries={presbyteries} />

@@ -38,7 +38,7 @@ test("text staff or the daily message writer type is cleaned on the way to the p
 });
 
 test("the events heading no longer says nationwide", () => {
-  const section = schema.national.home.sections.find((s) => s.fields.some((f) => f.key === "events_label"));
+  const section = schema.national.home.sections.find((s) => s.fields.some((f) => f.key === "events_title"));
   assert.equal(section.title, "Events");
-  assert.equal(section.fields.find((f) => f.key === "events_label").default, "Events");
+  assert.doesNotMatch(section.fields.find((f) => f.key === "events_title").default, /nationwide/i);
 });

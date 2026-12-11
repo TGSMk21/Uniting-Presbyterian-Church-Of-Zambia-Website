@@ -44,7 +44,7 @@ export function securityHeaders({ dev }) {
     { key: "X-Content-Type-Options", value: "nosniff" },
     // YouTube embeds fail without the site's origin, so don't tighten this.
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    // Find a Branch asks for the visitor's location.
+    // Find a branch asks for the visitor's location.
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
   ];
 }

@@ -52,7 +52,7 @@ export default function BranchDetailsForm({ branch, values, positionText, viewHr
         </Field>
         <Field
           label="Address"
-          help="Put the town second to last, like Plot 12, Freedom Compound, Chilanga, Lusaka, Zambia. Find a Branch sorts branches by that town."
+          help="Put the town second to last, like Plot 12, Freedom Compound, Chilanga, Lusaka, Zambia. Find a branch sorts branches by that town."
           error={state.fields.address}
         >
           <textarea key={shown.address} name="address" rows={3} defaultValue={shown.address} maxLength={500}
@@ -83,7 +83,7 @@ export default function BranchDetailsForm({ branch, values, positionText, viewHr
           <span>The pin is on the church building itself</span>
         </label>
         <small className="dash-help">
-          Leave this unticked if the pin only marks the area. Find a Branch then says &ldquo;Approximate area&rdquo;
+          Leave this unticked if the pin only marks the area. Find a branch then says &ldquo;Approximate area&rdquo;
           and gives directions by address instead.
         </small>
         {state.fields.location_confirmed && (
@@ -98,7 +98,7 @@ export default function BranchDetailsForm({ branch, values, positionText, viewHr
         <p className="dash-savebar-status" role="status">
           {pending ? "" : state.saved && !hasErrors ? (
             <>
-              Saved. <a href={viewHref} target="_blank" rel="noopener">See it in Find a Branch</a>
+              Saved. <a href={viewHref} target="_blank" rel="noopener">See it in Find a branch</a>
             </>
           ) : (
             hasErrors && (

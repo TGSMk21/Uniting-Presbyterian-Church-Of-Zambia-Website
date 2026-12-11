@@ -65,7 +65,7 @@ export default function BranchAdminForm({ slug, values, presbyteries = [] }) {
               <span>Show this branch on the website</span>
             </label>
             <small className="dash-help">
-              Unticked, its pages and its place in Find a Branch disappear, and its staff can&apos;t change its content.
+              Unticked, its pages and its place in Find a branch disappear, and its staff can&apos;t change its content.
               Nothing is deleted; tick it again to bring it back.
             </small>
           </>

@@ -1,7 +1,7 @@
 import { formatYouTubeDuration } from "@/Utilities/durationFomar";
 import { BookOpenText, Calendar, Clock, ArrowLeft } from "lucide-react";
 import { getSermonByVideoId, getSermons } from "@/Services/api";
-import { dateFormat } from "@/Utilities/DateFormatter";
+import { longDate, shortDate } from "@/Utilities/dates.mjs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -31,7 +31,7 @@ export default async function VidPlayerPage({ id, branch }) {
     <div className="sermon-player">
       <div className="sermon-player-inner">
         <Link href={`/${branch}/sermons`} className="sermon-player-back">
-          <ArrowLeft size={16} /> Back to Sermons
+          <ArrowLeft size={16} /> Back to sermons
         </Link>
 
         <div className="sermon-player-grid">
@@ -52,7 +52,7 @@ export default async function VidPlayerPage({ id, branch }) {
               <div className="sermon-meta">
                 {publishedAt && (
                   <span className="sermon-meta-item">
-                    <Calendar size={15} /> {dateFormat(publishedAt).fullDate}
+                    <Calendar size={15} /> {longDate(publishedAt)}
                   </span>
                 )}
                 {duration && (
@@ -69,13 +69,13 @@ export default async function VidPlayerPage({ id, branch }) {
 
               <hr className="sermon-divider" />
 
-              <h2 className="sermon-about-title">About This Sermon</h2>
+              <h2 className="sermon-about-title">About this sermon</h2>
               <p className="sermon-desc">{description}</p>
             </div>
           </div>
 
           <aside className="sermon-related">
-            <h2 className="sermon-related-title">More Sermons</h2>
+            <h2 className="sermon-related-title">More sermons</h2>
             <div className="sermon-related-list">
               {related.map((item) => (
                 <Link
@@ -92,7 +92,7 @@ export default async function VidPlayerPage({ id, branch }) {
                   <div className="sermon-related-info">
                     <h3>{item.title}</h3>
                     <span className="sermon-related-date">
-                      <Calendar size={13} /> {dateFormat(item.preached_at).fullDate}
+                      <Calendar size={13} /> {shortDate(item.preached_at)}
                     </span>
                   </div>
                 </Link>

@@ -19,24 +19,24 @@ import {
 
 test("a page nobody has edited shows its original wording", () => {
   const fields = pageFields("national", "home");
-  assert.equal(fields.hero_title, "One family.\n*Many houses.*");
-  assert.equal(fields.closing_button, "Find your branch");
+  assert.equal(fields.hero_title, "One church, many branches across Zambia");
+  assert.equal(fields.closing_button, "Find a branch");
 });
 
 test("edited wording replaces the original, field by field", () => {
   const fields = pageFields("national", "home", { hero_text: "Hello" });
   assert.equal(fields.hero_text, "Hello");
-  assert.equal(fields.hero_button, "Find a branch near you");
+  assert.equal(fields.hero_button, "Find a branch");
 });
 
 test("a failed API call (no changes available) still gives a full page", () => {
-  assert.equal(pageFields("branch", "about", null).mission_title, "Our Mission");
-  assert.equal(pageFields("branch", "about", undefined).find_label, "Find Us");
+  assert.equal(pageFields("branch", "about", null).mission_title, "Our mission");
+  assert.equal(pageFields("branch", "about", undefined).find_title, "Find us");
 });
 
 test("empty values fall back to the original", () => {
-  assert.equal(pageFields("branch", "home", { tagline: "" }).tagline, "A place of *grace,* belonging & purpose.");
-  assert.equal(pageFields("branch", "home", { tagline: null }).tagline, "A place of *grace,* belonging & purpose.");
+  assert.equal(pageFields("branch", "home", { tagline: "" }, { branchName: "Chilanga" }).tagline, "Chilanga");
+  assert.equal(pageFields("branch", "home", { tagline: null }, { branchName: "Chilanga" }).tagline, "Chilanga");
 });
 
 test("fields that aren't on the page are ignored", () => {
@@ -45,13 +45,13 @@ test("fields that aren't on the page are ignored", () => {
 
 test("{branch} becomes the branch's name, in originals and edits alike", () => {
   const original = pageFields("branch", "about", {}, { branchName: "Chilanga" });
-  assert.match(original.banner_text, /grace, Chilanga is a community/);
+  assert.equal(original.banner_title, "About Chilanga");
   const edited = pageFields("branch", "about", { banner_text: "Welcome to {branch}!" }, { branchName: "Kabwata" });
   assert.equal(edited.banner_text, "Welcome to Kabwata!");
 });
 
 test("{branch} reads naturally if the branch's name isn't known", () => {
-  assert.match(pageFields("branch", "about").banner_text, /grace, our church is a community/);
+  assert.equal(pageFields("branch", "about").banner_title, "About our church");
 });
 
 test("stars become emphasis", () => {
@@ -92,16 +92,15 @@ test("markup is only ever plain text to the formatter", () => {
   ]);
 });
 
-test("the original wording renders the same headings as before", () => {
+test("the original wording renders plain headings without default stars", () => {
   assert.deepEqual(parseRichText(pageFields("branch", "sermons").banner_title), [
-    { type: "text", value: "Teaching that " },
-    { type: "em", value: "transforms" },
+    { type: "text", value: "Sermons" },
   ]);
 });
 
 test("list fields become one item per line, skipping blanks", () => {
   assert.deepEqual(listLines("One\n\n  Two  \n"), ["One", "Two"]);
-  assert.equal(listLines(pageFields("branch", "about").vision_list).length, 5);
+  assert.equal(listLines(pageFields("branch", "about").vision_list).length, 0);
 });
 
 test("phone links keep only what a phone link can hold", () => {
@@ -111,11 +110,11 @@ test("phone links keep only what a phone link can hold", () => {
 
 test("the form sends every field on the page and nothing else", () => {
   const form = new FormData();
-  form.set("banner_label", "Changed");
+  form.set("banner_title", "Changed");
   form.set("is_admin", "yes");
   const fields = fieldsFromForm("national", "find-a-branch", form);
-  assert.deepEqual(Object.keys(fields).sort(), ["banner_label", "banner_text", "banner_title"]);
-  assert.equal(fields.banner_label, "Changed");
+  assert.deepEqual(Object.keys(fields).sort(), ["banner_text", "banner_title"]);
+  assert.equal(fields.banner_title, "Changed");
   assert.equal(fields.banner_text, "");
 });
 

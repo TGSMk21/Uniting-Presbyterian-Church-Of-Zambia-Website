@@ -82,10 +82,10 @@ class PublicReadTests(PageContentTestCase):
 
     def test_each_scope_only_sees_its_own(self):
         PageContent.objects.create(branch=None, page="home", fields={"hero_text": "National"})
-        PageContent.objects.create(branch=self.alpha, page="home", fields={"verse_label": "Alpha"})
-        PageContent.objects.create(branch=self.beta, page="home", fields={"verse_label": "Beta"})
+        PageContent.objects.create(branch=self.alpha, page="home", fields={"verse_ref": "Alpha"})
+        PageContent.objects.create(branch=self.beta, page="home", fields={"verse_ref": "Beta"})
         response = self.client.get(reverse("page-content", args=["alpha"]))
-        self.assertEqual(response.data["pages"], {"home": {"verse_label": "Alpha"}})
+        self.assertEqual(response.data["pages"], {"home": {"verse_ref": "Alpha"}})
 
     def test_nothing_changed_is_an_empty_answer(self):
         self.assertEqual(self.client.get(reverse("page-content", args=["alpha"])).data["pages"], {})
@@ -99,7 +99,7 @@ class PublicReadTests(PageContentTestCase):
 
 
 class WhoCanEditTests(PageContentTestCase):
-    FIELDS = {"banner_label": "Changed"}
+    FIELDS = {"banner_title": "Changed"}
 
     def code(self, user, scope):
         return self.save(user, scope, "about" if scope != "national" else "contact", self.FIELDS).status_code
@@ -149,8 +149,8 @@ class SavingTests(PageContentTestCase):
         return row.fields if row else {}
 
     def test_saving_keeps_only_what_differs_from_the_original(self):
-        original = field_specs("branch", "about")["banner_label"]["default"]
-        response = self.save(self.editor, "alpha", "about", {"banner_label": original, "banner_title": "New *title*"})
+        original = field_specs("branch", "about")["mission_title"]["default"]
+        response = self.save(self.editor, "alpha", "about", {"mission_title": original, "banner_title": "New *title*"})
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(self.stored(self.alpha), {"banner_title": "New *title*"})
 
@@ -186,6 +186,21 @@ class SavingTests(PageContentTestCase):
         self.save(self.other, "beta", "about", {"banner_title": "Beta"})
         self.assertEqual(self.stored(self.alpha), {"banner_title": "Alpha"})
 
+    def test_removed_schema_keys_are_dropped_on_load_and_save_succeeds(self):
+        PageContent.objects.create(
+            branch=self.alpha,
+            page="about",
+            fields={"banner_label": "Old eyebrow", "banner_title": "Custom heading"},
+        )
+        self.client.force_authenticate(self.editor)
+        loaded = self.client.get(self.url("alpha", "about"))
+        self.assertEqual(loaded.status_code, 200)
+        self.assertNotIn("banner_label", loaded.data["fields"])
+        self.assertEqual(loaded.data["fields"], {"banner_title": "Custom heading"})
+        saved = self.save(self.editor, "alpha", "about", loaded.data["fields"])
+        self.assertEqual(saved.status_code, 200, saved.content)
+        self.assertEqual(self.stored(self.alpha), {"banner_title": "Custom heading"})
+
 
 class ValidationTests(PageContentTestCase):
     def errors(self, fields, scope="alpha", page="about", user=None):
@@ -198,12 +213,12 @@ class ValidationTests(PageContentTestCase):
         self.assertFalse(PageContent.objects.exists())
 
     def test_too_long_is_refused(self):
-        self.assertIn("banner_label", self.errors({"banner_label": "x" * 81}))
+        self.assertIn("mission_title", self.errors({"mission_title": "x" * 81}))
 
     def test_only_text_is_accepted(self):
         for bad in (5, ["a"], {"a": 1}, True, None):
             with self.subTest(bad=bad):
-                self.assertIn("banner_label", self.errors({"banner_label": bad}))
+                self.assertIn("mission_title", self.errors({"mission_title": bad}))
 
     def test_fields_must_be_an_object(self):
         self.client.force_authenticate(self.editor)
@@ -233,7 +248,7 @@ class ValidationTests(PageContentTestCase):
         self.assertEqual(response.status_code, 200, response.content)
 
     def test_one_bad_field_saves_nothing(self):
-        self.errors({"banner_title": "Fine", "banner_label": "x" * 81})
+        self.errors({"banner_title": "Fine", "mission_title": "x" * 81})
         self.assertFalse(PageContent.objects.exists())
 
     def test_unknown_pages_and_scopes_are_not_found(self):
@@ -248,14 +263,14 @@ class BranchFieldTests(PageContentTestCase):
 
     def test_they_are_saved_on_the_branch_not_in_page_content(self):
         response = self.save(self.editor, "alpha", "home", {
-            "tagline": "New tagline", "welcome_text": "Welcome", "year_theme_title": "Hope", "verse_label": "Hi",
+            "tagline": "New tagline", "welcome_text": "Welcome", "year_theme_title": "Hope", "verse_ref": "Hi",
         })
         self.assertEqual(response.status_code, 200, response.content)
         self.alpha.refresh_from_db()
         self.assertEqual(self.alpha.tagline, "New tagline")
         self.assertEqual(self.alpha.welcome_text, "Welcome")
         self.assertEqual(self.alpha.year_theme_title, "Hope")
-        self.assertEqual(PageContent.objects.get().fields, {"verse_label": "Hi"})
+        self.assertEqual(PageContent.objects.get().fields, {"verse_ref": "Hi"})
 
     def test_clearing_them_clears_the_branch(self):
         Branch.objects.filter(pk=self.alpha.pk).update(tagline="Old", year_theme_title="Old theme")
@@ -266,10 +281,10 @@ class BranchFieldTests(PageContentTestCase):
 
     def test_the_edit_form_shows_their_current_values(self):
         Branch.objects.filter(pk=self.alpha.pk).update(tagline="Current")
-        PageContent.objects.create(branch=self.alpha, page="home", fields={"verse_label": "Hi"})
+        PageContent.objects.create(branch=self.alpha, page="home", fields={"verse_ref": "Hi"})
         self.client.force_authenticate(self.editor)
         fields = self.client.get(self.url("alpha", "home")).data["fields"]
-        self.assertEqual(fields, {"verse_label": "Hi", "tagline": "Current"})
+        self.assertEqual(fields, {"verse_ref": "Hi", "tagline": "Current"})
 
     def test_nothing_else_on_the_branch_can_be_changed_this_way(self):
         response = self.save(self.editor, "alpha", "home", {"slug": "stolen", "contact_email": "x@example.org"})

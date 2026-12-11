@@ -1,22 +1,17 @@
 import RichText from "@/components/UniversalComponents/rich-text";
-import { CalendarDays, FolderKanban } from "lucide-react";
 import { getActivities, getAnnouncements, getBranch, getDailyMessages, getPageContent, getProjects } from "@/Services/api";
 import { glimpseItems } from "@/Utilities/projectItems.mjs";
 import { branchSlides } from "@/Utilities/heroSlides.mjs";
 import HeroCarousel from "@/components/UniversalComponents/hero-carousel";
+import SafeImage from "@/components/UniversalComponents/safe-image";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import ContactForm from "@/components/UniversalComponents/contact-form";
-import { dateFormat } from "@/Utilities/DateFormatter";
-import { formatTime } from "@/Utilities/timeFormat";
+import { directionsUrl } from "@/Utilities/churchLocator";
+import { dateParts, longDate, time, timeRange } from "@/Utilities/dates.mjs";
 import { plainDashes } from "@/Utilities/plainText.mjs";
 
 export const revalidate = 3600;
-
-function announceDate(iso) {
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-    .format(new Date(`${iso}T12:00:00Z`));
-}
 
 export default async function BranchHome({ params }) {
   const { branch: slug } = await params;
@@ -30,6 +25,8 @@ export default async function BranchHome({ params }) {
     getActivities(slug),
   ]);
   const glimpse = glimpseItems(projectData?.results, activityData?.results);
+  const glimpseEvents = glimpse.filter((item) => item.kind === "Event");
+  const glimpseProjects = glimpse.filter((item) => item.kind === "Project");
   const announcements = announcementData?.results || [];
   // The tagline, welcome text, year theme and first banner photo are stored on the branch itself.
   const f = pageFields(
@@ -50,26 +47,36 @@ export default async function BranchHome({ params }) {
   const verse = msg?.verse_text
     ? { text: msg.verse_text, ref: msg.reference_verse }
     : { text: f.verse_text, ref: f.verse_ref };
-  const formattedDate = msg?.date ? dateFormat(msg.date) : null;
+  const formattedDate = msg?.date ? dateParts(msg.date) : null;
   const services = branch?.service_times || [];
+  const firstService = services[0] || null;
+  const factCard = (firstService || branch?.address)
+    ? {
+        service: firstService
+          ? { title: firstService.title, day: firstService.day, time: time(firstService.start_time) }
+          : null,
+        address: branch?.address || "",
+        directionsHref: branch ? directionsUrl(branch) : null,
+      }
+    : null;
   const year = new Date().getFullYear();
 
   return (
     <>
 
-      <HeroCarousel slides={branchSlides(f, { hasServices: services.length > 0 })} label={branch?.name} />
+      <HeroCarousel slides={branchSlides(f, { hasServices: services.length > 0 })} label={branch?.name} factCard={factCard} />
 
       {f.year_theme_title && (
         <section className="year-theme">
           <div className="year-theme-inner">
-            <div className="year-theme-label">{year} Church Theme</div>
-            <h2 className="year-theme-title" style={{ fontFamily: "var(--font-playfair)" }}>
+            <div className="year-theme-label">{year} church theme</div>
+            <h2 className="year-theme-title">
               {f.year_theme_title}
             </h2>
             {f.year_theme_text && (
               <>
                 <div className="year-theme-divider" />
-                <p className="year-theme-desc" style={{ fontFamily: "var(--font-cormorant)" }}>
+                <p className="year-theme-desc">
                   {f.year_theme_text}
                 </p>
               </>
@@ -80,8 +87,7 @@ export default async function BranchHome({ params }) {
 
       <section className="daily-verse">
         <div className="daily-verse-inner">
-          <div className="daily-verse-badge">{f.verse_label}</div>
-          <p className="daily-verse-text" style={{ fontFamily: "var(--font-cormorant)" }}>
+          <p className="daily-verse-text">
             {verse.text}
           </p>
           <p className="daily-verse-ref">{verse.ref}</p>
@@ -92,8 +98,7 @@ export default async function BranchHome({ params }) {
       <section className="announce-section" id="announcements">
         <div className="section-inner announce-layout">
           <div className="announce-head">
-            <div className="section-label">{f.announcements_label}</div>
-            <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+            <h2 className="section-title">
               <RichText text={f.announcements_title} />
             </h2>
           </div>
@@ -105,7 +110,7 @@ export default async function BranchHome({ params }) {
               <li key={item.id} className="announce-card" data-pinned={item.is_pinned || undefined}>
                 <div className="announce-meta">
                   {item.is_pinned && <span className="announce-pin">Pinned</span>}
-                  <time dateTime={item.starts_on}>{announceDate(item.starts_on)}</time>
+                  <time dateTime={item.starts_on}>{longDate(item.starts_on)}</time>
                 </div>
                 <h3 className="announce-title">{plainDashes(item.title)}</h3>
                 {plainDashes(item.body).split(/\n\s*\n/).map((paragraph, i) => (
@@ -123,8 +128,7 @@ export default async function BranchHome({ params }) {
           <div className="section-inner">
             <div className="section-header">
               <div>
-                <div className="section-label">{f.devotion_label}</div>
-                <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 className="section-title">
                   <RichText text={f.devotion_title} />
                 </h2>
               </div>
@@ -132,8 +136,7 @@ export default async function BranchHome({ params }) {
             <div className="devotion-grid">
               <div className="devotion-visual">
                 <div>
-                  <div className="devotion-badge">{f.devotion_label}</div>
-                  <h3 className="devotion-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                  <h3 className="devotion-title">
                     {plainDashes(msg.title)}
                   </h3>
                   <p className="devotion-ref">{msg.reference_verse}</p>
@@ -165,8 +168,7 @@ export default async function BranchHome({ params }) {
           <div className="section-inner">
             <div className="section-header">
               <div>
-                <div className="section-label">{f.schedule_label}</div>
-                <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 className="section-title">
                   <RichText text={f.schedule_title} />
                 </h2>
               </div>
@@ -182,7 +184,7 @@ export default async function BranchHome({ params }) {
                         <circle cx="12" cy="12" r="10" />
                         <polyline points="12 6 12 12 16 14" />
                       </svg>
-                      <span>{formatTime(item.start_time)} – {formatTime(item.end_time)}</span>
+                      <span>{timeRange(item.start_time, item.end_time)}</span>
                     </div>
                     {item.location && (
                       <div className="schedule-meta-row">
@@ -215,45 +217,66 @@ export default async function BranchHome({ params }) {
           <div className="section-inner">
             <div className="glimpse-head">
               <div>
-                <div className="section-label">{f.glimpse_label}</div>
-                <h2 id="glimpse-title" className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 id="glimpse-title" className="section-title">
                   <RichText text={f.glimpse_title} />
                 </h2>
               </div>
               <a href={`/${slug}/projects-and-events`} className="btn-ghost glimpse-all">{f.glimpse_button}</a>
             </div>
-            <ul className="pa-grid">
-              {glimpse.map((item) => (
-                <li key={item.key}>
-                  <a href={`/${slug}/projects-and-events#${item.key}`} className="pa-card">
-                    <span className="pa-media">
-                      {item.cover ? (
-                        <img
+            {glimpseEvents.length > 0 && (
+              <ul className="event-rows glimpse-events">
+                {glimpseEvents.map((item) => {
+                  const meta = [item.when, item.time, item.location].filter(Boolean).join(", ");
+                  return (
+                    <li key={item.key} className="event-row-item">
+                      <a href={`/${slug}/projects-and-events#${item.key}`} className="event-row">
+                        <span className="event-row-stamp" aria-hidden="true">
+                          <strong className="event-row-day">{item.day.number}</strong>
+                          <span className="event-row-month">{item.day.month}</span>
+                        </span>
+                        <span className="event-row-body">
+                          <span className="event-row-title">{item.title}</span>
+                          {meta && <span className="event-row-meta">{meta}</span>}
+                        </span>
+                        {item.cover && (
+                          <SafeImage
+                            wrapClassName="event-row-thumb"
+                            src={item.cover}
+                            {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 96px, 160px")}
+                            alt=""
+                            loading="lazy"
+                          />
+                        )}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {glimpseProjects.length > 0 && (
+              <ul className="pa-grid">
+                {glimpseProjects.map((item) => (
+                  <li key={item.key}>
+                    <a href={`/${slug}/projects-and-events#${item.key}`} className="pa-card">
+                      {item.cover && (
+                        <SafeImage
+                          wrapClassName="pa-media"
                           src={item.cover}
                           {...imgSizeProps(item.coverSrcset, "(max-width: 700px) 100vw, (max-width: 1050px) 50vw, 33vw")}
                           alt=""
                           loading="lazy"
                         />
-                      ) : (
-                        <span className="pa-media-empty" aria-hidden="true">
-                          {item.kind === "Project" ? <FolderKanban size={32} strokeWidth={1.25} /> : <CalendarDays size={32} strokeWidth={1.25} />}
-                        </span>
                       )}
-                      {item.kind === "Event" && (
-                        <span className="pa-date" aria-hidden="true"><strong>{item.day.number}</strong><span>{item.day.month}</span></span>
-                      )}
-                    </span>
-                    <span className="pa-card-body">
-                      <span className="pa-card-kind">{item.kind === "Project" ? item.status.text : "Coming up"}</span>
-                      <span className="pa-card-title">{item.title}</span>
-                      <span className="pa-card-meta">
-                        {item.kind === "Project" ? `${item.when} · ${item.progress}% done` : [item.day.weekday, item.time, item.location].filter(Boolean).join(" · ")}
+                      <span className="pa-card-body">
+                        <span className={`pa-status pa-status-${item.status.tone}`}>{item.status.text}</span>
+                        <span className="pa-card-title">{item.title}</span>
+                        <span className="pa-card-meta">{item.when}, {item.progress}% done</span>
                       </span>
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       )}
@@ -262,8 +285,7 @@ export default async function BranchHome({ params }) {
         <div className="section-inner">
           <div className="section-header" style={{ justifyContent: "center", textAlign: "center" }}>
             <div>
-              <div className="section-label" style={{ justifyContent: "center" }}>{f.contact_label}</div>
-              <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)", maxWidth: "none" }}>
+              <h2 className="section-title" style={{ maxWidth: "none" }}>
                 <RichText text={f.contact_title} />
               </h2>
             </div>

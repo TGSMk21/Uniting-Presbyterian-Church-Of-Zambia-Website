@@ -1,5 +1,5 @@
-// The crest palette (owner's request, 2026-11-09): colours come only from the crest,
-// with no navy-to-red gradients, glows or pink. Run: npm test
+// The crest palette (owner's request, 2026-11-09; updated in T13 / U-4, U-10):
+// colours come only from the crest, with no gradients, glows, pink, or coloured italic words.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -21,22 +21,20 @@ test("navy and red are the crest's own colours", () => {
   }
 });
 
-test("the crest palette block comes last and removes the gradients, glows and pink", () => {
+test("the crest palette block comes last and keeps flat crest navy with no glows or pink", () => {
   assert.ok(css.lastIndexOf("===== Crest palette") > css.lastIndexOf("===== Polish layer"));
-  assert.match(block, /\.page-banner, \.live-card, \.mission-card, \.nat-closing \{ background: var\(--navy\); \}/);
+  assert.match(block, /\.page-banner, \.live-card, \.nat-closing \{ background: var\(--navy\); \}/);
   assert.match(block, /\.daily-verse \{ background: var\(--navy-deep\); \}/);
-  assert.match(block, /\.page-banner::before, \.page-banner::after[^{]*\{ display: none; \}/);
   assert.match(block, /\.hero-slide \{ background: var\(--navy\); \}/);
-  assert.doesNotMatch(block, /f58a96|#2a1838|radial-gradient/);
+  assert.doesNotMatch(css, /f58a96|#2a1838|radial-gradient/);
 });
 
-test("italic words are a lighter navy, never red or pink", () => {
-  assert.match(block, /\.section-title em[^{]*\{ color: var\(--em\); \}/);
-  assert.match(block, /\.hero-slide-title em[^{]*\{ color: #c9d3f5; \}/);
-  assert.ok(token("--em"));
+test("italic words in headings inherit the heading colour, never a second colour", () => {
+  assert.match(block, /font-style: italic; color: inherit;/);
+  assert.equal(token("--em"), undefined);
 });
 
 test("red is a small accent on the banner, and its button is warm paper", () => {
   assert.match(block, /\.hero-slide-copy::before \{[^}]*height: 3px;[^}]*background: var\(--red\)/);
-  assert.match(block, /\.hero-carousel \.btn-primary \{ background: #faf6ee; color: #182868; \}/);
+  assert.match(css, /\.hero-carousel \.btn-primary \{ background: #faf6ee; color: #182868; \}/);
 });

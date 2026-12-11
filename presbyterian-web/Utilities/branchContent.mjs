@@ -58,7 +58,7 @@ export const SECTIONS = {
     label: "Projects",
     singular: "project",
     adding: "Add a project",
-    intro: "Projects show on your Projects & Events page with how far along they are.",
+    intro: "Projects show on your Events and projects page with how far along they are.",
     canDelete: true,
     photos: true,
     publicPath: (branch) => `/${branch}/projects-and-events`,
@@ -78,7 +78,7 @@ export const SECTIONS = {
     label: "Events",
     singular: "event",
     adding: "Add an event",
-    intro: "Events show on your Projects & Events page, and upcoming ones on the national home page too.",
+    intro: "Events show on your Events and projects page, and upcoming ones on the national home page too.",
     canDelete: true,
     photos: true,
     publicPath: (branch) => `/${branch}/projects-and-events`,
@@ -137,7 +137,7 @@ export const SECTIONS = {
     label: "Service times",
     singular: "service time",
     adding: "Add a service time",
-    intro: "Service times show on your home page, your About page and Find a Branch.",
+    intro: "Service times show on your home page, your About page and Find a branch.",
     canDelete: true,
     publicPath: (branch) => `/${branch}#schedule`,
     fields: [
@@ -280,7 +280,7 @@ export const BRANCH_LIST_TAG = "branches";
 export function tagsToClear(name, branch) {
   // Never on the website, so there's nothing to clear.
   if (SECTIONS[name]?.publicPath === null) return [];
-  // Service times come with the branch itself, and with the list in Find a Branch.
+  // Service times come with the branch itself, and with the list in Find a branch.
   if (name === "services") return [branchTag(branch), BRANCH_LIST_TAG];
   const tags = [sectionTag(name, branch)];
   if (name === "activities") tags.push(UPCOMING_ACTIVITIES_TAG);

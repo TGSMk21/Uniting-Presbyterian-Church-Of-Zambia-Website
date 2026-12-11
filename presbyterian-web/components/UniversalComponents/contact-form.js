@@ -43,15 +43,15 @@ export default function ContactForm({ branch = null }) {
       </div>
       <div className="form-grid">
         <div className="form-group">
-          <label className="form-label" htmlFor="fullName">Full Name</label>
+          <label className="form-label" htmlFor="fullName">Full name</label>
           <input className="form-input" id="fullName" name="fullName" type="text" required maxLength={100} placeholder="Jane Doe" />
         </div>
         <div className="form-group">
-          <label className="form-label" htmlFor="phoneNumber">Phone Number</label>
+          <label className="form-label" htmlFor="phoneNumber">Phone number</label>
           <input className="form-input" id="phoneNumber" name="phoneNumber" type="tel" required maxLength={30} placeholder="e.g. 0977677777" />
         </div>
         <div className="form-group full">
-          <label className="form-label" htmlFor="email">Email Address</label>
+          <label className="form-label" htmlFor="email">Email address</label>
           <input className="form-input" id="email" name="email" type="email" required maxLength={254} placeholder="example@example.com" />
         </div>
         <div className="form-group full">
@@ -60,7 +60,7 @@ export default function ContactForm({ branch = null }) {
         </div>
       </div>
       <button type="submit" disabled={isPending} className="form-submit">
-        {isPending ? "Submitting..." : "Send Message"}
+        {isPending ? "Sending" : "Send message"}
       </button>
       {state.message && (
         <div className={`form-status ${state.err ? "error" : "success"}`}>
