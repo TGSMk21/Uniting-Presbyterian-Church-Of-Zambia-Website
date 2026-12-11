@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
@@ -11,6 +10,7 @@ import { homeSlots, timeAgo } from "../lib/home.js";
 import { shareText } from "../lib/share.js";
 import { eventsOnDate, formatDuration, formatTime, todayIso } from "../lib/events.js";
 import { useForegroundRefresh } from "../lib/useContent.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 import SavedNote from "../components/SavedNote.jsx";
 import HeartButton from "../components/HeartButton.jsx";
 import { isFaved, messageFavItem, verseFavItem } from "../lib/favourites.js";
@@ -68,7 +68,8 @@ function Greeting({ now, name, season }) {
       </p>
       <h1 className="t-display home-greeting">{greeting.salutation}</h1>
       {greeting.gloss && <p className="home-gloss">{greeting.gloss}</p>}
-      <p className="home-blessing">{greeting.blessing}</p>
+      <p className="home-blessing">{greeting.blessing.text}</p>
+      {greeting.blessing.ref && <p className="t-caption home-blessing-ref">{greeting.blessing.ref}</p>}
     </header>
   );
 }
@@ -132,13 +133,13 @@ function LiveCard({ live, onOpen }) {
   );
 }
 
-function MessageCard({ message, onOpen, faved, onToggleFav }) {
+function MessageCard({ message, onOpen, pressed, faved, onToggleFav }) {
   return (
     <section className="home-section" aria-label="Daily message">
       <SectionHead label="Daily message" />
       <div className="message-teaser-wrap">
-        <button type="button" className="message-teaser" onClick={() => onOpen(message)}>
-          <motion.span layoutId={`message-title-${message.id}`} className="teaser-title">{message.title}</motion.span>
+        <button type="button" className="message-teaser" data-pressed={pressed || undefined} onClick={() => onOpen(message)}>
+          <span className="teaser-title">{message.title}</span>
           {message.reference_verse && <span className="teaser-ref">{message.reference_verse}</span>}
           <span className="read-more">Read the message <ArrowRight size={14} /></span>
         </button>
@@ -160,6 +161,7 @@ function Skeletons() {
 
 export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, onOpenSermon, onOpenEvent, onSelectTab, favs, onToggleFav }) {
   const [now, setNow] = useState(() => new Date());
+  const [pressedId, markPressed] = usePressedRow();
   useForegroundRefresh(useCallback(() => setNow(new Date()), []));
   const first = profile?.name?.trim().split(/\s+/)[0] ?? "";
   const season = seasonLine(now);
@@ -202,25 +204,28 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
         if (slot === "today-event") return <TodayCard key={slot} events={data.events} today={data.date} onOpen={onOpenEvent} />;
         if (slot === "live") return <LiveCard key={slot} live={data.live} onOpen={onOpenSermon} />;
         if (slot === "verse") return <VersePanel key={slot} verse={data.verse} faved={isFaved(favs, "verses", `${branchSlug}:${data.date}`)} onToggleFav={() => onToggleFav("verses", verseFavItem({ ...data.verse, date: data.date }, branchSlug))} />;
-        if (slot === "message") return <MessageCard key={slot} message={data.daily_message} onOpen={onOpenMessage} faved={isFaved(favs, "messages", data.daily_message?.id)} onToggleFav={() => onToggleFav("messages", messageFavItem(data.daily_message, branchSlug))} />;
+        if (slot === "message") return <MessageCard key={slot} message={data.daily_message} pressed={pressedId === `m:${data.daily_message?.id}`} onOpen={(m) => { markPressed(`m:${m.id}`); onOpenMessage(m); }} faved={isFaved(favs, "messages", data.daily_message?.id)} onToggleFav={() => onToggleFav("messages", messageFavItem(data.daily_message, branchSlug))} />;
         if (slot === "sermons") {
           return (
             <section key={slot} className="home-section" aria-label="Latest sermons">
               <SectionHead label="Latest sermons" action="All sermons" onAction={() => onSelectTab("sermons")} />
               <ul className="list">
-                {data.sermons.slice(0, 3).map((s) => (
-                  <li key={s.id ?? s.video_id ?? s.title}>
-                    <button type="button" className="list-row" onClick={() => onOpenSermon(s)}>
-                      <SermonThumb videoId={s.video_id} live={s.is_live} />
-                      <span className="grow">
-                        <span className="row-title block">{s.title}</span>
-                        <span className="t-caption block">
-                          {[dayLabel(s.preached_at?.slice(0, 10)), formatDuration(s.duration)].filter(Boolean).join(" · ")}
+                {data.sermons.slice(0, 3).map((s) => {
+                  const key = `s:${s.id ?? s.video_id ?? s.title}`;
+                  return (
+                    <li key={s.id ?? s.video_id ?? s.title}>
+                      <button type="button" className="list-row" data-pressed={pressedId === key || undefined} onClick={() => { markPressed(key); onOpenSermon(s); }}>
+                        <SermonThumb videoId={s.video_id} live={s.is_live} />
+                        <span className="grow">
+                          <span className="row-title block">{s.title}</span>
+                          <span className="t-caption block">
+                            {[dayLabel(s.preached_at?.slice(0, 10)), formatDuration(s.duration)].filter(Boolean).join(" · ")}
+                          </span>
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           );
@@ -230,17 +235,20 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
             <section key={slot} className="home-section" aria-label={previewRecent ? "Recently at your branch" : "Coming up"}>
               <SectionHead label={previewRecent ? "Recently at your branch" : "Coming up"} action="All events" onAction={() => onSelectTab("events")} />
               <ul className="list">
-                {previewEvents.slice(0, 3).map((e) => (
-                  <li key={e.id}>
-                    <button type="button" className="list-row" onClick={() => onOpenEvent(e)}>
-                      <DateStamp iso={e.date} tone={e.date === todayIsoLocal ? "today" : previewRecent ? "past" : undefined} />
-                      <span className="grow">
-                        <span className="row-title block">{e.title}</span>
-                        <span className="t-caption block">{[formatTime(e.start_time), e.location].filter(Boolean).join(" · ")}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                {previewEvents.slice(0, 3).map((e) => {
+                  const key = `e:${e.id}`;
+                  return (
+                    <li key={e.id}>
+                      <button type="button" className="list-row" data-pressed={pressedId === key || undefined} onClick={() => { markPressed(key); onOpenEvent(e); }}>
+                        <DateStamp iso={e.date} tone={e.date === todayIsoLocal ? "today" : previewRecent ? "past" : undefined} />
+                        <span className="grow">
+                          <span className="row-title block">{e.title}</span>
+                          <span className="t-caption block">{[formatTime(e.start_time), e.location].filter(Boolean).join(" · ")}</span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           );

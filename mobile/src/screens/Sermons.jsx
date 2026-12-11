@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import Notice from "../components/Notice.jsx";
 import { filterMessages } from "../lib/content.js";
 import { useResource } from "../lib/useResource.js";
 import { messagesResource, sermonsResource } from "../lib/resources.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 import SavedNote from "../components/SavedNote.jsx";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 import HeartButton from "../components/HeartButton.jsx";
@@ -39,15 +40,13 @@ function SubTabs({ value, onChange }) {
 }
 
 // The row's content; the list item around it belongs to the list (so there is one <li>).
-function SermonRow({ sermon, onOpen, faved, onToggleFav }) {
+function SermonRow({ sermon, onOpen, pressed, faved, onToggleFav }) {
   return (
     <div className="row-with-action">
-      <button type="button" className="list-row sermon-row" onClick={() => onOpen(sermon)}>
+      <button type="button" className="list-row sermon-row" data-pressed={pressed || undefined} onClick={() => onOpen(sermon)}>
         <SermonThumb videoId={sermon.video_id} live={sermon.is_live} />
         <span className="grow">
-          <motion.span layoutId={`sermon-title-${sermon.id}`} className="row-title block">
-            {sermon.title}
-          </motion.span>
+          <span className="row-title block">{sermon.title}</span>
           <span className="t-caption block">
             {[dayLabel(sermon.preached_at), formatDuration(sermon.duration)].filter(Boolean).join(" · ")}
           </span>
@@ -59,10 +58,10 @@ function SermonRow({ sermon, onOpen, faved, onToggleFav }) {
   );
 }
 
-function MessageRow({ row, onOpen }) {
+function MessageRow({ row, onOpen, pressed }) {
   return (
     <li>
-      <button type="button" className="list-row" onClick={() => onOpen(row)}>
+      <button type="button" className="list-row" data-pressed={pressed || undefined} onClick={() => onOpen(row)}>
         <span className="grow">
           <span className="row-title row-title-serif block">{row.title}</span>
           <span className="t-caption block">{dayLabel(row.date)}{row.reference_verse ? ` · ${row.reference_verse}` : ""}</span>
@@ -75,8 +74,10 @@ function MessageRow({ row, onOpen }) {
 
 export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpenMessage, favs, onToggleFav }) {
   const branchSlug = profile?.branchSlug ?? "";
+  const reduced = useReducedMotionConfig();
   const [tab, setTab] = useState("sermons");
   const [q, setQ] = useState("");
+  const [pressedId, markPressed] = usePressedRow();
   const sermons = useResource(branchSlug ? sermonsResource(branchSlug) : null);
   const messages = useResource(branchSlug ? messagesResource(branchSlug) : null);
 
@@ -94,7 +95,8 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
   }
 
   const sermonRows = sermons.data?.sermons ?? [];
-  const messageRows = filterMessages(messages.data?.messages ?? [], q);
+  const allMessages = messages.data?.messages ?? [];
+  const messageRows = filterMessages(allMessages, q);
   const loading = (sermons.status === "loading" && !sermons.data) || (messages.status === "loading" && !messages.data);
 
   return (
@@ -115,15 +117,15 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
             </div>
           )}
           {!loading && sermonRows.length > 0 && (
-            <ul className="list sermon-list">
-              {sermonRows.map((s, i) => (
-                <motion.li key={s.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-                  <SermonRow sermon={s} onOpen={onOpenSermon}
+            <motion.ul className="list sermon-list" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>
+              {sermonRows.map((s) => (
+                <li key={s.id}>
+                  <SermonRow sermon={s} pressed={pressedId === `s:${s.id}`}
+                    onOpen={(item) => { markPressed(`s:${item.id}`); onOpenSermon(item); }}
                     faved={isFaved(favs, "sermons", s.id)} onToggleFav={() => onToggleFav("sermons", sermonFavItem(s, branchSlug))} />
-                </motion.li>
+                </li>
               ))}
-            </ul>
+            </motion.ul>
           )}
         </>
       )}
@@ -139,15 +141,26 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
           </label>
           <SavedNote entry={messages} onRetry={messages.refresh} />
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
-          {!loading && messageRows.length === 0 && (
+          {!loading && allMessages.length === 0 && (
             <div className="card empty-card">
-              <p className="t-callout">{q ? `No messages match “${q.trim()}”.` : "No daily messages yet. They appear here once your minister publishes them."}</p>
+              <p className="t-callout">No daily messages yet. They appear here once your minister publishes them.</p>
             </div>
           )}
-          {!loading && messageRows.length > 0 && (
-            <ul className="list">
-              {messageRows.map((row) => <MessageRow key={row.id} row={row} onOpen={onOpenMessage} />)}
-            </ul>
+          {!loading && allMessages.length > 0 && (
+            <motion.div initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>
+              {messageRows.length === 0 ? (
+                <div className="card empty-card">
+                  <p className="t-callout">{`No messages match “${q.trim()}”.`}</p>
+                </div>
+              ) : (
+                <ul className="list">
+                  {messageRows.map((row) => (
+                    <MessageRow key={row.id} row={row} pressed={pressedId === `m:${row.id}`}
+                      onOpen={(item) => { markPressed(`m:${item.id}`); onOpenMessage(item); }} />
+                  ))}
+                </ul>
+              )}
+            </motion.div>
           )}
         </>
       )}

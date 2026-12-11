@@ -29,7 +29,7 @@
   --rubric: #b0281f;           /* red section labels on paper */
   --crest: #1b2a6b;            /* the navy panel: today's verse, hymnbook covers */
   --on-crest: #fbf8f1;
-  --on-crest-2: #c9d2f0;
+  --on-crest-2: #d8d3c8;
   --crest-line: rgba(251, 248, 241, 0.22);
   --crest-mark: rgba(251, 248, 241, 0.07);
   --seal: #fffdf8;             /* the disc behind the crest in the top bar */
@@ -50,7 +50,7 @@
   --t-body: 1rem;
   --t-callout: 0.9375rem;
   --t-caption: 0.8125rem;
-  --t-micro: 0.6875rem;     /* tab labels */
+  --t-micro: 0.8125rem;     /* smallest label size (13px) */
 
   /* Space, on a 4px rhythm. */
   --s-1: 0.25rem;
@@ -105,18 +105,18 @@
   --ink-3: #8a8d95;
   --hairline: rgba(236, 232, 223, 0.08);
   --hairline-strong: rgba(236, 232, 223, 0.14);
-  --brand: #b3c3f2;
-  --brand-pressed: #d0dbf8;
-  --on-brand: #0d1017;
+  --brand: #ece8df;
+  --brand-pressed: #d9d3c6;
+  --on-brand: #121d4f;
   --brand-tint: #1d2640;
-  --brand-wash: rgba(179, 195, 242, 0.07);
+  --brand-wash: rgba(236, 232, 223, 0.07);
   --accent: #ea6b61;
   --on-accent: #0d1017;
   --accent-tint: #3b1e1c;
   --rubric: #ef7e74;
   --crest: #1a2558;
   --on-crest: #ece8df;
-  --on-crest-2: #b8c2e3;
+  --on-crest-2: #cfc9bd;
   --crest-line: rgba(236, 232, 223, 0.2);
   --crest-mark: rgba(236, 232, 223, 0.06);
   --seal: #ece8df;

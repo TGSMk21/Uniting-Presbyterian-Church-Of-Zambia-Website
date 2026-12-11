@@ -52,12 +52,16 @@ const TAB_SCREENS = {
   home: HomeTab, events: EventsTab, sermons: SermonsTab, hymns: HymnsTab, announcements: AnnouncementsTab,
 };
 
-function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
+function TabScreen({ id, active, scrollTopTick, onScrolled, onFirstRender, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
   const ref = useRef(null);
   const Screen = TAB_SCREENS[id];
   const reduced = useReducedMotionConfig();
   const [pull, setPull] = useState(0);
   const touchY = useRef(null);
+
+  useEffect(() => {
+    if (active) onFirstRender?.();
+  }, [active, onFirstRender]);
 
   useEffect(() => {
     if (active && scrollTopTick) ref.current?.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
@@ -198,6 +202,13 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
   const [deletedNotice, setDeletedNotice] = useState(false);
   const reduced = useReducedMotionConfig();
 
+  const splashHiddenRef = useRef(false);
+  const hideSplash = useCallback(() => {
+    if (splashHiddenRef.current) return;
+    splashHiddenRef.current = true;
+    if (isNative()) SplashScreen.hide({ fadeOutDuration: 150 }).catch(() => {});
+  }, []);
+
   useEffect(() => {
     let alive = true;
     const prefs = getPrefs();
@@ -209,15 +220,18 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
       if (!alive) return;
       setGate({ seenOpening, firstRunDone });
       setProfile(saved);
-      setStage(MODES.opening);
+      setStage(initialMode({ seenOpening, firstRunDone }));
     });
     return () => { alive = false; };
   }, []);
 
   useEffect(() => {
     document.documentElement.dataset.fx = isLowEnd() ? "low" : "full";
-    if (isNative()) SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (stage === MODES.opening || stage === MODES.firstRun) hideSplash();
+  }, [stage, hideSplash]);
 
   // Once ever: drop the old content caches that used to live in Preferences/localStorage.
   useEffect(() => {
@@ -354,13 +368,13 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
 
   return (
     <Suspense fallback={<div className="app" aria-busy="true" />}>
-    <AnimatePresence mode="wait">
+    <AnimatePresence>
       {stage === "loading" && (
         <motion.div key="loading" className="app" aria-busy="true"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
       )}
       {stage === MODES.opening && (
-        <Opening key="opening" quick={gate.seenOpening} onDone={finishOpening} />
+        <Opening key="opening" onDone={finishOpening} />
       )}
       {stage === MODES.firstRun && (
         <FirstRun key="first-run" onDone={finishFirstRun} deletedNotice={deletedNotice} />
@@ -368,7 +382,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
       {stage === MODES.app && (
     <motion.div key="app" className="app"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
+      transition={{ duration: 0.15, ease: "easeOut" }}
     >
       <Suspense fallback={null}>
       <motion.div
@@ -380,7 +394,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
         {nav.visited.map((id) => (
           <TabScreen key={`${id}-${profileVersion}`} id={id} active={id === nav.tab}
             scrollTopTick={id === nav.tab ? nav.scrollTopTick : 0}
-            onScrolled={setScrolled} profile={profile} onOpenProfile={() => open("profile")}
+            onScrolled={setScrolled} onFirstRender={hideSplash} profile={profile} onOpenProfile={() => open("profile")}
             home={home} onOpenMessage={setMessage} onOpenSermon={setSermon} onOpenEvent={setEvent}
             announcements={announcements} readMarks={readMarks} onOpenAnnouncement={openAnnouncement} onOpenCollection={setCollection}
             favs={favs} onToggleFav={toggleFavHandler} added={added} onSelectTab={choose}
@@ -422,10 +436,10 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
         {hymn && <HymnPage key="hymn" hymn={hymn} onBack={() => setHymn(null)} favs={favs} onToggleFav={toggleFavHandler} collectionLabel={collection?.label} />}
       </AnimatePresence>
 
-      <Sheet open={Boolean(event)} onClose={() => setEvent(null)} title={event?.title ?? "Event"} titleLayoutId={event ? `event-title-${event.id}` : undefined}>
+      <Sheet open={Boolean(event)} onClose={() => setEvent(null)} title={event?.title ?? "Event"}>
         {event && <EventBody event={event} branchSlug={profile.branchSlug} added={added} onAddedChange={setAdded} />}
       </Sheet>
-      <Sheet open={Boolean(announcement)} onClose={() => setAnnouncement(null)} title={announcement?.title ?? "Announcement"} titleLayoutId={announcement ? `announcement-title-${announcement.id}` : undefined}>
+      <Sheet open={Boolean(announcement)} onClose={() => setAnnouncement(null)} title={announcement?.title ?? "Announcement"}>
         {announcement && <AnnouncementBody announcement={announcement} />}
       </Sheet>
       <Sheet open={Boolean(verseFav)} onClose={() => setVerseFav(null)} title={verseFav?.ref || "Daily verse"}>

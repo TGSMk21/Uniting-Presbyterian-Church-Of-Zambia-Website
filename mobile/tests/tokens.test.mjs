@@ -41,6 +41,7 @@ for (const [name, css] of [["light", light], ["dark", dark]]) {
       ["ink", paper], ["ink-2", paper], ["ink-3", paper], ["ink-3", paperDeep], ["ink-3", surface],
       ["brand", paper], ["on-brand", token(css, "brand")],
       ["on-accent", token(css, "accent")],
+      ["on-crest-2", token(css, "crest")],
     ]) {
       const fg = token(css, pair[0]);
       assert.ok(fg, `${name} --${pair[0]} missing`);
@@ -50,8 +51,17 @@ for (const [name, css] of [["light", light], ["dark", dark]]) {
   });
 }
 
+test("dark mode primary button is warm ivory on navy text, not lavender", () => {
+  assert.equal(token(dark, "brand"), "#ece8df");
+  assert.equal(token(dark, "brand-pressed"), "#d9d3c6");
+  assert.equal(token(dark, "on-brand"), "#121d4f");
+  assert.equal(token(dark, "on-crest-2"), "#cfc9bd");
+  assert.equal(token(light, "on-crest-2"), "#d8d3c8");
+  assert.ok(!tokens.includes("#b3c3f2"), "lavender dark brand colour should be removed");
+});
+
 test("the tokens carry the approved design page's colours", () => {
-  for (const hex of ["#f6f3ec", "#0d1017", "#1b2a6b", "#b3c3f2", "#c0322a", "#ea6b61"]) {
+  for (const hex of ["#f6f3ec", "#0d1017", "#1b2a6b", "#ece8df", "#c0322a", "#ea6b61"]) {
     assert.ok(tokens.includes(hex), `tokens.css lost ${hex} from DESIGN.md`);
     assert.ok(design.includes(hex), `DESIGN.md lost ${hex}`);
   }

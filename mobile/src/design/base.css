@@ -44,8 +44,8 @@ img, svg { display: block; }
 .t-body { font-size: var(--t-body); line-height: 1.55; margin: 0; overflow-wrap: break-word; }
 .t-callout { font-size: var(--t-callout); line-height: 1.45; color: var(--ink-2); margin: 0; }
 .t-caption { font-size: var(--t-caption); line-height: 1.35; letter-spacing: 0.01em; color: var(--ink-3); margin: 0; }
-/* Rubrics: small red capitals, as a service book prints its directions. */
-.t-overline { font-size: var(--t-micro); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rubric); margin: 0; }
+/* Rubrics: sentence-case red labels, as a service book prints its directions. */
+.t-overline { font-size: var(--t-micro); font-weight: 600; letter-spacing: 0; color: var(--rubric); margin: 0; }
 .t-serif { font-family: var(--font-serif); font-optical-sizing: auto; }
 
 /* ----- The app frame: content scrolls under the floating bars ----- */
@@ -124,7 +124,7 @@ img, svg { display: block; }
   text-align: left;
 }
 .list-row + .list-row, .list > li + li { border-top: 1px solid var(--hairline); }
-.list-row:active { background: var(--brand-wash); }
+.list-row:active, .list-row[data-pressed] { background: var(--brand-wash); }
 .list-row .grow { flex: 1; min-width: 0; }
 .list-row .chev { color: var(--ink-3); }
 

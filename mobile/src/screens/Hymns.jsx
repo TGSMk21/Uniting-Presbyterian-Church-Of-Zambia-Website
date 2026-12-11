@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { TextAa } from "@phosphor-icons/react/dist/csr/TextAa";
@@ -8,15 +8,13 @@ import Crest from "../components/Crest.jsx";
 import { filterHymns, sortHymns } from "../lib/hymns.js";
 import { useResource } from "../lib/useResource.js";
 import { hymnCollectionsResource, hymnsResource } from "../lib/resources.js";
+import { usePressedRow } from "../lib/usePressedRow.js";
 import SavedNote from "../components/SavedNote.jsx";
 import { getPrefs, readJSON, writeJSON } from "../lib/storage.js";
 import { useKeepAwake } from "../lib/keepAwake.js";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 import HeartButton from "../components/HeartButton.jsx";
 import { hymnFavItem, isFaved } from "../lib/favourites.js";
-import { useDeviceTilt } from "../lib/tilt.js";
-import { isLowEnd } from "../lib/device.js";
-import { useReducedMotionConfig } from "motion/react";
 
 const TEXT_SCALES = [0.9, 1, 1.15, 1.3];
 const TEXT_SIZE_KEY = "upcz.textSize";
@@ -33,10 +31,9 @@ function countCaption(count) {
   return count === 1 ? "1 hymn" : `${count} hymns`;
 }
 
-export default function HymnsTab({ active = true, onOpenCollection }) {
+export default function HymnsTab({ onOpenCollection }) {
   const collections = useResource(hymnCollectionsResource());
   const reduced = useReducedMotionConfig();
-  const tilt = useDeviceTilt(active && !reduced && !isLowEnd());
   const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
 
   return (
@@ -53,8 +50,7 @@ export default function HymnsTab({ active = true, onOpenCollection }) {
           const caption = countCaption(count);
           return (
             <motion.button key={key} type="button" className="hymnal"
-              whileTap={{ scale: 0.97 }} transition={SPRING_SNAPPY}
-              style={tilt ? { rotateX: tilt.rotateX, rotateY: tilt.rotateY, transformPerspective: 900 } : undefined}
+              whileTap={reduced ? undefined : { scale: 0.97 }} transition={SPRING_SNAPPY}
               onClick={() => onOpenCollection({ key, label, count })}
               aria-label={`${label}, ${caption.toLowerCase()}`}>
               <span className="hymnal-frame" aria-hidden="true">
@@ -67,15 +63,18 @@ export default function HymnsTab({ active = true, onOpenCollection }) {
           );
         })}
       </div>
-      <p className="t-caption shelf-note">Open a book to search by number or title. The words stay on your phone, so you can sing along without internet.</p>
+      <p className="t-callout shelf-note">Open a book to search by number or title. The words stay on your phone, so you can sing along without internet.</p>
     </>
   );
 }
 
 export function HymnCollectionPage({ collection, label, onBack, onOpenHymn }) {
+  const reduced = useReducedMotionConfig();
   const [q, setQ] = useState("");
+  const [pressedId, markPressed] = usePressedRow();
   const data = useResource(hymnsResource(collection));
-  const rows = filterHymns(sortHymns(data.data?.hymns ?? []), q);
+  const allHymns = sortHymns(data.data?.hymns ?? []);
+  const rows = filterHymns(allHymns, q);
   const loading = data.status === "loading" && !data.data;
 
   return (
@@ -89,27 +88,35 @@ export function HymnCollectionPage({ collection, label, onBack, onOpenHymn }) {
       </label>
       <SavedNote entry={data} onRetry={data.refresh} />
       {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
-      {!loading && rows.length === 0 && (
+      {!loading && allHymns.length === 0 && (
         <div className="card empty-card">
-          <p className="t-callout">{q ? `No hymns match “${q.trim()}”.` : "No hymns in this collection yet."}</p>
+          <p className="t-callout">No hymns in this collection yet.</p>
         </div>
       )}
-      {!loading && rows.length > 0 && (
-        <ul className="list">
-          {rows.map((hymn, i) => (
-            <motion.li key={hymn.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ ...SPRING_SNAPPY, delay: Math.min(i * 0.04, 0.3) }}>
-              <button type="button" className="list-row" onClick={() => onOpenHymn(hymn)}>
-                <span className="hymn-number" aria-hidden="true">{hymn.number}</span>
-                <span className="grow">
-                  <motion.span layoutId={`hymn-title-${hymn.id}`} className="row-title block">{hymn.title}</motion.span>
-                  <span className="t-caption block">{(hymn.verses ?? []).length} verse{(hymn.verses ?? []).length === 1 ? "" : "s"}{hymn.chorus ? " · chorus" : ""}</span>
-                </span>
-                <CaretRight size={18} className="chev" />
-              </button>
-            </motion.li>
-          ))}
-        </ul>
+      {!loading && allHymns.length > 0 && (
+        <motion.div initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16, ease: "easeOut" }}>
+          {rows.length === 0 ? (
+            <div className="card empty-card">
+              <p className="t-callout">{`No hymns match “${q.trim()}”.`}</p>
+            </div>
+          ) : (
+            <ul className="list">
+              {rows.map((hymn) => (
+                <li key={hymn.id}>
+                  <button type="button" className="list-row" data-pressed={pressedId === String(hymn.id) || undefined}
+                    onClick={() => { markPressed(hymn.id); onOpenHymn(hymn); }}>
+                    <span className="hymn-number" aria-hidden="true">{hymn.number}</span>
+                    <span className="grow">
+                      <span className="row-title block">{hymn.title}</span>
+                      <span className="t-caption block">{(hymn.verses ?? []).length} verse{(hymn.verses ?? []).length === 1 ? "" : "s"}{hymn.chorus ? " · chorus" : ""}</span>
+                    </span>
+                    <CaretRight size={18} className="chev" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </motion.div>
       )}
     </Page>
   );
@@ -146,7 +153,7 @@ export function HymnPage({ hymn, onBack, favs, onToggleFav, collectionLabel }) {
           <span className="hymn-board" aria-hidden="true">{hymn.number}</span>
           <div className="hymn-head-text">
             {collectionLabel && <p className="t-overline">{collectionLabel}</p>}
-            <motion.h2 layoutId={`hymn-title-${hymn.id}`} className="hymn-title">{hymn.title}</motion.h2>
+            <h2 className="hymn-title">{hymn.title}</h2>
           </div>
           <HeartButton active={isFaved(favs, "hymns", hymn.id)} onToggle={() => onToggleFav("hymns", hymnFavItem(hymn, collectionLabel))} label="Save this hymn" />
         </header>

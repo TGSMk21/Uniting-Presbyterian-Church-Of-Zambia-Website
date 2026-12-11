@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "motion/react";
 import { Play } from "@phosphor-icons/react/dist/csr/Play";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import Page from "./Page.jsx";
@@ -42,7 +41,7 @@ export default function SermonPage({ sermon, onBack, favs, onToggleFav, branchSl
           </p>
           <HeartButton active={isFaved(favs, "sermons", sermon.id)} onToggle={() => onToggleFav("sermons", sermonFavItem(sermon, branchSlug))} label="Save this sermon" />
         </div>
-        <motion.h2 layoutId={`sermon-title-${sermon.id}`} className="article-title">{sermon.title}</motion.h2>
+        <h2 className="article-title">{sermon.title}</h2>
         <dl className="sermon-facts">
           {sermon.minister_name && <><dt>Preacher</dt><dd>{sermon.minister_name}</dd></>}
           <dt>Preached</dt><dd>{dayLabel(sermon.preached_at)}</dd>
