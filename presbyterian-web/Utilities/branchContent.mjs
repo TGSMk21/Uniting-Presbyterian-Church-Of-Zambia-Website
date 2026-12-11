@@ -5,10 +5,6 @@ import { branchTag } from "./pageContent.mjs";
 
 const LONG_TEXT = 5000;
 const TIME_ZONE = "Africa/Lusaka";
-const ORDER = {
-  key: "order", label: "Order on the page", type: "number", min: 0, max: 999, required: true,
-  help: "Lower numbers come first.",
-};
 
 // Photos of a project or activity (owner's request, 2026-11-08): shrunk in the browser,
 // then checked and re-saved by the API, which allows up to 12 each.
@@ -33,7 +29,7 @@ export const MESSAGE_STATUSES = [
 
 export const SECTIONS = {
   sermons: {
-    sorts: [{ value: "", label: "Newest first" }, { value: "preached_at", label: "Oldest first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Newest first" }, { value: "preached_at", label: "Oldest first" }, { value: "title", label: "Title, A to Z" }],
     summary: "Sermon videos from your YouTube channel",
     label: "Sermons",
     singular: "sermon",
@@ -53,7 +49,7 @@ export const SECTIONS = {
     ],
   },
   projects: {
-    sorts: [{ value: "", label: "Newest added first" }, { value: "start_date", label: "Earliest start first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Newest added first" }, { value: "start_date", label: "Earliest start first" }, { value: "title", label: "Title, A to Z" }],
     summary: "Building and outreach projects, with progress",
     label: "Projects",
     singular: "project",
@@ -72,7 +68,7 @@ export const SECTIONS = {
     ],
   },
   activities: {
-    sorts: [{ value: "", label: "Latest date first" }, { value: "date", label: "Earliest date first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Latest date first" }, { value: "date", label: "Earliest date first" }, { value: "title", label: "Title, A to Z" }],
     summary: "Gatherings and special days, also shown on the national home page",
     // Called "events" on the website and dashboard since 2026-11-08; still "activities" in the API.
     label: "Events",
@@ -94,7 +90,7 @@ export const SECTIONS = {
   // General announcements on the branch's home page (owner's request, 2026-11-08).
   announcements: {
     summary: "Notices on your home page, for as long as you choose",
-    sorts: [{ value: "", label: "Pinned, then newest" }, { value: "starts_on", label: "Earliest first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Pinned, then newest" }, { value: "starts_on", label: "Earliest first" }, { value: "title", label: "Title, A to Z" }],
     label: "Announcements",
     singular: "announcement",
     adding: "Add an announcement",
@@ -118,13 +114,13 @@ export const SECTIONS = {
     adding: "Add a minister",
     intro: "The first minister in this list is shown on your About page. Open a minister to add their photo.",
     canDelete: true,
+    reorderable: true,
     publicPath: (branch) => `/${branch}/about`,
     fields: [
       { key: "name", label: "Name", type: "text", max: 200, required: true,
         help: "Without “Rev.”, which the website adds." },
       { key: "bio", label: "About them", type: "textarea", max: LONG_TEXT,
         help: "Leave an empty line between paragraphs." },
-      { ...ORDER, help: "Lower numbers come first. Give the minister for your About page the lowest." },
       // Daily message drafts written by AI from their written sermons (Phase 4).
       { key: "ai_drafts", label: "Write a daily message draft from their written sermons each day", type: "checkbox",
         help: "Drafts appear in Daily messages for you to check and publish; nothing is published by itself. Their written sermons are sent to Google's Gemini AI to do this." },
@@ -139,6 +135,7 @@ export const SECTIONS = {
     adding: "Add a service time",
     intro: "Service times show on your home page, your About page and Find a branch.",
     canDelete: true,
+    reorderable: true,
     publicPath: (branch) => `/${branch}#schedule`,
     fields: [
       { key: "day", label: "Day", type: "text", max: 50, required: true, help: "For example Every Sunday." },
@@ -147,11 +144,10 @@ export const SECTIONS = {
       { key: "end_time", label: "Ends", type: "time", required: true },
       { key: "location", label: "Where", type: "text", max: 200 },
       { key: "details", label: "Details", type: "text", max: 200, help: "For example Worship · Word · Communion." },
-      ORDER,
     ],
   },
   messages: {
-    sorts: [{ value: "", label: "Latest day first" }, { value: "date", label: "Earliest day first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Latest day first" }, { value: "date", label: "Earliest day first" }, { value: "title", label: "Title, A to Z" }],
     summary: "The message on your home page each day",
     // Tabs above the list, as ?status= (Task 7.3).
     filters: [
@@ -183,7 +179,7 @@ export const SECTIONS = {
   },
   // Pastors' sermons, for the AI's daily message drafts (Task 4.1). Never on the website.
   writings: {
-    sorts: [{ value: "", label: "Newest added first" }, { value: "-preached_on", label: "Latest preached first" }, { value: "title", label: "Title A–Z" }],
+    sorts: [{ value: "", label: "Newest added first" }, { value: "-preached_on", label: "Latest preached first" }, { value: "title", label: "Title, A to Z" }],
     summary: "Sermons the AI drafts are written from",
     label: "Written sermons",
     singular: "written sermon",
@@ -207,8 +203,8 @@ export const NEW_DEFAULTS = {
   projects: { status: "PENDING", progress: "0" },
   activities: {},
   announcements: { is_pinned: false },
-  ministers: { order: "0" },
-  services: { order: "0" },
+  ministers: {},
+  services: {},
   messages: { status: "pending_review" },
   writings: {},
 };
@@ -359,7 +355,7 @@ export function rowTitle(row) {
 }
 
 // What the list shows under each title.
-export function rowSummary(name, row) {
+export function rowSummary(name, row, { first = false } = {}) {
   if (name === "sermons") {
     const when = row.preached_at ? formatted(new Date(row.preached_at), { day: "numeric", month: "short", year: "numeric" }) : "";
     return [when, row.series].filter(Boolean).join(" · ");
@@ -368,7 +364,10 @@ export function rowSummary(name, row) {
     const status = PROJECT_STATUSES.find(({ value }) => value === row.status)?.label || row.status;
     return `${status} · ${row.progress}%`;
   }
-  if (name === "ministers") return `Order ${row.order} · ${row.photo ? "Has a photo" : "No photo yet"}`;
+  if (name === "ministers") {
+    const photo = row.photo ? "Has a photo" : "No photo yet";
+    return first ? `Shown first on the About page · ${photo}` : photo;
+  }
   if (name === "messages") {
     const day = row.date ? formatted(new Date(`${row.date}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
     // The status is shown as a label beside it (rowBadges).
@@ -377,7 +376,7 @@ export function rowSummary(name, row) {
   if (name === "announcements") {
     const short = (iso, year) => formatted(new Date(`${iso}T12:00:00Z`), { day: "numeric", month: "short", ...(year && { year: "numeric" }), timeZone: "UTC" });
     if (!row.ends_on) return `From ${short(row.starts_on, true)}`;
-    return `${short(row.starts_on, false)} – ${short(row.ends_on, true)}`;
+    return `${short(row.starts_on, false)} to ${short(row.ends_on, true)}`;
   }
   if (name === "writings") {
     const day = row.preached_on ? formatted(new Date(`${row.preached_on}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
@@ -389,12 +388,12 @@ export function rowSummary(name, row) {
     return [day, row.minister_name, words, state].filter(Boolean).join(" · ");
   }
   if (name === "services") {
-    const times = [row.start_time, row.end_time].filter(Boolean).map((t) => t.slice(0, 5)).join("–");
+    const times = [row.start_time, row.end_time].filter(Boolean).map((t) => t.slice(0, 5)).join(" to ");
     return [row.day, times, row.location].filter(Boolean).join(" · ");
   }
   // A date on its own is a calendar day, so it's read as such rather than as a moment.
   const day = row.date ? formatted(new Date(`${row.date}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
-  const times = [row.start_time, row.end_time].filter(Boolean).map((t) => t.slice(0, 5)).join("–");
+  const times = [row.start_time, row.end_time].filter(Boolean).map((t) => t.slice(0, 5)).join(" to ");
   return [day, times, row.location].filter(Boolean).join(" · ");
 }
 

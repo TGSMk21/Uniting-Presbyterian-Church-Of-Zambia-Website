@@ -1,13 +1,32 @@
 // Staff, branches and change history in the dashboard (AGENT_EXECUTION_PLAN.md, Task 5.4).
 // The API decides who may do what; this file only describes forms and lists.
 import { isBranchSlug } from "./branchContent.mjs";
+import pageSchema from "./pageSchema.json" with { type: "json" };
 
 // The roles given out in the dashboard. Superusers and finance roles stay in the Django admin.
 export const STAFF_ROLES = [
-  { value: "content_editor", label: "Content Editor" },
-  { value: "elder", label: "Elder / office bearer" },
-  { value: "branch_admin", label: "Branch Admin" },
+  {
+    value: "content_editor",
+    label: "Content editor",
+    description: "Updates this branch's website: sermons, announcements, events and daily messages.",
+  },
+  {
+    value: "elder",
+    label: "Elder or office bearer",
+    description: "Uses the shared workspace: meetings, deliverables and documents. No website access.",
+  },
+  {
+    value: "branch_admin",
+    label: "Branch admin",
+    description: "Everything a content editor does, and adds or removes this branch's people.",
+  },
 ];
+
+const lettersOnly = (value) => String(value ?? "").toLowerCase().replace(/[^a-z]/g, "");
+
+export function suggestUsername(firstName, lastName) {
+  return [lettersOnly(firstName), lettersOnly(lastName)].filter(Boolean).join(".");
+}
 
 // What a minister (Branch Admin) gives their own branch's people (Task 8.1): website
 // helpers, or elders, who reach the shared workspace and not the website.
@@ -122,7 +141,21 @@ export function branchFailure(status, data) {
   });
 }
 
-const ACTION_WORDS = {
+export const ACTION_WORDS = {
+  added: "added",
+  changed: "changed",
+  deleted: "deleted",
+  ended: "ended",
+  approved: "approved",
+  "turned down": "turned down",
+  create: "added",
+  update: "changed",
+  delete: "deleted",
+  bulk_import: "imported",
+  reordered: "reordered",
+  suspended: "suspended",
+  restored: "restored",
+  "password set": "set a password for",
   "password reset": "reset the password of",
   "set-password link made": "made a set-password link for",
   "two-step login reset": "reset two-step login for",
@@ -130,11 +163,57 @@ const ACTION_WORDS = {
 const FIELD_WORDS = { is_active: "shown on the website", youtube_channel_id: "YouTube channel" };
 const words = (name) => FIELD_WORDS[name] || name.replace(/_/g, " ");
 
+function pageTarget(entry) {
+  const branchName = entry.branch_name || entry.branch || "";
+  const kind = branchName ? "branch" : "national";
+  const label = pageSchema[kind]?.[entry.target]?.label
+    || pageSchema.branch?.[entry.target]?.label
+    || pageSchema.national?.[entry.target]?.label;
+  if (!label) return `the page “${entry.target}”`;
+  const lower = label.charAt(0).toLowerCase() + label.slice(1);
+  return branchName ? `the ${branchName} ${lower}` : `the national ${lower}`;
+}
+
 export function changeSummary(entry) {
+  const who = entry.name || entry.username;
+  const repeat = entry.count > 1 ? ` (${entry.count} times)` : "";
+  if (entry.action === "bulk_import") {
+    const cleaned = String(entry.target || "").replace(/,\s*0 updated\)/, ")");
+    return `${who} ${ACTION_WORDS.bulk_import} ${cleaned}${repeat}`;
+  }
+  const verb = Object.hasOwn(ACTION_WORDS, entry.action) ? ACTION_WORDS[entry.action] : "changed";
+  if (entry.action === "reordered") {
+    const what = entry.section === "services" ? "service times" : entry.section || "items";
+    const where = entry.branch_name || entry.target;
+    return `${who} ${verb} ${what}${where ? ` for ${where}` : ""}${repeat}`;
+  }
   const section = HISTORY_SECTIONS.find(({ value }) => value === entry.section);
-  const what = section ? `${section.noun} “${entry.target}”` : `“${entry.target}”`;
+  const what = entry.section === "pages"
+    ? pageTarget(entry)
+    : section
+      ? `${section.noun} “${entry.target}”`
+      : `“${entry.target}”`;
   const fields = entry.changes?.length ? `: ${entry.changes.map(words).join(", ")}` : "";
-  return `${entry.username} ${ACTION_WORDS[entry.action] || entry.action} ${what}${fields}`;
+  return `${who} ${verb} ${what}${fields}${repeat}`;
+}
+
+export function collapseChanges(entries = []) {
+  const result = [];
+  for (const entry of entries) {
+    const prev = result[result.length - 1];
+    const same = prev
+      && (prev.username || prev.name) === (entry.username || entry.name)
+      && prev.action === entry.action
+      && prev.section === entry.section
+      && prev.target === entry.target
+      && (prev.branch_name || prev.branch || "") === (entry.branch_name || entry.branch || "");
+    if (same) {
+      prev.count += 1;
+    } else {
+      result.push({ ...entry, count: 1 });
+    }
+  }
+  return result;
 }
 
 export function historyQuery(params = {}) {

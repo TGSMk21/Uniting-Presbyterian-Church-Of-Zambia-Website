@@ -20,9 +20,8 @@ test("buttons, rows, cards and menu items answer the moment they are pressed", (
   has(/transition: transform 120ms/);
 });
 
-test("the phone top bar and save bar are frosted, with a solid fallback", () => {
+test("the phone top bar is frosted, with a solid fallback", () => {
   has(/div\.dash-topbar \{[^}]*\n  backdrop-filter: blur\(\d+px\) saturate\(1\d0%\)/);
-  has(/div\.dash-savebar \{[^}]*\n  backdrop-filter: blur\(\d+px\)/);
   has(/prefers-reduced-transparency: reduce[\s\S]*div\.dash-topbar[\s\S]*backdrop-filter: none/);
 });
 

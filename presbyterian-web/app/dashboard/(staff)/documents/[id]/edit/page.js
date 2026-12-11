@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import WrittenEditor from "@/components/WorkspaceComponents/written-editor";
 import { isRowId } from "@/Utilities/workspace.mjs";
 import { requireStaff, staffRequest } from "../../../../session";
@@ -15,10 +16,14 @@ export default async function EditDocument({ params }) {
   if (status !== 200) throw new Error("The workspace API didn't answer");
   if (!data.is_mine || data.kind !== "written") redirect(`/dashboard/documents/${id}`);
   return (
-    <main className="dash-main ws-narrow">
-      <Link href={`/dashboard/documents/${id}`} className="dash-link">{data.title}</Link>
-      <h1 className="dash-heading">Change the words</h1>
-      <WrittenEditor document={data} />
+    <main className="dash-main">
+      <PageHeader
+        back={{ href: `/dashboard/documents/${id}`, label: `Back to ${data.title}` }}
+        title="Change the words"
+      />
+      <FormPage>
+        <WrittenEditor document={data} />
+      </FormPage>
     </main>
   );
 }

@@ -12,6 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
+from django.db.models import Max
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
@@ -348,7 +349,34 @@ class HasWrittenSermons(APIException):
     )
 
 
-class StaffMinisterViewSet(BranchContentViewSet):
+class ReorderableMixin:
+    """Move-up/down ordering for ministers and service times (T15, U-42)."""
+
+    def perform_create(self, serializer):
+        if "order" not in serializer.validated_data:
+            last = self.get_queryset().aggregate(top=Max("order"))["top"]
+            serializer.save(branch=self.branch, order=0 if last is None else last + 1)
+        else:
+            serializer.save(branch=self.branch)
+
+    @action(detail=False, methods=["post"])
+    def reorder(self, request, *args, **kwargs):
+        ids = request.data.get("ids")
+        if not isinstance(ids, list) or not all(isinstance(i, int) and not isinstance(i, bool) for i in ids):
+            raise serializers.ValidationError({"ids": ["Send the full list of row ids in the new order."]})
+        existing = list(self.get_queryset().values_list("pk", flat=True))
+        if len(ids) != len(set(ids)) or set(ids) != set(existing):
+            raise serializers.ValidationError({"ids": ["The list must include every row for this branch, once."]})
+        with transaction.atomic():
+            rows = {row.pk: row for row in self.get_queryset()}
+            for position, pk in enumerate(ids):
+                rows[pk].order = position
+            self.queryset.model.objects.bulk_update(rows.values(), ["order"])
+        record(request.user, self.section_name(), "reordered", branch=self.branch, target=self.branch.name)
+        return Response({"ids": ids})
+
+
+class StaffMinisterViewSet(ReorderableMixin, BranchContentViewSet):
     queryset = Minister.objects.order_by("order", "name", "pk")
     serializer_class = MinisterSerializer
 
@@ -391,7 +419,7 @@ class StaffMinisterViewSet(BranchContentViewSet):
         return Response({"url": request.build_absolute_uri(default_storage.url(name))})
 
 
-class StaffServiceTimeViewSet(BranchContentViewSet):
+class StaffServiceTimeViewSet(ReorderableMixin, BranchContentViewSet):
     queryset = ServiceTime.objects.order_by("order", "start_time", "pk")
     serializer_class = ServiceTimeSerializer
 

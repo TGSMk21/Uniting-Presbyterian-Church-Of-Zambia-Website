@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import DocumentViewer from "@/components/WorkspaceComponents/document-viewer";
 import { DocumentSettings, NewVersion, SharePanel, Versions, Viewers } from "@/components/WorkspaceComponents/document-owner";
 import { FILE_LABELS, viewerKind } from "@/Utilities/documents.mjs";
@@ -36,12 +37,14 @@ export default async function DocumentPage({ params, searchParams }) {
 
   return (
     <main className="dash-main">
-      <Link href={`/dashboard/documents?view=${owner ? "mine" : "shared"}`} className="dash-link">Documents</Link>
+      <PageHeader
+        back={{ href: `/dashboard/documents?view=${owner ? "mine" : "shared"}`, label: "Back to documents" }}
+        context={FILE_LABELS[version.file_type]}
+        title={document.title}
+        lede={document.description || null}
+      />
       {notice && <p className="dash-notice" role="status">{NOTICES[notice]}</p>}
-      <header className="ws-meeting-head">
-        <p className="ws-level-label">{FILE_LABELS[version.file_type]}</p>
-        <h1 className="dash-heading">{document.title}</h1>
-        {document.description && <p className="dash-text">{document.description}</p>}
+      <div className="ws-meeting-head">
         <p className="dash-help">
           {owner ? "Yours" : `From ${document.owner}`}
           {document.versions.length > 1 ? ` · version ${version.number} of ${newest}` : ""}
@@ -52,7 +55,7 @@ export default async function DocumentPage({ params, searchParams }) {
             This is an older version. <Link href={`/dashboard/documents/${id}`} className="dash-link">See the newest</Link>
           </p>
         )}
-      </header>
+      </div>
 
       <div className="ws-doc-layout">
         <div className="ws-doc-main">

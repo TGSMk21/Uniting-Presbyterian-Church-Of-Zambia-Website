@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import AutoSubmit from "@/components/DashboardComponents/auto-submit";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { isBranchSlug, isRowId } from "@/Utilities/branchContent.mjs";
 import { canManageStaff, personSummary } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff, staffRequest } from "../../session";
@@ -22,21 +25,22 @@ export default async function Staff({ searchParams }) {
   if (status !== 200) throw new Error(`The staff API answered ${status}`);
 
   const people = data.results || [];
+  const emptyUnfiltered = people.length === 0 && !branch;
   const pageLink = (number) => `/dashboard/staff?${new URLSearchParams({ page: String(number), ...(branch && { branch }) })}`;
 
   return (
     <main className="dash-main">
-      <h1 className="dash-heading">Staff</h1>
-      <p className="dash-text">
-        {staff.is_superuser
+      <PageHeader
+        title="Staff"
+        lede={staff.is_superuser
           ? "Everyone who can sign in to the dashboard. Superusers and finance roles are managed by the national office."
           : `${staff.branch.name}'s dashboard accounts. You can add, change and suspend content editors.`}
-      </p>
-      <div className="dash-toolbar">
-        <Link href="/dashboard/staff/new" className="btn-primary" prefetch={false}>Add someone</Link>
-      </div>
-      {staff.is_superuser && (
-        <form method="get" action="/dashboard/staff" className="dash-media-filters" role="search">
+        actions={!emptyUnfiltered && (
+          <Link href="/dashboard/staff/new" className="btn-primary" prefetch={false}>Add someone</Link>
+        )}
+      />
+      {staff.is_superuser && !emptyUnfiltered && (
+        <AutoSubmit action="/dashboard/staff" className="dash-media-filters" role="search">
           <label className="dash-field">
             <span>Branch</span>
             <select name="branch" defaultValue={branch}>
@@ -44,11 +48,13 @@ export default async function Staff({ searchParams }) {
               {branches.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
             </select>
           </label>
-          <button type="submit" className="dash-quiet-button">Show</button>
-        </form>
+        </AutoSubmit>
       )}
       {people.length === 0 ? (
-        <p className="dash-text">No one yet.</p>
+        <EmptyState
+          title={branch ? "No staff accounts for this branch yet" : "No staff accounts yet"}
+          action={<Link href="/dashboard/staff/new" className="btn-primary" prefetch={false}>Add someone</Link>}
+        />
       ) : (
         <ul className="dash-rows">
           {people.map((person) => (

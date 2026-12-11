@@ -66,9 +66,17 @@ class StaffOverviewView(APIView):
         changes = None
         if user.is_superuser:
             changes = [
-                {"username": c.username, "section": c.section, "action": c.action, "target": c.target,
-                 "branch": c.branch.name if c.branch else "", "at": c.at}
-                for c in StaffChange.objects.select_related("branch").order_by("-at", "-pk")[:RECENT_CHANGES]
+                {
+                    "username": c.username,
+                    "name": (c.user.get_full_name().strip() or c.username) if c.user_id and c.user else c.username,
+                    "section": c.section,
+                    "action": c.action,
+                    "target": c.target,
+                    "branch": c.branch.name if c.branch else "",
+                    "branch_name": c.branch.name if c.branch else "",
+                    "at": c.at,
+                }
+                for c in StaffChange.objects.select_related("branch", "user").order_by("-at", "-pk")[:RECENT_CHANGES]
             ]
         return Response({
             "today": today.isoformat(),

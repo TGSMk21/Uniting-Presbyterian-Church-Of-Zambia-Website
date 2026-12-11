@@ -19,15 +19,15 @@ from church_erp.media_library.models import MediaAsset
 
 # Every branch section, and the extra addresses it has besides list and detail.
 SECTIONS = {
-    "sermons": [], "services": [], "messages": [],
+    "sermons": [], "services": ["reorder"], "messages": [],
     # Photos of projects and activities: add (photos) and remove one (photo).
     "projects": ["photos", "photo"], "activities": ["photos", "photo"],
-    "ministers": ["photo"],
+    "ministers": ["photo", "reorder"],
     "media": ["tags"],
     "writings": ["upload"],
     "announcements": [],
 }
-POST_EXTRAS = {"upload"}
+POST_EXTRAS = {"upload", "reorder"}
 PEOPLE_ACTIONS = ["suspend", "restore", "reset-password", "reset-two-factor"]
 # Access requests (Task 7.2): superusers, and Branch Admins for their own branch's staff.
 REQUEST_ACTIONS = ["approve", "turn-down"]

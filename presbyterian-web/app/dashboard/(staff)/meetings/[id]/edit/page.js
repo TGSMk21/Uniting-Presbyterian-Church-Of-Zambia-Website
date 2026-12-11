@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import MeetingForm from "@/components/WorkspaceComponents/meeting-form";
 import { isRowId } from "@/Utilities/workspace.mjs";
 import { requireStaff, staffRequest } from "../../../../session";
@@ -15,11 +16,15 @@ export default async function EditMeeting({ params }) {
   if (!data.can_manage || data.status !== "scheduled") redirect(`/dashboard/meetings/${id}`);
 
   return (
-    <main className="dash-main ws-narrow">
-      <Link href={`/dashboard/meetings/${id}`} className="dash-link">{data.title}</Link>
-      <h1 className="dash-heading">Change details</h1>
-      <p className="dash-text">{data.place_title}</p>
-      <MeetingForm places={[]} meeting={data} />
+    <main className="dash-main">
+      <PageHeader
+        back={{ href: `/dashboard/meetings/${id}`, label: `Back to ${data.title}` }}
+        context={data.place_title}
+        title="Change details"
+      />
+      <FormPage>
+        <MeetingForm places={[]} meeting={data} />
+      </FormPage>
     </main>
   );
 }

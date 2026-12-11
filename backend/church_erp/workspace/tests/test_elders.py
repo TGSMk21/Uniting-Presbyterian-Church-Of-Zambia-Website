@@ -25,9 +25,9 @@ class ElderAccountTests(APITestCase):
         self.assertEqual((person.role, person.branch), ("elder", self.a1))
 
     def test_a_minister_still_adds_content_editors_by_default_and_never_other_roles(self):
-        self.client.post(reverse("staff-people-list"), {"username": "plain"}, format="json")
+        self.client.post(reverse("staff-people-list"), {"username": "plain", "first_name": "Plain", "last_name": "Editor"}, format="json")
         self.assertEqual(User.objects.get(username="plain").role, "content_editor")
-        self.client.post(reverse("staff-people-list"), {"username": "sneaky", "role": "branch_admin"}, format="json")
+        self.client.post(reverse("staff-people-list"), {"username": "sneaky", "first_name": "Sneaky", "last_name": "User", "role": "branch_admin"}, format="json")
         self.assertNotEqual(User.objects.get(username="sneaky").role, "branch_admin")
 
     def test_a_minister_manages_their_elders_and_can_switch_them_with_content_editors(self):

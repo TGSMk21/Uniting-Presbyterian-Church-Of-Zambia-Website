@@ -43,7 +43,7 @@ export default function DocumentForm({ meeting = null }) {
       )}
 
       <label className="dash-field">
-        <span>About it <span className="dash-optional">optional</span></span>
+        <span>About it <span className="dash-optional">(optional)</span></span>
         <input name="description" type="text" maxLength={1000} placeholder="A line to say what it is" />
       </label>
 

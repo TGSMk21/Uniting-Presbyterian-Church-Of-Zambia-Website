@@ -123,7 +123,7 @@ export function NewVersion({ document }) {
     <form action={action} className="ws-note-step ws-new-version">
       <input type="hidden" name="mode" value="file" />
       <label className="dash-field"><span>The changed file</span><input name="file" type="file" required /></label>
-      <label className="dash-field"><span>What changed <span className="dash-optional">optional</span></span>
+      <label className="dash-field"><span>What changed <span className="dash-optional">(optional)</span></span>
         <input name="note" type="text" maxLength={300} placeholder="e.g. Corrected the totals" />
       </label>
       {state.error && <p className="dash-error" role="alert">{state.error}</p>}
@@ -222,7 +222,7 @@ export function DocumentSettings({ document }) {
         <label className="dash-field"><span>Name</span>
           <input name="title" type="text" required maxLength={200} defaultValue={document.title} />
         </label>
-        <label className="dash-field"><span>About it <span className="dash-optional">optional</span></span>
+        <label className="dash-field"><span>About it <span className="dash-optional">(optional)</span></span>
           <input name="description" type="text" maxLength={1000} defaultValue={document.description} />
         </label>
         {state.error && <p className="dash-error" role="alert">{state.error}</p>}

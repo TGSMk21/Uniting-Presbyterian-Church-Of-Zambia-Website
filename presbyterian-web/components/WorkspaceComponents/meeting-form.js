@@ -59,22 +59,22 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
           <input name="start" type="time" required defaultValue={when.start} />
         </label>
         <label className="dash-field">
-          <span>Ends <span className="dash-optional">optional</span></span>
+          <span>Ends <span className="dash-optional">(optional)</span></span>
           <input name="end" type="time" defaultValue={when.end} />
         </label>
       </div>
 
       <label className="dash-field">
-        <span>Where <span className="dash-optional">optional</span></span>
+        <span>Where <span className="dash-optional">(optional)</span></span>
         <input name="venue" type="text" maxLength={200} defaultValue={meeting?.venue} placeholder="e.g. Church hall" />
       </label>
       <label className="dash-field">
-        <span>Video call link <span className="dash-optional">optional</span></span>
+        <span>Video call link <span className="dash-optional">(optional)</span></span>
         <input name="online_link" type="url" maxLength={200} defaultValue={meeting?.online_link}
           placeholder="https://" inputMode="url" />
       </label>
       <label className="dash-field">
-        <span>Agenda <span className="dash-optional">optional</span></span>
+        <span>Agenda <span className="dash-optional">(optional)</span></span>
         <textarea name="agenda" rows={5} maxLength={4000} defaultValue={meeting?.agenda}
           placeholder={"1. Opening prayer\n2. Minutes of the last meeting"} />
       </label>

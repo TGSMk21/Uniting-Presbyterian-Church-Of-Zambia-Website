@@ -50,6 +50,8 @@ export function useUnsavedChanges() {
       onChange: () => { dirty.current = true; },
       onSubmit: () => { dirty.current = false; },
     },
+    markDirty: () => { dirty.current = true; },
+    clearDirty: () => { dirty.current = false; },
     dialog,
   };
 }

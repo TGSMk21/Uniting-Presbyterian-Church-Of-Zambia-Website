@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { requestSummary } from "@/Utilities/accessRequests.mjs";
 import { isRowId } from "@/Utilities/branchContent.mjs";
 import { canManageStaff } from "@/Utilities/staffAdmin.mjs";
@@ -27,12 +29,12 @@ export default async function Requests({ searchParams }) {
 
   return (
     <main className="dash-main">
-      <h1 className="dash-heading">Access requests</h1>
-      <p className="dash-text">
-        {staff.is_superuser
+      <PageHeader
+        title="Access requests"
+        lede={staff.is_superuser
           ? "People asking for a dashboard account. You approve ministers; each branch's minister can also approve their own branch's other staff."
           : `Staff of ${staff.branch?.name} asking for a dashboard account. Ministers' requests go to the developer.`}
-      </p>
+      />
       <nav className="dash-tabs" aria-label="Requests">
         {TABS.map(({ value, label }) => (
           <Link key={value} href={`/dashboard/requests?status=${value}`} prefetch={false} aria-current={value === tab ? "page" : undefined}>
@@ -41,7 +43,9 @@ export default async function Requests({ searchParams }) {
         ))}
       </nav>
       {rows.length === 0 ? (
-        <p className="dash-text">{tab === "waiting" ? "Nobody is waiting." : "None yet."}</p>
+        <EmptyState title={tab === "waiting" ? "Nobody is waiting" : "No requests here yet"}>
+          {tab === "waiting" ? "New requests from people asking for a dashboard account will appear here." : null}
+        </EmptyState>
       ) : (
         <ul className="dash-rows">
           {rows.map((row) => (

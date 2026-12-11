@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Clock, FileText, MapPin, Video } from "lucide-react";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { Attendees, ManageMeeting, MyAnswer } from "@/components/WorkspaceComponents/meeting-panel";
 import DeliverablePanel from "@/components/WorkspaceComponents/deliverable-panel";
 import { meetingWhen } from "@/Utilities/meetings.mjs";
@@ -38,12 +40,14 @@ export default async function MeetingPage({ params, searchParams }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/meetings" className="dash-link">Meetings</Link>
+      <PageHeader
+        back={{ href: "/dashboard/meetings", label: "Back to meetings" }}
+        context={meeting.place_title}
+        title={meeting.title}
+      />
       {notice && <p className="dash-notice" role="status">{NOTICES[notice]}</p>}
 
-      <header className="ws-meeting-head">
-        <p className="ws-level-label">{meeting.place_title}</p>
-        <h1 className="dash-heading">{meeting.title}</h1>
+      <div className="ws-meeting-head">
         {meeting.status === "cancelled" && <p className="dash-notice dash-notice-warning">This meeting was cancelled.</p>}
         <ul className="ws-facts">
           <li><Clock size={16} aria-hidden="true" /> {meetingWhen(meeting)}</li>
@@ -56,7 +60,7 @@ export default async function MeetingPage({ params, searchParams }) {
           )}
         </ul>
         {meeting.organiser && <p className="dash-help">Planned by {meeting.organiser.name}</p>}
-      </header>
+      </div>
 
       {invited && meeting.status === "scheduled" && !meeting.has_started && (
         <MyAnswer meeting={meeting} />
@@ -75,22 +79,33 @@ export default async function MeetingPage({ params, searchParams }) {
         <section className="ws-panel ws-meeting-docs" aria-labelledby="ws-docs">
           <h2 id="ws-docs" className="dash-subheading">Documents</h2>
           {meeting.documents.length ? (
-            <ul className="ws-people">
-              {meeting.documents.map((d) => (
-                <li key={d.id}>
-                  <FileText size={16} aria-hidden="true" className="ws-muted" />
-                  <Link href={`/dashboard/documents/${d.id}`} className="ws-person">
-                    <span className="ws-person-name">{d.title}</span>
-                    <span className="ws-person-meta">{d.owner}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : <p className="dash-help">No documents shared with this meeting yet.</p>}
-          {meeting.status !== "cancelled" && (
-            <div className="ws-actions">
-              <Link href={`/dashboard/documents/new?meeting=${meeting.id}`} className="btn-ghost">Share a document</Link>
-            </div>
+            <>
+              <ul className="ws-people">
+                {meeting.documents.map((d) => (
+                  <li key={d.id}>
+                    <FileText size={16} aria-hidden="true" className="ws-muted" />
+                    <Link href={`/dashboard/documents/${d.id}`} className="ws-person">
+                      <span className="ws-person-name">{d.title}</span>
+                      <span className="ws-person-meta">{d.owner}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {meeting.status !== "cancelled" && (
+                <div className="ws-actions">
+                  <Link href={`/dashboard/documents/new?meeting=${meeting.id}`} className="btn-ghost">Share a document</Link>
+                </div>
+              )}
+            </>
+          ) : (
+            <EmptyState
+              title="No documents shared with this meeting yet"
+              action={meeting.status !== "cancelled" ? (
+                <Link href={`/dashboard/documents/new?meeting=${meeting.id}`} className="btn-ghost">
+                  Share a document with this meeting
+                </Link>
+              ) : null}
+            />
           )}
         </section>
       </div>

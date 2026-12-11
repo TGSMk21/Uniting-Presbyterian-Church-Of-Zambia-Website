@@ -17,7 +17,7 @@ const form = (values) => {
 const hrefs = (staff) => navGroups(staff).flatMap((group) => group.items.map((item) => item.href));
 
 test("elders are a role ministers and superusers can give", () => {
-  assert.ok(STAFF_ROLES.some((role) => role.value === "elder" && role.label === "Elder / office bearer"));
+  assert.ok(STAFF_ROLES.some((role) => role.value === "elder" && role.label === "Elder or office bearer"));
   assert.deepEqual(BRANCH_ROLES.map((role) => role.value), ["content_editor", "elder"]);
   // A minister's form sends the role they chose, but only one of theirs to give.
   assert.equal(personFromForm(form({ role: "elder" }), { superuser: false, isNew: true }).role, "elder");

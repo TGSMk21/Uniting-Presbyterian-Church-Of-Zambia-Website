@@ -41,12 +41,23 @@ class IsSuperuser(permissions.BasePermission):
 
 
 class StaffChangeSerializer(serializers.ModelSerializer):
+    name = serializers.SerializerMethodField()
     branch = serializers.SlugRelatedField(slug_field="slug", read_only=True)
     branch_name = serializers.CharField(source="branch.name", read_only=True, default="")
 
     class Meta:
         model = StaffChange
-        fields = ["id", "at", "username", "branch", "branch_name", "section", "action", "target", "target_id", "changes"]
+        fields = [
+            "id", "at", "username", "name", "branch", "branch_name", "section", "action", "target", "target_id",
+            "changes",
+        ]
+
+    def get_name(self, obj):
+        if obj.user_id and obj.user:
+            full = obj.user.get_full_name().strip()
+            if full:
+                return full
+        return obj.username
 
 
 class StaffChangeViewSet(viewsets.ReadOnlyModelViewSet):
@@ -55,7 +66,7 @@ class StaffChangeViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsStaff, IsSuperuser]
 
     def get_queryset(self):
-        rows = StaffChange.objects.select_related("branch").order_by("-at", "-pk")
+        rows = StaffChange.objects.select_related("branch", "user").order_by("-at", "-pk")
         params = self.request.query_params
         if params.get("branch"):
             rows = rows.filter(branch__slug=params["branch"])

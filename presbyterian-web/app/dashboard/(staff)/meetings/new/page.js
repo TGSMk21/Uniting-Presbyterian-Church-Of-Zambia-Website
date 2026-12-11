@@ -1,5 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import MeetingForm from "@/components/WorkspaceComponents/meeting-form";
 import { placeOptions } from "@/Utilities/meetings.mjs";
 import { requireStaff, staffRequest } from "../../../session";
@@ -15,10 +16,14 @@ export default async function PlanMeeting({ searchParams }) {
   if (!places.length) notFound();
 
   return (
-    <main className="dash-main ws-narrow">
-      <Link href="/dashboard/meetings" className="dash-link">Meetings</Link>
-      <h1 className="dash-heading">Plan a meeting</h1>
-      <MeetingForm places={places} templates={templates.status === 200 ? templates.data : []} defaultDate={/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? date : ""} />
+    <main className="dash-main">
+      <PageHeader
+        back={{ href: "/dashboard/meetings", label: "Back to meetings" }}
+        title="Plan a meeting"
+      />
+      <FormPage>
+        <MeetingForm places={places} templates={templates.status === 200 ? templates.data : []} defaultDate={/^\d{4}-\d{2}-\d{2}$/.test(date ?? "") ? date : ""} />
+      </FormPage>
     </main>
   );
 }

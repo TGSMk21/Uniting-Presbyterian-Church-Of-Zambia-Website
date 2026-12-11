@@ -1,6 +1,7 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BranchDetailsForm from "@/components/DashboardComponents/branch-details-form";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { isBranchSlug } from "@/Utilities/branchContent.mjs";
 import { formatPosition } from "@/Utilities/branchDetails.mjs";
 import { requireStaff, staffRequest } from "../../../../session";
@@ -18,22 +19,25 @@ export default async function BranchDetails({ params }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/content" className="dash-link" prefetch={false}>← Branch content</Link>
-      <h1 className="dash-heading dash-heading-spaced">Contact details and map position</h1>
-      <p className="dash-text">
-        <strong>{data.name}.</strong> These show on your About page, at the foot of every page, and in Find a branch.
-      </p>
-      <BranchDetailsForm
-        branch={branch}
-        values={{
-          contact_email: data.contact_email || "",
-          contact_phone: data.contact_phone || "",
-          address: data.address || "",
-          location_confirmed: Boolean(data.location_confirmed),
-        }}
-        positionText={formatPosition(data.latitude, data.longitude)}
-        viewHref="/find-a-branch"
+      <PageHeader
+        back={{ href: "/dashboard/content", label: "Back to branch content" }}
+        context={data.name}
+        title="Contact details and map position"
+        lede="These show on your About page, at the foot of every page, and in Find a branch."
       />
+      <FormPage>
+        <BranchDetailsForm
+          branch={branch}
+          values={{
+            contact_email: data.contact_email || "",
+            contact_phone: data.contact_phone || "",
+            address: data.address || "",
+            location_confirmed: Boolean(data.location_confirmed),
+          }}
+          positionText={formatPosition(data.latitude, data.longitude)}
+          viewHref="/find-a-branch"
+        />
+      </FormPage>
     </main>
   );
 }

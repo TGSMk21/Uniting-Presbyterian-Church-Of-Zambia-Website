@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import BranchAdminForm from "@/components/DashboardComponents/branch-admin-form";
+import FormPage from "@/components/DashboardComponents/form-page";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import { isBranchSlug } from "@/Utilities/branchContent.mjs";
 import { requireStaff, staffRequest } from "../../../session";
 
@@ -25,25 +27,31 @@ export default async function Branch({ params, searchParams }) {
 
   return (
     <main className="dash-main">
-      <Link href="/dashboard/branches" className="dash-link" prefetch={false}>← Branches</Link>
-      <h1 className="dash-heading dash-heading-spaced">{branch.name}</h1>
-      {saved && <p className="dash-notice" role="status">{saved}</p>}
-      <div className="dash-links">
-        <a href={`/${branch.slug}`} target="_blank" rel="noopener" className="dash-link">See it at /{branch.slug}</a>
-        <Link href={`/dashboard/staff?branch=${branch.slug}`} className="dash-link" prefetch={false}>Its staff</Link>
-        <Link href="/dashboard/content" className="dash-link" prefetch={false}>Its content</Link>
-      </div>
-      <BranchAdminForm
-        slug={branch.slug}
-        values={{
-          name: branch.name,
-          contact_email: branch.contact_email,
-          youtube_channel_id: branch.youtube_channel_id,
-          is_active: branch.is_active,
-          presbytery: branch.presbytery ?? "",
-        }}
-        presbyteries={presbyteries}
+      <PageHeader
+        back={{ href: "/dashboard/branches", label: "Back to branches" }}
+        title={branch.name}
+        actions={
+          <>
+            <a href={`/${branch.slug}`} target="_blank" rel="noopener" className="btn-ghost">See it at /{branch.slug}</a>
+            <Link href={`/dashboard/staff?branch=${branch.slug}`} className="btn-ghost" prefetch={false}>Its staff</Link>
+            <Link href="/dashboard/content" className="btn-ghost" prefetch={false}>Its content</Link>
+          </>
+        }
       />
+      {saved && <p className="dash-notice" role="status">{saved}</p>}
+      <FormPage>
+        <BranchAdminForm
+          slug={branch.slug}
+          values={{
+            name: branch.name,
+            contact_email: branch.contact_email,
+            youtube_channel_id: branch.youtube_channel_id,
+            is_active: branch.is_active,
+            presbytery: branch.presbytery ?? "",
+          }}
+          presbyteries={presbyteries}
+        />
+      </FormPage>
     </main>
   );
 }

@@ -25,7 +25,7 @@ test("staff fill in a title, the words, the days and whether to pin it", () => {
 
 test("the list says the days and whether it's on the website now", () => {
   const now = new Date("2026-11-08T08:00:00Z");
-  assert.equal(rowSummary("announcements", { starts_on: "2026-11-08", ends_on: "2026-11-15" }), "8 Nov – 15 Nov 2026");
+  assert.equal(rowSummary("announcements", { starts_on: "2026-11-08", ends_on: "2026-11-15" }), "8 Nov to 15 Nov 2026");
   assert.equal(rowSummary("announcements", { starts_on: "2026-11-08", ends_on: null }), "From 8 Nov 2026");
   assert.deepEqual(rowBadges("announcements", { starts_on: "2026-11-01", ends_on: null, is_pinned: true }, now),
     [{ text: "Pinned", tone: "warning" }, { text: "Showing", tone: "success" }]);

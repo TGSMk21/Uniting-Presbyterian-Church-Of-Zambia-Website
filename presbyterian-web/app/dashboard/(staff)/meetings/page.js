@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { CalendarPlus } from "lucide-react";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
 import CalendarLink from "@/components/WorkspaceComponents/calendar-link";
 import { RESPONSES, dayKey, groupByDay, meetingWhen, monthGrid, monthKey, monthRange, monthTitle, parseMonth,
   placeOptions, shiftMonth } from "@/Utilities/meetings.mjs";
@@ -34,9 +36,15 @@ function MeetingRow({ meeting }) {
   );
 }
 
-function Agenda({ meetings, empty }) {
+function Agenda({ meetings, emptyTitle, emptyBody = null, action = null }) {
   const days = groupByDay(meetings);
-  if (!days.length) return <div className="dash-empty"><p>{empty}</p></div>;
+  if (!days.length) {
+    return (
+      <EmptyState title={emptyTitle} action={action}>
+        {emptyBody}
+      </EmptyState>
+    );
+  }
   return days.map((day) => (
     <section key={day.key} className="ws-day" aria-label={day.label}>
       <h2 className="ws-day-label">{day.label}</h2>
@@ -80,7 +88,7 @@ function Month({ month, meetings, today }) {
       </table>
       {/* On a phone the grid shows dots; the list underneath carries the detail. */}
       <div className="ws-month-list">
-        <Agenda meetings={meetings} empty="No meetings this month." />
+        <Agenda meetings={meetings} emptyTitle="No meetings this month" />
       </div>
     </>
   );
@@ -100,20 +108,19 @@ export default async function Meetings({ searchParams }) {
   if (list.status !== 200 || me.status !== 200) throw new Error("The workspace API didn't answer");
   const meetings = list.data.results;
   const canPlan = placeOptions(me.data.organise).length > 0;
+  const showEmptyAction = view === "upcoming" && meetings.length === 0 && canPlan;
 
   return (
     <main className="dash-main">
-      <header className="dash-page-head ws-page-head">
-        <div>
-          <h1 className="dash-heading">Meetings</h1>
-          <p className="dash-text">Meetings at your branch, presbytery and the synod that you&apos;re part of.</p>
-        </div>
-        {canPlan && (
+      <PageHeader
+        title="Meetings"
+        lede="Meetings at your branch, presbytery and the synod that you're part of."
+        actions={canPlan && !showEmptyAction && (
           <Link href="/dashboard/meetings/new" className="btn-primary">
             <CalendarPlus size={18} aria-hidden="true" /> Plan a meeting
           </Link>
         )}
-      </header>
+      />
 
       <nav className="dash-tabs" aria-label="Show">
         {VIEWS.map((v) => (
@@ -126,9 +133,18 @@ export default async function Meetings({ searchParams }) {
       {view === "month" ? (
         <Month month={month} meetings={meetings} today={dayKey(new Date())} />
       ) : (
-        <Agenda meetings={meetings} empty={view === "past" ? "No past meetings yet." :
-          canPlan ? "Nothing planned yet. Plan a meeting and invite the people who should come." :
-            "No meetings coming up. When you're invited to one, it appears here."} />
+        <Agenda
+          meetings={meetings}
+          emptyTitle={view === "past" ? "No past meetings yet" : "No meetings coming up"}
+          emptyBody={view === "past"
+            ? null
+            : canPlan
+              ? "Plan a meeting and invite the people who should come."
+              : "When you're invited to a meeting, it appears here."}
+          action={showEmptyAction ? (
+            <Link href="/dashboard/meetings/new" className="btn-primary">Plan a meeting</Link>
+          ) : null}
+        />
       )}
 
       <section className="ws-phone" aria-labelledby="ws-phone">
