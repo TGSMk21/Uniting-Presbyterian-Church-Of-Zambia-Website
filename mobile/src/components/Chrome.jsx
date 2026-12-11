@@ -1,4 +1,4 @@
-// The app's frame: the top bar (the crest and congregation, favourites, settings, profile)
+// The app's frame: the top bar (the crest and branch, favourites, settings, profile)
 // and the five-tab bar. Labels are always shown, so nothing is hidden. The selected tab is
 // marked by a red ribbon, like the bookmark sewn into a Bible, that slides between tabs.
 import { motion } from "motion/react";

@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotionConfig } from "motion/react";
+import "./lib/lastFocus.js";
 import { App as NativeApp } from "@capacitor/app";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { SplashScreen } from "@capacitor/splash-screen";
@@ -54,7 +55,7 @@ const TAB_SCREENS = {
 function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
   const ref = useRef(null);
   const Screen = TAB_SCREENS[id];
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const [pull, setPull] = useState(0);
   const touchY = useRef(null);
 
@@ -194,7 +195,8 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
   }, [marksPrefs, profile.branchSlug]);
   const verseFavRef = useRef(verseFav);
   useEffect(() => { verseFavRef.current = verseFav; }, [verseFav]);
-  const reduced = useReducedMotion();
+  const [deletedNotice, setDeletedNotice] = useState(false);
+  const reduced = useReducedMotionConfig();
 
   useEffect(() => {
     let alive = true;
@@ -308,6 +310,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
       writeFlag(prefs, KEYS.firstRunDone, true),
       writeJSON(prefs, KEYS.profile, saved),
     ]).catch(() => {});
+    setDeletedNotice(false);
     setGate(next);
     setProfile(saved);
     setProfileVersion((v) => v + 1);
@@ -335,6 +338,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
     setReadMarks([]);
     setAdded([]);
     setNav(initialNav());
+    setDeletedNotice(true);
     setStage(MODES.firstRun);
   }, []);
 
@@ -346,7 +350,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
   const close = useCallback(() => setNav((current) => back(current).nav), []);
 
   const page = nav.stack.at(-1);
-  const covered = Boolean(page);
+  const covered = Boolean(page || message || sermon || collection || hymn);
 
   return (
     <Suspense fallback={<div className="app" aria-busy="true" />}>
@@ -359,7 +363,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
         <Opening key="opening" quick={gate.seenOpening} onDone={finishOpening} />
       )}
       {stage === MODES.firstRun && (
-        <FirstRun key="first-run" onDone={finishFirstRun} />
+        <FirstRun key="first-run" onDone={finishFirstRun} deletedNotice={deletedNotice} />
       )}
       {stage === MODES.app && (
     <motion.div key="app" className="app"

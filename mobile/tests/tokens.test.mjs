@@ -35,16 +35,17 @@ const dark = block(tokens, ':root[data-theme="dark"]');
 for (const [name, css] of [["light", light], ["dark", dark]]) {
   test(`${name}: text and brand colours meet WCAG AA (4.5:1) on paper and surfaces`, () => {
     const paper = token(css, "paper");
+    const paperDeep = token(css, "paper-deep");
     const surface = token(css, "surface");
     for (const pair of [
-      ["ink", paper], ["ink-2", paper], ["ink-3", paper], ["ink-3", surface],
+      ["ink", paper], ["ink-2", paper], ["ink-3", paper], ["ink-3", paperDeep], ["ink-3", surface],
       ["brand", paper], ["on-brand", token(css, "brand")],
       ["on-accent", token(css, "accent")],
     ]) {
       const fg = token(css, pair[0]);
       assert.ok(fg, `${name} --${pair[0]} missing`);
       const ratio = contrast(fg, pair[1]);
-      assert.ok(ratio >= 4.5, `${name} --${pair[0]} on ${pair[1] === paper ? "paper" : pair[1] === surface ? "surface" : pair[1]}: ${ratio.toFixed(2)} < 4.5`);
+      assert.ok(ratio >= 4.5, `${name} --${pair[0]} on ${pair[1] === paper ? "paper" : pair[1] === paperDeep ? "paper-deep" : pair[1] === surface ? "surface" : pair[1]}: ${ratio.toFixed(2)} < 4.5`);
     }
   });
 }

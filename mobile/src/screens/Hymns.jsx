@@ -16,7 +16,7 @@ import HeartButton from "../components/HeartButton.jsx";
 import { hymnFavItem, isFaved } from "../lib/favourites.js";
 import { useDeviceTilt } from "../lib/tilt.js";
 import { isLowEnd } from "../lib/device.js";
-import { useReducedMotion } from "motion/react";
+import { useReducedMotionConfig } from "motion/react";
 
 const TEXT_SCALES = [0.9, 1, 1.15, 1.3];
 const TEXT_SIZE_KEY = "upcz.textSize";
@@ -35,7 +35,7 @@ function countCaption(count) {
 
 export default function HymnsTab({ active = true, onOpenCollection }) {
   const collections = useResource(hymnCollectionsResource());
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
   const tilt = useDeviceTilt(active && !reduced && !isLowEnd());
   const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
 

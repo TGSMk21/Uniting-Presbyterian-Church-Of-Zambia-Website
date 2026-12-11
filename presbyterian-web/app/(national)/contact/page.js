@@ -1,5 +1,4 @@
 import { connection } from "next/server";
-import { ScrollReveal } from "@/components/UniversalComponents/scroll-reveal";
 import ContactForm from "@/components/UniversalComponents/contact-form";
 import RichText from "@/components/UniversalComponents/rich-text";
 import { getPageContent } from "@/Services/api";
@@ -24,33 +23,29 @@ export default async function ContactPage() {
 
       <section className="contact-section">
         <div className="section-inner">
-          <ScrollReveal>
-            <div className="contact-cards nat-contact-cards">
-              <div className="contact-info-card">
-                <p className="contact-info-label">Email</p>
-                <p className="contact-info-value">
-                  <a href={`mailto:${f.email}`}>{f.email}</a>
-                </p>
-              </div>
-              <div className="contact-info-card">
-                <p className="contact-info-label">Phone</p>
-                <p className="contact-info-value">
-                  <a href={phoneHref(f.phone)}>{f.phone}</a>
-                </p>
-              </div>
-              <div className="contact-info-card">
-                <p className="contact-info-label">Office</p>
-                <p className="contact-info-value">{f.office}</p>
-              </div>
+          <div className="contact-cards nat-contact-cards">
+            <div className="contact-info-card">
+              <p className="contact-info-label">Email</p>
+              <p className="contact-info-value">
+                <a href={`mailto:${f.email}`}>{f.email}</a>
+              </p>
             </div>
-          </ScrollReveal>
+            <div className="contact-info-card">
+              <p className="contact-info-label">Phone</p>
+              <p className="contact-info-value">
+                <a href={phoneHref(f.phone)}>{f.phone}</a>
+              </p>
+            </div>
+            <div className="contact-info-card">
+              <p className="contact-info-label">Office</p>
+              <p className="contact-info-value">{f.office}</p>
+            </div>
+          </div>
 
-          <ScrollReveal>
-            <div className="contact-card">
-              <p className="contact-sub">{f.form_text}</p>
-              <ContactForm />
-            </div>
-          </ScrollReveal>
+          <div className="contact-card">
+            <p className="contact-sub">{f.form_text}</p>
+            <ContactForm />
+          </div>
         </div>
       </section>
     </main>

@@ -10,10 +10,10 @@ export async function generateMetadata({ params }) {
   const data = await getBranch(branch);
   if (!data) return { title: "Branch not found" };
   return {
-    title: `${data.name} — Uniting Presbyterian Church In Zambia`,
+    title: `${data.name} · Uniting Presbyterian Church in Zambia`,
     description: data.address
-      ? `${data.name}, ${data.address}. A branch of the Uniting Presbyterian Church In Zambia.`
-      : `${data.name}, a branch of the Uniting Presbyterian Church In Zambia.`,
+      ? `${data.name}, ${data.address}. A branch of the Uniting Presbyterian Church in Zambia.`
+      : `${data.name}, a branch of the Uniting Presbyterian Church in Zambia.`,
   };
 }
 

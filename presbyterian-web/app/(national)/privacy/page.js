@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — UPCZ App — Uniting Presbyterian Church In Zambia",
+  title: "Privacy Policy · UPCZ App · Uniting Presbyterian Church in Zambia",
   description:
     "What the UPCZ app does with your information: it keeps your details on your phone only and never sends them anywhere.",
 };

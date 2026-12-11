@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import BranchPicker from "../components/BranchPicker.jsx";
 import Crest from "../components/Crest.jsx";
+import Notice from "../components/Notice.jsx";
 import { loadBranches } from "../lib/api.js";
 import { emptyProfile, profileErrors, profileFromForm } from "../lib/profile.js";
 import { FADE, SPRING } from "../lib/motion.js";
 import { getPrefs } from "../lib/storage.js";
 
-export default function FirstRun({ onDone }) {
-  const reduced = useReducedMotion();
+export default function FirstRun({ onDone, deletedNotice = false }) {
+  const reduced = useReducedMotionConfig();
   const prefs = useRef(getPrefs()).current;
   const [branchState, setBranchState] = useState({ status: "loading", branches: [], source: "api" });
   const [name, setName] = useState("");
@@ -45,12 +46,15 @@ export default function FirstRun({ onDone }) {
       exit={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
       transition={reduced ? FADE : SPRING}
     >
+      {deletedNotice && (
+        <Notice kind="info">Your information has been removed from this phone.</Notice>
+      )}
       <header className="welcome-head">
         <Crest height={84} />
         <p className="welcome-church">Uniting Presbyterian Church in Zambia</p>
         <h1 className="t-display">Welcome.</h1>
         <p className="t-callout screen-lede">
-          Tell us your name and your congregation, and the app will bring you its daily message, sermons, events and news.
+          Tell us your name and your branch, and the app will bring you its daily message, sermons, events and news.
         </p>
       </header>
 

@@ -9,7 +9,7 @@ export default async function NationalLayout({ children }) {
   const branches = (branchData?.results || []).map(({ slug, name }) => ({ slug, name }));
   const f = pageFields("national", "contact", content?.pages?.contact);
   const brand = {
-    name: "Uniting Presbyterian Church In Zambia",
+    name: "Uniting Presbyterian Church in Zambia",
     href: "/",
     description: f.footer_text,
   };

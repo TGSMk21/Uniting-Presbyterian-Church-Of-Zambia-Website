@@ -1,4 +1,3 @@
-import { ScrollReveal } from "@/components/UniversalComponents/scroll-reveal";
 import RichText from "@/components/UniversalComponents/rich-text";
 import { CalendarDays, FolderKanban } from "lucide-react";
 import { getActivities, getAnnouncements, getBranch, getDailyMessages, getPageContent, getProjects } from "@/Services/api";
@@ -79,17 +78,15 @@ export default async function BranchHome({ params }) {
         </section>
       )}
 
-      <ScrollReveal>
-        <section className="daily-verse">
-          <div className="daily-verse-inner">
-            <div className="daily-verse-badge">{f.verse_label}</div>
-            <p className="daily-verse-text" style={{ fontFamily: "var(--font-cormorant)" }}>
-              {verse.text}
-            </p>
-            <p className="daily-verse-ref">{verse.ref}</p>
-          </div>
-        </section>
-      </ScrollReveal>
+      <section className="daily-verse">
+        <div className="daily-verse-inner">
+          <div className="daily-verse-badge">{f.verse_label}</div>
+          <p className="daily-verse-text" style={{ fontFamily: "var(--font-cormorant)" }}>
+            {verse.text}
+          </p>
+          <p className="daily-verse-ref">{verse.ref}</p>
+        </div>
+      </section>
 
       {/* Always shown, so visitors know where notices appear (owner's request, 2026-11-08). */}
       <section className="announce-section" id="announcements">
@@ -132,35 +129,33 @@ export default async function BranchHome({ params }) {
                 </h2>
               </div>
             </div>
-            <ScrollReveal>
-              <div className="devotion-grid">
-                <div className="devotion-visual">
-                  <div>
-                    <div className="devotion-badge">{f.devotion_label}</div>
-                    <h3 className="devotion-title" style={{ fontFamily: "var(--font-playfair)" }}>
-                      {plainDashes(msg.title)}
-                    </h3>
-                    <p className="devotion-ref">{msg.reference_verse}</p>
+            <div className="devotion-grid">
+              <div className="devotion-visual">
+                <div>
+                  <div className="devotion-badge">{f.devotion_label}</div>
+                  <h3 className="devotion-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                    {plainDashes(msg.title)}
+                  </h3>
+                  <p className="devotion-ref">{msg.reference_verse}</p>
+                </div>
+                {formattedDate && (
+                  <div className="devotion-date-block">
+                    <div className="devotion-date-day">{formattedDate.day}</div>
+                    <div className="devotion-date-month">{formattedDate.monthLong}</div>
                   </div>
-                  {formattedDate && (
-                    <div className="devotion-date-block">
-                      <div className="devotion-date-day">{formattedDate.day}</div>
-                      <div className="devotion-date-month">{formattedDate.monthLong}</div>
-                    </div>
-                  )}
-                </div>
-                <div className="devotion-body">
-                  {plainDashes(msg.message).split(/\n\s*\n/).map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                  {msg.minister_name && (
-                    <div className="devotion-attribution">
-                      - <strong>{msg.minister_name}</strong>
-                    </div>
-                  )}
-                </div>
+                )}
               </div>
-            </ScrollReveal>
+              <div className="devotion-body">
+                {plainDashes(msg.message).split(/\n\s*\n/).map((paragraph, i) => (
+                  <p key={i}>{paragraph}</p>
+                ))}
+                {msg.minister_name && (
+                  <div className="devotion-attribution">
+                    - <strong>{msg.minister_name}</strong>
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </section>
       )}
@@ -177,40 +172,38 @@ export default async function BranchHome({ params }) {
               </div>
             </div>
             <div className="schedule-grid">
-              {services.map((item, i) => (
-                <ScrollReveal key={item.id} delay={i + 1}>
-                  <div className="schedule-card">
-                    <div className="schedule-day">{item.day}</div>
-                    <h3 className="schedule-name">{item.title}</h3>
-                    <div className="schedule-meta">
+              {services.map((item) => (
+                <div key={item.id} className="schedule-card">
+                  <div className="schedule-day">{item.day}</div>
+                  <h3 className="schedule-name">{item.title}</h3>
+                  <div className="schedule-meta">
+                    <div className="schedule-meta-row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      <span>{formatTime(item.start_time)} – {formatTime(item.end_time)}</span>
+                    </div>
+                    {item.location && (
                       <div className="schedule-meta-row">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <circle cx="12" cy="12" r="10" />
-                          <polyline points="12 6 12 12 16 14" />
+                          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                          <circle cx="12" cy="10" r="3" />
                         </svg>
-                        <span>{formatTime(item.start_time)} – {formatTime(item.end_time)}</span>
+                        <span>{item.location}</span>
                       </div>
-                      {item.location && (
-                        <div className="schedule-meta-row">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                            <circle cx="12" cy="10" r="3" />
-                          </svg>
-                          <span>{item.location}</span>
-                        </div>
-                      )}
-                      {item.details && (
-                        <div className="schedule-meta-row">
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                            <polyline points="22 4 12 14.01 9 11.01" />
-                          </svg>
-                          <span>{item.details}</span>
-                        </div>
-                      )}
-                    </div>
+                    )}
+                    {item.details && (
+                      <div className="schedule-meta-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                          <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <span>{item.details}</span>
+                      </div>
+                    )}
                   </div>
-                </ScrollReveal>
+                </div>
               ))}
             </div>
           </div>
@@ -275,12 +268,10 @@ export default async function BranchHome({ params }) {
               </h2>
             </div>
           </div>
-          <ScrollReveal>
-            <div className="contact-card">
-              <p className="contact-sub">{f.contact_text}</p>
-              <ContactForm branch={slug} />
-            </div>
-          </ScrollReveal>
+          <div className="contact-card">
+            <p className="contact-sub">{f.contact_text}</p>
+            <ContactForm branch={slug} />
+          </div>
         </div>
       </section>
 

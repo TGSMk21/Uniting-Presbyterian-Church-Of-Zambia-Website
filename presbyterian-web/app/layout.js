@@ -4,7 +4,7 @@ import { inter, playfair, cormorant } from "./fonts";
 import { themeScript } from "@/Utilities/theme.mjs";
 
 export const metadata = {
-  title: "Uniting Presbyterian Church In Zambia",
+  title: "Uniting Presbyterian Church in Zambia",
   description: "One church, many homes. A family of branches across Zambia, rooted in the Gospel.",
 };
 

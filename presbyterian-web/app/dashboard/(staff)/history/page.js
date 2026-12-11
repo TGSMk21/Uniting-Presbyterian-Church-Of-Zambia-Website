@@ -38,7 +38,8 @@ export default async function History({ searchParams }) {
     <main className="dash-main">
       <h1 className="dash-heading">Change history</h1>
       <p className="dash-text">
-        Every change made in this dashboard: who, what and when. Changes made in the Django admin are in its own history.
+        Every change made in this dashboard: who, what and when.
+        {staff.is_superuser && " Changes made by the national office are in their own history."}
       </p>
       <form method="get" action="/dashboard/history" className="dash-media-filters" role="search">
         <label className="dash-field">

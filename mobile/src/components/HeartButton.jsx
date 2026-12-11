@@ -1,11 +1,11 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotionConfig } from "motion/react";
 import { Heart } from "@phosphor-icons/react/dist/csr/Heart";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { isNative } from "../lib/device.js";
 
 // A small, satisfying heart: a pop when it turns on and a light vibration where the phone allows it.
 export default function HeartButton({ active, onToggle, label = "Favourite" }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionConfig();
 
   return (
     <button type="button" className={`heart-button${active ? " heart-on" : ""}`}
