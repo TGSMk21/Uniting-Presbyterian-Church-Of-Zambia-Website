@@ -1,16 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { parseVerses } from "@/Utilities/hymnText.mjs";
+import { redirect } from "next/navigation";
+import { isRowId } from "@/Utilities/branchContent.mjs";
+import {
+  HYMN_COLLECTIONS,
+  formatImportOutcome,
+  parseHymnBatch,
+  parseVerses,
+} from "@/Utilities/hymnText.mjs";
 import { currentStaff, staffRequest } from "../../session";
+
+const VALID_COLLECTIONS = new Set(HYMN_COLLECTIONS.map((c) => c.value));
 
 async function requireSuperuser() {
   const { status, data } = await currentStaff();
+  if (status === 401) redirect("/dashboard/login");
   return status === 200 && Boolean(data?.is_superuser);
-}
-
-function failure(message) {
-  return { error: message };
 }
 
 function hymnPayload(formData) {
@@ -25,47 +31,49 @@ function hymnPayload(formData) {
   };
 }
 
-export async function getHymn(id) {
-  if (!(await requireSuperuser())) return failure("Only superusers can change hymns.");
-  const { status, data } = await staffRequest(`/staff-hymns/${id}/`);
-  if (status !== 200) return failure(data?.error || `The API answered ${status}.`);
-  return data;
-}
-
-export async function saveHymn(previousState, formData) {
-  if (!(await requireSuperuser())) return failure("Only superusers can change hymns.");
-  const id = String(formData.get("id") ?? "");
+export async function saveHymn(id, previousState, formData) {
+  if (!(await requireSuperuser())) return { error: "Only superusers can change hymns." };
+  const isNew = id === null;
+  if (!isNew && !isRowId(id)) return { error: "This hymn couldn't be found." };
   const body = hymnPayload(formData);
-  const { status, data } = id
-    ? await staffRequest(`/staff-hymns/${id}/`, { method: "PATCH", body })
-    : await staffRequest("/staff-hymns/", { method: "POST", body });
+  const { status, data } = isNew
+    ? await staffRequest("/staff-hymns/", { method: "POST", body })
+    : await staffRequest(`/staff-hymns/${id}/`, { method: "PATCH", body });
+  if (status === 401) redirect("/dashboard/login");
   if (status !== 200 && status !== 201) {
-    return failure(data?.error || Object.values(data ?? {}).flat().join(" ") || `The API answered ${status}.`);
+    return {
+      error: data?.error || Object.values(data ?? {}).flat().join(" ") || `The API answered ${status}.`,
+    };
   }
   revalidatePath("/dashboard/hymns");
-  return { ok: id ? "Saved." : "Added." };
+  redirect(`/dashboard/hymns?saved=${isNew ? "added" : "changed"}`);
 }
 
 export async function deleteHymn(id) {
-  if (!(await requireSuperuser())) return failure("Only superusers can change hymns.");
+  if (!(await requireSuperuser())) return { error: "Only superusers can change hymns." };
+  if (!isRowId(id)) return { error: "This hymn couldn't be found." };
   const { status } = await staffRequest(`/staff-hymns/${id}/`, { method: "DELETE" });
-  if (status !== 204) return failure(`The API answered ${status}.`);
+  if (status === 401) redirect("/dashboard/login");
+  if (status !== 204 && status !== 404) return { error: `The API answered ${status}.` };
   revalidatePath("/dashboard/hymns");
-  return { ok: "Deleted." };
+  redirect("/dashboard/hymns?saved=deleted");
 }
 
-export async function importHymns(previousState, formData) {
-  if (!(await requireSuperuser())) return failure("Only superusers can change hymns.");
-  let hymns;
-  try {
-    hymns = JSON.parse(String(formData.get("json") ?? ""));
-  } catch {
-    return failure("That isn't valid JSON. Paste an array of hymns, one object each.");
+export async function importHymnsText(collection, text) {
+  if (!(await requireSuperuser())) return { error: "Only superusers can change hymns." };
+  if (!VALID_COLLECTIONS.has(collection)) return { error: "Please choose a collection." };
+  const { hymns, errors } = parseHymnBatch(text, collection);
+  if (errors.length > 0) {
+    return { error: errors[0].message, errors };
   }
-  const { status, data } = await staffRequest("/staff-hymns/import/", { method: "POST", body: { hymns } });
+  const { status, data } = await staffRequest("/staff-hymns/import/", {
+    method: "POST",
+    body: { hymns },
+  });
+  if (status === 401) return { signedOut: true };
   if (status !== 200) {
-    return failure(data?.error || `The API answered ${status}.`);
+    return { error: data?.error || `The API answered ${status}.` };
   }
   revalidatePath("/dashboard/hymns");
-  return { ok: `Imported ${data.total}: ${data.created} new, ${data.updated} updated.` };
+  return { ok: formatImportOutcome(data), created: data.created, updated: data.updated };
 }

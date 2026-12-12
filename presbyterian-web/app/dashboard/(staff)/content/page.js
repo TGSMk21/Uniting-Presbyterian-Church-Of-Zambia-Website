@@ -1,71 +1,88 @@
 import Link from "next/link";
-import {
-  BookOpen, CalendarDays, Church, Clock, FolderKanban, Image as ImageIcon, MapPin, Megaphone, MessageSquareText, PlaySquare,
-} from "lucide-react";
-import { getBranches } from "@/Services/api";
-import { SECTIONS, manageableBranches } from "@/Utilities/branchContent.mjs";
-import { requireStaff } from "../../session";
+import { notFound, redirect } from "next/navigation";
+import EmptyState from "@/components/DashboardComponents/empty-state";
+import PageHeader from "@/components/DashboardComponents/page-header";
+import StatusChip from "@/components/DashboardComponents/status-chip";
+import { isBranchSlug, manageableBranches } from "@/Utilities/branchContent.mjs";
+import { branchThingsToCheck } from "@/Utilities/branchHub.mjs";
+import { requireStaff, staffRequest } from "../../session";
 
-const ICONS = {
-  sermons: PlaySquare, projects: FolderKanban, activities: CalendarDays, announcements: Megaphone, ministers: Church, services: Clock,
-  messages: MessageSquareText, writings: BookOpen, media: ImageIcon, details: MapPin,
-};
-// The sections grouped by what they're for (Task 7.3).
-const GROUPS = [
-  { label: "On your website", items: ["announcements", "sermons", "projects", "activities", "ministers", "services", "details"] },
-  { label: "Daily messages", items: ["messages", "writings"] },
-  { label: "Private to your branch", items: ["media"] },
-];
-const EXTRA = {
-  media: { label: "Media library", summary: "Photos, documents and recordings for staff" },
-  details: { label: "Contact details and map", summary: "Phone, email, address and Find a branch pin" },
-};
-
-function card(slug, key) {
-  const spec = SECTIONS[key] || EXTRA[key];
-  const Icon = ICONS[key];
-  return (
-    <li key={key}>
-      <Link href={`/dashboard/content/${slug}/${key}`} prefetch={false} className="dash-card-link">
-        <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-        <span>
-          <strong>{spec.label}</strong>
-          <small>{spec.summary}</small>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
-export default async function BranchContent() {
+// Branch websites index (T16, U-34):
+// - one-branch staff go straight to their hub;
+// - ?branch=<slug> (from the hub's branch switcher) redirects to that branch's hub;
+// - superusers see one compact table of every branch.
+export default async function BranchWebsites({ searchParams }) {
   const staff = await requireStaff();
-  const branches = staff.is_superuser ? (await getBranches())?.results || [] : [];
-  const manageable = manageableBranches(staff, branches);
+  const query = await searchParams;
+
+  if (staff.is_superuser && isBranchSlug(query?.branch)) {
+    redirect(`/dashboard/content/${query.branch}`);
+  }
+
+  if (!staff.is_superuser) {
+    const manageable = manageableBranches(staff, []);
+    if (manageable.length === 1) {
+      redirect(`/dashboard/content/${manageable[0].slug}`);
+    }
+    return (
+      <main className="dash-main">
+        <PageHeader title="Branch websites" />
+        <EmptyState title="No branch websites available">
+          Your role doesn&apos;t include managing branch websites.
+        </EmptyState>
+      </main>
+    );
+  }
+
+  const { status, data } = await staffRequest("/staff-overview/");
+  if (status === 401) redirect("/dashboard/login");
+  if (status === 403 || status === 404) notFound();
+  const branches = status === 200 ? (data?.branches || []) : [];
 
   return (
     <main className="dash-main">
-      <header className="dash-page-head">
-        <h1 className="dash-heading">Branch content</h1>
-        <p className="dash-text">Everything your branch keeps here, grouped by what it&apos;s for.</p>
-      </header>
-      {manageable.length === 0 && (
-        <p className="dash-text">
-          {staff.is_superuser
-            ? "The branches couldn't be loaded right now. Please try again in a moment."
-            : "Your role doesn't include managing branch content."}
-        </p>
+      <PageHeader
+        title="Branch websites"
+        lede="Choose a branch to update its website, daily messages and media library."
+      />
+      {status !== 200 ? (
+        <EmptyState title="The branches couldn't be loaded right now">
+          Please try again in a moment.
+        </EmptyState>
+      ) : branches.length === 0 ? (
+        <EmptyState title="No branches yet" />
+      ) : (
+        <table className="dash-table">
+          <thead>
+            <tr>
+              <th scope="col">Branch</th>
+              <th scope="col">Tomorrow&apos;s message</th>
+              <th scope="col">Things to check</th>
+            </tr>
+          </thead>
+          <tbody>
+            {branches.map((branch) => (
+              <tr key={branch.slug}>
+                <td data-label="Branch">
+                  <Link href={`/dashboard/content/${branch.slug}`} prefetch={false} className="dash-table-link">
+                    {branch.name}
+                  </Link>
+                </td>
+                <td data-label="Tomorrow's message">
+                  {branch.tomorrow_published ? (
+                    <StatusChip tone="success">Published</StatusChip>
+                  ) : (
+                    <StatusChip tone="warning">Missing</StatusChip>
+                  )}
+                </td>
+                <td data-label="Things to check" className={branch.drafts > 0 || branch.sermons_waiting > 0 ? undefined : "dash-muted"}>
+                  {branchThingsToCheck(branch)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
-      {manageable.map(({ slug, name }) => (
-        <section key={slug} className="dash-branch-block" aria-label={name}>
-          {manageable.length > 1 && <h2 className="dash-subheading dash-branch-name">{name}</h2>}
-          {GROUPS.map((group) => (
-            <div key={group.label} className="dash-card-group">
-              <p className="dash-sidenav-label">{group.label}</p>
-              <ul className="dash-card-grid">{group.items.map((key) => card(slug, key))}</ul>
-            </div>
-          ))}
-        </section>
-      ))}
     </main>
   );
 }

@@ -11,16 +11,13 @@ const superuser = { is_superuser: true, role: "content_editor", branch: null };
 const finance = { is_superuser: false, role: "finance_admin", branch: { slug: "chilanga", name: "Chilanga" } };
 
 const hrefs = (staff) => navGroups(staff).flatMap((group) => group.items.map((item) => item.href));
+const items = (staff) => navGroups(staff).flatMap((group) => group.items);
 
-test("a branch's staff go straight to their own branch's sections", () => {
-  assert.deepEqual(hrefs(editor), [
-    "/dashboard",
-    "/dashboard/content/chilanga/messages",
-    "/dashboard/content/chilanga/announcements",
-    "/dashboard/content/chilanga/writings",
-    "/dashboard/content",
-    "/dashboard/content/chilanga/media",
-    "/dashboard/pages",
+test("branch staff get Your branch hub and Daily messages shortcut only in Content", () => {
+  assert.deepEqual(items(editor), [
+    { href: "/dashboard", label: "Overview", icon: "overview" },
+    { href: "/dashboard/content/chilanga", label: "Your branch", icon: "content" },
+    { href: "/dashboard/content/chilanga/messages", label: "Daily messages", icon: "messages" },
   ]);
 });
 
@@ -28,11 +25,13 @@ test("a minister also manages staff and their branch's requests", () => {
   assert.deepEqual(hrefs(minister).slice(-2), ["/dashboard/staff", "/dashboard/requests"]);
 });
 
-test("superusers get every branch's lists and the site-wide sections", () => {
+test("superusers get Branch websites, National site, People and Site sections", () => {
   assert.deepEqual(hrefs(superuser), [
     "/dashboard", "/dashboard/content", "/dashboard/pages",
     "/dashboard/staff", "/dashboard/requests", "/dashboard/branches", "/dashboard/hymns", "/dashboard/history",
   ]);
+  const content = navGroups(superuser).find((g) => g.label === "Content").items;
+  assert.deepEqual(content.map((i) => i.label), ["Branch websites", "National site"]);
 });
 
 test("roles without content see only the overview", () => {
@@ -45,11 +44,21 @@ test("groups are labelled, and empty ones are left out", () => {
   assert.deepEqual(navGroups(finance).map((g) => g.label), [""]);
 });
 
-test("the current page lights up its closest link", () => {
-  const links = hrefs(editor);
-  assert.equal(activeHref("/dashboard", links), "/dashboard");
-  assert.equal(activeHref("/dashboard/content/chilanga/messages/12", links), "/dashboard/content/chilanga/messages");
-  assert.equal(activeHref("/dashboard/content/chilanga/sermons", links), "/dashboard/content");
-  assert.equal(activeHref("/dashboard/pages/chilanga/home", links), "/dashboard/pages");
-  assert.equal(activeHref("/dashboard/contentious", links), "/dashboard");
+test("the current page lights up Your branch or Branch websites under /dashboard/content/...", () => {
+  const editorLinks = hrefs(editor);
+  assert.equal(activeHref("/dashboard", editorLinks), "/dashboard");
+  assert.equal(activeHref("/dashboard/content/chilanga", editorLinks), "/dashboard/content/chilanga");
+  assert.equal(activeHref("/dashboard/content/chilanga/messages/12", editorLinks), "/dashboard/content/chilanga/messages");
+  assert.equal(activeHref("/dashboard/content/chilanga/sermons", editorLinks), "/dashboard/content/chilanga");
+  assert.equal(activeHref("/dashboard/content/chilanga/pages", editorLinks), "/dashboard/content/chilanga");
+  assert.equal(activeHref("/dashboard/pages/chilanga/home", editorLinks), "/dashboard/content/chilanga");
+  assert.equal(activeHref("/dashboard/contentious", editorLinks), "/dashboard");
+
+  const superLinks = hrefs(superuser);
+  assert.equal(activeHref("/dashboard/content", superLinks), "/dashboard/content");
+  assert.equal(activeHref("/dashboard/content/chilanga", superLinks), "/dashboard/content");
+  assert.equal(activeHref("/dashboard/content/chilanga/sermons", superLinks), "/dashboard/content");
+  assert.equal(activeHref("/dashboard/pages", superLinks), "/dashboard/pages");
+  assert.equal(activeHref("/dashboard/pages/national/home", superLinks), "/dashboard/pages");
+  assert.equal(activeHref("/dashboard/pages/chilanga/home", superLinks), "/dashboard/content");
 });

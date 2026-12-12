@@ -16,17 +16,16 @@ export function navGroups(staff) {
   if (ownBranch) {
     const base = `/dashboard/content/${encodeURIComponent(branch)}`;
     content.push(
+      { href: base, label: "Your branch", icon: "content" },
       { href: `${base}/messages`, label: "Daily messages", icon: "messages" },
-      { href: `${base}/announcements`, label: "Announcements", icon: "announcements" },
-      { href: `${base}/writings`, label: "Written sermons", icon: "writings" },
-      { href: "/dashboard/content", label: "Branch content", icon: "content" },
-      { href: `${base}/media`, label: "Media library", icon: "media" },
     );
   } else if (staff.is_superuser) {
-    content.push({ href: "/dashboard/content", label: "Branch content", icon: "content" });
-  }
-  if (ownBranch || staff.is_superuser || staff.role === "super_admin") {
-    content.push({ href: "/dashboard/pages", label: "Pages", icon: "pages" });
+    content.push(
+      { href: "/dashboard/content", label: "Branch websites", icon: "content" },
+      { href: "/dashboard/pages", label: "National site", icon: "pages" },
+    );
+  } else if (staff.role === "super_admin") {
+    content.push({ href: "/dashboard/pages", label: "National site", icon: "pages" });
   }
 
   const people = canManageStaff(staff)
@@ -64,7 +63,14 @@ export function navGroups(staff) {
 }
 
 // The link for the page being shown: the longest one the address starts with.
+// Branch page editors (/dashboard/pages/<branch>/...) belong under the branch hub.
 export function activeHref(pathname, hrefs) {
+  const branchPage = /^\/dashboard\/pages\/([^/]+)(?:\/|$)/.exec(pathname);
+  if (branchPage && branchPage[1] !== "national") {
+    const hub = `/dashboard/content/${branchPage[1]}`;
+    if (hrefs.includes(hub)) return hub;
+    if (hrefs.includes("/dashboard/content")) return "/dashboard/content";
+  }
   let best = null;
   for (const href of hrefs) {
     const matches = pathname === href || pathname.startsWith(`${href}/`);

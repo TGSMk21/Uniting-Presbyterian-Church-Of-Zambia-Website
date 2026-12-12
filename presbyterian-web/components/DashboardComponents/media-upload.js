@@ -17,7 +17,7 @@ export function MediaLibraryHeader({ branch, branchName, showUploadButton }) {
   return (
     <>
       <PageHeader
-        back={{ href: "/dashboard/content", label: "Back to branch content" }}
+        back={{ href: `/dashboard/content/${branch}`, label: `Back to ${branchName}` }}
         context={branchName}
         title="Media library"
         lede="Photos, documents and recordings for your branch's staff. They aren't shown on the website, and links to them stop working after an hour."

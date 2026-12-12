@@ -23,15 +23,16 @@ export default function ReorderList({ branch, sectionName, base, initialRows }) 
   // After a move, keep keyboard focus on the moved row: on the same arrow if it still has one,
   // otherwise on the other arrow (a row moved to the top has no "Move up").
   const buttons = useRef(new Map());
-  const [refocus, setRefocus] = useState(null);
+  const refocusRef = useRef(null);
 
   useEffect(() => {
-    if (!refocus) return;
-    const { id, dir } = refocus;
+    const target = refocusRef.current;
+    if (!target) return;
+    refocusRef.current = null;
+    const { id, dir } = target;
     const other = dir === "up" ? "down" : "up";
     (buttons.current.get(`${id}:${dir}`) || buttons.current.get(`${id}:${other}`))?.focus();
-    setRefocus(null);
-  }, [refocus]);
+  }, [rows]);
 
   const setButton = (key) => (node) => {
     if (node) buttons.current.set(key, node);
@@ -47,8 +48,8 @@ export default function ReorderList({ branch, sectionName, base, initialRows }) 
     const [moved] = next.splice(index, 1);
     next.splice(target, 0, moved);
     const label = itemLabel(sectionName, moved);
+    refocusRef.current = { id: moved.id, dir: delta < 0 ? "up" : "down" };
     setRows(next);
-    setRefocus({ id: moved.id, dir: delta < 0 ? "up" : "down" });
     setError(null);
     setStatus(`Moved ${label} ${delta < 0 ? "up" : "down"}.`);
 
@@ -56,8 +57,8 @@ export default function ReorderList({ branch, sectionName, base, initialRows }) 
       const result = await reorderBranchContent(branch, sectionName, next.map((r) => r.id));
       if (result.signedOut) return window.location.assign("/dashboard/login");
       if (!result.ok) {
+        refocusRef.current = { id: moved.id, dir: delta < 0 ? "up" : "down" };
         setRows(previous);
-        setRefocus({ id: moved.id, dir: delta < 0 ? "up" : "down" });
         setStatus("");
         setError(result.error || "The order couldn't be saved.");
         return;

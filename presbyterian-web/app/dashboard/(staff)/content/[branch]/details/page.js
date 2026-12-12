@@ -20,7 +20,7 @@ export default async function BranchDetails({ params }) {
   return (
     <main className="dash-main">
       <PageHeader
-        back={{ href: "/dashboard/content", label: "Back to branch content" }}
+        back={{ href: `/dashboard/content/${branch}`, label: `Back to ${data.name || branch}` }}
         context={data.name}
         title="Contact details and map position"
         lede="These show on your About page, at the foot of every page, and in Find a branch."

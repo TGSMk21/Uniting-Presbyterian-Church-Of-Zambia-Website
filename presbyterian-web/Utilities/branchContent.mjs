@@ -108,7 +108,7 @@ export const SECTIONS = {
     ],
   },
   ministers: {
-    summary: "Ministers, their photos and AI draft settings",
+    summary: "Ministers and their photos",
     label: "Ministers",
     singular: "minister",
     adding: "Add a minister",
