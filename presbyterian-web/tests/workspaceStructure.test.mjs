@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { navGroups } from "../Utilities/dashboardNav.mjs";
 import { BRANCH_ROLES, STAFF_ROLES, branchFromForm, personFromForm } from "../Utilities/staffAdmin.mjs";
 import { approvalFromForm } from "../Utilities/accessRequests.mjs";
-import { LEVELS, levelLabel, officeRows, placeTitle } from "../Utilities/workspace.mjs";
+import { LEVELS, apiMessages, levelLabel, officeRows, placeTitle, structureRows } from "../Utilities/workspace.mjs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const form = (values) => {
@@ -67,11 +67,51 @@ test("the structure page and the appoint controls are wired to the workspace add
   assert.match(page, /notFound\(\)/);
 });
 
-import { apiMessages } from "../Utilities/workspace.mjs";
-
 test("refusals read as plain sentences, however the API nests them", () => {
   assert.equal(apiMessages({ add: [{ non_field_errors: ["You can share with your own branch."] }, {}] }),
     "You can share with your own branch.");
   assert.equal(apiMessages({ title: ["Required."], file: ["Too big.", "Required."] }), "Required. Too big.");
   assert.equal(apiMessages({}), "");
+});
+
+test("structureRows puts the synod first, then presbyteries A to Z, with Moderator, Clerk, Treasurer and Branches", () => {
+  const positions = [
+    { id: 1, name: "Moderator", level: "synod" },
+    { id: 2, name: "Clerk", level: "synod" },
+    { id: 3, name: "Treasurer", level: "synod" },
+    { id: 4, name: "Moderator", level: "presbytery" },
+    { id: 5, name: "Clerk", level: "presbytery" },
+    { id: 6, name: "Treasurer", level: "presbytery" },
+  ];
+  const synod = { office_bearers: [{ id: 10, title: "Moderator", person: { id: 1, name: "Rev Mwale" } }] };
+  const presbyteries = [
+    { slug: "southern", name: "Southern", office_bearers: [], branches: [] },
+    {
+      slug: "copperbelt",
+      name: "Copperbelt",
+      office_bearers: [{ id: 11, title: "Clerk", person: { id: 2, name: "Grace Banda" } }],
+      branches: [{ slug: "ndola", name: "Ndola" }, { slug: "kitwe", name: "Kitwe" }],
+    },
+  ];
+  const rows = structureRows(synod, presbyteries, positions);
+  assert.deepEqual(rows.map((r) => r.label), ["Synod of Zambia", "Copperbelt Presbytery", "Southern Presbytery"]);
+  assert.equal(rows[0].offices.Moderator.holder.person.name, "Rev Mwale");
+  assert.equal(rows[0].offices.Clerk.holder, null);
+  assert.equal(rows[1].offices.Clerk.holder.person.name, "Grace Banda");
+  assert.equal(rows[1].branchesText, "Ndola, Kitwe");
+  assert.equal(rows[2].branchesText, "None yet");
+});
+
+test("Church structure page uses PageHeader, one table, unplaced notice at top, and dialog picker", () => {
+  const page = read("app/dashboard/(staff)/structure/page.js");
+  assert.match(page, /PageHeader/);
+  assert.match(page, /StructureTable/);
+  const unplacedIdx = page.indexOf("<UnplacedBranches");
+  const tableIdx = page.indexOf("<StructureTable");
+  const addIdx = page.indexOf("<AddPresbytery");
+  assert.ok(unplacedIdx > 0 && unplacedIdx < tableIdx && tableIdx < addIdx);
+
+  const offices = read("components/WorkspaceComponents/office-list.js");
+  assert.match(offices, /<dialog/);
+  assert.match(offices, /dash-table/);
 });

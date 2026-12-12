@@ -49,7 +49,7 @@ export default async function SectionList({ params, searchParams }) {
   return (
     <main className="dash-main">
       <PageHeader
-        back={{ href: "/dashboard/content", label: "Back to branch content" }}
+        back={{ href: `/dashboard/content/${branch}`, label: `Back to ${branchData?.name || branch}` }}
         context={branchData?.name || branch}
         title={spec.label}
         lede={spec.intro}

@@ -816,14 +816,19 @@ body:has(.dash)::after { display: none; }
   text-decoration: none;
 }
 .dash-pager a:hover { background: var(--d-surface-2); }
+/* One row that scrolls sideways on narrow phones, so a tab never wraps under the underline. */
 .dash-tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
   gap: 0.25rem;
   margin: 1.25rem 0 1rem;
   border-bottom: 1px solid var(--d-border);
 }
 .dash-tabs a {
+  flex: none;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -1094,7 +1099,206 @@ body:has(.dash)::after { display: none; }
 .dash .dash-danger-solid { background: var(--d-danger); border-color: var(--d-danger); color: var(--d-on-danger); }
 .dash .dash-danger-solid:hover { background: var(--d-danger-hover); border-color: var(--d-danger-hover); }
 
-/* ===== Branch content cards ===== */
+/* ===== Branch hub and tables (T16) ===== */
+.dash-hub-section + .dash-hub-section { margin-top: 1.75rem; }
+.dash-hub-title {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--d-text-2);
+}
+.dash-hub-rows a.dash-hub-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+.dash-hub-row-main { display: flex; flex-direction: column; gap: 0.125rem; min-width: 0; flex: 1 1 auto; }
+.dash-hub-row-end {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.375rem 0.5rem;
+  flex: none;
+}
+.dash-muted { color: var(--d-text-3); }
+
+/* Full-width responsive dashboard table (Branch websites, Hymns preview, Church structure). */
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--d-surface);
+  border: 1px solid var(--d-border);
+  border-radius: var(--d-radius-lg);
+  overflow: hidden;
+  font-size: 0.9375rem;
+}
+.dash-table th,
+.dash-table td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--d-border);
+}
+.dash-table tbody tr:last-child td { border-bottom: 0; }
+.dash-table th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--d-text-2);
+  background: var(--d-surface-2);
+}
+.dash-table tbody tr:hover { background: var(--d-surface-2); }
+.dash-table-link {
+  color: var(--d-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.dash-table-link:hover { color: var(--d-brand); text-decoration: underline; }
+
+.ws-structure-place {
+  font-weight: 600;
+  color: var(--d-text);
+  background: transparent;
+}
+.dash-table tbody th.ws-structure-place {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--d-text);
+  background: transparent;
+}
+.ws-office-cell {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+.ws-office-name { color: var(--d-text); }
+.ws-unplaced {
+  display: grid;
+  gap: 0.625rem;
+  margin-bottom: 1.25rem;
+}
+.ws-unplaced-summary { margin: 0; font-weight: 500; }
+.ws-unplaced-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.ws-unplaced-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.ws-unplaced-label select {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--d-border-strong);
+  border-radius: var(--d-radius);
+  background: var(--d-surface);
+  color: var(--d-text);
+  font: inherit;
+}
+.ws-unplaced-status { margin: 0; font-size: 0.875rem; }
+.ws-branch-offices { margin-top: 1.75rem; }
+.ws-add-presbytery { margin-top: 1.5rem; }
+.ws-appoint-dialog { max-width: 28rem; width: calc(100% - 2rem); }
+
+@media (max-width: 47.99rem) {
+  .dash-table,
+  .dash-table thead,
+  .dash-table tbody,
+  .dash-table tr,
+  .dash-table th,
+  .dash-table td {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .dash-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash-table tbody tr {
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--d-border);
+  }
+  .dash-table tbody tr:last-child { border-bottom: 0; }
+  .dash-table tbody th.ws-structure-place {
+    padding: 0 0 0.5rem;
+    border: 0;
+    font-size: 1rem;
+  }
+  .dash-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    padding: 0.25rem 0;
+    border: 0;
+  }
+  .dash-table td::before {
+    content: attr(data-label) ": ";
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--d-text-2);
+  }
+}
+
+/* Hymns list & import (T16, U-29): compact ~56px rows with tabular 3rem number column. */
+.dash-hymn-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1rem;
+}
+.dash-hymn-search .dash-field { flex: 1 1 18rem; max-width: 24rem; margin: 0; }
+.dash-hymn-rows a.dash-hymn-row {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.625rem 1.125rem;
+}
+.dash-hymn-num,
+.dash-num {
+  font-variant-numeric: tabular-nums;
+}
+.dash-hymn-num {
+  flex: none;
+  width: 3rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--d-text-2);
+  text-align: right;
+}
+.dash-hymn-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.dash-hymn-body .dash-row-title { font-weight: 400; }
+.dash-error-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: var(--d-danger);
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+}
+
 .dash-branch-block + .dash-branch-block { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--d-border); }
 .dash-branch-name { margin-bottom: 0.75rem; }
 .dash-card-group { margin-top: 1.25rem; }

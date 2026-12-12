@@ -14,7 +14,7 @@ export default async function Branches() {
     <main className="dash-main">
       <PageHeader
         title="Branches"
-        lede="Add a branch, rename it, set its YouTube channel, or take it off the website. Its own staff change everything else from Branch content."
+        lede="Add a branch, rename it, set its YouTube channel, or take it off the website. Its own staff change everything else from their branch hub."
         actions={branches.length > 0 && (
           <Link href="/dashboard/branches/new" className="btn-primary" prefetch={false}>Add a branch</Link>
         )}

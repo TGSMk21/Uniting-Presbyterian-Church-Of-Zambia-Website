@@ -30,6 +30,47 @@ export function officeRows(positions, level, officeBearers) {
     }));
 }
 
+export const STRUCTURE_COLUMNS = ["Moderator", "Clerk", "Treasurer"];
+
+// One table of church offices (T16, U-35): synod first, then presbyteries A to Z.
+export function structureRows(synod, presbyteries, positions) {
+  const byTitle = (level, officeBearers) => {
+    const list = officeRows(positions, level, officeBearers);
+    const map = {};
+    for (const col of STRUCTURE_COLUMNS) {
+      map[col] = list.find((row) => row.position.name === col) ?? { position: null, holder: null };
+    }
+    return map;
+  };
+
+  const sorted = [...(presbyteries || [])].sort((a, b) =>
+    String(a.name ?? "").localeCompare(String(b.name ?? ""), "en", { sensitivity: "base" }),
+  );
+
+  return [
+    {
+      key: "synod",
+      level: "synod",
+      label: SYNOD_NAME,
+      place: null,
+      scope: {},
+      offices: byTitle("synod", synod?.office_bearers),
+      branchesText: "All branches",
+    },
+    ...sorted.map((presbytery) => ({
+      key: presbytery.slug,
+      level: "presbytery",
+      label: placeTitle("presbytery", presbytery),
+      place: presbytery,
+      scope: { presbytery: presbytery.slug },
+      offices: byTitle("presbytery", presbytery.office_bearers),
+      branchesText: presbytery.branches?.length
+        ? presbytery.branches.map((b) => b.name).join(", ")
+        : "None yet",
+    })),
+  ];
+}
+
 export function isRowId(value) {
   return /^[1-9][0-9]{0,9}$/.test(String(value ?? ""));
 }

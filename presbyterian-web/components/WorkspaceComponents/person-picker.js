@@ -39,7 +39,7 @@ export default function PersonPicker({ scope = {}, exclude = [], onPick, label =
       </label>
       {error && <p className="dash-error" role="alert">{error}</p>}
       <ul className="ws-picker-list" aria-label="People" aria-busy={people === null}>
-        {people !== null && shown.length === 0 && <li className="ws-picker-empty">Nobody found.</li>}
+        {people !== null && shown.length === 0 && <li className="ws-picker-empty">{query.trim() ? "Nobody found." : "Nobody to choose from yet."}</li>}
         {shown.map((person) => (
           <li key={person.id}>
             <button type="button" onClick={() => onPick(person)}>

@@ -88,3 +88,20 @@ export async function saveBranch(slug, previousState, formData) {
   if (outcome.signedOut) redirect("/dashboard/login");
   return { ...outcome, values: typed(formData) };
 }
+
+export async function placeBranchInPresbytery(slug, presbytery) {
+  if (!isBranchSlug(slug) || !isBranchSlug(presbytery)) {
+    return { error: "Please choose a presbytery." };
+  }
+  const { status, data } = await staffRequest(`/staff-branches/${encodeURIComponent(slug)}/`, {
+    method: "PATCH",
+    body: { presbytery },
+  });
+  if (status === 200) {
+    refreshBranch(slug);
+    return { ok: true };
+  }
+  if (status === 401) return { signedOut: true };
+  const outcome = branchFailure(status, data);
+  return { error: outcome.error || Object.values(outcome.fields || {}).join(" ") || "This couldn't be saved." };
+}
