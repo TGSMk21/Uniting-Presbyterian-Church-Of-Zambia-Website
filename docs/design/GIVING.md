@@ -25,13 +25,31 @@ This feature is in the app only; the website and other payment methods (cards, b
 4. **Lipila tells our backend** the result by webhook. The gift becomes **received** (with the network's transaction ID, `externalId`) or **failed**. The app shows a receipt: "Thank you. K100 received for Chilanga, building fund. Reference UPCZ-…".
 5. **Once a day**, a scheduled job adds up each branch's received gifts not yet paid out and sends them to the branch's wallet: `POST /api/v1/disbursements/mobile-money`. Lipila confirms the payout by webhook.
 
-If a webhook goes missing, a scheduled check asks Lipila directly (`GET /api/v1/collections/check-status`). A gift still pending after 30 minutes is marked failed after one last check.
+If a webhook goes missing, a scheduled check asks Lipila directly (`GET /api/v1/collections/check-status`). A gift still pending after 30 minutes is marked "no answer" after one last check. That only means we stopped waiting: if Lipila later reports it successful, the gift becomes received (see below).
+
+## Duplicates
+
+Every step must be safe to repeat, because phones lose signal, requests time out and webhooks are sent again.
+
+| Where | Rule |
+|---|---|
+| The member taps Give twice, or the app retries | The app makes one key per gift attempt and sends it with the request; the server stores it as unique and returns the existing gift for a repeat. The button is locked while a gift starts. |
+| Our request to Lipila times out | Never start the collection again (that would mean a second PIN prompt). Ask Lipila for the status of the same reference instead. Each gift has exactly one Lipila reference. **Sandbox test:** that Lipila refuses a repeated reference. |
+| Lipila sends a webhook again | `webhook-id` is stored as unique; a webhook already seen is acknowledged and ignored. |
+| A webhook and a status check arrive together | The gift's row is locked while it changes, and each change happens only once (pending to received, or pending to failed). |
+| Lipila reports success after we stopped waiting | Lipila's answer wins: "no answer" becomes received and the treasurer is told. Only Lipila's own "Failed" makes a gift failed. |
+| The payout job runs twice or overlaps | One payout per branch per day, enforced by the database, with a fixed reference such as `UPCZ-PO-chilanga-2026-12-13`. Its gifts are linked to it in the same database step, so a gift can never be in two payouts. A lock lets only one payout run at a time. A timed-out payout is checked by its reference, never sent again. |
+| A webhook's amount or number differs from the gift | The gift is flagged for the treasurer, not counted. |
+| A member gives the same amount twice on purpose | Allowed, as two gifts. If the same number gives the same amount to the same branch within 5 minutes, the app first asks "You gave K100 a few minutes ago. Give again?" |
+
+The daily check also confirms that every received gift is in exactly one payout or still waiting, and that payouts plus waiting gifts match Lipila's balance.
 
 ## The backend
 
 **Gifts.** The existing `GivingRecord` (`backend/church_erp/finance/models.py`) gains:
 
-- status: pending, received, failed or void (the existing "confirmed" becomes "received");
+- status: pending, received, failed, no answer or void (the existing "confirmed" becomes "received");
+- the app's key for the gift attempt, stored as unique;
 - source: app or recorded by staff (the existing hand-entered records);
 - the payer's network and number, the gift amount, the fee and the total collected;
 - Lipila's reference, the network's transaction ID, and the payout it was paid in.
