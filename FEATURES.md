@@ -190,6 +190,10 @@ One organised place for the church at branch, presbytery and synod level to plan
   The design is written in `AGENT_EXECUTION_PLAN.md` (Task 8.7). The app will use the same API and rules.
 - Later: email reminders, meetings that repeat on their own, and comparing two versions of a document.
 
+### Next feature set: giving through the app (designed 2026-12-13, waiting for approval)
+
+Members give a tithe, an offering or a gift to a project from the app with Mobile Money (Airtel, MTN or Zamtel). Their phone asks for their PIN, the Lipila payment gateway collects the money, and each branch's gifts are sent once a day to that branch's own Mobile Money wallet. The giver pays Lipila's fee on top, so the branch receives the full gift. Treasurers see every gift and payout in the dashboard. The full design, with its safeguards and tasks (T19 to T23), is in `docs/design/GIVING.md`.
+
 ### Next feature set: social media management (noted 2026-12-10, not designed yet)
 
 An all-in-one tool in the staff dashboard for running the church's social media accounts from one place, instead of logging in to each platform separately. The idea, to be shaped with the owner before any work starts:

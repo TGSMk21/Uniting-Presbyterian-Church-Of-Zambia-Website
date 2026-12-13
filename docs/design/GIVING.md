@@ -1,0 +1,106 @@
+# Giving through the app (tithe and offering), design
+
+**Status:** draft for the owner's approval, 2026-12-13. Nothing is built yet.
+
+## What it does
+
+A member gives a tithe, an offering or a gift to a named project from the UPCZ app, paying with Mobile Money (Airtel, MTN or Zamtel). Their phone asks for their Mobile Money PIN, the money is collected by [Lipila](https://lipila.dev/) (a Zambian payment gateway), and each branch's money is then sent on to that branch's own Mobile Money wallet. Treasurers see every gift and every payout in the staff dashboard.
+
+This feature is in the app only; the website and other payment methods (cards, bank) are not part of this version.
+
+## Decisions made
+
+| Question | Decision |
+|---|---|
+| Where it works | The app only, Mobile Money only |
+| Gateway | Lipila: collections into the church's Lipila wallet, then disbursements |
+| Where money ends up | Each branch's own Mobile Money wallet, registered by the branch |
+| Fees | Added to the gift: the giver pays the gift plus Lipila's fee, and the branch receives the full gift |
+
+## How a gift works
+
+1. **The app.** The member opens Give, chooses the branch (their own by default), tithe, offering or a project, the amount and their Mobile Money number. The app shows the total before they confirm: "Gift K100 + fee K2.50 = K102.50".
+2. **Our backend** (never the app) saves a **pending** gift with its own reference and asks Lipila to collect the total: `POST /api/v1/collections/mobile-money`.
+3. **The member's phone** shows their network's PIN prompt. The app says "Check your phone and enter your Mobile Money PIN" and asks our backend for the result every few seconds.
+4. **Lipila tells our backend** the result by webhook. The gift becomes **received** (with the network's transaction ID, `externalId`) or **failed**. The app shows a receipt: "Thank you. K100 received for Chilanga, building fund. Reference UPCZ-…".
+5. **Once a day**, a scheduled job adds up each branch's received gifts not yet paid out and sends them to the branch's wallet: `POST /api/v1/disbursements/mobile-money`. Lipila confirms the payout by webhook.
+
+If a webhook goes missing, a scheduled check asks Lipila directly (`GET /api/v1/collections/check-status`). A gift still pending after 30 minutes is marked failed after one last check.
+
+## The backend
+
+**Gifts.** The existing `GivingRecord` (`backend/church_erp/finance/models.py`) gains:
+
+- status: pending, received, failed or void (the existing "confirmed" becomes "received");
+- source: app or recorded by staff (the existing hand-entered records);
+- the payer's network and number, the gift amount, the fee and the total collected;
+- Lipila's reference, the network's transaction ID, and the payout it was paid in.
+
+Names stay optional, so members can give anonymously. Records are never deleted; a wrong one is voided with a reason, and every change goes into the change history.
+
+**Branch wallets.** A new record per branch: network, wallet number and the name on the wallet.
+
+- Only a superuser can add or change a wallet, after confirming with their second sign-in step.
+- A new or changed wallet waits 24 hours before any payout uses it, and every superuser and the branch's finance admin are emailed when it changes.
+- A first payout of K1 confirms the number before real money is sent.
+
+**Payouts.** A new record for each daily payout: branch, wallet, amount, the gifts it covers, Lipila's reference and status.
+
+- Never sent twice for the same gifts (one reference per branch per day).
+- A daily limit per branch, set by the superuser.
+- A failed payout is retried the next day, and treasurers are told.
+- A switch (`GIVING_PAYOUTS_ENABLED`) stops all payouts at once if anything looks wrong.
+
+**Fees.** The fee is worked out on the server, never in the app, from the rate in the settings (`LIPILA_COLLECTION_FEE_RATE`, set once Lipila confirms its rate). The cost of the daily payout is taken from the payout, which is a few kwacha a day per branch. **To confirm with Lipila:** the collection and disbursement fees.
+
+**New addresses.**
+
+| Address | Used by | Protection |
+|---|---|---|
+| `POST /api/app/giving/` | the app, to start a gift | rate limits by device and by phone number; amount limits (K1 to K10,000 to start) |
+| `GET /api/app/giving/<token>/` | the app, to follow its own gift | an unguessable token returned when the gift starts |
+| `POST /api/payments/lipila/webhook/` | Lipila | HMAC-SHA256 signature on the raw body (Standard Webhooks), timestamp within 5 minutes, `webhook-id` so a repeat is never counted twice |
+| `POST /api/tasks/giving-check/` and `/api/tasks/giving-payouts/` | cron-job.org | the same task token as the other scheduled jobs |
+
+**Secrets.** `LIPILA_API_KEY` and `LIPILA_WEBHOOK_SECRET` live in Render's settings only: never in the repository, the app or the logs. The test key is used until the owner says to go live. **To ask Lipila:** whether a key can be limited to collections, or locked to our server's address, since one key can also send payouts.
+
+## The staff dashboard
+
+A **Giving** section for each branch's finance admin (their branch only) and superusers (every branch):
+
+- gifts received, with totals by week, month and year, split by tithe, offering and project;
+- payouts sent and anything still waiting;
+- the branch's projects members can give to;
+- a spreadsheet export;
+- hand-entered cash and bank giving, using the existing record, so Sunday collections and app gifts sit in one place;
+- for superusers: branch wallets, the payout switch and the daily limits.
+
+## The app
+
+- A **Give** button on Home and in the top bar's menu (the bottom bar keeps its five tabs).
+- A short form: branch, tithe, offering or project, amount, Mobile Money number (the network is worked out from the number), and an optional name.
+- The total including the fee, shown before the member confirms.
+- "Check your phone and enter your Mobile Money PIN", then a receipt, or a clear reason if it failed ("The payment was cancelled on your phone", "Not enough money in your wallet").
+- The member's number can be remembered on the phone, if they choose.
+
+This is the app's first request that sends information to the server. The privacy page and Google Play's data-safety answers must be updated to say what is sent (the payer's number, the amount and an optional name) and why.
+
+## Before release
+
+- A Lipila sandbox account (dashboard.lipila.dev); its **test** key and webhook signing secret entered through the secure form, never in chat.
+- Read Google Play's payments policy on donations to make sure giving inside the app is allowed. If it is not, the Give screen opens a secure page instead, with no other change to this design.
+- A full sandbox run: gifts that succeed, fail and are cancelled; a missing webhook; a forged webhook; a payout; a changed wallet.
+- A live test with small real amounts on all three networks before members see the feature.
+- The Lipila live account in the church's name, and its live key in Render.
+
+## Tasks
+
+| Task | What |
+|---|---|
+| T19 | Backend: gift fields, the Lipila client, starting a gift, the webhook and the status checks |
+| T20 | Backend: branch wallets and daily payouts, with every safeguard above |
+| T21 | Dashboard: the Giving section |
+| T22 | App: the Give screen and receipt |
+| T23 | Privacy page, data-safety answers, the Play policy check and the sandbox run |
+
+Each task is built on its own branch, reviewed, tested and merged into the working branch; nothing goes to master without the owner's "Yes, push to master".
