@@ -42,6 +42,7 @@ The app should feel like the hymnal and the order of service people already hold
 
 - **Top bar:** the crest seal, "UPCZ" and the congregation's name. Once you scroll, the name gives way to the page's name. Favourites, Settings and the profile initial sit on the right.
 - **Home:** the date and the church season as a rubric ("Monday 7 December · Second week of Advent"), a large greeting, and a short blessing under it. Then today's verse on the navy panel, the daily message, the latest sermons with their video pictures, and what's coming up with date stamps.
+- **Give:** a card under the greeting on Home ("Give your tithe or offering with Mobile Money", with a navy edge, since red is for "today" and "live") and a Give row at the top of Settings. The Give page slides in like Favourites: the form, then "Check your phone", then a receipt that can be shared or saved as a picture (docs/design/GIVING.md).
 - **Lists:** open rows between fine rules. Events carry a date stamp (red when it's today, faded when it's past). Sermons carry their video picture. A heart sits beside a row, never on top of it.
 - **Reading pages** (a sermon, a message, a hymn) are set like a page: a red rubric, a large serif title, then the text with generous line spacing.
 - **Sub-tabs** (Sermons / Daily messages, List / Calendar) are words on a rule with a navy underline, like printed tabs.

@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
+import { HandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
 import { SunHorizon } from "@phosphor-icons/react/dist/csr/SunHorizon";
 import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
@@ -66,7 +67,7 @@ export function ProfilePage({ onBack, profile, onSave }) {
     <Page title="Your profile" onBack={onBack}>
       <div className="profile-head">
         <span className="avatar avatar-big" aria-hidden="true">{initialOf(draft.name) || "?"}</span>
-        <p className="t-callout">Your name and email stay on this phone. The app only uses your branch to fetch its news.</p>
+        <p className="t-callout">Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.</p>
       </div>
 
       <div className="form">
@@ -178,6 +179,20 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
 
   return (
     <Page title="Settings" onBack={onBack}>
+      <h2 className="t-overline section-label">Giving</h2>
+      <ul className="list">
+        <li>
+          <button type="button" className="list-row" onClick={() => onOpen("give")}>
+            <HandCoins size={20} className="row-icon" aria-hidden="true" />
+            <span className="grow">
+              <span className="t-body">Give</span>
+              <span className="t-caption block">Your tithe, offering or a project, with Mobile Money</span>
+            </span>
+            <CaretRight size={18} className="chev" />
+          </button>
+        </li>
+      </ul>
+
       <h2 className="t-overline section-label">Appearance</h2>
       <div className="segmented" role="radiogroup" aria-label="Theme">
         {THEMES.map(({ value, label, Icon }) => {
@@ -288,7 +303,7 @@ export function SettingsPage({ onBack, theme, reduceMotion, onToggleReduceMotion
             <Trash size={20} className="row-icon" aria-hidden="true" />
             <span className="grow">
               <span className="t-body">{confirming ? "Tap again to erase everything on this phone" : "Delete my information from this phone"}</span>
-              <span className="t-caption block">Your name, branch, email, favourites, added events, reminders and saved content. Events you put in your phone's calendar stay there.</span>
+              <span className="t-caption block">Your name, branch, email, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there.</span>
             </span>
           </button>
         </li>

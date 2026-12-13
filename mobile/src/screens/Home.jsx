@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { ArrowsClockwise } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
+import { HandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import Notice from "../components/Notice.jsx";
 import { partOfDay, pickGreetingSync } from "../lib/greeting.js";
@@ -148,6 +149,20 @@ function MessageCard({ message, onOpen, faved, onToggleFav }) {
   );
 }
 
+// Giving with Mobile Money (docs/design/GIVING.md): a quiet card under the greeting.
+function GiveCard({ onOpen }) {
+  return (
+    <button type="button" className="home-flag give-flag" onClick={onOpen}>
+      <HandCoins size={28} weight="light" className="give-flag-icon" aria-hidden="true" />
+      <span className="grow">
+        <span className="t-overline">Give</span>
+        <span className="flag-title block">Give your tithe or offering with Mobile Money</span>
+      </span>
+      <ArrowRight size={18} className="chev" />
+    </button>
+  );
+}
+
 function Skeletons() {
   return (
     <>
@@ -158,7 +173,7 @@ function Skeletons() {
   );
 }
 
-export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, onOpenSermon, onOpenEvent, onSelectTab, favs, onToggleFav }) {
+export default function HomeTab({ profile, home, onOpenProfile, onOpenGive, onOpenMessage, onOpenSermon, onOpenEvent, onSelectTab, favs, onToggleFav }) {
   const [now, setNow] = useState(() => new Date());
   useForegroundRefresh(useCallback(() => setNow(new Date()), []));
   const first = profile?.name?.trim().split(/\s+/)[0] ?? "";
@@ -170,6 +185,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
     return (
       <>
         <Greeting now={now} name={first} season={season} />
+        {onOpenGive && <GiveCard onOpen={onOpenGive} />}
         <Notice kind="info" action={
           <button type="button" className="button button-primary notice-action" onClick={onOpenProfile}>
             Choose your branch
@@ -192,6 +208,7 @@ export default function HomeTab({ profile, home, onOpenProfile, onOpenMessage, o
   return (
     <>
       <Greeting now={now} name={first} season={season} />
+      {onOpenGive && <GiveCard onOpen={onOpenGive} />}
 
       <SavedNote entry={home} onRetry={pullRefresh} />
 
