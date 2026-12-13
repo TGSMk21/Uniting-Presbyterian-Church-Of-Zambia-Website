@@ -86,6 +86,8 @@ Names stay optional, so members can give anonymously. Records are never deleted;
 
 A **Giving** section for each branch's finance admin (their branch only) and superusers (every branch):
 
+**Who sees giving** (decided 2026-12-13): each branch's finance admin sees their own branch only, and superusers see every branch. Presbytery and synod office-holders get no access to giving records; they receive the reports submitted at their meetings. Help with writing those reports is a later feature. The Lipila merchant login, which shows every branch's payments, is held by the owner only.
+
 - gifts received, with totals by week, month and year, split by tithe, offering and project;
 - payouts sent and anything still waiting;
 - the branch's projects members can give to;
