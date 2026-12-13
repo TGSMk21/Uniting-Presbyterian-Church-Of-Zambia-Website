@@ -1,6 +1,6 @@
 # Giving through the app (tithe and offering), design
 
-**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts) and T20 (wallets and payouts) are built.
+**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts), T20 (wallets and payouts) and T21 (the dashboard's Giving section) are built.
 
 ## What it does
 
@@ -67,7 +67,7 @@ Names stay optional, so members can give anonymously. Records are never deleted;
 - Never sent twice for the same gifts (one reference per branch per day).
 - A daily limit per branch, set by the superuser.
 - A failed payout is retried the next day, and treasurers are told. A payout Lipila has no record of after an hour is held for a superuser, never sent again.
-- A switch (`GIVING_PAYOUTS_ENABLED`) stops all payouts at once if anything looks wrong.
+- Two switches stop all payouts at once if anything looks wrong: `GIVING_PAYOUTS_ENABLED` in Render's settings, and the payouts switch on the dashboard's Giving page. Payouts run only when both are on. Any superuser can turn the dashboard switch off; turning it back on needs a fresh code from their authenticator app.
 
 **Fees.** The fee is worked out on the server, never in the app, from the rate in the settings (`LIPILA_COLLECTION_FEE_RATE`, set once Lipila confirms its rate). The cost of the daily payout is taken from the payout, which is a few kwacha a day per branch. **To confirm with Lipila:** the collection and disbursement fees.
 
@@ -94,6 +94,14 @@ A **Giving** section for each branch's finance admin (their branch only) and sup
 - a spreadsheet export;
 - hand-entered cash and bank giving, using the existing record, so Sunday collections and app gifts sit in one place;
 - for superusers: branch wallets, the payout switch and the daily limits.
+
+**Who can change what** (built in T21):
+
+- The finance admin adds cash and bank giving, edits its details, adds notes to any gift, and voids a hand-entered record with a reason.
+- Gifts from the app can't be edited, since Lipila's record is what counts. Only a superuser can void one, with a fresh code, and never once it has been paid out.
+- A gift held for checking is released only by a superuser, with a fresh code and a note of what they checked in Lipila's dashboard.
+- A payout held for checking is settled as paid or failed only by a superuser, with a fresh code and a note. Failed frees its gifts for the next day's payout.
+- Phone numbers are shown and exported masked (`26097•••4567`).
 
 ## The app
 

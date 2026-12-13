@@ -170,6 +170,10 @@ class AccessMatrixTests(APITestCase):
         listed |= {"staff-requests-list", "staff-requests-detail"} | {f"staff-requests-{name}" for name in REQUEST_ACTIONS}
         listed |= {f"{name}-{kind}" for name in SUPERUSER_ONLY for kind in ("list", "detail")}
         listed |= {f"staff-hymns-{name}" for name in HYMN_ACTIONS}
+        # Giving (docs/design/GIVING.md): checked in test_giving_is_for_its_finance_admin_and_superusers.
+        listed |= {"staff-giving-list", "staff-giving-detail", "staff-giving-export", "staff-giving-summary",
+                   "staff-giving-void", "staff-giving-release", "staff-payouts-list", "staff-payouts-detail",
+                   "staff-payouts-settle", "staff-giving-overview", "staff-giving-notices"}
         self.assertEqual(staff_url_names() - listed, set(), "Add new staff addresses to this file.")
 
     def test_signed_out_people_are_refused_everywhere(self):
@@ -215,6 +219,31 @@ class AccessMatrixTests(APITestCase):
         # Resetting two-step login is refused to branch admins before any lookup (403).
         self.assertEqual(self.refused(self.admin_a, addresses, {403, 404}), [])
 
+
+    def giving_addresses(self, scope):
+        yield "get", reverse("staff-giving-list", args=[scope])
+        yield "post", reverse("staff-giving-list", args=[scope])
+        yield "get", reverse("staff-giving-summary", args=[scope])
+        yield "get", reverse("staff-giving-export", args=[scope])
+        yield "get", reverse("staff-giving-detail", args=[scope, 1])
+        yield "patch", reverse("staff-giving-detail", args=[scope, 1])
+        yield "post", reverse("staff-giving-void", args=[scope, 1])
+        yield "post", reverse("staff-giving-release", args=[scope, 1])
+        yield "get", reverse("staff-payouts-list", args=[scope])
+        yield "get", reverse("staff-payouts-detail", args=[scope, 1])
+        yield "post", reverse("staff-payouts-settle", args=[scope, 1])
+
+    def test_giving_is_for_its_finance_admin_and_superusers(self):
+        """Content editors and branch admins (ministers) see no giving, even their own branch's;
+        a finance admin sees only their own branch's."""
+        church_wide = [("get", reverse("staff-giving-overview")), ("post", reverse("staff-giving-overview"))]
+        notices = [("get", reverse("staff-giving-notices")), ("post", reverse("staff-giving-notices"))]
+        own = list(self.giving_addresses("alpha"))
+        self.assertEqual(self.refused(None, own + church_wide + notices, {401}), [])
+        for user in (self.editor_a, self.admin_a):
+            with self.subTest(user=user.username):
+                self.assertEqual(self.refused(user, own + church_wide + notices, {403}), [])
+        self.assertEqual(self.refused(self.finance_a, list(self.giving_addresses("beta")) + church_wide, {403}), [])
 
     # Who can review access requests (Task 7.2).
     def request_addresses(self):

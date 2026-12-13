@@ -1,6 +1,7 @@
 // The dashboard's sidebar (AGENT_EXECUTION_PLAN.md, Task 7.3). It only offers what each
 // person can use; the API still checks every request.
 import { canManageStaff } from "./staffAdmin.mjs";
+import { givingNav } from "./giving.mjs";
 
 const CONTENT_ROLES = new Set(["branch_admin", "content_editor"]);
 
@@ -59,6 +60,8 @@ export function navGroups(staff) {
     { label: "Workspace", items: workspace },
     { label: "Content", items: content },
     { label: "People", items: people },
+    // Each branch's finance admin and superusers (docs/design/GIVING.md).
+    { label: "Giving", items: givingNav(staff) },
     { label: "Site", items: site },
   ].filter((group) => group.items.length > 0);
 }

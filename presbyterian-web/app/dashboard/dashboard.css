@@ -1327,3 +1327,21 @@ div.dash-savebar {
   .dash-scrim, .dash-dialog[open] { animation: none; }
   .dash-card-link:hover, .dash-card-link:active { transform: none; }
 }
+
+/* Giving (docs/design/GIVING.md): totals, tables and row actions. */
+.dash-stat { padding: 1rem 1.125rem; max-width: none; }
+.dash-stat-title { margin: 0; font-size: 0.875rem; font-weight: 600; color: var(--d-text-2); }
+.dash-stat-figure { margin: 0.25rem 0 0.75rem; font-size: 1.625rem; font-weight: 700; color: var(--d-text); font-variant-numeric: tabular-nums; }
+.dash-stat-split { display: grid; gap: 0.375rem; margin: 0; }
+.dash-stat-split > div { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.875rem; }
+.dash-stat-split dt { color: var(--d-text-2); }
+.dash-stat-split dd { margin: 0; color: var(--d-text); font-variant-numeric: tabular-nums; text-align: right; }
+.dash-table-wrap { overflow-x: auto; margin: 0.75rem 0; border: 1px solid var(--d-border); border-radius: var(--d-radius); background: var(--d-surface); }
+.dash-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.dash-table th { text-align: left; font-weight: 600; color: var(--d-text-2); padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--d-border); white-space: nowrap; }
+.dash-table td { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--d-border); vertical-align: top; color: var(--d-text); font-variant-numeric: tabular-nums; }
+.dash-table tr:last-child td { border-bottom: 0; }
+.dash-table .dash-row-meta { display: block; margin-top: 0.125rem; }
+.dash-gift-actions { min-width: 9rem; }
+.dash-link.dash-link-danger { color: var(--d-danger); }
+.dash-gift-actions .dash-form { margin-top: 0.5rem; }

@@ -58,6 +58,17 @@ def device_for_code(user, code):
     return model.objects.select_for_update().filter(user=user, confirmed=True).first()
 
 
+WAIT_MESSAGE = "Too many wrong codes. Wait a few seconds, then try again."
+
+
+def must_wait(user, code):
+    """True while wrong guesses are still being slowed down. A code tried then is refused
+    whether or not it is right, so the person should be told to wait, not that it's wrong."""
+    with transaction.atomic():
+        device = device_for_code(user, code)
+        return device is not None and not device.verify_is_allowed()[0]
+
+
 def verify_code(user, code):
     """Check an app code or recovery code. Each works once; wrong guesses get slowed down."""
     code = clean_code(code)

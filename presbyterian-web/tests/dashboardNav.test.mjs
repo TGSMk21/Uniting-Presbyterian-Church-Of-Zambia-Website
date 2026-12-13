@@ -31,18 +31,19 @@ test("a minister also manages staff and their branch's requests", () => {
 test("superusers get every branch's lists and the site-wide sections", () => {
   assert.deepEqual(hrefs(superuser), [
     "/dashboard", "/dashboard/content", "/dashboard/pages",
-    "/dashboard/staff", "/dashboard/requests", "/dashboard/branches", "/dashboard/hymns", "/dashboard/history",
+    "/dashboard/staff", "/dashboard/requests", "/dashboard/giving", "/dashboard/wallets",
+    "/dashboard/branches", "/dashboard/hymns", "/dashboard/history",
   ]);
 });
 
-test("roles without content see only the overview", () => {
-  assert.deepEqual(hrefs(finance), ["/dashboard"]);
+test("a finance admin sees only the overview and their own branch's giving", () => {
+  assert.deepEqual(hrefs(finance), ["/dashboard", "/dashboard/giving/chilanga"]);
 });
 
 test("groups are labelled, and empty ones are left out", () => {
   assert.deepEqual(navGroups(minister).map((g) => g.label), ["", "Content", "People"]);
-  assert.deepEqual(navGroups(superuser).map((g) => g.label), ["", "Content", "People", "Site"]);
-  assert.deepEqual(navGroups(finance).map((g) => g.label), [""]);
+  assert.deepEqual(navGroups(superuser).map((g) => g.label), ["", "Content", "People", "Giving", "Site"]);
+  assert.deepEqual(navGroups(finance).map((g) => g.label), ["", "Giving"]);
 });
 
 test("the current page lights up its closest link", () => {
