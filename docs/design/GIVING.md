@@ -1,6 +1,6 @@
 # Giving through the app (tithe and offering), design
 
-**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts) is built.
+**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts) and T20 (wallets and payouts) are built.
 
 ## What it does
 
@@ -59,14 +59,14 @@ Names stay optional, so members can give anonymously. Records are never deleted;
 **Branch wallets.** A new record per branch: network, wallet number and the name on the wallet.
 
 - Only a superuser can add or change a wallet, after confirming with their second sign-in step.
-- A new or changed wallet waits 24 hours before any payout uses it, and every superuser and the branch's finance admin are emailed when it changes.
+- A new or changed wallet waits 24 hours before any payout uses it, and every superuser and the branch's finance admin are told when it changes (in the dashboard for now; by email once the email domain is set up).
 - A first payout of K1 confirms the number before real money is sent.
 
 **Payouts.** A new record for each daily payout: branch, wallet, amount, the gifts it covers, Lipila's reference and status.
 
 - Never sent twice for the same gifts (one reference per branch per day).
 - A daily limit per branch, set by the superuser.
-- A failed payout is retried the next day, and treasurers are told.
+- A failed payout is retried the next day, and treasurers are told. A payout Lipila has no record of after an hour is held for a superuser, never sent again.
 - A switch (`GIVING_PAYOUTS_ENABLED`) stops all payouts at once if anything looks wrong.
 
 **Fees.** The fee is worked out on the server, never in the app, from the rate in the settings (`LIPILA_COLLECTION_FEE_RATE`, set once Lipila confirms its rate). The cost of the daily payout is taken from the payout, which is a few kwacha a day per branch. **To confirm with Lipila:** the collection and disbursement fees.

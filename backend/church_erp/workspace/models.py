@@ -110,6 +110,7 @@ class Notification(models.Model):
         ("deliverable_submitted", "Something was submitted"),
         ("deliverable_reviewed", "Your submission was reviewed"),
         ("document_shared", "A document was shared with you"),
+        ("giving", "Giving and payouts"),
     ]
     person = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications")
     kind = models.CharField(max_length=30, choices=KINDS)

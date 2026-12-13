@@ -114,3 +114,33 @@ def collection_status(reference):
         "GET", "/api/v1/collections/check-status",
         headers=_headers(), params={"referenceId": reference},
     )
+
+
+def start_disbursement(*, reference, amount, phone, narration, callback_url=""):
+    """Ask Lipila to send `amount` from the church's Lipila wallet to `phone`."""
+    extra = {"callbackUrl": callback_url} if callback_url else None
+    return _send("POST", "/api/v1/disbursements/mobile-money", headers=_headers(extra), json={
+        "referenceId": reference,
+        "amount": _amount(amount),
+        "narration": narration[:100],
+        "accountNumber": phone,
+        "currency": "ZMW",
+    })
+
+
+def disbursement_status(reference):
+    """Lipila's record of a payout: its "status" is "Successful", "Failed" or still pending."""
+    return _send(
+        "GET", "/api/v1/disbursements/check-status",
+        headers=_headers(), params={"referenceId": reference},
+    )
+
+
+def balance():
+    """The church's Lipila wallet balance, in kwacha."""
+    body = _send("GET", "/api/v1/merchants/balance", headers=_headers())
+    data = body.get("data") if isinstance(body.get("data"), dict) else {}
+    try:
+        return Decimal(str(data["balance"])).quantize(Decimal("0.01"))
+    except (KeyError, ArithmeticError, ValueError) as error:
+        raise LipilaUnavailable("Lipila's balance could not be read") from error

@@ -32,7 +32,7 @@ PEOPLE_ACTIONS = ["suspend", "restore", "reset-password", "reset-two-factor"]
 # Access requests (Task 7.2): superusers, and Branch Admins for their own branch's staff.
 REQUEST_ACTIONS = ["approve", "turn-down"]
 # Branch admins manage staff; only superusers manage branches, the hymns and the history.
-SUPERUSER_ONLY = ["staff-branches", "staff-changes", "staff-presbyteries", "staff-hymns"]
+SUPERUSER_ONLY = ["staff-branches", "staff-changes", "staff-presbyteries", "staff-hymns", "staff-giving-wallets"]
 HYMN_ACTIONS = ["import"]
 
 
@@ -146,6 +146,11 @@ class AccessMatrixTests(APITestCase):
         yield "patch", reverse("staff-hymns-detail", args=[1])
         yield "delete", reverse("staff-hymns-detail", args=[1])
         yield "post", reverse("staff-hymns-import")
+        # Branch giving wallets (docs/design/GIVING.md).
+        yield "get", reverse("staff-giving-wallets-list")
+        yield "post", reverse("staff-giving-wallets-list")
+        yield "get", reverse("staff-giving-wallets-detail", args=[1])
+        yield "patch", reverse("staff-giving-wallets-detail", args=[1])
 
     def refused(self, user, addresses, allowed_statuses):
         self.client.force_authenticate(user)

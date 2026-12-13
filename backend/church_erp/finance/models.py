@@ -62,6 +62,10 @@ class GivingRecord(models.Model):
     collection_sent_at = models.DateTimeField(null=True, blank=True)
     status_checked_at = models.DateTimeField(null=True, blank=True)
     received_at = models.DateTimeField(null=True, blank=True)
+    payout = models.ForeignKey(
+        'finance.Payout', on_delete=models.PROTECT, null=True, blank=True, related_name='gifts',
+        help_text="The daily payout that sent this gift to the branch's wallet",
+    )
 
     class Meta:
         ordering = ['-created_at']
@@ -86,3 +90,80 @@ class LipilaWebhookEvent(models.Model):
 
     def __str__(self):
         return f"{self.reference} {self.status} ({self.webhook_id})"
+
+
+NETWORKS = [('airtel', 'Airtel Money'), ('mtn', 'MTN MoMo'), ('zamtel', 'Zamtel Kwacha')]
+
+
+class BranchWallet(models.Model):
+    """The Mobile Money wallet a branch's app gifts are paid out to.
+
+    Only a superuser can set it, with a fresh two-step code. A new or changed
+    number waits WALLET_WAIT before any payout uses it, and must first receive
+    a K1 check payout (docs/design/GIVING.md, "Branch wallets")."""
+
+    branch = models.OneToOneField(Branch, on_delete=models.PROTECT, related_name='giving_wallet')
+    network = models.CharField(max_length=10, choices=NETWORKS)
+    number = models.CharField(max_length=12, help_text="260 and nine digits")
+    name_on_wallet = models.CharField(max_length=200)
+    daily_limit = models.DecimalField(max_digits=12, decimal_places=2)
+    payouts_paused = models.BooleanField(default=False)
+    version = models.PositiveIntegerField(default=1, help_text="Goes up each time the number changes")
+    changed_at = models.DateTimeField()
+    changed_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
+    usable_from = models.DateTimeField(help_text="Payouts wait until then after a change")
+    verified_at = models.DateTimeField(null=True, blank=True, help_text="When the K1 check payout arrived")
+
+    def __str__(self):
+        return f"{self.branch}: {self.get_network_display()} {self.number}"
+
+
+class Payout(models.Model):
+    """Money sent from the church's Lipila wallet to a branch's wallet: the
+    daily payout of its gifts, or the K1 check of a new number."""
+
+    DAILY = 'daily'
+    CHECK = 'check'
+    WAITING = 'waiting'
+    SENT = 'sent'
+    PAID = 'paid'
+    FAILED = 'failed'
+    HELD = 'held'
+    STATUS_CHOICES = [
+        (WAITING, 'About to be sent'),
+        (SENT, 'Sent, waiting for Lipila'),
+        (PAID, 'Paid'),
+        (FAILED, 'Failed'),
+        (HELD, 'Held for checking'),
+    ]
+
+    branch = models.ForeignKey(Branch, on_delete=models.PROTECT, related_name='giving_payouts')
+    wallet = models.ForeignKey(BranchWallet, on_delete=models.PROTECT, related_name='payouts')
+    kind = models.CharField(max_length=10, choices=[(DAILY, 'Daily payout'), (CHECK, 'K1 check of a new number')])
+    for_date = models.DateField()
+    reference = models.CharField(max_length=100, unique=True)
+    account_number = models.CharField(max_length=12, help_text="The number it was sent to")
+    wallet_version = models.PositiveIntegerField()
+    gifts_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    fee = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    amount = models.DecimalField(max_digits=12, decimal_places=2, help_text="What the branch receives")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=WAITING)
+    gateway_message = models.CharField(max_length=300, blank=True)
+    external_id = models.CharField(max_length=100, blank=True)
+    hold_reason = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    status_checked_at = models.DateTimeField(null=True, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        constraints = [
+            # One daily payout per branch per day, whatever runs twice or overlaps.
+            models.UniqueConstraint(
+                fields=['branch', 'for_date'], condition=models.Q(kind='daily'), name='one_daily_payout_per_branch_per_day',
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.reference}: K{self.amount} ({self.status})"
