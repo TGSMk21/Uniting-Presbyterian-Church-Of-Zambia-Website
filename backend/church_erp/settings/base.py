@@ -191,6 +191,8 @@ REST_FRAMEWORK = {
         # Asking for access, and opening set-password links, per visitor (Task 7.2).
         "access_request": "5/hour",
         "password_link": "30/hour",
+        # Starting a gift in the app, per device (docs/design/GIVING.md).
+        "giving_start": "20/hour",
     },
 }
 
@@ -231,6 +233,19 @@ CELERY_BEAT_SCHEDULE = {
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 # Shared secret for POST /api/tasks/sync-youtube/ (empty disables the endpoint)
 SYNC_TOKEN = os.environ.get("SYNC_TOKEN", "")
+
+# --- Giving through the app with Lipila (docs/design/GIVING.md) ---
+# The key and webhook secret live in Render's settings only. Giving stays
+# closed until LIPILA_API_KEY is set; the sandbox is used until the owner
+# says to go live (LIPILA_BASE_URL=https://blz.lipila.io).
+LIPILA_API_KEY = os.environ.get("LIPILA_API_KEY", "")
+LIPILA_WEBHOOK_SECRET = os.environ.get("LIPILA_WEBHOOK_SECRET", "")
+LIPILA_BASE_URL = os.environ.get("LIPILA_BASE_URL", "https://api.lipila.dev")
+# Where Lipila sends its webhooks; worked out from the request when empty.
+LIPILA_CALLBACK_URL = os.environ.get("LIPILA_CALLBACK_URL", "")
+# Added to each gift so the branch receives the whole gift: 0.025 is 2.5%.
+LIPILA_COLLECTION_FEE_RATE = os.environ.get("LIPILA_COLLECTION_FEE_RATE", "0.025")
+GIVING_PAYOUTS_ENABLED = os.environ.get("GIVING_PAYOUTS_ENABLED", "") == "1"
 
 # --- AI daily message drafts (AGENT_EXECUTION_PLAN.md, Phase 4) ---
 # Google's Gemini API. Empty turns the drafts off. The free tier may use what it's

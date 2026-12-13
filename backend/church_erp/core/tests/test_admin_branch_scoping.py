@@ -241,7 +241,7 @@ class FinanceAdminTests(BranchScopedAdminTestCase):
                 "payment_method": "cash",
                 "reference_number": "alpha-ref-2",
                 "notes": "",
-                "status": "confirmed",
+                "status": "received",
             },
         )
         record = GivingRecord.objects.get(reference_number="alpha-ref-2")
