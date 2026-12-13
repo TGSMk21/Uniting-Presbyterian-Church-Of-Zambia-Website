@@ -1,6 +1,6 @@
 # Giving through the app (tithe and offering), design
 
-**Status:** draft for the owner's approval, 2026-12-13. Nothing is built yet.
+**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts) is built.
 
 ## What it does
 
@@ -39,7 +39,7 @@ Every step must be safe to repeat, because phones lose signal, requests time out
 | A webhook and a status check arrive together | The gift's row is locked while it changes, and each change happens only once (pending to received, or pending to failed). |
 | Lipila reports success after we stopped waiting | Lipila's answer wins: "no answer" becomes received and the treasurer is told. Only Lipila's own "Failed" makes a gift failed. |
 | The payout job runs twice or overlaps | One payout per branch per day, enforced by the database, with a fixed reference such as `UPCZ-PO-chilanga-2026-12-13`. Its gifts are linked to it in the same database step, so a gift can never be in two payouts. A lock lets only one payout run at a time. A timed-out payout is checked by its reference, never sent again. |
-| A webhook's amount or number differs from the gift | The gift is flagged for the treasurer, not counted. |
+| A webhook's amount or number differs from the gift | The gift is **held for checking** by the treasurer, and not counted or paid out. |
 | A member gives the same amount twice on purpose | Allowed, as two gifts. If the same number gives the same amount to the same branch within 5 minutes, the app first asks "You gave K100 a few minutes ago. Give again?" |
 
 The daily check also confirms that every received gift is in exactly one payout or still waiting, and that payouts plus waiting gifts match Lipila's balance.
@@ -48,7 +48,7 @@ The daily check also confirms that every received gift is in exactly one payout 
 
 **Gifts.** The existing `GivingRecord` (`backend/church_erp/finance/models.py`) gains:
 
-- status: pending, received, failed, no answer or void (the existing "confirmed" becomes "received");
+- status: pending, received, failed, no answer, held for checking or void (the existing "confirmed" becomes "received");
 - the app's key for the gift attempt, stored as unique;
 - source: app or recorded by staff (the existing hand-entered records);
 - the payer's network and number, the gift amount, the fee and the total collected;

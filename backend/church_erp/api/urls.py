@@ -20,7 +20,8 @@ from church_erp.workspace.meetings import CalendarFeedView, MeetingViewSet, cale
 from church_erp.workspace.notify import NotificationViewSet
 from church_erp.workspace.structure_views import AppointmentViewSet, BranchOfficeView, MeView as WorkspaceMeView, PeopleView, StructureView
 from church_erp.finance.views import GivingRecordViewSet
-from church_erp.api.views import backup_database, generate_daily_messages, sync_youtube
+from church_erp.api.views import backup_database, check_giving, generate_daily_messages, sync_youtube
+from church_erp.finance.app_views import AppGiftView, AppGivingView, lipila_webhook
 from church_erp.api.app_home import AppHomeView
 from church_erp.api.app_content import (
     AppAnnouncementsView, AppEventsView, AppFavouritesCheckView, AppHymnCollectionsView, AppHymnsView,
@@ -92,6 +93,9 @@ urlpatterns = [
     path('app/favourites/check/', AppFavouritesCheckView.as_view(), name='app-favourites-check'),
     path('app/messages/', AppMessagesView.as_view(), name='app-messages'),
     path('app/messages/<int:pk>/', AppMessageDetailView.as_view(), name='app-message-detail'),
+    path('app/giving/', AppGivingView.as_view(), name='app-giving'),
+    path('app/giving/<str:token>/', AppGiftView.as_view(), name='app-gift'),
+    path('payments/lipila/webhook/', lipila_webhook, name='lipila-webhook'),
     path('workspace/me/', WorkspaceMeView.as_view(), name='workspace-me'),
     path('workspace/structure/', StructureView.as_view(), name='workspace-structure'),
     path('workspace/branches/<slug:slug>/', BranchOfficeView.as_view(), name='workspace-branch'),
@@ -102,4 +106,5 @@ urlpatterns = [
     path('tasks/sync-youtube/', sync_youtube, name='sync-youtube'),
     path('tasks/daily-messages/', generate_daily_messages, name='generate-daily-messages'),
     path('tasks/backup/', backup_database, name='backup-database'),
+    path('tasks/giving-check/', check_giving, name='giving-check'),
 ]

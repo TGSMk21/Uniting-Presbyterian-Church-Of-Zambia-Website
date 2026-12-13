@@ -9,6 +9,8 @@ from django.views.decorators.http import require_POST
 from church_erp.ai_messages.generation import run_daily
 from church_erp.content.tasks import sync_youtube_sermons
 from church_erp.core.backups import make_backup
+from church_erp.finance.giving import check_waiting_gifts
+from church_erp.finance.lipila import is_configured
 
 logger = logging.getLogger(__name__)
 
@@ -58,3 +60,15 @@ def backup_database(request):
     except Exception:
         logger.exception("The database backup failed")
         return JsonResponse({"error": "The backup failed; see the server's logs."}, status=500)
+
+
+@csrf_exempt
+@require_POST
+def check_giving(request):
+    """Ask Lipila about app gifts still waiting for an answer, in case a webhook
+    went missing (docs/design/GIVING.md). Call it every 10 minutes."""
+    if not _token_ok(request):
+        return HttpResponseForbidden()
+    if not is_configured():
+        return JsonResponse({"checked": 0, "note": "Giving isn't open yet."})
+    return JsonResponse(check_waiting_gifts())
