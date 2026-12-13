@@ -95,11 +95,15 @@ A **Giving** section for each branch's finance admin (their branch only) and sup
 
 ## The app
 
-- A **Give** button on Home and in the top bar's menu (the bottom bar keeps its five tabs).
-- A short form: branch, tithe, offering or project, amount, Mobile Money number (the network is worked out from the number), and an optional name.
-- The total including the fee, shown before the member confirms.
-- "Check your phone and enter your Mobile Money PIN", then a receipt, or a clear reason if it failed ("The payment was cancelled on your phone", "Not enough money in your wallet").
-- The member's number can be remembered on the phone, if they choose.
+**Ways in** (decided 2026-12-13): a **Give card on Home**, under the greeting ("Give your tithe or offering with Mobile Money"), and a **Give row in Settings**. The top bar and the bottom bar's five tabs stay as they are.
+
+**The Give page** slides in from the right like Favourites, with Back to close it, and has three steps:
+
+1. **The form:** the branch (their own by default), tithe, offering or a project, the amount (quick choices K20, K50, K100 and K200, or their own figure), their Mobile Money number (the network is worked out from the number) and an optional name. Under it, the total before they confirm: "Gift K100 + fee K2.50 = K102.50", and a "Give K102.50" button.
+2. **Waiting:** "Check your phone and enter your Mobile Money PIN", with the amount and network. After a minute without an answer: "Didn't get the prompt? Try again".
+3. **The result:** a receipt ("Thank you. K100 received for Chilanga, building fund", the reference and the network's transaction ID), which can be shared or saved as a picture; or a clear reason if it failed ("The payment was cancelled on your phone", "Not enough money in your wallet") with "Try again".
+
+The member's number can be remembered on the phone, if they choose.
 
 This is the app's first request that sends information to the server. The privacy page and Google Play's data-safety answers must be updated to say what is sent (the payer's number, the amount and an optional name) and why.
 
