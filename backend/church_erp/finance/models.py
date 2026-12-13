@@ -59,6 +59,7 @@ class GivingRecord(models.Model):
     external_id = models.CharField(max_length=100, blank=True, help_text="The network's transaction ID")
     gateway_message = models.CharField(max_length=300, blank=True)
     hold_reason = models.CharField(max_length=300, blank=True)
+    void_reason = models.CharField(max_length=300, blank=True)
     collection_sent_at = models.DateTimeField(null=True, blank=True)
     status_checked_at = models.DateTimeField(null=True, blank=True)
     received_at = models.DateTimeField(null=True, blank=True)
@@ -167,3 +168,20 @@ class Payout(models.Model):
 
     def __str__(self):
         return f"{self.reference}: K{self.amount} ({self.status})"
+
+
+class GivingSettings(models.Model):
+    """Church-wide giving settings a superuser changes from the dashboard. One row."""
+
+    payouts_on = models.BooleanField(
+        default=True, help_text="Off stops every payout at once; GIVING_PAYOUTS_ENABLED must also be on",
+    )
+    changed_at = models.DateTimeField(null=True, blank=True)
+    changed_by = models.ForeignKey(User, on_delete=models.PROTECT, null=True, blank=True, related_name='+')
+
+    @classmethod
+    def current(cls):
+        return cls.objects.get_or_create(pk=1)[0]
+
+    def __str__(self):
+        return "Giving settings"

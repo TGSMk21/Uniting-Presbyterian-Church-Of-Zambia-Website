@@ -22,6 +22,9 @@ from church_erp.workspace.structure_views import AppointmentViewSet, BranchOffic
 from church_erp.finance.views import GivingRecordViewSet
 from church_erp.api.views import backup_database, check_giving, generate_daily_messages, run_giving_payouts, sync_youtube
 from church_erp.finance.staff_wallets import StaffWalletViewSet
+from church_erp.finance.staff_giving import (
+    StaffGiftViewSet, StaffGivingNoticesView, StaffGivingOverviewView, StaffPayoutViewSet,
+)
 from church_erp.finance.app_views import AppGiftView, AppGivingView, lipila_webhook
 from church_erp.api.app_home import AppHomeView
 from church_erp.api.app_content import (
@@ -68,6 +71,9 @@ staff_router.register(r'staff-branches', StaffBranchViewSet, basename='staff-bra
 staff_router.register(r'staff-changes', StaffChangeViewSet, basename='staff-changes')
 staff_router.register(r'staff-presbyteries', StaffPresbyteryViewSet, basename='staff-presbyteries')
 staff_router.register(r'staff-giving-wallets', StaffWalletViewSet, basename='staff-giving-wallets')
+# A branch's giving: its finance admin and superusers only (docs/design/GIVING.md).
+staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/giving', StaffGiftViewSet, basename='staff-giving')
+staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/payouts', StaffPayoutViewSet, basename='staff-payouts')
 # The shared workspace (AGENT_EXECUTION_PLAN.md, Phase 8).
 staff_router.register(r'workspace/appointments', AppointmentViewSet, basename='workspace-appointments')
 staff_router.register(r'workspace/meetings', MeetingViewSet, basename='workspace-meetings')
@@ -86,6 +92,8 @@ urlpatterns = [
     path('page-content/<slug:scope>/<slug:page>/images/<slug:key>/', PageImageView.as_view(), name='page-image'),
     path('staff/<slug:scope>/details/', BranchDetailsView.as_view(), name='staff-branch-details'),
     path('staff-overview/', StaffOverviewView.as_view(), name='staff-overview'),
+    path('staff-giving-overview/', StaffGivingOverviewView.as_view(), name='staff-giving-overview'),
+    path('staff-giving-notices/', StaffGivingNoticesView.as_view(), name='staff-giving-notices'),
     path('app/home/', AppHomeView.as_view(), name='app-home'),
     path('app/sermons/', AppSermonsView.as_view(), name='app-sermons'),
     path('app/events/', AppEventsView.as_view(), name='app-events'),

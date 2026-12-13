@@ -77,6 +77,8 @@ class WalletSerializer(serializers.ModelSerializer):
         user = self.context["request"].user
         if not two_factor.has_two_factor(user):
             raise PermissionDenied("Turn on two-step sign-in before changing branch wallets.")
+        if two_factor.must_wait(user, attrs.get("code", "")):
+            raise serializers.ValidationError({"code": [two_factor.WAIT_MESSAGE]})
         if not two_factor.verify_code(user, attrs.get("code", "")):
             raise serializers.ValidationError({"code": ["That code isn't right."]})
         return attrs

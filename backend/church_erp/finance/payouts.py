@@ -25,7 +25,7 @@ from church_erp.workspace.notify import notify
 
 from . import lipila
 from .giving import FAILURE, SUCCESS, normalise_phone
-from .models import BranchWallet, GivingRecord as Gift, Payout
+from .models import BranchWallet, GivingRecord as Gift, GivingSettings, Payout
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def send(payout):
 
 def run_payouts():
     """The daily payout run. Safe to call more than once a day."""
-    if not settings.GIVING_PAYOUTS_ENABLED:
+    if not settings.GIVING_PAYOUTS_ENABLED or not GivingSettings.current().payouts_on:
         return {"enabled": False}
     counts = {"enabled": True, "paid_out": 0, "checks_sent": 0, "waiting_for_wallet": 0, "skipped": 0}
     with payout_lock() as held:
