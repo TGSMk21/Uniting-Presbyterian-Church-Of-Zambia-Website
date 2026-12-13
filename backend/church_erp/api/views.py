@@ -10,6 +10,7 @@ from church_erp.ai_messages.generation import run_daily
 from church_erp.content.tasks import sync_youtube_sermons
 from church_erp.core.backups import make_backup
 from church_erp.finance.giving import check_waiting_gifts
+from church_erp.finance.payouts import check_sent_payouts, run_payouts
 from church_erp.finance.lipila import is_configured
 
 logger = logging.getLogger(__name__)
@@ -71,4 +72,16 @@ def check_giving(request):
         return HttpResponseForbidden()
     if not is_configured():
         return JsonResponse({"checked": 0, "note": "Giving isn't open yet."})
-    return JsonResponse(check_waiting_gifts())
+    return JsonResponse({**check_waiting_gifts(), "payouts": check_sent_payouts()})
+
+
+@csrf_exempt
+@require_POST
+def run_giving_payouts(request):
+    """Send each branch its received gifts, then check the totals against Lipila
+    (docs/design/GIVING.md). Call it once a day; a second call sends nothing new."""
+    if not _token_ok(request):
+        return HttpResponseForbidden()
+    if not is_configured():
+        return JsonResponse({"enabled": False, "note": "Giving isn't open yet."})
+    return JsonResponse(run_payouts())

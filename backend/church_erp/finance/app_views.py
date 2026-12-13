@@ -19,7 +19,7 @@ from church_erp.api.throttling import ClientAddressMixin, PublicReadThrottle
 from church_erp.content.models import Project
 from church_erp.core.models import Branch
 
-from . import giving, lipila, webhooks
+from . import giving, lipila, payouts, webhooks
 from .models import GivingRecord as Gift, LipilaWebhookEvent
 
 logger = logging.getLogger(__name__)
@@ -219,7 +219,9 @@ def lipila_webhook(request):
                 status=str(data.get("status") or "")[:30],
                 payload=data,
             )
-            if reference:
+            if reference.startswith(("UPCZ-PO-", "UPCZ-PV-")):
+                payouts.apply_result(reference, data)
+            elif reference:
                 giving.apply_result(reference, data)
     except IntegrityError:
         # Seen before: Lipila sent it again. Acknowledge and change nothing.

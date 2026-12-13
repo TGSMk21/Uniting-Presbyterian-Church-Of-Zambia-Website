@@ -246,6 +246,12 @@ LIPILA_CALLBACK_URL = os.environ.get("LIPILA_CALLBACK_URL", "")
 # Added to each gift so the branch receives the whole gift: 0.025 is 2.5%.
 LIPILA_COLLECTION_FEE_RATE = os.environ.get("LIPILA_COLLECTION_FEE_RATE", "0.025")
 GIVING_PAYOUTS_ENABLED = os.environ.get("GIVING_PAYOUTS_ENABLED", "") == "1"
+# What Lipila charges to send one payout, taken from the payout (0 until Lipila confirms).
+LIPILA_PAYOUT_FEE = os.environ.get("LIPILA_PAYOUT_FEE", "0")
+# A new wallet's daily limit, until a superuser changes it.
+GIVING_DAILY_LIMIT = os.environ.get("GIVING_DAILY_LIMIT", "20000")
+# Smaller sums wait for the next day, so fees don't eat a branch's gifts.
+GIVING_MIN_PAYOUT = os.environ.get("GIVING_MIN_PAYOUT", "10")
 
 # --- AI daily message drafts (AGENT_EXECUTION_PLAN.md, Phase 4) ---
 # Google's Gemini API. Empty turns the drafts off. The free tier may use what it's

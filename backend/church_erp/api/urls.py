@@ -20,7 +20,8 @@ from church_erp.workspace.meetings import CalendarFeedView, MeetingViewSet, cale
 from church_erp.workspace.notify import NotificationViewSet
 from church_erp.workspace.structure_views import AppointmentViewSet, BranchOfficeView, MeView as WorkspaceMeView, PeopleView, StructureView
 from church_erp.finance.views import GivingRecordViewSet
-from church_erp.api.views import backup_database, check_giving, generate_daily_messages, sync_youtube
+from church_erp.api.views import backup_database, check_giving, generate_daily_messages, run_giving_payouts, sync_youtube
+from church_erp.finance.staff_wallets import StaffWalletViewSet
 from church_erp.finance.app_views import AppGiftView, AppGivingView, lipila_webhook
 from church_erp.api.app_home import AppHomeView
 from church_erp.api.app_content import (
@@ -66,6 +67,7 @@ staff_router.register(r'staff-requests', StaffRequestViewSet, basename='staff-re
 staff_router.register(r'staff-branches', StaffBranchViewSet, basename='staff-branches')
 staff_router.register(r'staff-changes', StaffChangeViewSet, basename='staff-changes')
 staff_router.register(r'staff-presbyteries', StaffPresbyteryViewSet, basename='staff-presbyteries')
+staff_router.register(r'staff-giving-wallets', StaffWalletViewSet, basename='staff-giving-wallets')
 # The shared workspace (AGENT_EXECUTION_PLAN.md, Phase 8).
 staff_router.register(r'workspace/appointments', AppointmentViewSet, basename='workspace-appointments')
 staff_router.register(r'workspace/meetings', MeetingViewSet, basename='workspace-meetings')
@@ -107,4 +109,5 @@ urlpatterns = [
     path('tasks/daily-messages/', generate_daily_messages, name='generate-daily-messages'),
     path('tasks/backup/', backup_database, name='backup-database'),
     path('tasks/giving-check/', check_giving, name='giving-check'),
+    path('tasks/giving-payouts/', run_giving_payouts, name='giving-payouts'),
 ]
