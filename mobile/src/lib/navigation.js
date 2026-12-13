@@ -1,5 +1,5 @@
 // Where the person is: one of five tabs, pages opened on top (profile, settings,
-// favourites), and at most one bottom sheet. Plain data, so the Android back button's
+// favourites, give), and at most one bottom sheet. Plain data, so the Android back button's
 // behaviour can be tested (MOBILE_APP_PLAN.md, Phase 0).
 
 export const TABS = [
@@ -10,7 +10,7 @@ export const TABS = [
   { id: "announcements", label: "Announcements" },
 ];
 
-export const PAGES = ["profile", "settings", "favourites", "motion-lab"];
+export const PAGES = ["profile", "settings", "favourites", "give", "motion-lab"];
 
 export function initialNav() {
   return { tab: "home", visited: ["home"], stack: [], sheet: null, scrollTopTick: 0 };

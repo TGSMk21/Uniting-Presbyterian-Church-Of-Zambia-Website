@@ -19,6 +19,7 @@ const { FavouritesPage, ProfilePage, SettingsPage } = {
   ProfilePage: lazy(() => import("./screens/Pages.jsx").then((m) => ({ default: m.ProfilePage }))),
   SettingsPage: lazy(() => import("./screens/Pages.jsx").then((m) => ({ default: m.SettingsPage }))),
 };
+const GivePage = lazy(() => import("./screens/Give.jsx"));
 const MotionLab = lazy(() => import("./screens/MotionLab.jsx"));
 const Opening = lazy(() => import("./screens/Opening.jsx"));
 const FirstRun = lazy(() => import("./screens/FirstRun.jsx"));
@@ -51,7 +52,7 @@ const TAB_SCREENS = {
   home: HomeTab, events: EventsTab, sermons: SermonsTab, hymns: HymnsTab, announcements: AnnouncementsTab,
 };
 
-function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
+function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfile, onOpenGive, home, onOpenMessage, onOpenSermon, onOpenEvent, announcements, readMarks, onOpenAnnouncement, onOpenCollection, favs, onToggleFav, added, onSelectTab, onPullRefresh, refreshing }) {
   const ref = useRef(null);
   const Screen = TAB_SCREENS[id];
   const reduced = useReducedMotion();
@@ -100,7 +101,7 @@ function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfi
           <ArrowsClockwise size={18} className={refreshing ? "spin" : ""} />
         </div>
       )}
-      <Screen active={active} profile={profile} onOpenProfile={onOpenProfile} home={home}
+      <Screen active={active} profile={profile} onOpenProfile={onOpenProfile} onOpenGive={onOpenGive} home={home}
         onOpenMessage={onOpenMessage} onOpenSermon={onOpenSermon} onOpenEvent={onOpenEvent}
         data={id === "announcements" ? announcements.data : undefined}
         status={id === "announcements" ? announcements.status : undefined}
@@ -376,7 +377,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
         {nav.visited.map((id) => (
           <TabScreen key={`${id}-${profileVersion}`} id={id} active={id === nav.tab}
             scrollTopTick={id === nav.tab ? nav.scrollTopTick : 0}
-            onScrolled={setScrolled} profile={profile} onOpenProfile={() => open("profile")}
+            onScrolled={setScrolled} profile={profile} onOpenProfile={() => open("profile")} onOpenGive={() => open("give")}
             home={home} onOpenMessage={setMessage} onOpenSermon={setSermon} onOpenEvent={setEvent}
             announcements={announcements} readMarks={readMarks} onOpenAnnouncement={openAnnouncement} onOpenCollection={setCollection}
             favs={favs} onToggleFav={toggleFavHandler} added={added} onSelectTab={choose}
@@ -408,6 +409,7 @@ function Shell({ reduceMotion, onToggleReduceMotion }) {
             reduceMotion={reduceMotion} onToggleReduceMotion={onToggleReduceMotion}
             onDeleteMyInfo={deleteMyInfo} />
         )}
+        {page === "give" && <GivePage key="give" onBack={close} profile={profile} />}
         {page === "motion-lab" && <MotionLab key="motion-lab" onBack={close} />}
         {message && <MessagePage key="message" message={message} onBack={() => setMessage(null)} favs={favs} onToggleFav={toggleFavHandler} branchSlug={profile.branchSlug} />}
         {sermon && <SermonPage key="sermon" sermon={sermon} onBack={() => setSermon(null)} favs={favs} onToggleFav={toggleFavHandler} branchSlug={profile.branchSlug} />}

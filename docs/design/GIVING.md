@@ -1,6 +1,6 @@
 # Giving through the app (tithe and offering), design
 
-**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts), T20 (wallets and payouts) and T21 (the dashboard's Giving section) are built.
+**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts), T20 (wallets and payouts), T21 (the dashboard's Giving section) and T22 (the app's Give page) are built.
 
 ## What it does
 
@@ -113,7 +113,9 @@ A **Giving** section for each branch's finance admin (their branch only) and sup
 2. **Waiting:** "Check your phone and enter your Mobile Money PIN", with the amount and network. After a minute without an answer: "Didn't get the prompt? Try again".
 3. **The result:** a receipt ("Thank you. K100 received for Chilanga, building fund", the reference and the network's transaction ID), which can be shared or saved as a picture; or a clear reason if it failed ("The payment was cancelled on your phone", "Not enough money in your wallet") with "Try again".
 
-The member's number can be remembered on the phone, if they choose.
+The member's number can be remembered on the phone, if they choose. While a gift is waiting, the app keeps only its token, so closing the app doesn't lose it; "Delete my information" removes both.
+
+**Built in T22:** "Didn't get the prompt? Try again" sends a new prompt as a new gift, and says to enter the PIN only once. Pressing Give twice, or trying again after the answer was lost on the way back, reuses the same key, so the member is never charged twice. Failures read plainly ("There isn't enough money in your wallet. No money was taken."). When giving isn't open yet, the page says so and shows no form.
 
 This is the app's first request that sends information to the server. The privacy page and Google Play's data-safety answers must be updated to say what is sent (the payer's number, the amount and an optional name) and why.
 
