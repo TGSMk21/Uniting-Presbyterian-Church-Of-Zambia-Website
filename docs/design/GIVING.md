@@ -1,6 +1,6 @@
 # Giving through the app (tithe and offering), design
 
-**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts), T20 (wallets and payouts), T21 (the dashboard's Giving section) and T22 (the app's Give page) are built.
+**Status:** approved by the owner on 2026-12-13. T19 (the backend for gifts), T20 (wallets and payouts), T21 (the dashboard's Giving section) and T22 (the app's Give page) are built. T23 (release checks) is partly done: see Before release.
 
 ## What it does
 
@@ -121,11 +121,14 @@ This is the app's first request that sends information to the server. The privac
 
 ## Before release
 
-- A Lipila sandbox account (dashboard.lipila.dev); its **test** key and webhook signing secret entered through the secure form, never in chat.
-- Read Google Play's payments policy on donations to make sure giving inside the app is allowed. If it is not, the Give screen opens a secure page instead, with no other change to this design.
-- A full sandbox run: gifts that succeed, fail and are cancelled; a missing webhook; a forged webhook; a payout; a changed wallet.
-- A live test with small real amounts on all three networks before members see the feature.
-- The Lipila live account in the church's name, and its live key in Render.
+Where each step stands (T23, 14 December 2026):
+
+- **Privacy page and Play's data-safety answers:** done. `/privacy` on the website explains giving, and `mobile/RELEASE.md` has the answers for Play's form.
+- **Google Play's payments policy:** checked. Tax-exempt donations must not use Google Play's billing system, so Lipila is the right route, but Google may ask for proof of the church's tax-exempt status. The owner keeps the church's registration and any ZRA exemption letter ready (`mobile/RELEASE.md`, step 7). If Play refuses, the Give screen opens a secure web page instead, with no other change to this design.
+- **Sandbox run:** ready, waiting for the owner's Lipila sandbox account. Its **test** key goes in through the secure form, never in chat, and `python manage.py lipila_sandbox_check --phone <number> --branch <slug> [--payout-to <number>]` runs a K1 gift and a K1 payout against the sandbox (it refuses to run against the live service). Succeeding, failing, cancelled and missing-webhook gifts, forged webhooks, payouts and changed wallets were already tested end to end against a stand-in for Lipila (T19 to T22 reports).
+- **On a real phone:** the Give page in the debug APK, including the receipt picture in the share sheet.
+- **A live test** with small real amounts on all three networks before members see the feature.
+- **The Lipila live account** in the church's name, and its live key in Render.
 
 ## Tasks
 

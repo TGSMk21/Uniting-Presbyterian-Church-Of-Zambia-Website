@@ -3,7 +3,7 @@ import Link from "next/link";
 export const metadata = {
   title: "Privacy Policy — UPCZ App — Uniting Presbyterian Church In Zambia",
   description:
-    "What the UPCZ app does with your information: it keeps your details on your phone only and never sends them anywhere.",
+    "What the UPCZ app does with your information: your details stay on your phone, and only a gift you choose to give is sent to the church and its payment service.",
 };
 
 // The privacy policy Google Play requires, published on the church’s own website.
@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
         <div className="page-banner-inner">
           <span className="page-banner-label">UPCZ app</span>
           <h1 style={{ fontFamily: "var(--font-playfair)" }}>Privacy policy</h1>
-          <p>Last updated: 10 December 2026</p>
+          <p>Last updated: 14 December 2026</p>
         </div>
       </section>
       <section className="page-section">
@@ -26,8 +26,9 @@ export default function PrivacyPolicy() {
           </p>
           <h2>The short answer</h2>
           <p>
-            <strong>Your details stay on your phone. The app never sends them anywhere.</strong> There are no
-            accounts and no passwords in the app.
+            <strong>Your details stay on your phone.</strong> The app sends information only when you choose to
+            give with Mobile Money, and then only what is needed to take the payment (see Giving, below). There
+            are no accounts and no passwords in the app.
           </p>
           <h2>What the app asks for on first start</h2>
           <ul>
@@ -37,9 +38,9 @@ export default function PrivacyPolicy() {
           </ul>
           <h2>What the app reads from the internet</h2>
           <p>
-            The app reads only public church content (your branch’s sermons, daily messages, events,
-            announcements and the hymn collections) from the church’s public website address. These requests
-            contain only your branch’s name. No personal information is included in any request.
+            Apart from giving, the app only reads public church content (your branch’s sermons, daily messages,
+            events, announcements and the hymn collections) from the church’s public website address. These
+            requests contain only your branch’s name, and no personal information.
           </p>
           <p>
             Like any website, the church’s server and the companies that host it see your phone’s internet
@@ -48,6 +49,41 @@ export default function PrivacyPolicy() {
           <p>
             Sermon pictures come from YouTube, which hosts the church’s videos. YouTube sees your phone’s
             internet address when a picture loads, as it does when you watch a video.
+          </p>
+          <h2>Giving</h2>
+          <p>
+            You can give a tithe, an offering or a gift to a branch project from the app, with Mobile Money
+            (Airtel Money, MTN MoMo or Zamtel Kwacha). Giving is optional; nothing below happens unless you
+            press Give.
+          </p>
+          <p>When you give, the app sends:</p>
+          <ul>
+            <li>the branch you are giving to, and whether it is a tithe, an offering or a project;</li>
+            <li>the amount;</li>
+            <li>your Mobile Money number, so your phone can be asked to approve the payment;</li>
+            <li>your name, only if you type it (you can give anonymously).</li>
+          </ul>
+          <p>
+            This goes to the church&rsquo;s server and to Lipila, the Zambian payment service the church uses,
+            which passes the request to your mobile network. Your Mobile Money PIN is entered on your
+            network&rsquo;s own prompt and is never seen by the app, the church or Lipila&rsquo;s staff.
+          </p>
+          <p>
+            <strong>Who sees your gift:</strong> the finance admin of the branch you gave to, and the
+            church&rsquo;s national administrators. Your phone number is shown to them partly hidden (for
+            example 26097&bull;&bull;&bull;4567). Presbyteries and the synod do not see individual gifts.
+            The church does not sell or share your information with anyone else, and does not use it for
+            advertising or to contact you.
+          </p>
+          <p>
+            <strong>How long it is kept:</strong> gifts are the church&rsquo;s financial records, so they are
+            kept as long as the church must keep its accounts, and are not deleted when you delete the app.
+            Lipila and your mobile network keep their own records of the payment under their own policies.
+          </p>
+          <p>
+            <strong>On your phone:</strong> while a payment is waiting, the app keeps a code for that gift so it
+            can show you the result if you close the app. Your number is saved only if you turn on
+            &ldquo;Remember this number&rdquo;. Both are removed by Settings &rarr; Delete my information.
           </p>
           <h2>Calendar and reminders</h2>
           <p>
@@ -67,8 +103,12 @@ export default function PrivacyPolicy() {
           <h2>Deleting your information</h2>
           <p>
             In the app, Settings → Delete my information removes everything the app saved on your phone: your
-            details, favourites, added events, reminders and saved content. Events you put in your phone’s own
+            details, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone’s own
             calendar stay there until you delete them. Uninstalling the app also removes everything it saved.
+          </p>
+          <p>
+            Records of gifts you made are kept by the church as explained under Giving. To ask about them,
+            contact the church through the <Link href="/contact">contact page</Link>.
           </p>
           <h2>Crash reports</h2>
           <p>
@@ -82,7 +122,10 @@ export default function PrivacyPolicy() {
             from your phone.
           </p>
           <h2>Children</h2>
-          <p>The app does not collect any information from anyone, including children.</p>
+          <p>
+            The app is for church members of all ages and does not ask anyone&rsquo;s age. Apart from giving,
+            which needs a Mobile Money account, it collects no information from anyone, including children.
+          </p>
           <h2>Changes and contact</h2>
           <p>
             If this policy changes, the new version is published on this page with a new date. Questions:
