@@ -14,6 +14,9 @@ The policy pages themselves are blocked from this session's network, so this com
 - Backend: 1040 tests pass; pyflakes is clean.
 - Website: 351 tests pass, the build succeeds, and `/privacy` was checked in a browser at 390px in light and dark: it has the giving text, and there is no sideways scroll.
 
+## The gateway (decided 14 December 2026)
+The church uses **Lipila at lipila.dev / lipila.io** (sandbox `api.lipila.dev`, live `blz.lipila.io`), which is what T19 to T22 were built for. A first key came from `sandbox.lipila.tech` ("Limopay by Lipila Technologies"), which looks like a separate product. `api.lipila.dev` refused it with 401, and no money moved. `api.lipila.dev` is now allowed in the session's network.
+
 ## Still to do
-- The sandbox run: it needs the owner's Lipila sandbox account, its test key through the secure form, and `api.lipila.dev` allowed in this session's network.
+- The sandbox run: it needs a sandbox test key from **dashboard.lipila.dev**, entered through the secure form, and a phone number for the K1 prompt.
 - The Give page on a real Android phone.
