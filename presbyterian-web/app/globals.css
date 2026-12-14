@@ -3341,3 +3341,20 @@ aside.mybranch-prompt {
 /* Italic words: a lighter navy, never red or pink. */
 .section-title em, .hero h1 em, .year-theme-title em, .nat-h1 em, .nat-manifesto-text em, .nat-h2 em { color: var(--em); }
 .hero-slide-title em, .page-banner h1 em, .nat-closing-title em { color: #c9d3f5; }
+
+/* Plain reading pages, such as the app's privacy policy: one readable column of prose. */
+.page-section { padding: 3rem 1.25rem 4rem; }
+.page-section-inner { max-width: 720px; margin: 0 auto; }
+.prose { color: var(--text); font-size: 1.0625rem; line-height: 1.7; }
+.prose > * + * { margin-top: 1rem; }
+.prose h2 {
+  margin-top: 2.5rem;
+  color: var(--heading);
+  font-family: var(--font-playfair), Georgia, serif;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.prose ul { padding-left: 1.25rem; list-style: disc; }
+.prose li + li { margin-top: 0.4rem; }
+.prose strong { color: var(--ink); }
+.prose a { color: var(--em); text-decoration: underline; text-underline-offset: 3px; }
