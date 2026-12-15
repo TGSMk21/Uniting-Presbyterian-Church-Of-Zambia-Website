@@ -30,7 +30,7 @@ A sandbox test key from dashboard.lipila.dev was saved through the secure form. 
 - **Payouts: refused by Lipila (401, no reason given) for K1 and for K0.50.** The wallet held exactly K1.00. The owner reports the cause is insufficient funds: the wallet must cover the payout plus Lipila's payout fee. The same key works for gifts, the balance and the payout status check. No money left the wallet.
 
 ## What this means for live payouts
-- Lipila answers 401 for a payout the wallet can't cover, the same code as a wrong key, and gives no reason.
+- Lipila answers 401 for a payout the wallet can't cover, the same code as a wrong key, and gives no reason. A refused payout now says so in plain words. The branch's finance admin is told the church's Lipila wallet most likely can't cover the payout and its fee, and that the church office has been told. Superusers get the wallet balance and what to check: the float, `LIPILA_PAYOUT_FEE`, or the key. The balance goes to superusers only, since the wallet holds every branch's gifts. Three tests cover this. Backend: 1044 tests pass on SQLite and on Postgres.
 - `LIPILA_PAYOUT_FEE` (default 0) must be set on Render to what Lipila takes per payout. Our daily payout sends the gifts minus that fee. With it at 0 the wallet can never cover a payout, so every payout would fail and retry each day.
 - The church's Lipila wallet needs a small float. The K1 check of each new branch number is paid before any gifts arrive, so the float must cover K1 plus the fee for each new number.
 

@@ -137,6 +137,30 @@ def narration_for(payout):
     return f"UPCZ giving {payout.for_date:%d %b %Y}"
 
 
+def refusal_message(payout, error):
+    """Why Lipila refused a payout, in words a treasurer can act on.
+
+    Lipila answers 401, with no reason, both for a wrong key and for a payout
+    the wallet can't cover with its fee (found in the sandbox). The branch is
+    told the likely cause; only superusers see the church wallet's balance,
+    since it holds every branch's gifts."""
+    if error.status_code != 401:
+        return error.message or "Lipila refused the payout."
+    try:
+        balance = lipila.balance()
+    except lipila.LipilaError:
+        balance = None
+    needed = f"{money(payout.amount)} plus Lipila's payout fee"
+    if balance is None:
+        detail = f"Lipila gave no reason, and its balance could not be read. Check that the Lipila wallet holds {needed}, and that LIPILA_API_KEY is right."
+    elif balance < payout.amount + payout.fee:
+        detail = f"The Lipila wallet holds {money(balance)}, which can't cover {needed}. Add money to the wallet, and check LIPILA_PAYOUT_FEE matches Lipila's fee."
+    else:
+        detail = f"The Lipila wallet holds {money(balance)}. If that can't cover {needed}, add money to the wallet and check LIPILA_PAYOUT_FEE; otherwise check LIPILA_API_KEY."
+    tell(payout.branch, f"{payout.branch.name}: Lipila refused payout {payout.reference} (401). {detail}", superusers_only=True)
+    return "Lipila refused it, most likely because the church's Lipila wallet can't cover the payout and Lipila's fee. The church office has been told."
+
+
 def send(payout):
     """Send a payout to Lipila. Sent at most once: a payout marked sent is
     only ever checked afterwards."""
@@ -155,7 +179,7 @@ def send(payout):
     except lipila.LipilaUnavailable:
         return locked
     except lipila.LipilaRefused as error:
-        return apply_result(locked.reference, {"status": "Failed", "message": error.message or "Lipila refused the payout."})
+        return apply_result(locked.reference, {"status": "Failed", "message": refusal_message(locked, error)})
     if str(answer.get("status", "")).lower() in (SUCCESS, FAILURE):
         return apply_result(locked.reference, answer) or locked
     return locked
