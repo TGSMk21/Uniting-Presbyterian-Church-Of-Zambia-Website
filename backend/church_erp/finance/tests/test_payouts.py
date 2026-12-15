@@ -320,6 +320,28 @@ class NoClearAnswerTests(PayoutTestCase):
         self.assertFalse(Gift.objects.filter(payout__isnull=False).exists())
 
 
+    def test_a_401_tells_the_branch_the_likely_cause_and_superusers_the_balance(self):
+        """Lipila answers 401 with no reason when the wallet can't cover a payout and its fee."""
+        self.run_payouts(lipila.LipilaRefused("", 401), balance=Decimal("40"))
+        payout = Payout.objects.get()
+        self.assertEqual(payout.status, "failed")
+        self.assertIn("can't cover the payout and Lipila's fee", payout.gateway_message)
+        self.assertTrue(any("can't cover" in t for t in self.notes(self.treasurer)))
+        self.assertFalse(any("K40" in t for t in self.notes(self.treasurer)), "the church balance is for superusers only")
+        self.assertTrue(any("holds K40.00" in t and "LIPILA_PAYOUT_FEE" in t for t in self.notes(self.boss)))
+
+    def test_a_401_with_enough_money_points_at_the_key_too(self):
+        self.run_payouts(lipila.LipilaRefused("", 401))
+        self.assertTrue(any("LIPILA_API_KEY" in t for t in self.notes(self.boss)))
+
+    def test_a_401_when_the_balance_cannot_be_read_still_says_what_to_check(self):
+        with mock.patch(SEND, side_effect=lipila.LipilaRefused("", 401)), \
+                mock.patch(BALANCE, side_effect=lipila.LipilaRefused("", 401)):
+            payouts.run_payouts()
+        self.assertEqual(Payout.objects.get().status, "failed")
+        self.assertTrue(any("could not be read" in t for t in self.notes(self.boss)))
+
+
 class ReconcileTests(PayoutTestCase):
     def test_a_balance_below_the_waiting_gifts_is_reported(self):
         self.gift("500", branch=self.beta)
