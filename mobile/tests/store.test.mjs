@@ -157,7 +157,7 @@ test("8. validate false is a failure, and the saved copy is not overwritten", as
   const fetcher = immediateFetcher({ ok: false }); // fails validate
   const store = makeStore({ blobs, fetcher, now: () => 10_000_000 });
   const entry = await store.load(res("home.chilanga"));
-  assert.equal(entry.error, "unreachable");
+  assert.equal(entry.error, "server");
   assert.equal(entry.data.v, "saved");
   assert.deepEqual(await blobs.get("home.chilanga"), { at: 5, data: { ok: true, v: "saved" } });
 });
@@ -270,4 +270,13 @@ test("16. a saved copy that can't be read counts as nothing saved", async () => 
   const store = makeStore({ blobs, fetcher: immediateFetcher({ ok: true, v: 4 }) });
   const entry = await store.load(res("home.a"));
   assert.equal(entry.source, "api");
+});
+
+test("a server error is told apart from no internet", async () => {
+  const answering = makeStore({ fetcher: async () => { throw new Error("http 500"); } });
+  assert.equal((await answering.load(res("home.chilanga"))).error, "server");
+  const silent = makeStore({ fetcher: async () => { throw new TypeError("Failed to fetch"); } });
+  assert.equal((await silent.load(res("home.chilanga"))).error, "unreachable");
+  const slow = makeStore({ fetcher: async () => { throw new Error("timeout"); } });
+  assert.equal((await slow.load(res("home.chilanga"))).error, "unreachable");
 });

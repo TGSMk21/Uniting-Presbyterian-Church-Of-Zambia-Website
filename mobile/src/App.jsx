@@ -106,6 +106,7 @@ function TabScreen({ id, active, scrollTopTick, onScrolled, profile, onOpenProfi
         data={id === "announcements" ? announcements.data : undefined}
         status={id === "announcements" ? announcements.status : undefined}
         source={id === "announcements" ? announcements.source : undefined}
+        entry={id === "announcements" ? announcements : undefined}
         readMarks={readMarks} onOpenAnnouncement={onOpenAnnouncement} onOpenCollection={onOpenCollection}
         favs={favs} onToggleFav={onToggleFav} added={added} onSelectTab={onSelectTab} />
     </motion.main>

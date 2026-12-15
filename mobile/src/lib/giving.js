@@ -170,6 +170,18 @@ async function request(url, { method = "GET", body, fetchImpl = globalThis.fetch
 }
 
 const OFFLINE = "Couldn't reach the church's server. Check your internet connection and try again.";
+const SERVER_TROUBLE = "The church's server is having trouble. Please try again in a few minutes.";
+const TOO_MANY = "Too many tries in a short time. Wait a minute, then try again.";
+
+// What to tell the giver when the server answers with an error. The server's
+// own message comes first: it is written for people (T24). A crash reply
+// carries a reference the church office can look up.
+export function serverProblem(status, data, fallback) {
+  const said = typeof data?.error === "string" ? data.error : typeof data?.detail === "string" ? data.detail : "";
+  if (status === 429) return said || TOO_MANY;
+  if (status >= 500) return data?.reference && said ? said : SERVER_TROUBLE;
+  return said || fallback;
+}
 
 // Whether giving is open, the limits, the branch's projects and, with an amount, the fee.
 export async function loadGivingInfo({ branch, amount, fetchImpl, base = API_BASE } = {}) {
@@ -179,7 +191,7 @@ export async function loadGivingInfo({ branch, amount, fetchImpl, base = API_BAS
   const { status, data } = await request(`${base}/app/giving/?${query}`, { fetchImpl, timeoutMs: 10000 });
   if (status === 200 && data) return { ok: true, data };
   if (status === 0) return { ok: false, error: OFFLINE };
-  return { ok: false, error: data?.error || "Something went wrong. Please try again." };
+  return { ok: false, error: serverProblem(status, data, "Giving couldn't be opened. Please try again in a few minutes.") };
 }
 
 // Start a gift. Safe to repeat with the same key: the server returns the gift it already started.
@@ -189,7 +201,16 @@ export async function startGift(details, { fetchImpl, base = API_BASE } = {}) {
   if (status === 0) return { ok: false, error: OFFLINE, retry: true };
   if (status === 409 && data?.repeat) return { ok: false, error: data.error, repeat: true };
   if (status === 503) return { ok: false, error: "Giving through the app isn't open yet. Please give at church for now." };
-  return { ok: false, error: data?.error || "Something went wrong. No money was taken. Please try again." };
+  // A crash may come after Lipila was asked, so only a refusal can promise no money moved.
+  if (status >= 500) {
+    const reference = typeof data?.reference === "string" ? ` If it keeps happening, tell the church office this reference: ${data.reference}.` : "";
+    return {
+      ok: false,
+      error: `The church's server is having trouble, so your gift may not have started. If a Mobile Money prompt arrives, approve it. If not, try again in a few minutes.${reference}`,
+    };
+  }
+  const said = serverProblem(status, data, "Your gift couldn't be started.");
+  return { ok: false, error: /No money was taken/.test(said) ? said : `${said} No money was taken.` };
 }
 
 export async function followGift(token, { fetchImpl, base = API_BASE } = {}) {
@@ -197,7 +218,9 @@ export async function followGift(token, { fetchImpl, base = API_BASE } = {}) {
   const { status, data } = await request(`${base}/app/giving/${token}/`, { fetchImpl, timeoutMs: 10000 });
   if (status === 200 && data?.token) return { ok: true, gift: data };
   if (status === 404) return { ok: false, gone: true };
-  return { ok: false, error: OFFLINE };
+  // Shown while waiting, so it says the app keeps checking rather than "try again".
+  if (status === 0) return { ok: false, offline: true, error: "No internet right now. The app will keep checking." };
+  return { ok: false, error: "The church's server is having trouble. The app will keep checking." };
 }
 
 // ---- What is kept on the phone ----

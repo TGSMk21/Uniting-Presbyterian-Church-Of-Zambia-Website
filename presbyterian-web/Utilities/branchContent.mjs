@@ -2,6 +2,7 @@
 // from the dashboard (AGENT_EXECUTION_PLAN.md, Task 5.3). The API checks everything
 // again; this file only describes the forms and lists.
 import { branchTag } from "./pageContent.mjs";
+import { trouble } from "./problems.mjs";
 
 const LONG_TEXT = 5000;
 const TIME_ZONE = "Africa/Lusaka";
@@ -347,7 +348,7 @@ export function saveFailure(name, status, data) {
     }
     return { error: other.length ? other.join(" ") : null, fields };
   }
-  return { error: "Nothing was saved. Please try again in a moment.", fields: {} };
+  return { error: trouble("Nothing was saved. Please try again in a moment.", status, data), fields: {} };
 }
 
 function formatted(date, options) {

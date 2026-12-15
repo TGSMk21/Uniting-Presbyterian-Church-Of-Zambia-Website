@@ -1,3 +1,4 @@
+import { trouble } from "./problems.mjs";
 // Adding pastors' sermon files in the dashboard (AGENT_EXECUTION_PLAN.md, Task 4.1).
 // The API reads every file and checks it again; this only saves a wasted upload.
 
@@ -37,7 +38,7 @@ export function sermonUploadFailure(status, data) {
     const text = Object.values(data).flat().join(" ");
     if (text) return { error: text };
   }
-  return { error: TRY_AGAIN };
+  return { error: trouble(TRY_AGAIN, status, data) };
 }
 
 export function uploadSummary(results) {

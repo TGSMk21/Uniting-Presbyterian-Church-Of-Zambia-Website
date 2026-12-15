@@ -2,6 +2,7 @@
 // refuses requests over 4.5 MB and phone photos are often larger. The API then checks
 // and saves its own clean copy, so nothing here is relied on for safety.
 import { pageSchema } from "./pageContent.mjs";
+import { trouble } from "./problems.mjs";
 
 export const IMAGE_TYPES = "image/jpeg,image/png,image/webp";
 export const MAX_UPLOAD_BYTES = 4_000_000;
@@ -28,7 +29,7 @@ export function imageFailure(status, data) {
   if (status === 401) return { signedOut: true };
   if (status === 403) return { error: "You can't edit this page." };
   if (status === 400 && data?.image?.length) return { error: data.image.join(" ") };
-  return { error: "The photo couldn't be saved right now. Please try again in a moment." };
+  return { error: trouble("The photo couldn't be saved right now. Please try again in a moment.", status, data) };
 }
 
 // In the browser: a smaller copy of the chosen file. Throws an Error with a message to show.

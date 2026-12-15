@@ -7,9 +7,12 @@ import "./design/tokens.css";
 import "./design/base.css";
 import "./design/app.css";
 import App from "./App.jsx";
+import CrashScreen from "./components/CrashScreen.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <CrashScreen>
+      <App />
+    </CrashScreen>
   </StrictMode>,
 );

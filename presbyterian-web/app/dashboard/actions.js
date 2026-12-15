@@ -18,6 +18,7 @@ import {
 import { imageFailure, imageSpec } from "@/Utilities/imageUpload.mjs";
 import { NATIONAL, branchTag, contentTag, fieldsFromForm, pageSchema, scopeKind } from "@/Utilities/pageContent.mjs";
 import { staffRequest } from "./session";
+import { trouble } from "@/Utilities/problems.mjs";
 
 // The API re-saves the photo and sends it to storage, and may be waking from sleep.
 const UPLOAD_TIMEOUT_MS = 45000;
@@ -106,12 +107,12 @@ export async function confirmTwoFactor(previousState, formData) {
   if (status === 409) redirect("/dashboard");
   if (status === 401 || status === 403) redirect("/dashboard/login");
   if (status === 400) return { error: "That code isn't right. Please try the newest one.", recoveryCodes: null };
-  return { error: "Two-step login couldn't be turned on right now. Please try again in a moment.", recoveryCodes: null };
+  return { error: trouble("Two-step login couldn't be turned on right now. Please try again in a moment.", status, data), recoveryCodes: null };
 }
 
 export async function savePageContent(scope, page, previousState, formData) {
   const kind = scopeKind(scope);
-  if (!pageSchema[kind][page]) return { saved: false, error: "This page can't be edited.", fields: {} };
+  if (!pageSchema[kind][page]) return { saved: false, error: "This page can't be edited from this address. Go back to the list of pages and choose it again.", fields: {} };
 
   // Sent back when the save is refused, so the boxes keep what was typed.
   const typed = fieldsFromForm(kind, page, formData);
@@ -131,7 +132,7 @@ export async function savePageContent(scope, page, previousState, formData) {
   if (status === 403) return { saved: false, error: "You can't edit this page.", fields: {}, values: typed };
   return {
     saved: false,
-    error: "Your changes couldn't be saved right now. Please try again in a moment.",
+    error: trouble("Your changes couldn't be saved right now. Please try again in a moment.", status, data),
     fields: {},
     values: typed,
   };
@@ -204,5 +205,5 @@ export async function changePassword(previousState, formData) {
     const messages = [...(data.current_password || []), ...(data.new_password || [])];
     if (messages.length) return { error: messages.join(" ") };
   }
-  return { error: "Your password couldn't be changed right now. Please try again in a few minutes." };
+  return { error: trouble("Your password couldn't be changed right now. Please try again in a few minutes.", status, data) };
 }

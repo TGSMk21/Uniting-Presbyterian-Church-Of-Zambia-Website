@@ -25,10 +25,10 @@ def app_branch(request):
     """The one active branch this request is about, or a ready-to-return error response."""
     slug = request.query_params.get("branch", "").strip()
     if not slug:
-        return None, Response({"error": "A branch is required: ?branch=<slug>"}, status=400)
+        return None, Response({"error": "Choose your branch in Settings, then try again."}, status=400)
     branch = Branch.objects.filter(slug=slug, is_active=True).first()
     if branch is None:
-        return None, Response({"error": "No such branch"}, status=404)
+        return None, Response({"error": "Your branch isn't on the app any more. Choose your branch again in Settings."}, status=404)
     return branch, None
 
 
@@ -177,7 +177,7 @@ class AppHymnsView(AppCacheMixin, APIView):
         collection = request.query_params.get("collection", "").strip()
         valid = {key for key, _label in Hymn.COLLECTIONS}
         if collection not in valid:
-            return Response({"error": "A collection is required: ?collection=tumbuka|chewa|english"}, status=400)
+            return Response({"error": "Choose a hymn collection, then try again."}, status=400)
         hymns = Hymn.objects.filter(collection=collection).order_by("number", "pk")
         return Response({
             "collection": collection,
@@ -237,7 +237,7 @@ class AppMessageDetailView(AppCacheMixin, APIView):
             .first()
         )
         if message is None:
-            return Response({"error": "No such message"}, status=404)
+            return Response({"error": "This message couldn't be found. It may have been removed."}, status=404)
         return Response({
             "id": message.pk,
             "title": message.title,

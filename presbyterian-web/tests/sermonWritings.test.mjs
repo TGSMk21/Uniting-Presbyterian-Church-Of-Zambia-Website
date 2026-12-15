@@ -71,7 +71,7 @@ test("the API's reasons are shown for each file", () => {
   assert.equal(sermonUploadFailure(400, { minister: ["Invalid pk"] }).error, "Please choose one of your ministers.");
   assert.equal(sermonUploadFailure(403).error, "You can't change this branch's content.");
   assert.equal(sermonUploadFailure(413).error, "This file is too large. Files can be up to 4 MB.");
-  assert.equal(sermonUploadFailure(500).error, "This file couldn't be added right now. Please try again in a moment.");
+  assert.equal(sermonUploadFailure(500).error, "This file couldn't be added right now. Please try again in a moment. If it keeps happening, tell the church office.");
 });
 
 test("a summary after adding several files", () => {

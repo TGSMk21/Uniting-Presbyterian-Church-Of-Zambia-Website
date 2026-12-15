@@ -13,7 +13,7 @@ async function signedIn({ superuser = false } = {}) {
   return data;
 }
 
-const refused = { error: "You can't do this here." };
+const refused = { error: "This can't be done from your account, or the page is out of date. Reload the page. If you need access, ask a superuser." };
 
 function branchPath(branch) {
   return `/staff/${encodeURIComponent(branch)}`;

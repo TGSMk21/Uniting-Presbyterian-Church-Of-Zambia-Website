@@ -77,7 +77,9 @@ test("a hand-entered record is sent with only what was filled in", () => {
 test("the API's answers become one plain sentence", () => {
   assert.equal(apiError({ code: ["That code isn't right."] }, 400), "That code isn't right.");
   assert.equal(apiError({ detail: "You can't see this branch's giving." }, 403), "You can't see this branch's giving.");
-  assert.match(apiError(null, 503), /error 503/);
+  // No status codes: the person is told what to do, with the crash reference when there is one.
+  assert.equal(apiError(null, 503), "This couldn't be saved. Please try again in a moment. If it keeps happening, tell the church office.");
+  assert.match(apiError({ detail: "Something went wrong on our side.", reference: "E-7F3K2Q" }, 500), /tell the church office this reference: E-7F3K2Q\.$/);
 });
 
 test("every giving action checks who is signed in, and superuser-only ones say so", () => {

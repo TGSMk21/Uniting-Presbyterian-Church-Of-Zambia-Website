@@ -111,7 +111,7 @@ export default function SermonsTab({ profile, onOpenProfile, onOpenSermon, onOpe
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
           {!loading && sermonRows.length === 0 && (
             <div className="card empty-card">
-              <p className="t-callout">{sermons.source === "offline" ? "No internet right now, and no sermons saved yet." : "No sermons yet. They appear here when your branch's YouTube channel is synced."}</p>
+              <p className="t-callout">{sermons.source === "offline" ? "No sermons saved on this phone yet." : "No sermons yet. They appear here when your branch's YouTube channel is synced."}</p>
             </div>
           )}
           {!loading && sermonRows.length > 0 && (

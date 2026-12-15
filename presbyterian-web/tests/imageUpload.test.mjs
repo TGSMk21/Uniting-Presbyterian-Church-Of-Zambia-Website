@@ -49,9 +49,10 @@ test("an expired session asks to sign in again", () => {
 
 test("other failures don't leave the person guessing", () => {
   assert.match(imageFailure(403, null).error, /can't edit/);
-  for (const status of [0, 400, 413, 429, 500]) {
-    assert.match(imageFailure(status, null).error, /couldn't be saved/, `status ${status}`);
+  for (const status of [0, 400, 413, 500]) {
+    assert.match(imageFailure(status, null).error, /couldn't be saved.*tell the church office\.$/, `status ${status}`);
   }
+  assert.match(imageFailure(429, null).error, /Too many tries.*Wait a minute/);
 });
 
 test("only image fields on real pages can be uploaded to", () => {

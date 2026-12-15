@@ -95,7 +95,7 @@ class AppGivingView(APIView):
         if slug:
             branch = Branch.objects.filter(slug=slug, is_active=True).first()
             if branch is None:
-                return Response({"error": "No such branch"}, status=404)
+                return Response({"error": "Your branch isn't taking gifts through the app. Choose your branch again in Settings, or give at church."}, status=404)
             body["projects"] = [
                 {"id": project.pk, "title": project.title}
                 for project in Project.objects.filter(branch=branch, status="ONGOING").order_by("title")
@@ -171,7 +171,7 @@ class AppGiftView(APIView):
     def get(self, request, token):
         gift = Gift.objects.select_related("branch", "project").filter(source="app", receipt_token=token).first()
         if gift is None:
-            return Response({"error": "No such gift"}, status=404)
+            return Response({"error": "This gift couldn't be found. If money was taken from your phone, show the Mobile Money message to your branch's treasurer."}, status=404)
         now = timezone.now()
         # If the webhook is slow, ask Lipila directly, at most every few seconds.
         if (

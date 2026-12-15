@@ -2,6 +2,7 @@
 // sees their own branch; superusers see every branch. The API checks every request;
 // these helpers only decide what to offer and build safe addresses.
 import { isBranchSlug } from "./branchContent.mjs";
+import { trouble } from "./problems.mjs";
 
 export const GIVING_TYPES = [
   { value: "tithe", label: "Tithe" },
@@ -149,9 +150,10 @@ export function handEnteredBody(form) {
 
 // The API's error answer as one sentence for the page.
 export function apiError(data, status) {
-  if (!data || typeof data !== "object") return `The dashboard couldn't save this (error ${status}). Please try again.`;
+  const failed = () => trouble("This couldn't be saved. Please try again in a moment.", status, data);
+  if (status === 429 || status >= 500 || !data || typeof data !== "object") return failed();
   if (typeof data.detail === "string") return data.detail;
   if (typeof data.error === "string") return data.error;
   const messages = Object.values(data).flat().filter((item) => typeof item === "string");
-  return messages.length ? messages.join(" ") : `The dashboard couldn't save this (error ${status}). Please try again.`;
+  return messages.length ? messages.join(" ") : failed();
 }

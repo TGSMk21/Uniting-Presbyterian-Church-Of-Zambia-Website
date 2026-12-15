@@ -43,7 +43,7 @@ export default async function DashboardHome() {
       <section className="dash-panel" aria-labelledby="attention">
         <h2 id="attention" className="dash-subheading">Needs your attention</h2>
         {failed && items.length === 0 ? (
-          <p className="dash-text">This couldn&apos;t be loaded right now. Please try again in a moment.</p>
+          <p className="dash-text">This couldn&apos;t be loaded right now. Please try again in a moment. If it keeps happening, tell the church office.</p>
         ) : items.length === 0 ? (
           <p className="dash-text">You&apos;re up to date. Nothing needs your attention.</p>
         ) : (

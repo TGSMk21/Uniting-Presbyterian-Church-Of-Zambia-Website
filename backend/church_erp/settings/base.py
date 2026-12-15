@@ -163,6 +163,8 @@ IMPORT_EXPORT_ESCAPE_FORMULAE_ON_EXPORT = True
 
 # --- REST Framework ---
 REST_FRAMEWORK = {
+    # Plain messages in place of DRF's own, and a reference for crashes (T24).
+    "EXCEPTION_HANDLER": "church_erp.api.errors.handle",
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "church_erp.accounts.authentication.StaffJWTAuthentication",
     ),

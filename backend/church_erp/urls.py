@@ -12,3 +12,7 @@ urlpatterns = [
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.PRIVATE_MEDIA_URL, document_root=settings.PRIVATE_MEDIA_ROOT)
+
+# Plain JSON for API addresses; Django's own pages elsewhere (T24).
+handler404 = "church_erp.api.errors.not_found"
+handler500 = "church_erp.api.errors.server_error"

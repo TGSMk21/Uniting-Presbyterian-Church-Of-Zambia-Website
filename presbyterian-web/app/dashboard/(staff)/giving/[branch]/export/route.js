@@ -19,7 +19,7 @@ export async function GET(request, { params }) {
   const { status, body, disposition } = await staffDownload(path, { access, forwardedFor });
   if (status === 401) return NextResponse.redirect(new URL("/dashboard/login", request.url));
   if (status === 403 || status === 404) return new NextResponse("Not found", { status: 404 });
-  if (status !== 200) return new NextResponse("The file couldn't be made right now. Please try again.", { status: 503 });
+  if (status !== 200) return new NextResponse("The file couldn't be made right now. Please try again in a moment. If it keeps happening, tell the church office.", { status: 503 });
   return new NextResponse(body, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

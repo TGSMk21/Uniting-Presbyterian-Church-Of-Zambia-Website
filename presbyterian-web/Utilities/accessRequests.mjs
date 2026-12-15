@@ -1,3 +1,4 @@
+import { trouble } from "./problems.mjs";
 // Asking for access, approving it, and choosing a password from a link
 // (AGENT_EXECUTION_PLAN.md, Task 7.2). The API checks everything again.
 
@@ -30,7 +31,7 @@ function boxFailure(status, data, boxes, messages) {
     }
     return { error: other.length ? other.join(" ") : null, fields };
   }
-  return { error: messages[status] || messages.other, fields: {} };
+  return { error: messages[status] || trouble(messages.other, status, data), fields: {} };
 }
 
 export function requestFailure(status, data) {

@@ -48,10 +48,10 @@ class AppHomeView(AppCacheMixin, APIView):
     def get(self, request):
         slug = request.query_params.get("branch", "").strip()
         if not slug:
-            return Response({"error": "A branch is required: ?branch=<slug>"}, status=400)
+            return Response({"error": "Choose your branch in Settings, then try again."}, status=400)
         branch = Branch.objects.filter(slug=slug, is_active=True).first()
         if branch is None:
-            return Response({"error": "No such branch"}, status=404)
+            return Response({"error": "Your branch isn't on the app any more. Choose your branch again in Settings."}, status=404)
 
         today = timezone.localdate()
         message = (

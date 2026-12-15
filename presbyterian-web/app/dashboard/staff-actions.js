@@ -8,6 +8,7 @@ import { setPasswordAddress, shareMessage } from "@/Utilities/accessRequests.mjs
 import { branchFailure, branchFromForm, personFailure, personFromForm } from "@/Utilities/staffAdmin.mjs";
 import { currentStaff, staffRequest } from "./session";
 import { siteOrigin } from "./site-origin";
+import { trouble } from "@/Utilities/problems.mjs";
 
 const PERSON_ACTIONS = new Set(["suspend", "restore", "reset-password", "reset-two-factor"]);
 
@@ -39,7 +40,7 @@ export async function addPerson(previousState, formData) {
 }
 
 export async function savePerson(id, previousState, formData) {
-  if (!isRowId(id)) return { error: "This can't be saved.", fields: {}, values: typed(formData) };
+  if (!isRowId(id)) return { error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values: typed(formData) };
   const values = personFromForm(formData, { superuser: await isSuperuser(), isNew: false });
   const { status, data } = await staffRequest(`/staff-people/${id}/`, { method: "PATCH", body: values });
   if (status === 200) redirect(`/dashboard/staff/${id}?saved=changed`);
@@ -50,12 +51,12 @@ export async function savePerson(id, previousState, formData) {
 
 // Suspend, restore, or reset a password or two-step login.
 export async function personAction(id, kind) {
-  if (!isRowId(id) || !PERSON_ACTIONS.has(kind)) return { error: "This can't be done." };
+  if (!isRowId(id) || !PERSON_ACTIONS.has(kind)) return { error: "This page is out of date, so nothing was changed. Reload it and try again." };
   const { status, data } = await staffRequest(`/staff-people/${id}/${kind}/`, { method: "POST" });
   if (status === 200) return { done: kind, handover: data.link_token ? await handover(data, { reset: true }) : null };
   const outcome = personFailure(status, data);
   if (outcome.signedOut) redirect("/dashboard/login");
-  return { error: outcome.error || "It couldn't be done right now. Please try again in a moment." };
+  return { error: outcome.error || trouble("It couldn't be done right now. Please try again in a moment.", status, data) };
 }
 
 function refreshBranch(slug) {
@@ -77,7 +78,7 @@ export async function addBranch(previousState, formData) {
 }
 
 export async function saveBranch(slug, previousState, formData) {
-  if (!isBranchSlug(slug)) return { error: "This can't be saved.", fields: {}, values: typed(formData) };
+  if (!isBranchSlug(slug)) return { error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values: typed(formData) };
   const values = branchFromForm(formData, { isNew: false });
   const { status, data } = await staffRequest(`/staff-branches/${encodeURIComponent(slug)}/`, { method: "PATCH", body: values });
   if (status === 200) {

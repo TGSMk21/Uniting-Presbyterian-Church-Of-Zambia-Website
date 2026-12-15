@@ -275,7 +275,7 @@ export default function EventsTab({ profile, onOpenProfile, onOpenEvent, added =
           {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
           {!loading && !hasEvents && (
             <div className="card empty-card">
-              <p className="t-callout">{events.source === "offline" ? "No internet right now, and no events saved yet." : "No events yet. They appear here when your branch adds them."}</p>
+              <p className="t-callout">{events.source === "offline" ? "No events saved on this phone yet." : "No events yet. They appear here when your branch adds them."}</p>
             </div>
           )}
           {!loading && hasEvents && (

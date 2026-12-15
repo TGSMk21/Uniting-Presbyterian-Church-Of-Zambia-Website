@@ -107,6 +107,9 @@ test("starting a gift sends the details once and reads every kind of answer", as
     { status: 503, body: { error: "closed" } },
     new Error("offline"),
     { status: 500, body: null },
+    { status: 500, body: { detail: "Something went wrong on our side.", reference: "E-7F3K2Q" } },
+    { status: 400, body: { error: "Enter a Zambian Mobile Money number, such as 0971234567." } },
+    { status: 429, body: { detail: "Too many tries in a short time. Wait 37 seconds, then try again." } },
   ]);
   const ok = await startGift(details, { fetchImpl: impl, base: BASE });
   assert.equal(ok.ok, true);
@@ -121,7 +124,33 @@ test("starting a gift sends the details once and reads every kind of answer", as
   assert.match((await startGift(details, { fetchImpl: impl, base: BASE })).error, /isn't open yet/);
   const offline = await startGift(details, { fetchImpl: impl, base: BASE });
   assert.deepEqual([offline.ok, offline.retry], [false, true]);
-  assert.match((await startGift(details, { fetchImpl: impl, base: BASE })).error, /No money was taken/);
+  // A crash may come after Lipila was asked, so it never promises no money moved.
+  const crash = (await startGift(details, { fetchImpl: impl, base: BASE })).error;
+  assert.match(crash, /may not have started\. If a Mobile Money prompt arrives, approve it/);
+  assert.doesNotMatch(crash, /No money was taken|reference/);
+  assert.match((await startGift(details, { fetchImpl: impl, base: BASE })).error, /tell the church office this reference: E-7F3K2Q\.$/);
+  // A refusal does promise it, once.
+  assert.equal((await startGift(details, { fetchImpl: impl, base: BASE })).error,
+    "Enter a Zambian Mobile Money number, such as 0971234567. No money was taken.");
+  // The server's own wait message is used, read from "detail" as well as "error".
+  assert.match((await startGift(details, { fetchImpl: impl, base: BASE })).error, /Wait 37 seconds/);
+});
+
+test("server trouble is never reported as no internet", async () => {
+  const { impl } = fakeFetch([
+    { status: 500, body: null },
+    new Error("offline"),
+    { status: 502, body: null },
+    { status: 429, body: null },
+  ]);
+  const waiting = await followGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.match(waiting.error, /server is having trouble\. The app will keep checking/);
+  assert.equal(waiting.offline, undefined);
+  const offline = await followGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.deepEqual([offline.offline, offline.error], [true, "No internet right now. The app will keep checking."]);
+  const info = await loadGivingInfo({ branch: "chilanga", fetchImpl: impl, base: BASE });
+  assert.equal(info.error, "The church's server is having trouble. Please try again in a few minutes.");
+  assert.match((await loadGivingInfo({ branch: "chilanga", fetchImpl: impl, base: BASE })).error, /Too many tries/);
 });
 
 test("following a gift, and asking for the fee and the branch's projects", async () => {
