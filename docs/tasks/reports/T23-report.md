@@ -23,8 +23,9 @@ A sandbox test key from dashboard.lipila.dev was saved through the secure form. 
 - **Bug found and fixed.** Our Lipila client sent `Content-Type: application/json` on every request. Lipila answers 400 to a GET that says it carries JSON but has no body. So every status check, and the balance check, would have failed in live use: gifts would have sat as pending until the cron gave up on them. The client now leaves that header to httpx, which adds it only to requests with a body. A new test fakes Lipila's rule and checks that the three GET calls send no Content-Type and the two POST calls do.
 - **Key check:** the wallet balance reads K0.00 through the client.
 - **Unknown reference:** Lipila answers 404, and the client reports it as unknown, as the gift check expects.
+- **K1 gift to a real Airtel phone:** Lipila took the gift as pending, then reported it received, with the network (Airtel Money) and its transaction ID. Our record shows K1.00 received with a K0.03 fee. The sandbox wallet went from K0.00 to K1.00. `lipila_sandbox_check` reported 5/5 checks passed.
 - Backend: 1041 tests pass on SQLite and on Postgres; pyflakes is clean.
 
 ## Still to do
-- The K1 gift prompt on a real phone, through `manage.py lipila_sandbox_check --phone <number>`. A payout check will fail while the sandbox wallet holds K0.
+- A K1 payout check (`--payout-to`), now that the sandbox wallet holds K1.
 - The Give page on a real Android phone.
