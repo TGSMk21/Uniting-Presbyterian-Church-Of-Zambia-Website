@@ -9,12 +9,13 @@ import { deliverableFromForm } from "@/Utilities/deliverables.mjs";
 import { MAX_TEXT, MAX_UPLOAD, documentFromForm } from "@/Utilities/documents.mjs";
 import { staffRequest } from "./session";
 import { apiMessages } from "@/Utilities/workspace.mjs";
+import { trouble } from "@/Utilities/problems.mjs";
 
 function problem(status, data, fallback) {
   if (status === 401) return { signedOut: true };
-  if (status === 403 || status === 404) return { error: data?.detail || "You can't do that here." };
+  if (status === 403 || status === 404) return { error: data?.detail || "You don't have access to this, or it no longer exists. Reload the page. If you need access, ask your branch's administrator." };
   if (status === 400 && data && typeof data === "object") return { error: apiMessages(data) || fallback };
-  return { error: fallback };
+  return { error: trouble(fallback, status, data) };
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;

@@ -1,6 +1,7 @@
 // Staff, branches and change history in the dashboard (AGENT_EXECUTION_PLAN.md, Task 5.4).
 // The API decides who may do what; this file only describes forms and lists.
 import { isBranchSlug } from "./branchContent.mjs";
+import { trouble } from "./problems.mjs";
 
 // The roles given out in the dashboard. Superusers and finance roles stay in the Django admin.
 export const STAFF_ROLES = [
@@ -65,7 +66,7 @@ function failure(status, data, { notFound, refused, boxes }) {
     }
     return { error: other.length ? other.join(" ") : null, fields };
   }
-  return { error: "Nothing was saved. Please try again in a moment.", fields: {} };
+  return { error: trouble("Nothing was saved. Please try again in a moment.", status, data), fields: {} };
 }
 
 export function personFailure(status, data) {

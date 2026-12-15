@@ -51,7 +51,7 @@ export default async function BranchContent() {
       {manageable.length === 0 && (
         <p className="dash-text">
           {staff.is_superuser
-            ? "The branches couldn't be loaded right now. Please try again in a moment."
+            ? "The branches couldn't be loaded right now. Please try again in a moment. If it keeps happening, tell the church office."
             : "Your role doesn't include managing branch content."}
         </p>
       )}

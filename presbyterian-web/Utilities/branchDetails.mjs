@@ -2,6 +2,7 @@
 // (AGENT_EXECUTION_PLAN.md, Task 5.3). The API checks everything again.
 import { BRANCH_LIST_TAG } from "./branchContent.mjs";
 import { branchTag } from "./pageContent.mjs";
+import { trouble } from "./problems.mjs";
 
 // A little wider than Zambia itself, matching the API.
 export const ZAMBIA = { south: -18.5, north: -8.0, west: 21.5, east: 34.0 };
@@ -79,7 +80,7 @@ export function detailsFailure(status, data) {
     }
     return { error: other.length ? other.join(" ") : null, fields };
   }
-  return { error: "Nothing was saved. Please try again in a moment.", fields: {} };
+  return { error: trouble("Nothing was saved. Please try again in a moment.", status, data), fields: {} };
 }
 
 // The branch's own pages and Find a Branch both show these details.

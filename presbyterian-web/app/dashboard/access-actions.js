@@ -17,6 +17,7 @@ import {
 import { isRowId } from "@/Utilities/branchContent.mjs";
 import { staffRequest } from "./session";
 import { siteOrigin } from "./site-origin";
+import { trouble } from "@/Utilities/problems.mjs";
 
 const LINK_GONE = "This link has expired or has already been used. Please ask whoever approved your account for a new one.";
 const TRY_AGAIN = "This isn't working right now. Please try again in a few minutes.";
@@ -63,7 +64,7 @@ export async function setPasswordFromLink(token, previousState, formData) {
 
 export async function approveRequest(id, { superuser, kind }, previousState, formData) {
   const values = approvalFromForm(formData, { superuser, kind });
-  if (!isRowId(String(id))) return { approved: null, error: "This request can't be approved.", fields: {}, values };
+  if (!isRowId(String(id))) return { approved: null, error: "This page is out of date, so nothing was changed. Reload it and try again.", fields: {}, values };
   const { status, data } = await staffRequest(`/staff-requests/${id}/approve/`, { method: "POST", body: values });
   if (status === 201) {
     // Shown once, for the approver to send on (decision D3). It isn't kept anywhere.
@@ -80,12 +81,12 @@ export async function approveRequest(id, { superuser, kind }, previousState, for
 }
 
 export async function turnDownRequest(id, previousState, formData) {
-  if (!isRowId(String(id))) return { error: "This request can't be turned down." };
+  if (!isRowId(String(id))) return { error: "This page is out of date, so nothing was changed. Reload it and try again." };
   const reason = String(formData.get("reason") || "").replace(/\r\n/g, "\n").trim();
   const { status, data } = await staffRequest(`/staff-requests/${id}/turn-down/`, { method: "POST", body: { reason } });
   if (status === 200) redirect(`/dashboard/requests/${id}?saved=turned-down`);
   if (status === 401) redirect("/dashboard/login");
   if (status === 409) return { error: "This request has already been decided." };
   if (status === 400 && data?.reason) return { error: [].concat(data.reason).join(" ") };
-  return { error: "It couldn't be turned down right now. Please try again in a moment." };
+  return { error: trouble("It couldn't be turned down right now. Please try again in a moment.", status, data) };
 }

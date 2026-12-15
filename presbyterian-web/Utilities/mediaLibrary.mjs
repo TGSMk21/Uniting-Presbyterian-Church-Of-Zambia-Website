@@ -1,3 +1,4 @@
+import { trouble } from "./problems.mjs";
 // The media library in the dashboard (AGENT_EXECUTION_PLAN.md, Task 5.3). Files stay
 // private: the API hands out links that expire after an hour. The API checks every
 // file again; nothing here is relied on for safety.
@@ -76,7 +77,7 @@ export function mediaFailure(status, data) {
     }
     return { error: other.length ? other.join(" ") : null, fields };
   }
-  return { error: "Nothing was saved. Please try again in a moment.", fields: {} };
+  return { error: trouble("Nothing was saved. Please try again in a moment.", status, data), fields: {} };
 }
 
 export function tagsText(tags) {

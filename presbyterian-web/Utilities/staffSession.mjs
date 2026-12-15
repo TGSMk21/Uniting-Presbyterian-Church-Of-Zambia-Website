@@ -63,11 +63,11 @@ export function serverHeaders({ secret, forwardedFor, access, json = true }) {
 export function codeFailureMessage(status) {
   if (status === 401) return "That code isn't right. Please try the newest one.";
   if (status === 429) return "Too many attempts. Please wait 15 minutes and try again.";
-  return "Sign-in isn't available right now. Please try again in a few minutes.";
+  return "Sign-in isn't available right now. Please try again in a few minutes. If it keeps happening, tell the church office.";
 }
 
 export function loginFailureMessage(status) {
   if (status === 401) return "That username or password isn't right. Please try again.";
   if (status === 429) return "Too many attempts. Please wait 15 minutes and try again.";
-  return "Sign-in isn't available right now. Please try again in a few minutes.";
+  return "Sign-in isn't available right now. Please try again in a few minutes. If it keeps happening, tell the church office.";
 }

@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <main className="nat-notfound">
       <div className="nat-notfound-inner">
-        <span className="nat-eyebrow">404</span>
+        <span className="nat-eyebrow">Page not found</span>
         <h1 className="nat-h1" style={{ fontSize: "clamp(2.4rem, 5vw, 4rem)" }}>
           We couldn&apos;t find <em>that page.</em>
         </h1>

@@ -17,6 +17,7 @@ import {
   valuesFromForm,
 } from "@/Utilities/branchContent.mjs";
 import { staffRequest } from "./session";
+import { trouble } from "@/Utilities/problems.mjs";
 
 function allowed(branch, name, id) {
   return isBranchSlug(branch) && Boolean(section(name)) && (id === null || isRowId(id));
@@ -30,7 +31,7 @@ function done(branch, name, outcome) {
 
 // Adds a row when `id` is null, otherwise saves changes to it.
 export async function saveBranchContent(branch, name, id, previousState, formData) {
-  if (!allowed(branch, name, id)) return { error: "This can't be saved.", fields: {}, values: {} };
+  if (!allowed(branch, name, id)) return { error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values: {} };
   const isNew = id === null;
   const { status, data } = await staffRequest(apiPath(branch, name, id), {
     method: isNew ? "POST" : "PATCH",
@@ -45,7 +46,7 @@ export async function saveBranchContent(branch, name, id, previousState, formDat
 
 export async function deleteBranchContent(branch, name, id) {
   if (!allowed(branch, name, id) || id === null || !section(name).canDelete) {
-    return { error: "This can't be deleted." };
+    return { error: "This page is out of date, so nothing was deleted. Reload it and try again." };
   }
   const { status, data } = await staffRequest(apiPath(branch, name, id), { method: "DELETE" });
   // Already gone counts as deleted.
@@ -54,7 +55,7 @@ export async function deleteBranchContent(branch, name, id) {
   if (status === 403) return { error: "You can't change this branch's content." };
   // Such as a minister who has daily messages.
   if (status === 409 && data?.detail) return { error: data.detail };
-  return { error: "It couldn't be deleted right now. Please try again in a moment." };
+  return { error: trouble("It couldn't be deleted right now. Please try again in a moment.", status, data) };
 }
 
 // The API re-saves the photo and sends it to storage, and may be waking from sleep.
@@ -97,7 +98,7 @@ export async function saveBranchDetails(branch, previousState, formData) {
     address: String(formData.get("address") ?? ""),
     location_confirmed: formData.get("location_confirmed") === "on",
   };
-  if (!isBranchSlug(branch)) return { saved: false, error: "This can't be saved.", fields: {}, values: typed };
+  if (!isBranchSlug(branch)) return { saved: false, error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values: typed };
   const { values, errors } = detailsFromForm(formData);
   if (Object.keys(errors).length) return { saved: false, error: null, fields: errors, values: typed };
 
@@ -146,7 +147,7 @@ export async function uploadMedia(branch, formData) {
 
 export async function saveMedia(branch, id, previousState, formData) {
   const values = mediaEdits(formData);
-  if (!mediaAllowed(branch, id) || id === null) return { error: "This can't be saved.", fields: {}, values };
+  if (!mediaAllowed(branch, id) || id === null) return { error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values };
   const { status, data } = await staffRequest(mediaPath(branch, id), { method: "PATCH", body: values });
   if (status === 200) redirect(`/dashboard/content/${branch}/media?saved=changed`);
   const failure = mediaFailure(status, data);
@@ -155,13 +156,13 @@ export async function saveMedia(branch, id, previousState, formData) {
 }
 
 export async function deleteMedia(branch, id) {
-  if (!mediaAllowed(branch, id) || id === null) return { error: "This can't be deleted." };
-  const { status } = await staffRequest(mediaPath(branch, id), { method: "DELETE" });
+  if (!mediaAllowed(branch, id) || id === null) return { error: "This page is out of date, so nothing was deleted. Reload it and try again." };
+  const { status, data } = await staffRequest(mediaPath(branch, id), { method: "DELETE" });
   // Already gone counts as deleted.
   if (status === 204 || status === 404) redirect(`/dashboard/content/${branch}/media?saved=deleted`);
   if (status === 401) redirect("/dashboard/login");
   if (status === 403) return { error: "You can't change this branch's files." };
-  return { error: "It couldn't be deleted right now. Please try again in a moment." };
+  return { error: trouble("It couldn't be deleted right now. Please try again in a moment.", status, data) };
 }
 
 // A pastor's sermon file. The API reads the words and keeps the file privately.
@@ -190,7 +191,7 @@ const MESSAGE_STATUSES = new Set(["published", "pending_review", "rejected"]);
 
 export async function setMessageStatus(branch, id, status) {
   if (!allowed(branch, "messages", id) || id === null || !MESSAGE_STATUSES.has(status)) {
-    return { error: "This can't be changed." };
+    return { error: "This page is out of date, so nothing was changed. Reload it and try again." };
   }
   const { status: answer, data } = await staffRequest(apiPath(branch, "messages", id), { method: "PATCH", body: { status } });
   if (answer === 200) {
@@ -200,7 +201,7 @@ export async function setMessageStatus(branch, id, status) {
   }
   const failure = saveFailure("messages", answer, data);
   if (failure.signedOut) redirect("/dashboard/login");
-  return { error: failure.error || Object.values(failure.fields).join(" ") || "It couldn't be changed right now." };
+  return { error: failure.error || Object.values(failure.fields).join(" ") || trouble("It couldn't be changed right now. Please try again in a moment.", answer, data) };
 }
 
 // Photos of a project or activity (owner's request, 2026-11-08).
@@ -209,7 +210,7 @@ function photoFailure(status, data) {
   if (status === 403) return { error: "You can't change this branch's content." };
   if (status === 404) return { error: "This no longer exists. Please reload the page." };
   if (status === 400 && data?.image?.length) return { error: data.image.join(" ") };
-  return { error: "The photo couldn't be saved right now. Please try again in a moment." };
+  return { error: trouble("The photo couldn't be saved right now. Please try again in a moment.", status, data) };
 }
 
 function photoAllowed(branch, name, id) {
@@ -234,7 +235,7 @@ export async function uploadItemPhoto(branch, name, id, formData) {
 }
 
 export async function removeItemPhoto(branch, name, id, photoId) {
-  if (!photoAllowed(branch, name, id) || !isRowId(String(photoId))) return { error: "This photo can't be removed." };
+  if (!photoAllowed(branch, name, id) || !isRowId(String(photoId))) return { error: "This page is out of date, so nothing was deleted. Reload it and try again." };
   const { status, data } = await staffRequest(`${apiPath(branch, name, id)}photos/${photoId}/`, { method: "DELETE" });
   if (status === 200) {
     for (const tag of tagsToClear(name, branch)) updateTag(tag);
