@@ -17,6 +17,14 @@ The policy pages themselves are blocked from this session's network, so this com
 ## The gateway (decided 14 December 2026)
 The church uses **Lipila at lipila.dev / lipila.io** (sandbox `api.lipila.dev`, live `blz.lipila.io`), which is what T19 to T22 were built for. A first key came from `sandbox.lipila.tech` ("Limopay by Lipila Technologies"), which looks like a separate product. `api.lipila.dev` refused it with 401, and no money moved. `api.lipila.dev` is now allowed in the session's network.
 
+## Sandbox run (15 December 2026)
+A sandbox test key from dashboard.lipila.dev was saved through the secure form. It is held by the session's network, not in the repo.
+
+- **Bug found and fixed.** Our Lipila client sent `Content-Type: application/json` on every request. Lipila answers 400 to a GET that says it carries JSON but has no body. So every status check, and the balance check, would have failed in live use: gifts would have sat as pending until the cron gave up on them. The client now leaves that header to httpx, which adds it only to requests with a body. A new test fakes Lipila's rule and checks that the three GET calls send no Content-Type and the two POST calls do.
+- **Key check:** the wallet balance reads K0.00 through the client.
+- **Unknown reference:** Lipila answers 404, and the client reports it as unknown, as the gift check expects.
+- Backend: 1041 tests pass on SQLite and on Postgres; pyflakes is clean.
+
 ## Still to do
-- The sandbox run: it needs a sandbox test key from **dashboard.lipila.dev**, entered through the secure form, and a phone number for the K1 prompt.
+- The K1 gift prompt on a real phone, through `manage.py lipila_sandbox_check --phone <number>`. A payout check will fail while the sandbox wallet holds K0.
 - The Give page on a real Android phone.
