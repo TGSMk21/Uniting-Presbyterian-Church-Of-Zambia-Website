@@ -27,8 +27,14 @@ A sandbox test key from dashboard.lipila.dev was saved through the secure form. 
 - Backend: 1041 tests pass on SQLite and on Postgres; pyflakes is clean.
 
 - **Fee added to the gift:** Lipila's own record of the gift shows K1.03 taken from the phone, so the giver paid the fee and the branch's full K1 reached the wallet.
-- **K1 payout: refused by Lipila (401, no reason given).** The same key works for gifts, the balance and the payout status check, which answers 404 for an unknown payout rather than 401. Our request matches Lipila's documented example. So the wallet we borrowed for the test is not allowed to send money out. That is a Lipila account setting, not our code. No money left the wallet; it still holds K1.00.
+- **Payouts: refused by Lipila (401, no reason given) for K1 and for K0.50.** The wallet held exactly K1.00. The owner reports the cause is insufficient funds: the wallet must cover the payout plus Lipila's payout fee. The same key works for gifts, the balance and the payout status check. No money left the wallet.
+
+## What this means for live payouts
+- Lipila answers 401 for a payout the wallet can't cover, the same code as a wrong key, and gives no reason.
+- `LIPILA_PAYOUT_FEE` (default 0) must be set on Render to what Lipila takes per payout. Our daily payout sends the gifts minus that fee. With it at 0 the wallet can never cover a payout, so every payout would fail and retry each day.
+- The church's Lipila wallet needs a small float. The K1 check of each new branch number is paid before any gifts arrive, so the float must cover K1 plus the fee for each new number.
 
 ## Still to do
-- Find out from Lipila (dashboard or support) what lets a wallet send payouts: approval, a permission on the key, or an allowed list of server addresses. Ask this for the church's live account too, since daily payouts depend on it. Then rerun the payout check.
+- Ask Lipila the payout fee (fixed or a percentage) and any minimum payout, then set `LIPILA_PAYOUT_FEE`.
+- Rerun the payout check once the sandbox wallet holds more than a payout plus its fee.
 - The Give page on a real Android phone.
