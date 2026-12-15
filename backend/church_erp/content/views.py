@@ -29,7 +29,7 @@ class SermonViewSet(BranchScopedViewSetMixin, viewsets.ReadOnlyModelViewSet):
             .filter(video_id=self.kwargs['video_id'])[:2]
         )
         if len(matches) != 1:
-            raise NotFound("No unique sermon with this video ID; pass ?branch=<slug>.")
+            raise NotFound("This sermon couldn't be found. Choose it again from your branch's sermons.")
         self.check_object_permissions(self.request, matches[0])
         return matches[0]
 

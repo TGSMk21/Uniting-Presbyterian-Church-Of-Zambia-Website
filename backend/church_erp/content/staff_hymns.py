@@ -71,7 +71,7 @@ class StaffHymnViewSet(viewsets.ModelViewSet):
         """
         rows = request.data.get("hymns")
         if not isinstance(rows, list) or not rows:
-            return Response({"error": "Send a non-empty 'hymns' list."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"error": "There are no hymns to add. Choose the hymn file again."}, status=status.HTTP_400_BAD_REQUEST)
         serializer = HymnSerializer(data=rows, many=True)
         # Import upserts by (collection, number), so the unique-together check must not reject existing hymns.
         serializer.child.validators = [
@@ -84,7 +84,7 @@ class StaffHymnViewSet(viewsets.ModelViewSet):
                 for i, e in enumerate(serializer.errors)
                 if e
             ]
-            return Response({"error": "Some rows are invalid; nothing was applied.", "errors": errors},
+            return Response({"error": "Some hymns have problems, so none were saved. Fix the ones listed, then try again.", "errors": errors},
                             status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             created = updated = 0

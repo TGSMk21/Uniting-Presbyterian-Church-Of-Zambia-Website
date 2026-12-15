@@ -86,7 +86,7 @@ class HymnSerializer(serializers.ModelSerializer):
     def validate_collection(self, value):
         valid = {choice for choice, _label in Hymn.COLLECTIONS}
         if value not in valid:
-            raise serializers.ValidationError(f"Choose one of: {', '.join(sorted(valid))}")
+            raise serializers.ValidationError(f"Choose a hymn collection: {', '.join(sorted(valid))}.")
         return value
 
     def validate_number(self, value):
@@ -101,7 +101,7 @@ class HymnSerializer(serializers.ModelSerializer):
 
     def validate_verses(self, value):
         if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
-            raise serializers.ValidationError("Verses must be a list of texts.")
+            raise serializers.ValidationError("Each verse should be written out as text. Check the verses, then try again.")
         cleaned = []
         for verse in value:
             normalised = verse.replace("\r\n", "\n").replace("\r", "\n")

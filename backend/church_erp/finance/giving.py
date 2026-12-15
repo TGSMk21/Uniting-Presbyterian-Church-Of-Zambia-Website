@@ -103,7 +103,7 @@ def start_gift(*, branch, giving_type, amount, phone, client_key, name="", proje
     now = timezone.now()
     from_this_number = Gift.objects.filter(source="app", member_phone=phone)
     if from_this_number.filter(created_at__gte=now - timedelta(hours=1)).count() >= STARTS_PER_NUMBER_PER_HOUR:
-        raise GiftError("Too many gifts from this number in the last hour. Please try again later.", status=429)
+        raise GiftError("Too many gifts from this number in the last hour. Wait an hour, then try again, or give at church.", status=429)
 
     if not give_again:
         recent = from_this_number.filter(
