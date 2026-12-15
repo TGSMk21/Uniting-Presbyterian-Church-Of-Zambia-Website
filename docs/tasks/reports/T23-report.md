@@ -26,6 +26,9 @@ A sandbox test key from dashboard.lipila.dev was saved through the secure form. 
 - **K1 gift to a real Airtel phone:** Lipila took the gift as pending, then reported it received, with the network (Airtel Money) and its transaction ID. Our record shows K1.00 received with a K0.03 fee. The sandbox wallet went from K0.00 to K1.00. `lipila_sandbox_check` reported 5/5 checks passed.
 - Backend: 1041 tests pass on SQLite and on Postgres; pyflakes is clean.
 
+- **Fee added to the gift:** Lipila's own record of the gift shows K1.03 taken from the phone, so the giver paid the fee and the branch's full K1 reached the wallet.
+- **K1 payout: refused by Lipila (401, no reason given).** The same key works for gifts, the balance and the payout status check, which answers 404 for an unknown payout rather than 401. Our request matches Lipila's documented example. So the wallet we borrowed for the test is not allowed to send money out. That is a Lipila account setting, not our code. No money left the wallet; it still holds K1.00.
+
 ## Still to do
-- A K1 payout check (`--payout-to`), now that the sandbox wallet holds K1.
+- Find out from Lipila (dashboard or support) what lets a wallet send payouts: approval, a permission on the key, or an allowed list of server addresses. Ask this for the church's live account too, since daily payouts depend on it. Then rerun the payout check.
 - The Give page on a real Android phone.
