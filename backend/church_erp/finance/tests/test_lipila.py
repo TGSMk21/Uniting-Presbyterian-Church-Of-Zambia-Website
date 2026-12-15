@@ -34,6 +34,31 @@ class ClientTests(SimpleTestCase):
             "accountNumber": "260971234567", "currency": "ZMW",
         })
 
+    def test_only_requests_with_a_body_say_they_carry_json(self):
+        """Lipila answers 400 to a GET that claims a JSON body but has none (found in the sandbox)."""
+        sent = []
+
+        def lipila_like(method, url, **kwargs):
+            request = httpx.Request(method, url, headers=kwargs.get("headers"), params=kwargs.get("params"),
+                                    json=kwargs.get("json"))
+            sent.append(request)
+            if request.headers.get("content-type") and not request.content:
+                return answer(400, {"message": "One or more errors occurred!"})
+            return answer(200, {"status": "Pending", "data": {"balance": 1}})
+
+        with mock.patch("church_erp.finance.lipila.httpx.request", side_effect=lipila_like):
+            lipila.balance()
+            lipila.collection_status("UPCZ-G-1")
+            lipila.disbursement_status("UPCZ-PO-a-2026-12-15")
+            lipila.start_collection(reference="UPCZ-G-1", amount=Decimal("1"), phone="260971234567", narration="x")
+            lipila.start_disbursement(reference="UPCZ-PV-a", amount=Decimal("1"), phone="260971234567", narration="x")
+        gets = [r for r in sent if r.method == "GET"]
+        posts = [r for r in sent if r.method == "POST"]
+        self.assertEqual((len(gets), len(posts)), (3, 2))
+        self.assertTrue(all("content-type" not in r.headers for r in gets))
+        self.assertTrue(all(r.headers["content-type"] == "application/json" for r in posts))
+        self.assertTrue(all(r.headers["x-api-key"] == "Lsk_test" for r in sent))
+
     def test_the_status_check_asks_about_the_same_reference(self):
         with mock.patch("church_erp.finance.lipila.httpx.request", return_value=answer(200, {"status": "Successful"})) as sent:
             self.assertEqual(lipila.collection_status("UPCZ-G-1")["status"], "Successful")

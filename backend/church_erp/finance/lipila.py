@@ -44,9 +44,11 @@ def is_configured():
 
 
 def _headers(extra=None):
+    # No Content-Type here: httpx adds it to requests with a JSON body. Lipila
+    # refuses a GET that claims a JSON body but has none (400), which broke
+    # every status and balance check until the sandbox run found it.
     headers = {
         "accept": "application/json",
-        "Content-Type": "application/json",
         "x-api-key": settings.LIPILA_API_KEY,
     }
     headers.update(extra or {})
