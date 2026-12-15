@@ -333,7 +333,7 @@ function Waiting({ gift, startedAt, canResend, network, onUpdate, onResend, onGo
   const [now, setNow] = useState(() => Date.now());
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState(null);
-  const [offline, setOffline] = useState(false);
+  const [trouble, setTrouble] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -342,14 +342,14 @@ function Waiting({ gift, startedAt, canResend, network, onUpdate, onResend, onGo
       const answer = await followGift(gift.token);
       if (!alive) return;
       if (answer.ok) {
-        setOffline(false);
+        setTrouble(null);
         onUpdate(answer.gift);
         if (FINAL.has(answer.gift.status)) return;
       } else if (answer.gone) {
         onGone();
         return;
       } else {
-        setOffline(true);
+        setTrouble(answer.error);
       }
       setNow(Date.now());
       timer = setTimeout(check, nextCheckIn(Date.now() - startedAt));
@@ -384,7 +384,7 @@ function Waiting({ gift, startedAt, canResend, network, onUpdate, onResend, onGo
           )}
         </>
       )}
-      {offline && <p className="t-caption">No internet right now. The app will keep checking.</p>}
+      {trouble && <p className="t-caption">{trouble}</p>}
       <p className="t-caption">You can close this page. The result will be here when you come back.</p>
 
       {(waited > RESEND_AFTER_MS || noAnswer) && (

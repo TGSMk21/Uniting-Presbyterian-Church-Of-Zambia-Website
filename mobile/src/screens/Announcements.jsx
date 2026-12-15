@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import Notice from "../components/Notice.jsx";
+import SavedNote from "../components/SavedNote.jsx";
 import { SPRING_SNAPPY } from "../lib/motion.js";
 import { PushPin } from "@phosphor-icons/react/dist/csr/PushPin";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
@@ -21,7 +22,7 @@ export function AnnouncementBody({ announcement }) {
   );
 }
 
-export default function AnnouncementsTab({ profile, onOpenProfile, data, status, source, readMarks, onOpenAnnouncement }) {
+export default function AnnouncementsTab({ profile, onOpenProfile, data, status, source, entry, readMarks, onOpenAnnouncement }) {
   if (!profile?.branchSlug) {
     return (
       <>
@@ -45,11 +46,11 @@ export default function AnnouncementsTab({ profile, onOpenProfile, data, status,
         <h1 className="t-display">Announcements</h1>
         <p className="t-callout screen-lede">News from your branch.</p>
       </header>
-      {source === "cache" && <p className="t-caption offline-note">You're offline. Showing what was saved on this phone.</p>}
+      <SavedNote entry={entry} onRetry={entry?.refresh} />
       {loading && <div className="card home-card skeleton sk-card" aria-hidden="true" />}
       {!loading && rows.length === 0 && (
         <div className="card empty-card">
-          <p className="t-callout">{source === "offline" ? "No internet right now, and no announcements saved yet." : "No announcements right now. News from your branch appears here when it's posted."}</p>
+          <p className="t-callout">{source === "offline" ? "No announcements saved on this phone yet." : "No announcements right now. News from your branch appears here when it's posted."}</p>
         </div>
       )}
       {!loading && rows.length > 0 && (

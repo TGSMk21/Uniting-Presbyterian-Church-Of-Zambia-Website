@@ -3,10 +3,18 @@
 // An entry is { data, fetchedAt, source, status, error }:
 //   source: "none" | "api" | "cache" | "offline"
 //   status: "loading" (nothing on screen yet) | "refreshing" (showing data, fetching) | "ready"
-//   error:  null | "slow" (still loading after slowAfterMs) | "unreachable" (last attempt failed)
+//   error:  null | "slow" (still loading after slowAfterMs)
+//           | "unreachable" (no answer: no internet, or the server didn't reply in time)
+//           | "server" (the server answered, but with an error or something the app can't use)
 //
 // Snapshots are new objects on every change and the same object between changes,
 // so useSyncExternalStore never sees a mutated snapshot.
+// So the app can say "check your internet" only when that is the likely cause.
+export function failureKind(failure) {
+  const text = String(failure?.message ?? "");
+  return /^http \d{3}$/.test(text) || text === "unexpected payload" ? "server" : "unreachable";
+}
+
 export function createStore({
   blobs,
   fetcher, // (url, { timeoutMs }) => Promise<json>
@@ -108,13 +116,14 @@ export function createStore({
       // A copy that can't be saved (a full phone) shouldn't hide the fresh answer.
       await Promise.resolve().then(() => blobs.set(key, { at, data: json })).catch(() => {});
       setEntry(key, { data: json, fetchedAt: at, source: "api", status: "ready", error: null });
-    } catch {
+    } catch (failure) {
       // Never overwrite a good saved copy with a failed or invalid answer.
+      const error = failureKind(failure);
       const latest = entries.get(key);
       if (latest?.data != null) {
-        setEntry(key, { ...latest, source: "cache", status: "ready", error: "unreachable" });
+        setEntry(key, { ...latest, source: "cache", status: "ready", error });
       } else {
-        setEntry(key, { data: null, fetchedAt: null, source: "offline", status: "ready", error: "unreachable" });
+        setEntry(key, { data: null, fetchedAt: null, source: "offline", status: "ready", error });
       }
     } finally {
       if (slowTimer) clearTimeout(slowTimer);
