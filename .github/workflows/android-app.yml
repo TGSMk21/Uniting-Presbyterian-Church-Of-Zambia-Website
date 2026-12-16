@@ -34,7 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: gradle
+          # No Gradle cache: the Android project is written during the build (expo prebuild),
+          # so there are no Gradle files in the repository for the cache to key on.
 
       - name: Install
         run: npm ci
