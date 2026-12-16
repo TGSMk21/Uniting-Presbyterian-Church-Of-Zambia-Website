@@ -278,7 +278,7 @@ function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFa
       <T v="label" style={{ color: c.onDeep2 }}>Today's verse</T>
       <T v="verse" style={[styles.verseText, { color: c.onDeep }]} selectable>{verse.text}</T>
       <View style={styles.verseFoot}>
-        <T v="label" style={{ color: c.onDeep, letterSpacing: 1.4 }}>{verse.ref}</T>
+        <T v="label" style={{ color: c.onDeep }}>{verse.ref}</T>
         <View style={styles.verseActions}>
           <Press
             onPress={() => void shareText({ title: verse.ref, text: `${verse.text}\n${verse.ref}` })}

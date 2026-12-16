@@ -152,8 +152,8 @@ def launch():
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
 
 
-def film_launch(name, seconds=5):
-    """Films a cold start and prints a contact sheet of frames, 5 a second."""
+def film_launch(name, seconds=12):
+    """Films a cold start and prints a contact sheet of frames, 4 a second."""
     from PIL import Image, ImageDraw
 
     import imageio_ffmpeg
@@ -170,21 +170,21 @@ def film_launch(name, seconds=5):
     ff = imageio_ffmpeg.get_ffmpeg_exe()
     frames = f"{OUT}/{name}-frames"
     os.makedirs(frames, exist_ok=True)
-    subprocess.run([ff, "-loglevel", "error", "-y", "-i", f"{OUT}/{name}.mp4", "-vf", "fps=5,scale=180:-1", f"{frames}/%03d.png"], check=False)
-    files = sorted(os.listdir(frames))[:30]
+    subprocess.run([ff, "-loglevel", "error", "-y", "-i", f"{OUT}/{name}.mp4", "-vf", "fps=4,scale=150:-1", f"{frames}/%03d.png"], check=False)
+    files = sorted(os.listdir(frames))[:48]
     if not files:
         log("no frames recorded")
         return
     first = Image.open(f"{frames}/{files[0]}")
     w, h = first.size
-    cols = 10
+    cols = 12
     rows = (len(files) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * w, rows * (h + 14)), "white")
     d = ImageDraw.Draw(sheet)
     for i, f in enumerate(files):
         x, y = (i % cols) * w, (i // cols) * (h + 14)
         sheet.paste(Image.open(f"{frames}/{f}").convert("RGB"), (x, y + 14))
-        d.text((x + 3, y + 1), f"{i * 0.2:.1f}s", fill="black")
+        d.text((x + 3, y + 1), f"{i * 0.25:.2f}s", fill="black")
     sheet.save(f"{OUT}/{name}-sheet.png")
     buf = io.BytesIO()
     sheet.save(buf, "JPEG", quality=60)
@@ -201,7 +201,7 @@ def main(apk):
     adb("install", "-r", "-g", apk, check=True, timeout=240)
     adb("logcat", "-c")
 
-    film_launch("first-open", seconds=6)
+    film_launch("first-open")
     step("welcome", lambda: find(r"^Begin$|Uniting Presbyterian", 60))
     step("name", lambda: tap(r"^Begin$"))
     def type_name():
@@ -222,9 +222,13 @@ def main(apk):
     step("events-calendar", lambda: tap(r"^Calendar$"))
     step("tab-hymns-2", lambda: tap(r"^Hymns$"))
     step("hymnbook", lambda: tap(r"hymns$|^English", 20), wait=3)
-    step("hymn", lambda: tap(r"^\d+$|Praise|God|Lord", 20), wait=3)
-    step("hymn-back", back)
-    step("hymnbook-back", back)
+    if find(r"No hymns here yet", 3):
+        log("skipped: this hymnbook has no hymns on the server yet")
+        step("hymnbook-back", back)
+    else:
+        step("hymn", lambda: tap(r"verses?$", 20), wait=3)
+        step("hymn-back", back)
+        step("hymnbook-back", back)
     step("tab-today-2", lambda: tap(r"^Today$"))
     step("give", lambda: tap(r"Give with Mobile Money"), wait=3)
     step("give-back", back)
@@ -234,7 +238,7 @@ def main(apk):
     step("tab-sermons-3", lambda: tap(r"^Sermons$"))
     step("scroll-sermons", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
 
-    film_launch("reopen", seconds=5)
+    film_launch("reopen")
     step("after-reopen", lambda: find(r"^Today$", 30))
     step("after-reopen-tab", lambda: tap(r"^Hymns$"))
 
