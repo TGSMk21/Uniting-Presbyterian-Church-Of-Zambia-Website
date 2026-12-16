@@ -32,6 +32,8 @@ recursed until the app died.
 | --- | --- | --- |
 | 49873727352 | T25 app with the new device test | Crash on first tab change, stack overflow in the renderer |
 | 49879573968 | T26 fix | Seven tab changes, calendar, hymnbook, Give, You, scrolling and a reopen, no crash |
+| 49885403402 | Longer launch films | Passed; the film showed a long blank splash and the crest fading over the page |
+| 49890480417 | Opening starts at once, crest fades before the page shows | Passed; opening drawn on Android, no crest over the page |
 
 Local checks: 143 tests pass, typecheck and lint clean, `expo prebuild` writes the Android
 project. Web screenshots of every page in light and dark were reviewed.
@@ -39,5 +41,8 @@ project. Web screenshots of every page in light and dark were reviewed.
 ## Still to know
 
 - The emulator is not the owner's phone. The owner installs the new APK and checks it on theirs.
+- On the emulator the app takes about 2.5 s to start its code (software graphics), shown as
+  plain paper before the crest is drawn. A phone should be much quicker; if it is not, the
+  splash can show the finished crest instead.
 - On the live server the chosen test branch has no sermons, events or hymns yet, so the device
   test sees the empty states there; the full pages were checked with seeded data in the web build.
