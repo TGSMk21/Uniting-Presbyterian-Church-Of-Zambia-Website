@@ -36,6 +36,8 @@ recursed until the app died.
 | 49890480417 | Opening starts at once, crest fades before the page shows | Passed; opening drawn on Android, no crest over the page |
 | 49908675148 | Claude-style bar, Sermons and hymns in one tab, Give as the fourth tab | Every tab and page passed; the app closed 4 s after the reopen. Cause: Android 14's GWP-ASan memory sampler crashing while tracing a Hermes fiber stack, at random, not our screens |
 | 49913256783 | GWP-ASan switched off for the app (`plugins/withNoGwpAsan.js`) | Passed: name step, every tab, the three Sermons and hymns views, Give tab, You, scrolling and the reopen, no crash. APK upcz-app-54 |
+| 49919364652 | Names under the tab icons | No crash, but failed: the emulator's Pixel Launcher stalled and its "isn't responding" box covered the app for the whole walk-through |
+| 49930077282 | Names under the icons, the owner's Sermons and hymns icon, test presses Wait on system boxes | Passed: all 30 steps and the reopen, no crash. APK upcz-app-57 |
 
 Local checks: 144 tests pass, typecheck and lint clean, `expo prebuild` writes the Android
 project. Web screenshots of every page in light and dark were reviewed.
