@@ -1,9 +1,8 @@
-// Light, dark and follow-the-phone (MOBILE_APP_PLAN.md, Phase 0).
-// index.html sets the theme before the first paint with the same key and colours.
-
+// Light, dark and follow-the-phone.
 export const THEME_KEY = "upcz.theme";
 export const THEME_PREFS = ["system", "light", "dark"];
-export const THEME_COLORS = { light: "#f6f3ec", dark: "#0d1017" };
+// The paper each theme starts on: the splash, the window and the system bars use it too.
+export const THEME_COLORS = { light: "#F6F3ED", dark: "#08090F" };
 
 export function readPref(storage) {
   try {

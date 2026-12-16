@@ -1,5 +1,5 @@
-import { Preferences } from "@capacitor/preferences";
-import { isNative } from "./device.js";
+// Small saved settings (name, branch, theme, favourites...). The phone's own store is
+// wired in src/platform/prefs.ts; everything here takes a prefs object so it can be tested.
 import { THEME_KEY } from "./theme.js";
 
 export const KEYS = {
@@ -11,43 +11,6 @@ export const KEYS = {
   reduceMotion: "upcz.reduceMotion",
   greeting: "upcz.greeting",
 };
-
-function localStore() {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return null;
-  }
-}
-
-export function getPrefs() {
-  if (isNative()) {
-    return {
-      get: (key) => Preferences.get({ key }).then((r) => r.value),
-      set: (key, value) => Preferences.set({ key, value }),
-      remove: (key) => Preferences.remove({ key }),
-    };
-  }
-  return {
-    get: (key) => Promise.resolve(localStore()?.getItem(key) ?? null),
-    set: (key, value) => {
-      try {
-        localStore()?.setItem(key, value);
-      } catch {
-        // Blocked storage: the value simply won't persist.
-      }
-      return Promise.resolve();
-    },
-    remove: (key) => {
-      try {
-        localStore()?.removeItem(key);
-      } catch {
-        // Blocked storage: nothing to remove.
-      }
-      return Promise.resolve();
-    },
-  };
-}
 
 export function memoryPrefs(initial = {}) {
   const store = { ...initial };
@@ -62,6 +25,7 @@ export function memoryPrefs(initial = {}) {
       delete store[key];
       return Promise.resolve();
     },
+    keys: () => Promise.resolve(Object.keys(store)),
   };
 }
 

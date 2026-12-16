@@ -20,10 +20,8 @@ test("a stored choice is only trusted if it's one of the three", () => {
   assert.deepEqual(THEME_PREFS, ["system", "light", "dark"]);
 });
 
-test("the page sets the theme before the first paint with the same key and colours", () => {
-  const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.ok(html.includes(`localStorage.getItem("${THEME_KEY}")`));
-  assert.ok(html.includes(THEME_COLORS.dark) && html.includes(THEME_COLORS.light));
-  const config = JSON.parse(readFileSync(new URL("../capacitor.config.json", import.meta.url), "utf8"));
-  assert.equal(config.android.backgroundColor, THEME_COLORS.light);
+test("the splash and the window start on the same paper as the theme", () => {
+  const config = readFileSync(new URL("../app.config.js", import.meta.url), "utf8");
+  assert.ok(config.includes(THEME_COLORS.light) && config.includes(THEME_COLORS.dark));
+  assert.equal(THEME_KEY, "upcz.theme");
 });

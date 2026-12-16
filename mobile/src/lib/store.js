@@ -1,4 +1,4 @@
-// The app's one shared cache-first store. No React in here — screens subscribe via useResource.
+// The app's one shared cache-first store. No React in here: screens subscribe through useResource.
 //
 // An entry is { data, fetchedAt, source, status, error }:
 //   source: "none" | "api" | "cache" | "offline"

@@ -1,0 +1,64 @@
+// The app's settings for Expo. Values that differ per build come from the environment:
+//   EXPO_PUBLIC_API_URL      the church's API (GitHub variable UPCZ_API_URL)
+//   EXPO_PUBLIC_PRIVACY_URL  the privacy page (GitHub variable UPCZ_PRIVACY_URL)
+//   UPCZ_VERSION_CODE / UPCZ_VERSION_NAME   set by the release workflow
+const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
+const NIGHT = "#08090F"; // THEME_COLORS.dark
+const NAVY = "#182868";
+
+module.exports = {
+  expo: {
+    name: "UPCZ",
+    slug: "upcz",
+    scheme: "upcz",
+    version: process.env.UPCZ_VERSION_NAME || "2.0.0",
+    orientation: "portrait",
+    icon: "./assets/icon.png",
+    userInterfaceStyle: "automatic",
+    backgroundColor: PAPER,
+    android: {
+      package: "org.upcz.app",
+      versionCode: Number(process.env.UPCZ_VERSION_CODE || 1),
+      adaptiveIcon: {
+        backgroundColor: PAPER,
+        foregroundImage: "./assets/adaptive-foreground.png",
+        monochromeImage: "./assets/adaptive-monochrome.png",
+      },
+      // Only what the app uses: the internet, reminders and the phone's calendar.
+      blockedPermissions: [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO",
+      ],
+    },
+    web: {
+      bundler: "metro",
+      output: "single",
+      favicon: "./assets/favicon.png",
+    },
+    plugins: [
+      "expo-router",
+      "expo-font",
+      "expo-web-browser",
+      "expo-sharing",
+      [
+        "expo-splash-screen",
+        {
+          image: "./assets/splash-crest.png",
+          imageWidth: 120,
+          resizeMode: "contain",
+          backgroundColor: PAPER,
+          dark: { image: "./assets/splash-crest.png", backgroundColor: NIGHT },
+        },
+      ],
+      ["expo-notifications", { icon: "./assets/notification-icon.png", color: NAVY }],
+      [
+        "expo-calendar",
+        { calendarPermission: "UPCZ adds the church events you choose to your calendar.", remindersPermission: false },
+      ],
+      "./plugins/withReleaseSigning.js",
+    ],
+    experiments: { typedRoutes: false },
+  },
+};
