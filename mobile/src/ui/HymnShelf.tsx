@@ -1,22 +1,22 @@
-// Hymns: the three hymnbooks as covers on a shelf, then any hymns kept in favourites.
+// The hymnbooks, shown under Hymns on the Sermons and hymns tab: the three books as covers on
+// a shelf, then any hymns kept in favourites.
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { hymnCollectionsResource } from "../../lib/resources.js";
-import { useApp } from "../../state/app";
-import { HYMNBOOKS } from "../../state/hymnbooks";
-import type { Hymn, HymnCollection } from "../../state/types";
-import { useResource } from "../../state/useResource";
-import { Rise, SavedNote } from "../../ui/Bits";
-import { useCardStyle } from "../../ui/Card";
-import { CrestMark } from "../../ui/Crest";
-import { CaretRight } from "../../ui/icons";
-import { Press } from "../../ui/Press";
-import { Screen } from "../../ui/Screen";
-import { T } from "../../ui/Text";
-import { useTheme } from "../../ui/theme";
+import { useApp } from "../state/app";
+import { HYMNBOOKS } from "../state/hymnbooks";
+import type { Hymn, HymnCollection } from "../state/types";
+import type { useResource } from "../state/useResource";
+import { Rise, SavedNote } from "./Bits";
+import { useCardStyle } from "./Card";
+import { CrestMark } from "./Crest";
+import { CaretRight } from "./icons";
+import { Press } from "./Press";
+import { T } from "./Text";
+import { useTheme } from "./theme";
 
-export default function Hymns() {
-  const collections = useResource<{ collections: HymnCollection[] }>(hymnCollectionsResource());
+export type CollectionsEntry = ReturnType<typeof useResource<{ collections: HymnCollection[] }>>;
+
+export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
   const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
   const { favs } = useApp();
   const { c } = useTheme();
@@ -24,7 +24,7 @@ export default function Hymns() {
   const kept = favs.hymns as { id: number; title: string; sub: string; snapshot?: Hymn }[];
 
   return (
-    <Screen title="Hymns" tabbed onRefresh={collections.refresh}>
+    <>
       <T v="callout" color="ink2" style={styles.lede}>
         The church's hymnbooks. Each one downloads once, then opens without the internet.
       </T>
@@ -91,12 +91,12 @@ export default function Hymns() {
           </View>
         </Rise>
       ) : null}
-    </Screen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  lede: { paddingHorizontal: 20, marginTop: -6, marginBottom: 22 },
+  lede: { paddingHorizontal: 20, marginBottom: 20 },
   note: { marginHorizontal: 16, marginBottom: 14 },
   shelf: { flexDirection: "row", paddingHorizontal: 16, gap: 12, marginBottom: 28 },
   slot: { flex: 1 },

@@ -20,7 +20,7 @@ import { shortName } from "../../ui/BranchList";
 import { DateStamp, HeartButton, Initial, Rise, SavedNote, SectionHead } from "../../ui/Bits";
 import { Card } from "../../ui/Card";
 import { Crest } from "../../ui/Crest";
-import { ArrowRight, Broadcast, CaretRight, HandHeart, ShareNetwork } from "../../ui/icons";
+import { ArrowRight, Broadcast, CaretRight, ShareNetwork } from "../../ui/icons";
 import { Emboss, VideoPicture } from "../../ui/Media";
 import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
@@ -181,18 +181,6 @@ export default function Today() {
         </Rise>
       ) : null}
 
-      <Rise i={++i} style={styles.block}>
-        <Card onPress={() => router.push("/give")} style={styles.give} accessibilityLabel="Give with Mobile Money">
-          <View style={[styles.giveIcon, { backgroundColor: c.sunken }]}>
-            <HandHeart size={24} color={c.ink} weight="duotone" />
-          </View>
-          <View style={styles.grow}>
-            <T v="headline">Give with Mobile Money</T>
-            <T v="footnote" color="ink2">Your tithe or offering, straight to {name ? shortName(name) : "your branch"}.</T>
-          </View>
-          <CaretRight size={16} color={c.ink3} weight="bold" />
-        </Card>
-      </Rise>
 
       {data?.sermons?.length ? (
         <Rise i={++i} style={styles.blockWide}>
@@ -319,8 +307,6 @@ const styles = StyleSheet.create({
   notices: { overflow: "hidden" },
   notice: { flexDirection: "row", gap: 12, padding: 16, alignItems: "flex-start" },
   unread: { width: 8, height: 8, borderRadius: 4, marginTop: 7 },
-  give: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16 },
-  giveIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
   shelf: { paddingHorizontal: 16, gap: 12 },
   shelfHead: { paddingHorizontal: 16 },
   sermon: { width: 264 },

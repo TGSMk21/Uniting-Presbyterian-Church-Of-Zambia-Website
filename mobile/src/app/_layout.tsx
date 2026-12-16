@@ -87,7 +87,6 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="you" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="favourites" />
-          <Stack.Screen name="give" />
           <Stack.Screen name="notices" />
           <Stack.Screen name="sermon/[id]" />
           <Stack.Screen name="message/[id]" />

@@ -74,9 +74,9 @@ if the app closes anywhere, and the screenshots are kept with the run.
 
 ## Navigation
 
-Four tabs: Today, Sermons, Events, Hymns. Notices and giving are on Today. The initial in the
-corner of Today opens You: details, favourites, giving, appearance, reminders, privacy and
-deleting your information.
+Four tabs: Today, Sermons and hymns (sermons, daily messages and the hymnbooks, one at a time),
+Events, and Give. Notices are on Today. The initial in the corner of Today opens You: details,
+favourites, giving, appearance, reminders, privacy and deleting your information.
 
 ## Words
 

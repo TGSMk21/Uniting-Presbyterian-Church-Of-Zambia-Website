@@ -108,6 +108,18 @@ def tap(pattern, timeout=20):
     return at
 
 
+def tab(name):
+    """Taps a tab in the bar, by its name for screen readers (the bar shows icons only)."""
+    end = time.time() + 20
+    while time.time() < end:
+        for _, desc, centre in nodes():
+            if desc == name:
+                adb("shell", "input", "tap", str(centre[0]), str(centre[1]))
+                return centre
+        time.sleep(1)
+    raise RuntimeError(f"could not find the {name!r} tab")
+
+
 def crash_log():
     print("----- crash buffer (start and end) -----")
     lines = adb("logcat", "-d", "-b", "crash").splitlines()
@@ -215,13 +227,15 @@ def main(apk):
     step("branch-chosen", lambda: tap(r"Presbyterian Church", 40))
     step("today", lambda: tap(r"^Start with"), wait=4)
 
-    for tab in ["Sermons", "Events", "Hymns", "Today", "Events", "Sermons", "Today"]:
-        step(f"tab-{tab.lower()}", lambda tab=tab: tap(f"^{tab}$"))
+    for name in ["Sermons and hymns", "Events", "Give", "Today", "Events", "Sermons and hymns", "Give", "Today"]:
+        step(f"tab-{name.split()[0].lower()}", lambda name=name: tab(name))
 
-    step("tab-events-2", lambda: tap(r"^Events$"))
+    step("tab-events-2", lambda: tab("Events"))
     step("events-calendar", lambda: tap(r"^Calendar$"))
-    step("tab-hymns-2", lambda: tap(r"^Hymns$"))
-    step("hymnbook", lambda: tap(r"hymns$|^English", 20), wait=3)
+    step("tab-sermons-2", lambda: tab("Sermons and hymns"))
+    step("messages", lambda: tap(r"^Messages$"))
+    step("hymns", lambda: tap(r"^Hymns$"))
+    step("hymnbook", lambda: tap(r"^English", 20), wait=3)
     if find(r"No hymns here yet", 3):
         log("skipped: this hymnbook has no hymns on the server yet")
         step("hymnbook-back", back)
@@ -229,18 +243,17 @@ def main(apk):
         step("hymn", lambda: tap(r"verses?$", 20), wait=3)
         step("hymn-back", back)
         step("hymnbook-back", back)
-    step("tab-today-2", lambda: tap(r"^Today$"))
-    step("give", lambda: tap(r"Give with Mobile Money"), wait=3)
-    step("give-back", back)
-    step("you", lambda: tap(r"^You$|^Your page$|^Profile|^T$"), wait=3)
-    step("you-back", back)
+    step("tab-give-2", lambda: tab("Give"), wait=3)
+    step("scroll-give", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
+    step("tab-today-2", lambda: tab("Today"))
+    step("you", lambda: tap(r"^You: profile"), wait=3)
+    step("you-give", lambda: tap(r"^Give"), wait=3)
+    step("tab-today-3", lambda: tab("Today"))
     step("scroll-today", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
-    step("tab-sermons-3", lambda: tap(r"^Sermons$"))
-    step("scroll-sermons", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
 
     film_launch("reopen")
     step("after-reopen", lambda: find(r"^Today$", 30))
-    step("after-reopen-tab", lambda: tap(r"^Hymns$"))
+    step("after-reopen-tab", lambda: tab("Sermons and hymns"))
 
     log("done")
     if failures:

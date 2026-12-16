@@ -1,18 +1,20 @@
-// Sermons and daily messages. The newest sermon leads as a large picture, the rest follow as
-// rows. Daily messages read like an index of short readings, with a search.
+// Sermons and hymns: sermons, daily messages and the hymnbooks, one choice at a time. The
+// newest sermon leads as a large picture, the rest follow as rows. Daily messages read like an
+// index of short readings, with a search. Hymns shows the three hymnbooks.
 import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { filterMessages } from "../../lib/content.js";
 import { formatDuration } from "../../lib/events.js";
 import { dateLabel, isFaved, sermonFavItem } from "../../lib/favourites.js";
-import { messagesResource, sermonsResource } from "../../lib/resources.js";
+import { hymnCollectionsResource, messagesResource, sermonsResource } from "../../lib/resources.js";
 import { useApp } from "../../state/app";
-import type { Message, Sermon } from "../../state/types";
+import type { HymnCollection, Message, Sermon } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { Empty, HeartButton, Rise, SavedNote } from "../../ui/Bits";
 import { useCardStyle } from "../../ui/Card";
 import { Field } from "../../ui/Field";
+import { HymnShelf } from "../../ui/HymnShelf";
 import { CaretRight, MagnifyingGlass } from "../../ui/icons";
 import { VideoPicture } from "../../ui/Media";
 import { Press } from "../../ui/Press";
@@ -21,7 +23,7 @@ import { Segmented } from "../../ui/Segmented";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 
-type View_ = "sermons" | "messages";
+type View_ = "sermons" | "messages" | "hymns";
 
 const shortDate = (iso: string) =>
   new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -32,28 +34,25 @@ export default function Sermons() {
   const [view, setView] = useState<View_>("sermons");
   const sermons = useResource<{ sermons: Sermon[] }>(slug ? sermonsResource(slug) : null);
   const messages = useResource<{ messages: Message[] }>(slug ? messagesResource(slug) : null);
+  const collections = useResource<{ collections: HymnCollection[] }>(hymnCollectionsResource());
+  const refresh = { sermons: sermons.refresh, messages: messages.refresh, hymns: collections.refresh }[view];
 
   return (
-    <Screen
-      title="Sermons"
-      tabbed
-      onRefresh={() => (view === "sermons" ? sermons.refresh() : messages.refresh())}
-    >
+    <Screen title="Sermons and hymns" tabbed onRefresh={() => refresh()}>
       <View style={styles.switch}>
         <Segmented
           options={[
             { key: "sermons", label: "Sermons" },
-            { key: "messages", label: "Daily messages" },
+            { key: "messages", label: "Messages" },
+            { key: "hymns", label: "Hymns" },
           ]}
           value={view}
           onChange={setView}
         />
       </View>
-      {view === "sermons" ? (
-        <SermonList entry={sermons} />
-      ) : (
-        <MessageList entry={messages} />
-      )}
+      {view === "sermons" ? <SermonList entry={sermons} /> : null}
+      {view === "messages" ? <MessageList entry={messages} /> : null}
+      {view === "hymns" ? <HymnShelf collections={collections} /> : null}
     </Screen>
   );
 }

@@ -82,7 +82,7 @@ export default function You() {
             icon={<HandHeart size={22} color={c.tint} weight="duotone" />}
             title="Give"
             detail="Your tithe, offering or a project, with Mobile Money"
-            onPress={() => router.push("/give")}
+            onPress={() => router.navigate("/give")}
           />
           <Row icon={<Heart size={22} color={c.red} weight="duotone" />} title="Favourites" value={kept ? String(kept) : ""} onPress={() => router.push("/favourites")} />
           <Row

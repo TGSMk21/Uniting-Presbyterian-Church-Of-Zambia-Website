@@ -39,25 +39,25 @@ import {
   startGift,
   totalLine,
   writePending,
-} from "../lib/giving.js";
-import { haptic } from "../platform/haptics";
-import { prefs } from "../platform/prefs";
-import { sharePicture, shareText } from "../platform/share";
-import { useApp } from "../state/app";
-import { Rise } from "../ui/Bits";
-import { BranchList, shortName } from "../ui/BranchList";
-import { Button } from "../ui/Button";
-import { useCardStyle } from "../ui/Card";
-import { Crest } from "../ui/Crest";
-import { Field } from "../ui/Field";
-import { Group, ToggleRow } from "../ui/Group";
-import { CaretDown, Check, CheckCircle, DeviceMobile, DownloadSimple, ShareNetwork, WarningCircle } from "../ui/icons";
-import { Press } from "../ui/Press";
-import { Screen } from "../ui/Screen";
-import { Segmented } from "../ui/Segmented";
-import { T } from "../ui/Text";
-import { useTheme } from "../ui/theme";
-import { fonts } from "../ui/tokens";
+} from "../../lib/giving.js";
+import { haptic } from "../../platform/haptics";
+import { prefs } from "../../platform/prefs";
+import { sharePicture, shareText } from "../../platform/share";
+import { useApp } from "../../state/app";
+import { Rise } from "../../ui/Bits";
+import { BranchList, shortName } from "../../ui/BranchList";
+import { Button } from "../../ui/Button";
+import { useCardStyle } from "../../ui/Card";
+import { Crest } from "../../ui/Crest";
+import { Field } from "../../ui/Field";
+import { Group, ToggleRow } from "../../ui/Group";
+import { CaretDown, Check, CheckCircle, DeviceMobile, DownloadSimple, ShareNetwork, WarningCircle } from "../../ui/icons";
+import { Press } from "../../ui/Press";
+import { Screen } from "../../ui/Screen";
+import { Segmented } from "../../ui/Segmented";
+import { T } from "../../ui/Text";
+import { useTheme } from "../../ui/theme";
+import { fonts } from "../../ui/tokens";
 
 type Gift = {
   token: string;
@@ -126,10 +126,9 @@ export default function Give() {
     setPhase("form");
   }, [finish]);
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace("/"));
 
   return (
-    <Screen title="Give" eyebrow={phase === "form" ? "With Mobile Money" : undefined} back>
+    <Screen title="Give" eyebrow={phase === "form" ? "With Mobile Money" : undefined} tabbed>
       {phase === "form" ? <GiveForm onStarted={started} /> : null}
       {phase === "waiting" && gift ? (
         <Waiting
@@ -159,8 +158,11 @@ export default function Give() {
           gift={gift}
           onShown={finish}
           onDone={async () => {
+            // Give is a tab: Done leaves a fresh form here and goes back to Today.
             await finish();
-            close();
+            setGift(null);
+            setPhase("form");
+            router.navigate("/");
           }}
           onAgain={startOver}
         />

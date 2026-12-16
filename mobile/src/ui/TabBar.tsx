@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptic } from "../platform/haptics";
-import { BookOpenText, CalendarDots, MusicNotesSimple, SunHorizon } from "./icons";
+import { BookOpenText, CalendarDots, HandHeart, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
 import { useTheme } from "./theme";
 import { springs } from "./tokens";
@@ -16,9 +16,9 @@ type ViewType = ComponentRef<typeof View>;
 
 export const TABS = [
   { name: "index", href: "/", label: "Today", Icon: SunHorizon },
-  { name: "sermons", href: "/sermons", label: "Sermons", Icon: BookOpenText },
+  { name: "sermons", href: "/sermons", label: "Sermons and hymns", Icon: BookOpenText },
   { name: "events", href: "/events", label: "Events", Icon: CalendarDots },
-  { name: "hymns", href: "/hymns", label: "Hymns", Icon: MusicNotesSimple },
+  { name: "give", href: "/give", label: "Give", Icon: HandHeart },
 ] as const;
 
 type BarProps = { children?: ReactNode };

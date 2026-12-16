@@ -38,6 +38,11 @@ how a crash that happens on every tab change got through.
    instead of Cormorant; flat cards with a hairline and no shadows; labels in sentence case
    instead of spaced capitals; a plain tab bar on the page's paper; and Today's head reduced to
    the crest, a plain greeting and the date with the branch.
+6. **After the owner tried it** (upcz-app-51, "much better"): the tab bar copies the Claude
+   app's (filled icons, no labels on screen, a soft pill behind the current tab); first run asks
+   "What is your first name?"; Sermons and Hymns are one tab ("Sermons and hymns", with
+   Sermons, Messages and Hymns to choose between); and Give is the fourth tab, so its card is
+   gone from Today.
 
 ## Checks
 
