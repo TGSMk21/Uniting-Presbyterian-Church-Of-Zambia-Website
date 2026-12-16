@@ -1,46 +1,54 @@
 # How the UPCZ app looks and moves
 
 The app is React Native with Expo. This page is the short version of the design, so a change
-can be checked against it. The full reasoning is in `docs/tasks/T25-app-redesign.md`.
+can be checked against it. The reasoning is in `docs/tasks/T25-app-redesign.md` and
+`docs/tasks/T26-app-on-the-phone.md` (which made it quieter and flatter after testing on a phone).
 
 ## The idea
 
-A printed order of service, held in the hand. The crest and its motto, NEC TAMEN CONSUMEBATUR,
-head the first page exactly as they do on the church's website. Paper, ink and one deep navy;
-red only for small things (a date, a verse number, an unread mark). Nothing decorative that
-doesn't carry meaning.
+Quiet and flat, like a well made reading app: warm paper, plain ink, a calm serif for headings
+and nothing that doesn't carry meaning. The crest and its motto, NEC TAMEN CONSUMEBATUR, appear
+as in the website's top bar: the crest, with the motto small on two lines beneath it. Navy for
+the verse and the hymnbooks; red only for small things (a date, a verse number, an unread mark).
 
 ## Type
 
 | Use | Face | Where |
 | --- | --- | --- |
-| Display | Cormorant Garamond 600 | Page titles, the greeting, hymn and message titles, amounts |
-| Motto | Cormorant Garamond 700, capitals, wide spacing | Under the crest, as on the website |
-| Reading | Newsreader 400 and italic | Daily messages, hymns, notices, the blessing |
+| Display | Newsreader 500 | Page titles, the greeting, hymn and message titles, amounts |
+| Motto | Cormorant Garamond 700, capitals, 8 to 12 points | Under the crest only, as on the website |
+| Reading | Newsreader 400 and italic | Daily messages, hymns, notices, the verse |
 | Interface | Hanken Grotesk 400, 500, 600 | Buttons, rows, labels, the tab bar |
 
 Large text is set tighter and small text slightly looser (`src/ui/tokens.ts`). Headings use
-lining figures, because Cormorant's old-style 1 reads as an I. Text grows with the phone's
+lining figures. Labels are sentence case, never spaced capitals. Text grows with the phone's
 text size up to 1.6 times; the hymn reader has its own size control, remembered on the phone.
 
 ## Colour
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| Paper (page) | `#F6F3ED` | `#08090F` |
-| Surface (cards) | `#FFFFFF` | `#13151D` |
-| Ink | `#14161F` | `#F2EEE7` |
+| Paper (page) | `#F6F3ED` | `#1B1A17` (warm charcoal, not blue-black) |
+| Surface (cards) | `#FFFFFF` | `#252420` |
+| Ink | `#1C1B18` | `#EEEBE4` |
 | Navy | `#182868` | |
-| Deep (verse card, hymnbooks) | `#0F1A44` | `#111A40` |
-| Red | `#C62828` | `#E5574C` |
+| Deep (verse card, hymnbooks) | `#182868` | `#1D2A66` |
+| Red | `#C62828` | `#E0675C` |
 
-Cards have a soft two-layer shadow in light and a hairline edge in dark.
+Cards are flat: a hairline edge and 18 point corners, no shadows.
 
-## Material and depth
+## Bars and depth
 
-One frosted material: the floating pill tab bar, and each page's header once content scrolls
-under it. On Android the blur reads the page through a blur target (`src/ui/Chrome.tsx`). Event
-details open in a sheet over the list, so the list stays in place behind it.
+No glass. The tab bar sits on the page's own paper with a hairline above it, and each page's
+header gets a hairline once content scrolls under it. (The frosted blur of T25 closed the app on
+phones and was removed.) Event details open in a sheet over the list.
+
+## The opening
+
+Every time the app starts, the splash shows plain paper and the opening draws the crest in
+(`src/ui/Opening.tsx`): a pen traces the cross, the navy flames rise, the red flames sweep up,
+the cross fills and the motto appears beneath. It takes under two seconds, then lifts away to
+the app, which has loaded underneath. With reduce motion the crest simply appears and fades.
 
 ## Motion
 
@@ -48,13 +56,19 @@ Springs described by response and damping ratio, as Apple does (`spring()` in `t
 
 | Spring | Response | Damping | For |
 | --- | --- | --- | --- |
-| default | 0.35 s | 1 | Settling, the segmented control, the tab pill |
+| default | 0.35 s | 1 | Settling, the segmented control |
 | press | 0.18 s | 1 | Press down to 0.97 on touch, before release |
 | snap | 0.3 s | 0.86 | Only after a gesture with momentum |
 
 Sections rise into place once, 60 ms apart. Reduce motion (the phone's setting or the app's own
 switch in You) turns movement into short fades. Touch feedback uses Android's own haptics for a
 tab, a toggle, a gift received and a warning, and nowhere else.
+
+## Testing on Android
+
+Every APK built by CI is installed on an Android emulator and walked through by
+`scripts/android_smoke.py`: first run, every tab, the main pages and a reopen. The build fails
+if the app closes anywhere, and the screenshots are kept with the run.
 
 ## Navigation
 

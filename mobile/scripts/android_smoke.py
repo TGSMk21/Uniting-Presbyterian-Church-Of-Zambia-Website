@@ -109,8 +109,12 @@ def tap(pattern, timeout=20):
 
 
 def crash_log():
-    print("----- crash buffer -----")
-    print(adb("logcat", "-d", "-b", "crash")[-20000:])
+    print("----- crash buffer (start and end) -----")
+    lines = adb("logcat", "-d", "-b", "crash").splitlines()
+    print("\n".join(lines[:120]))
+    if len(lines) > 160:
+        print(f"... {len(lines) - 160} lines left out ...")
+    print("\n".join(lines[max(120, len(lines) - 40):]))
     print("----- app and runtime errors -----")
     lines = adb("logcat", "-d", "-v", "brief").splitlines()
     keep = [

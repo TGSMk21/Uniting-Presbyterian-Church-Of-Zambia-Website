@@ -1,8 +1,8 @@
-// First run: the crest and its motto, then two short questions on their own pages
+// First run, after the opening: the crest and its motto, then two short questions on their own pages
 // (your name, your branch), then the app. Email is optional and lives in You.
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOutLeft, ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOutLeft } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeName } from "../lib/profile.js";
 import { haptic } from "../platform/haptics";
@@ -54,17 +54,17 @@ export default function Welcome() {
       {step === "hello" && (
         <Animated.View key="hello" exiting={leave} style={[styles.fill, styles.hello, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
           <View style={styles.helloMiddle}>
-            <Animated.View entering={reduceMotion ? FadeIn.duration(300) : ZoomIn.springify().damping(18).stiffness(140)}>
-              <Crest height={150} />
+            <Animated.View entering={FadeIn.duration(400)}>
+              <Crest height={84} />
             </Animated.View>
-            <Animated.View entering={FadeInDown.delay(reduceMotion ? 0 : 380).duration(600)} style={styles.helloText}>
+            <Animated.View entering={FadeInDown.delay(reduceMotion ? 0 : 160).duration(520)} style={styles.helloText}>
               <T v="largeTitle" center>Uniting Presbyterian Church in Zambia</T>
               <T v="callout" color="ink2" center style={styles.helloSub}>
-                Sermons, daily messages, events and hymns from your branch, and giving with Mobile Money.
+                Sermons, daily messages, events and hymns from your branch.
               </T>
             </Animated.View>
           </View>
-          <Animated.View entering={FadeIn.delay(reduceMotion ? 0 : 700).duration(500)} style={styles.actions}>
+          <Animated.View entering={FadeIn.delay(reduceMotion ? 0 : 360).duration(400)} style={styles.actions}>
             <Button
               label="Begin"
               onPress={() => {
@@ -136,8 +136,8 @@ export default function Welcome() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   hello: { paddingHorizontal: 28 },
-  helloMiddle: { flex: 1, alignItems: "center", justifyContent: "center", gap: 36 },
-  helloText: { gap: 14, maxWidth: 360 },
+  helloMiddle: { flex: 1, alignItems: "center", justifyContent: "center", gap: 28 },
+  helloText: { gap: 12, maxWidth: 340 },
   helloSub: { paddingHorizontal: 8 },
   page: { paddingHorizontal: 24, flexGrow: 1 },
   question: { marginTop: 10, marginBottom: 10 },

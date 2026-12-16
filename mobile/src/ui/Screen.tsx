@@ -1,7 +1,8 @@
-// Every page: a large title in the page that hands over to a small one in a frosted bar as
-// you scroll, pull to refresh, room for the tab bar, and an optional Back button.
+// Every page: a large title in the page that hands over to a small one in the top bar as
+// you scroll, pull to refresh and an optional Back button. The bar is the page's own paper
+// with a hairline that appears once content passes under it.
 import { router } from "expo-router";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   Extrapolation,
@@ -12,9 +13,8 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BlurTarget, Material, type ViewRef } from "./Chrome";
 import { CaretLeft } from "./icons";
-import { BAR, TAB_GAP, TAB_HEIGHT } from "./layout";
+import { BAR } from "./layout";
 import { Press } from "./Press";
 import { T } from "./Text";
 import { useTheme } from "./theme";
@@ -35,7 +35,6 @@ type Props = {
 export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, children, contentStyle, titleLines = 2 }: Props) {
   const insets = useSafeAreaInsets();
   const { c } = useTheme();
-  const target = useRef<ViewRef>(null);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const y = useSharedValue(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -67,45 +66,43 @@ export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, c
 
   return (
     <View style={[styles.fill, { backgroundColor: c.paper }]}>
-      <BlurTarget target={target} style={styles.fill}>
-        <Animated.ScrollView
-          ref={scrollRef}
-          onScroll={onScroll}
-          scrollEventThrottle={16}
-          contentInsetAdjustmentBehavior="never"
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[
-            { paddingTop: top, paddingBottom: (tabbed ? TAB_HEIGHT + TAB_GAP + 28 : 40) + insets.bottom },
-            contentStyle,
-          ]}
-          refreshControl={
-            refresh ? (
-              <RefreshControl
-                refreshing={refreshing}
-                onRefresh={refresh}
-                progressViewOffset={top}
-                tintColor={c.ink2}
-                colors={[c.navy]}
-                progressBackgroundColor={c.surface}
-              />
-            ) : undefined
-          }
-        >
-          <Animated.View style={[styles.head, largeTitle, { transformOrigin: "left center" }]}>
-            {hero ?? (
-              <>
-                {eyebrow ? <T v="label" color="red" style={styles.eyebrow}>{eyebrow}</T> : null}
-                <T v="largeTitle" accessibilityRole="header" numberOfLines={titleLines}>{title}</T>
-              </>
-            )}
-          </Animated.View>
-          {children}
-        </Animated.ScrollView>
-      </BlurTarget>
+      <Animated.ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        contentInsetAdjustmentBehavior="never"
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          { paddingTop: top, paddingBottom: tabbed ? 28 : 40 + insets.bottom },
+          contentStyle,
+        ]}
+        refreshControl={
+          refresh ? (
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              progressViewOffset={top}
+              tintColor={c.ink2}
+              colors={[c.navy]}
+              progressBackgroundColor={c.surface}
+            />
+          ) : undefined
+        }
+      >
+        <Animated.View style={[styles.head, largeTitle, { transformOrigin: "left center" }]}>
+          {hero ?? (
+            <>
+              {eyebrow ? <T v="label" color="ink2" style={styles.eyebrow}>{eyebrow}</T> : null}
+              <T v="largeTitle" accessibilityRole="header" numberOfLines={titleLines}>{title}</T>
+            </>
+          )}
+        </Animated.View>
+        {children}
+      </Animated.ScrollView>
 
       <View style={[styles.bar, { height: top, paddingTop: insets.top }]} pointerEvents="box-none">
         <Animated.View style={[StyleSheet.absoluteFill, material]} pointerEvents="none">
-          <Material />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.paper }]} />
           <View style={[styles.rule, { backgroundColor: c.hairline }]} />
         </Animated.View>
         <View style={styles.barRow} pointerEvents="box-none">

@@ -2,7 +2,7 @@
 // Three steps: the form, waiting for the PIN on the phone, and the result with a receipt.
 import * as Crypto from "expo-crypto";
 import { router } from "expo-router";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import Animated, {
   Easing,
@@ -47,7 +47,6 @@ import { useApp } from "../state/app";
 import { Rise } from "../ui/Bits";
 import { BranchList, shortName } from "../ui/BranchList";
 import { Button } from "../ui/Button";
-import type { ViewRef } from "../ui/Chrome";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Field } from "../ui/Field";
@@ -626,7 +625,7 @@ function Waiting({
 function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () => void; onDone: () => void; onAgain: () => void }) {
   const { c, reduceMotion } = useTheme();
   const card = useCardStyle();
-  const receipt = useRef<ViewRef>(null);
+  const receipt = useRef<ComponentRef<typeof View>>(null);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     onShown();

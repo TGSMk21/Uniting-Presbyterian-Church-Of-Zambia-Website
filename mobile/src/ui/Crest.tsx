@@ -1,5 +1,6 @@
-// The church's crest with its motto, as on the website (crest-logo.js): the crest picture,
-// and the motto as real text in Cormorant, capitals, 0.09 em apart, 0.17 of the crest's height.
+// The church's crest with its motto, as in the website's top bar (crest-logo.js, .nav-crest):
+// the crest picture, and the motto as real text in Cormorant capitals on two short lines,
+// small and quiet under it. The motto never grows past 11 points.
 import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 import { T } from "./Text";
@@ -10,14 +11,18 @@ const CREST = require("../../assets/crest.png");
 const RATIO = 307 / 421;
 export const MOTTO = "Nec tamen consumebatur";
 
-type Props = { height?: number; motto?: boolean; twoLines?: boolean; mottoColor?: string };
+type Props = { height?: number; motto?: boolean; mottoColor?: string };
 
-export function Crest({ height = 56, motto = true, twoLines = false, mottoColor }: Props) {
+export function mottoSize(height: number) {
+  return Math.min(11, Math.max(8, Math.round(height * 0.13 * 2) / 2));
+}
+
+export function Crest({ height = 56, motto = true, mottoColor }: Props) {
   const { c } = useTheme();
-  const size = Math.max(9, height * 0.17);
+  const size = mottoSize(height);
   return (
     <View
-      style={[styles.wrap, { gap: height * 0.08 }]}
+      style={[styles.wrap, { gap: Math.max(5, height * 0.08) }]}
       accessible
       accessibilityRole="image"
       accessibilityLabel={motto ? `Church crest: ${MOTTO}` : "Church crest"}
@@ -28,15 +33,15 @@ export function Crest({ height = 56, motto = true, twoLines = false, mottoColor 
           style={{
             fontFamily: fonts.motto,
             fontSize: size,
-            lineHeight: size * 1.15,
+            lineHeight: Math.round(size * 1.2),
             letterSpacing: size * 0.09,
             textTransform: "uppercase",
             textAlign: "center",
-            color: mottoColor ?? c.ink,
+            color: mottoColor ?? c.ink2,
           }}
           maxFontSizeMultiplier={1.2}
         >
-          {twoLines ? "Nec tamen\nconsumebatur" : MOTTO}
+          {"Nec tamen\nconsumebatur"}
         </T>
       ) : null}
     </View>

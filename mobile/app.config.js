@@ -3,7 +3,7 @@
 //   EXPO_PUBLIC_PRIVACY_URL  the privacy page (GitHub variable UPCZ_PRIVACY_URL)
 //   UPCZ_VERSION_CODE / UPCZ_VERSION_NAME   set by the release workflow
 const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
-const NIGHT = "#08090F"; // THEME_COLORS.dark
+const NIGHT = "#1B1A17"; // THEME_COLORS.dark
 const NAVY = "#182868";
 
 module.exports = {
@@ -45,11 +45,13 @@ module.exports = {
       [
         "expo-splash-screen",
         {
-          image: "./assets/splash-crest.png",
+          // Blank paper: the opening (src/ui/Opening.tsx) draws the crest in as soon as the app
+          // has started, so the splash shows only the colour it begins on.
+          image: "./assets/splash-blank.png",
           imageWidth: 120,
           resizeMode: "contain",
           backgroundColor: PAPER,
-          dark: { image: "./assets/splash-crest.png", backgroundColor: NIGHT },
+          dark: { image: "./assets/splash-blank.png", backgroundColor: NIGHT },
         },
       ],
       ["expo-notifications", { icon: "./assets/notification-icon.png", color: NAVY }],

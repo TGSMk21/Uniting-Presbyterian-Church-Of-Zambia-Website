@@ -1,5 +1,5 @@
-// Today: the crest and motto at the head of the page like an order of service, the greeting,
-// then only what the branch has for today. Nothing empty is shown as an empty box.
+// Today: the crest and motto, a plain greeting and the date, then only what the branch has
+// for today. Nothing empty is shown as an empty box.
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
@@ -10,7 +10,6 @@ import { partOfDay, pickGreetingSync } from "../../lib/greeting.js";
 import { timeAgo } from "../../lib/home.js";
 import { unreadOf } from "../../lib/marks.js";
 import { announcementsResource, homeResource } from "../../lib/resources.js";
-import { seasonLine } from "../../lib/season.js";
 import { openVideo } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
@@ -72,19 +71,19 @@ export default function Today() {
       right={<Initial name={profile.name} onPress={() => router.push("/you")} />}
       hero={
         <View style={styles.hero}>
-          <Rise i={0} style={styles.mast}>
-            <Crest height={68} />
-            {name ? <T v="label" color="ink2" center style={styles.branch}>{name}</T> : null}
+          <Rise i={0}>
+            <Crest height={52} />
           </Rise>
           <Rise i={1}>
-            <View style={[styles.rule, { backgroundColor: c.red }]} />
-            <T v="caption" color="ink2" center style={styles.date}>
-              {now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
-              <T v="caption" color="red">{"   "}{seasonLine(now)}</T>
+            <T v="hero" center accessibilityRole="header" style={styles.greeting}>
+              {greeting.salutation.replace(/\.$/, "")}
             </T>
-            <T v="hero" center accessibilityRole="header" style={styles.greeting}>{greeting.salutation}</T>
             {greeting.gloss ? <T v="footnote" color="ink3" center>{greeting.gloss}</T> : null}
-            <T v="quote" color="ink2" center style={styles.blessing}>{greeting.blessing}</T>
+            <T v="footnote" color="ink2" center style={styles.date}>
+              {[now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), name ? shortName(name) : null]
+                .filter(Boolean)
+                .join(" · ")}
+            </T>
           </Rise>
         </View>
       }
@@ -298,13 +297,9 @@ function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFa
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: "center", paddingTop: 4 },
-  mast: { alignItems: "center" },
-  branch: { marginTop: 14, letterSpacing: 2 },
-  rule: { width: 28, height: 2, borderRadius: 1, alignSelf: "center", marginTop: 22, marginBottom: 18 },
-  date: { marginBottom: 10, letterSpacing: 0.4 },
+  hero: { alignItems: "center", paddingTop: 8, paddingBottom: 12, gap: 22 },
   greeting: { paddingHorizontal: 8 },
-  blessing: { marginTop: 10, paddingHorizontal: 16 },
+  date: { marginTop: 8 },
   block: { paddingHorizontal: 16, marginBottom: 16 },
   blockWide: { marginBottom: 20, marginTop: 8 },
   grow: { flex: 1, gap: 3 },

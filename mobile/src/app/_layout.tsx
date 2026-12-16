@@ -1,5 +1,6 @@
-// The app's root: fonts and saved settings are read while the splash shows, then the
-// theme, the person's details and the pages. A first run sees Welcome; after it, the tabs.
+// The app's root: fonts and saved settings are read while the splash (plain paper) shows,
+// then the opening draws the crest over the app as it loads underneath. A first run sees
+// Welcome after the opening; after that, the tabs.
 import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import * as NavigationBar from "expo-navigation-bar";
@@ -14,16 +15,22 @@ import { onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
 import { CrashScreen } from "../ui/CrashScreen";
 import { FONT_FILES } from "../ui/fonts";
+import { Opening } from "../ui/Opening";
 import { ThemeProvider, useTheme } from "../ui/theme";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
-SplashScreen.setOptions({ duration: 280, fade: true });
+SplashScreen.setOptions({ duration: 120, fade: true });
+const hideSplash = () => void SplashScreen.hideAsync().catch(() => {});
 
 export default function Root() {
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   const [prefsReady, setPrefsReady] = useState(false);
+  const [opening, setOpening] = useState(true);
   useEffect(() => {
     void hydratePrefs().then(() => setPrefsReady(true));
+    // In case the opening never draws, the splash still goes.
+    const t = setTimeout(hideSplash, 4000);
+    return () => clearTimeout(t);
   }, []);
   if ((!fontsLoaded && !fontError) || !prefsReady) return null;
   return (
@@ -33,6 +40,7 @@ export default function Root() {
           <AppProvider>
             <Shell />
           </AppProvider>
+          {opening ? <Opening onFirstFrame={hideSplash} onDone={() => setOpening(false)} /> : null}
         </ThemeProvider>
       </CrashScreen>
     </GestureHandlerRootView>
@@ -47,10 +55,6 @@ function Shell() {
     void SystemUI.setBackgroundColorAsync(c.paper).catch(() => {});
     if (Platform.OS === "android") NavigationBar.setStyle(scheme === "dark" ? "light" : "dark");
   }, [c.paper, scheme]);
-
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
 
   useEffect(() => onReminderOpened((id) => router.push({ pathname: "/event/[id]", params: { id } })), []);
 
