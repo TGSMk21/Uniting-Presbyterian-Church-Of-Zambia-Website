@@ -63,7 +63,7 @@ def print_image(name, data):
     print("===END===", flush=True)
 
 
-def nodes():
+def nodes(_retry=3):
     """The on-screen elements: (text, content-desc, (x, y) centre)."""
     for _ in range(4):
         adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/ui.xml", timeout=40)
@@ -84,6 +84,16 @@ def nodes():
             continue
         x1, y1, x2, y2 = map(int, m.groups())
         out.append((n.get("text", ""), n.get("content-desc", ""), ((x1 + x2) // 2, (y1 + y2) // 2)))
+    # The emulator's own apps (Pixel Launcher, System UI) sometimes stall on the slow software
+    # graphics and Android puts an "isn't responding" box over everything. That is not our app:
+    # press Wait and look again, so the box cannot hide the app from the test.
+    if any(re.search(r"isn.t responding", t) for t, _, _ in out):
+        wait = next((c for t, _, c in out if t == "Wait"), None)
+        if wait and _retry:
+            print("[smoke] dismissed a system 'isn't responding' box", flush=True)
+            adb("shell", "input", "tap", str(wait[0]), str(wait[1]))
+            time.sleep(1)
+            return nodes(_retry - 1)
     return out
 
 
@@ -109,7 +119,7 @@ def tap(pattern, timeout=20):
 
 
 def tab(name):
-    """Taps a tab in the bar, by its name for screen readers (the bar shows icons only)."""
+    """Taps a tab in the bar, by its name for screen readers."""
     end = time.time() + 20
     while time.time() < end:
         for _, desc, centre in nodes():
