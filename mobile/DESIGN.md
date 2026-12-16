@@ -39,8 +39,9 @@ Cards are flat: a hairline edge and 18 point corners, no shadows.
 
 ## Bars and depth
 
-No glass. The tab bar, as in the Claude app, is four filled icons on the page's own paper with
-no labels on screen and a soft rounded pill behind the current tab. Each page's header gets a
+No glass. The tab bar is four filled icons on the page's own paper, each with its name
+underneath to help people find their way, and a soft rounded pill behind the current icon (as in
+the Claude app). Each tab is as wide as its name needs, so "Sermons and hymns" is never cut. Each page's header gets a
 hairline once content scrolls under it. (The frosted blur of T25 closed the app on
 phones and was removed.) Event details open in a sheet over the list.
 

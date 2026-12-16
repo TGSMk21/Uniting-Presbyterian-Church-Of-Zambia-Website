@@ -1,16 +1,16 @@
-// The tab bar, as in the Claude app: four filled icons on the page's paper, no labels on
-// screen (each tab is still named for screen readers), and a soft rounded pill behind the
-// current one. The pill grows in on a spring and the phone ticks once when the tab changes.
+// The tab bar: four filled icons on the page's paper, each with its name underneath so people
+// can find their way, and a soft rounded pill behind the current icon (as in the Claude app).
+// The pill grows in on a spring and the phone ticks once when the tab changes.
 import type { TabTriggerSlotProps } from "expo-router/ui";
 import { forwardRef, type ComponentRef, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptic } from "../platform/haptics";
 import { BookOpenText, CalendarDots, HandHeart, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
 import { useTheme } from "./theme";
-import { springs } from "./tokens";
+import { springs, type as typeRamp } from "./tokens";
 
 type ViewType = ComponentRef<typeof View>;
 
@@ -61,16 +61,29 @@ export const TabButton = forwardRef<ViewType, ButtonProps>(function TabButton({ 
       accessibilityLabel={label}
       style={styles.button}
     >
-      <Animated.View
-        style={[styles.pill, { backgroundColor: scheme === "dark" ? "rgba(238,235,228,0.08)" : "rgba(28,27,24,0.06)" }, pill]}
-      />
-      <Icon size={26} color={on ? c.ink : c.ink3} weight="fill" />
+      <View style={styles.iconWrap}>
+        <Animated.View
+          style={[styles.pill, { backgroundColor: scheme === "dark" ? "rgba(238,235,228,0.1)" : "rgba(28,27,24,0.07)" }, pill]}
+        />
+        <Icon size={24} color={on ? c.ink : c.ink3} weight="fill" />
+      </View>
+      <Text
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.2}
+        style={[typeRamp.tab, styles.label, { color: on ? c.ink : c.ink2 }]}
+        importantForAccessibility="no"
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", paddingHorizontal: 12 },
-  button: { flex: 1, height: TAB_HEIGHT, alignItems: "center", justifyContent: "center" },
-  pill: { position: "absolute", width: 64, height: 44, borderRadius: 22 },
+  bar: { flexDirection: "row", paddingHorizontal: 4 },
+  // Each tab grows from the width of its own name, so "Sermons and hymns" is never cut short.
+  button: { flexGrow: 1, flexBasis: "auto", height: TAB_HEIGHT, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  iconWrap: { width: 60, height: 32, alignItems: "center", justifyContent: "center" },
+  pill: { position: "absolute", width: 60, height: 32, borderRadius: 16 },
+  label: { marginTop: 4, textAlign: "center" },
 });
