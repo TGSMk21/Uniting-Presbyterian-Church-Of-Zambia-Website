@@ -1,9 +1,11 @@
 // The opening, on every launch: a pen traces the cross, the navy flames rise, the red flames
 // sweep up, the cross fills, and the motto appears beneath on two short lines, as on the
-// website. Then it lifts away to the app, which is already there underneath.
-// With reduce motion it shows the finished crest briefly and fades.
-import { useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+// website. Then the crest fades, and only after it has gone does the paper lift to show the
+// app, which has loaded underneath. With reduce motion the finished crest shows briefly.
+// It is drawn before fonts and saved settings are read, so it follows the phone's light or
+// dark setting, like the splash it replaces.
+import { useEffect, useState } from "react";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import Animated, {
   Easing,
   runOnJS,
@@ -13,19 +15,19 @@ import Animated, {
   withDelay,
   withSpring,
   withTiming,
+  useReducedMotion,
   type SharedValue,
 } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 import { CREST_SIZE, CROSS, NAVY, RED, WHITE } from "./crestPaths";
-import { useTheme } from "./theme";
-import { fonts, spring } from "./tokens";
+import { fonts, palettes, spring } from "./tokens";
 
 const CREST_NAVY = "#1C266D";
 const CREST_RED = "#CE2B26";
 const PEN_LENGTH = 830; // the length of the cross's outline, measured from crestPaths
 
 // Seconds from the start.
-export const DRAW = { pen: 0.95, navy: 0.45, red: 0.72, fill: 0.92, motto: 1.0, done: 1.8, exit: 0.4 };
+export const DRAW = { pen: 0.95, navy: 0.45, red: 0.72, fill: 0.92, motto: 1.0, done: 1.8, exit: 0.6 };
 // Each flame rises from its own base: [centre x, bottom y] in crest units.
 const NAVY_BASE = [[92, 264], [41, 212], [150, 212], [150, 87], [41, 87]];
 const RED_BASE = [[30, 262], [161, 262]];
@@ -33,10 +35,18 @@ const RED_BASE = [[30, 262], [161, 262]];
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const ease = Easing.bezier(0.65, 0, 0.35, 1);
 
-type Props = { onDone: () => void; onFirstFrame?: () => void; height?: number };
+type Props = {
+  onDone: () => void;
+  onFirstFrame?: () => void;
+  fontsReady: boolean;
+  appReady: boolean; // the page underneath has drawn; the opening waits for it before lifting
+  height?: number;
+};
 
-export function Opening({ onDone, onFirstFrame, height = 132 }: Props) {
-  const { c, scheme, reduceMotion } = useTheme();
+export function Opening({ onDone, onFirstFrame, fontsReady, appReady, height = 132 }: Props) {
+  const scheme = useColorScheme() === "dark" ? "dark" : "light";
+  const c = palettes[scheme];
+  const reduceMotion = useReducedMotion();
   const width = (height * CREST_SIZE.width) / CREST_SIZE.height;
   const k = height / CREST_SIZE.height;
 
@@ -47,12 +57,22 @@ export function Opening({ onDone, onFirstFrame, height = 132 }: Props) {
   const penFade = useSharedValue(1);
   const motto = useSharedValue(0);
   const leave = useSharedValue(0);
+  const [drawn, setDrawn] = useState(false);
+  const [late, setLate] = useState(false);
+
+  // Lift away once the crest is drawn and the app is ready, or after 8 seconds whatever happens.
+  useEffect(() => {
+    const t = setTimeout(() => setLate(true), 8000);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (!drawn || !(appReady || late)) return;
+    leave.set(withTiming(1, { duration: DRAW.exit * 1000, easing: Easing.inOut(Easing.cubic) }, (ok) => ok && runOnJS(onDone)()));
+  }, [drawn, appReady, late, leave, onDone]);
 
   useEffect(() => {
     const ms = (s: number) => Math.round(s * 1000);
-    const finish = () => {
-      leave.set(withTiming(1, { duration: ms(DRAW.exit), easing: Easing.out(Easing.cubic) }, (ok) => ok && runOnJS(onDone)()));
-    };
+    const finish = () => setDrawn(true);
     if (reduceMotion) {
       [...navy, ...red, fill, motto].forEach((v) => v.set(1));
       penFade.set(0);
@@ -72,9 +92,11 @@ export function Opening({ onDone, onFirstFrame, height = 132 }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const sheet = useAnimatedStyle(() => ({ opacity: 1 - leave.value }));
+  // The crest is gone by the time the paper starts to clear, so it never floats over the page.
+  const sheet = useAnimatedStyle(() => ({ opacity: leave.value < 0.5 ? 1 : 2 - leave.value * 2 }));
   const crest = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - leave.value * 0.06 }, { translateY: -leave.value * 8 }],
+    opacity: Math.max(0, 1 - leave.value * 2),
+    transform: [{ scale: 1 - leave.value * 0.08 }],
   }));
   const fillStyle = useAnimatedStyle(() => ({ opacity: fill.value }));
   const mottoStyle = useAnimatedStyle(() => ({
@@ -126,7 +148,10 @@ export function Opening({ onDone, onFirstFrame, height = 132 }: Props) {
             </Svg>
           </View>
         </View>
-        <Animated.Text style={[styles.motto, { color: c.ink2 }, mottoStyle]} maxFontSizeMultiplier={1.2}>
+        <Animated.Text
+          style={[styles.motto, { color: c.ink2, fontFamily: fontsReady ? fonts.motto : "serif" }, mottoStyle]}
+          maxFontSizeMultiplier={1.2}
+        >
           {"NEC TAMEN\nCONSUMEBATUR"}
         </Animated.Text>
       </Animated.View>
@@ -162,7 +187,6 @@ const styles = StyleSheet.create({
   sheet: { zIndex: 100, elevation: 100, alignItems: "center", justifyContent: "center" },
   centre: { alignItems: "center", gap: 14 },
   motto: {
-    fontFamily: fonts.motto,
     fontSize: 12,
     lineHeight: 14,
     letterSpacing: 1.3,

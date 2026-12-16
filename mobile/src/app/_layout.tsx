@@ -1,6 +1,6 @@
-// The app's root: fonts and saved settings are read while the splash (plain paper) shows,
-// then the opening draws the crest over the app as it loads underneath. A first run sees
-// Welcome after the opening; after that, the tabs.
+// The app's root: the opening draws the crest at once, while fonts, saved settings and saved
+// content are read underneath; it lifts away when both are done. A first run sees Welcome
+// after the opening; after that, the tabs.
 import { useFonts } from "expo-font";
 import { router, Stack } from "expo-router";
 import * as NavigationBar from "expo-navigation-bar";
@@ -8,8 +8,9 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
-import { Platform } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { THEME_COLORS } from "../lib/theme.js";
 import { hydratePrefs } from "../platform/prefs";
 import { onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
@@ -26,30 +27,42 @@ export default function Root() {
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
   const [prefsReady, setPrefsReady] = useState(false);
   const [opening, setOpening] = useState(true);
+  const [appReady, setAppReady] = useState(false);
+  const scheme = useColorScheme() === "dark" ? "dark" : "light";
   useEffect(() => {
     void hydratePrefs().then(() => setPrefsReady(true));
     // In case the opening never draws, the splash still goes.
     const t = setTimeout(hideSplash, 4000);
     return () => clearTimeout(t);
   }, []);
-  if ((!fontsLoaded && !fontError) || !prefsReady) return null;
+  const fontsReady = fontsLoaded || !!fontError;
+  // The opening starts at once, over the app while fonts and settings are read underneath.
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <CrashScreen>
-        <ThemeProvider>
-          <AppProvider>
-            <Shell />
-          </AppProvider>
-          {opening ? <Opening onFirstFrame={hideSplash} onDone={() => setOpening(false)} /> : null}
-        </ThemeProvider>
-      </CrashScreen>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: THEME_COLORS[scheme] }}>
+      {fontsReady && prefsReady ? (
+        <CrashScreen>
+          <ThemeProvider>
+            <AppProvider>
+              <Shell onReady={() => setAppReady(true)} />
+            </AppProvider>
+          </ThemeProvider>
+        </CrashScreen>
+      ) : null}
+      {opening ? <Opening fontsReady={fontsReady} appReady={appReady} onFirstFrame={hideSplash} onDone={() => setOpening(false)} /> : null}
     </GestureHandlerRootView>
   );
 }
 
-function Shell() {
+function Shell({ onReady }: { onReady: () => void }) {
   const { ready, firstRunDone } = useApp();
   const { c, scheme } = useTheme();
+
+  useEffect(() => {
+    if (!ready) return;
+    // One frame after the first pages render, so the opening lifts onto a drawn page.
+    const id = requestAnimationFrame(() => onReady());
+    return () => cancelAnimationFrame(id);
+  }, [ready, onReady]);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(c.paper).catch(() => {});

@@ -45,10 +45,11 @@ phones and was removed.) Event details open in a sheet over the list.
 
 ## The opening
 
-Every time the app starts, the splash shows plain paper and the opening draws the crest in
-(`src/ui/Opening.tsx`): a pen traces the cross, the navy flames rise, the red flames sweep up,
-the cross fills and the motto appears beneath. It takes under two seconds, then lifts away to
-the app, which has loaded underneath. With reduce motion the crest simply appears and fades.
+Every time the app starts, the splash shows plain paper and the opening draws the crest in at
+once (`src/ui/Opening.tsx`): a pen traces the cross, the navy flames rise, the red flames sweep
+up, the cross fills and the motto appears beneath. Meanwhile the app loads underneath. When both
+are done (about two seconds), the crest fades first and then the paper clears to the page, so
+the crest never floats over content. With reduce motion the crest simply appears and fades.
 
 ## Motion
 
