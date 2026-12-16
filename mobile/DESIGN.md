@@ -41,7 +41,9 @@ Cards are flat: a hairline edge and 18 point corners, no shadows.
 
 No glass. The tab bar is four filled icons on the page's own paper, each with its name
 underneath to help people find their way, and a soft rounded pill behind the current icon (as in
-the Claude app). Each tab is as wide as its name needs, so "Sermons and hymns" is never cut. Each page's header gets a
+the Claude app). Each tab is as wide as its name needs, so "Sermons and hymns" is never cut.
+Sermons and hymns has its own icon, traced from the owner's drawing of an open book with a
+music note (`src/ui/HymnBookIcon.tsx`); the other three are Phosphor's filled icons. Each page's header gets a
 hairline once content scrolls under it. (The frosted blur of T25 closed the app on
 phones and was removed.) Event details open in a sheet over the list.
 

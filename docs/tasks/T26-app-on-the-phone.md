@@ -43,7 +43,8 @@ how a crash that happens on every tab change got through.
    "What is your first name?"; Sermons and Hymns are one tab ("Sermons and hymns", with
    Sermons, Messages and Hymns to choose between); and Give is the fourth tab, so its card is
    gone from Today. The owner then asked for the words back on the bar, so each icon has its
-   name underneath (upcz-app-54 had icons only).
+   name underneath (upcz-app-54 had icons only), and Sermons and hymns uses the owner's icon
+   (an open book with a music note).
 
 ## Checks
 
