@@ -205,7 +205,7 @@ def main(apk):
     step("welcome", lambda: find(r"^Begin$|Uniting Presbyterian", 60))
     step("name", lambda: tap(r"^Begin$"))
     def type_name():
-        tap(r"first name")
+        tap(r"^Your first name$")
         time.sleep(0.5)
         adb("shell", "input", "text", "Themba")
         time.sleep(0.5)

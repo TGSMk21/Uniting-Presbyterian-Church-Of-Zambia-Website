@@ -34,7 +34,7 @@ export default function ProfilePage() {
   return (
     <Screen title="Your details" back>
       <View style={styles.pad}>
-        <Field label="Your name" value={name} onChangeText={setName} placeholder="What should we call you?" autoCapitalize="words" maxLength={40} returnKeyType="next" />
+        <Field label="Your name" value={name} onChangeText={setName} placeholder="Your first name" autoCapitalize="words" maxLength={40} returnKeyType="next" />
         <Field
           label="Email (optional)"
           value={email}

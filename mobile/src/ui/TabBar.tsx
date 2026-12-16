@@ -1,14 +1,16 @@
-// The tab bar: four tabs named for what is in them, on the page's paper. The phone ticks once
-// when the tab changes.
+// The tab bar, as in the Claude app: four filled icons on the page's paper, no labels on
+// screen (each tab is still named for screen readers), and a soft rounded pill behind the
+// current one. The pill grows in on a spring and the phone ticks once when the tab changes.
 import type { TabTriggerSlotProps } from "expo-router/ui";
 import { forwardRef, type ComponentRef, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { haptic } from "../platform/haptics";
 import { BookOpenText, CalendarDots, MusicNotesSimple, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
-import { T } from "./Text";
 import { useTheme } from "./theme";
+import { springs } from "./tokens";
 
 type ViewType = ComponentRef<typeof View>;
 
@@ -30,7 +32,7 @@ export const TabBar = forwardRef<ViewType, BarProps>(function TabBar({ children,
       {...rest}
       ref={ref}
       accessibilityRole="tablist"
-      style={[styles.bar, { paddingBottom: insets.bottom, backgroundColor: c.paper, borderTopColor: c.hairline }]}
+      style={[styles.bar, { paddingBottom: insets.bottom, backgroundColor: c.paper }]}
     >
       {children}
     </View>
@@ -40,28 +42,35 @@ export const TabBar = forwardRef<ViewType, BarProps>(function TabBar({ children,
 type ButtonProps = TabTriggerSlotProps & { label: string; Icon: (typeof TABS)[number]["Icon"] };
 
 export const TabButton = forwardRef<ViewType, ButtonProps>(function TabButton({ isFocused, label, Icon, onPress, ...rest }, ref) {
-  const { c } = useTheme();
-  const color = isFocused ? c.ink : c.ink3;
+  const { c, scheme, reduceMotion } = useTheme();
+  const on = !!isFocused;
+  const pill = useAnimatedStyle(() => ({
+    opacity: reduceMotion ? withTiming(on ? 1 : 0, { duration: 120 }) : withSpring(on ? 1 : 0, springs.default),
+    transform: [{ scale: reduceMotion ? 1 : withSpring(on ? 1 : 0.8, springs.snap) }],
+  }));
   return (
     <Pressable
       {...rest}
       ref={ref}
       onPress={(e) => {
-        if (!isFocused) haptic.select();
+        if (!on) haptic.select();
         onPress?.(e);
       }}
       accessibilityRole="tab"
-      accessibilityState={{ selected: !!isFocused }}
+      accessibilityState={{ selected: on }}
       accessibilityLabel={label}
       style={styles.button}
     >
-      <Icon size={23} color={color} weight={isFocused ? "fill" : "regular"} />
-      <T v="tab" style={{ color }}>{label}</T>
+      <Animated.View
+        style={[styles.pill, { backgroundColor: scheme === "dark" ? "rgba(238,235,228,0.08)" : "rgba(28,27,24,0.06)" }, pill]}
+      />
+      <Icon size={26} color={on ? c.ink : c.ink3} weight="fill" />
     </Pressable>
   );
 });
 
 const styles = StyleSheet.create({
-  bar: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth },
-  button: { flex: 1, height: TAB_HEIGHT, alignItems: "center", justifyContent: "center", gap: 3 },
+  bar: { flexDirection: "row", paddingHorizontal: 12 },
+  button: { flex: 1, height: TAB_HEIGHT, alignItems: "center", justifyContent: "center" },
+  pill: { position: "absolute", width: 64, height: 44, borderRadius: 22 },
 });

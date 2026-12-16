@@ -39,8 +39,9 @@ Cards are flat: a hairline edge and 18 point corners, no shadows.
 
 ## Bars and depth
 
-No glass. The tab bar sits on the page's own paper with a hairline above it, and each page's
-header gets a hairline once content scrolls under it. (The frosted blur of T25 closed the app on
+No glass. The tab bar, as in the Claude app, is four filled icons on the page's own paper with
+no labels on screen and a soft rounded pill behind the current tab. Each page's header gets a
+hairline once content scrolls under it. (The frosted blur of T25 closed the app on
 phones and was removed.) Event details open in a sheet over the list.
 
 ## The opening

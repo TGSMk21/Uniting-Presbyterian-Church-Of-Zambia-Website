@@ -80,8 +80,8 @@ export default function Welcome() {
         <Animated.View key="name" entering={enter} exiting={leave} style={[styles.fill, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 }]}>
           <View style={styles.page}>
             <T v="label" color="red">Step 1 of 2</T>
-            <T v="largeTitle" style={styles.question}>What should we call you?</T>
-            <T v="callout" color="ink2" style={styles.explain}>For your greeting each day. Your name stays on this phone.</T>
+            <T v="largeTitle" style={styles.question}>What is your first name?</T>
+            <T v="callout" color="ink2" style={styles.explain}>We use it to greet you each day. It stays on this phone.</T>
             <Field
               ref={nameRef}
               big
