@@ -60,6 +60,7 @@ module.exports = {
         { calendarPermission: "UPCZ adds the church events you choose to your calendar.", remindersPermission: false },
       ],
       "./plugins/withReleaseSigning.js",
+      "./plugins/withNoGwpAsan.js",
     ],
     experiments: { typedRoutes: false },
   },

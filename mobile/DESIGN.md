@@ -72,6 +72,9 @@ Every APK built by CI is installed on an Android emulator and walked through by
 `scripts/android_smoke.py`: first run, every tab, the main pages and a reopen. The build fails
 if the app closes anywhere, and the screenshots are kept with the run.
 
+The app turns off Android's GWP-ASan memory sampler (`plugins/withNoGwpAsan.js`). On Android 14
+it can kill a Hermes app at random while tracing a stack; the device test caught it once.
+
 ## Navigation
 
 Four tabs: Today, Sermons and hymns (sermons, daily messages and the hymnbooks, one at a time),

@@ -34,8 +34,10 @@ recursed until the app died.
 | 49879573968 | T26 fix | Seven tab changes, calendar, hymnbook, Give, You, scrolling and a reopen, no crash |
 | 49885403402 | Longer launch films | Passed; the film showed a long blank splash and the crest fading over the page |
 | 49890480417 | Opening starts at once, crest fades before the page shows | Passed; opening drawn on Android, no crest over the page |
+| 49908675148 | Claude-style bar, Sermons and hymns in one tab, Give as the fourth tab | Every tab and page passed; the app closed 4 s after the reopen. Cause: Android 14's GWP-ASan memory sampler crashing while tracing a Hermes fiber stack, at random, not our screens |
+| (next run) | GWP-ASan switched off for the app (`plugins/withNoGwpAsan.js`) | See below |
 
-Local checks: 143 tests pass, typecheck and lint clean, `expo prebuild` writes the Android
+Local checks: 144 tests pass, typecheck and lint clean, `expo prebuild` writes the Android
 project. Web screenshots of every page in light and dark were reviewed.
 
 ## Still to know

@@ -30,3 +30,15 @@ test("the opening plays on every launch", () => {
   assert.match(layout, /<Opening\b/);
   assert.doesNotMatch(layout, /seenOpening/);
 });
+
+test("GWP-ASan stays off, so Android 14 cannot kill the app at random", async () => {
+  const { default: config } = await import(join(root, "app.config.js"));
+  const plugins = (config.expo ?? config).plugins;
+  assert.ok(plugins.includes("./plugins/withNoGwpAsan.js"), "the GWP-ASan plugin is not in app.config.js");
+  const fake = { modResults: { manifest: { application: [{ $: {} }] } } };
+  const { default: withNoGwpAsan } = await import(join(root, "plugins/withNoGwpAsan.js"));
+  const out = withNoGwpAsan({ mods: {} });
+  const mod = out.mods.android.manifest;
+  const result = await mod({ ...out, ...fake, modRequest: {}, modRawConfig: {} });
+  assert.equal(result.modResults.manifest.application[0].$["android:gwpAsanMode"], "never");
+});
