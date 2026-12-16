@@ -7,7 +7,6 @@ import {
 } from "../src/lib/giving.js";
 import { memoryPrefs } from "../src/lib/storage.js";
 import { keysToRemove } from "../src/lib/wipe.js";
-import { PAGES, back, initialNav, openPage } from "../src/lib/navigation.js";
 
 const BASE = "https://example.test/api";
 
@@ -200,11 +199,3 @@ test("Delete my information removes the giving keys too", () => {
   assert.deepEqual(keysToRemove([GIVING_KEYS.number, GIVING_KEYS.pending, "upcz.theme"]), [GIVING_KEYS.number, GIVING_KEYS.pending]);
 });
 
-test("the Give page opens on top and Back closes it", () => {
-  assert.ok(PAGES.includes("give"));
-  const opened = openPage(initialNav(), "give");
-  assert.deepEqual(opened.stack, ["give"]);
-  assert.deepEqual(back(opened).nav.stack, []);
-  const fromSettings = openPage(openPage(initialNav(), "settings"), "give");
-  assert.deepEqual(back(fromSettings).nav.stack, ["settings"]);
-});

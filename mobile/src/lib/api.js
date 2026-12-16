@@ -1,6 +1,8 @@
 import { KEYS, readJSON, writeJSON } from "./storage.js";
 
-export const API_BASE = String(import.meta.env?.VITE_API_URL || "https://upcz-backend.onrender.com/api").replace(/\/+$/, "");
+// Set at build time (EXPO_PUBLIC_API_URL, from the UPCZ_API_URL repository variable).
+// Expo only fills it in when it is written out in full like this.
+export const API_BASE = String(process.env.EXPO_PUBLIC_API_URL || "https://upcz-backend.onrender.com/api").replace(/\/+$/, "");
 
 export const FALLBACK_BRANCHES = [
   { slug: "chawama", name: "Chawama Presbyterian Church" },

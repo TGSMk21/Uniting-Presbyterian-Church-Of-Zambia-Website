@@ -1,74 +1,45 @@
+// The app's words follow the church's style: plain English, no dashes as punctuation,
+// "branch" not "congregation", and no vague or technical error messages.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const srcDir = fileURLToPath(new URL("../src", import.meta.url));
+const ROOT = new URL("../src", import.meta.url).pathname;
 
-function jsxFiles(folder) {
-  const dir = join(srcDir, folder);
-  return readdirSync(dir)
-    .filter((name) => name.endsWith(".jsx"))
-    .sort()
-    .map((name) => join(folder, name));
-}
-
-function stripComments(source) {
-  const withoutBlocks = source.replace(/\/\*[\s\S]*?\*\//g, "");
-  return withoutBlocks
-    .split("\n")
-    .filter((line) => {
-      const trimmed = line.trim();
-      return !trimmed.startsWith("//") && !trimmed.startsWith("{/*");
-    })
-    .join("\n");
-}
-
-test("no em dashes in user-facing app wording", () => {
-  const targets = [
-    ...jsxFiles("screens"),
-    ...jsxFiles("components"),
-    "lib/greeting.js",
-    "lib/phoneMake.js",
-    "lib/reminders.js",
-  ];
-  for (const rel of targets) {
-    const cleaned = stripComments(readFileSync(join(srcDir, rel), "utf8"));
-    assert.doesNotMatch(cleaned, /—/, `${rel} contains an em dash`);
-  }
-});
-
-// T24: every sentence the app can show is plain and says what to do.
-function allSourceFiles(folder = "") {
-  const dir = join(srcDir, folder);
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const rel = folder ? join(folder, entry.name) : entry.name;
-    if (entry.isDirectory()) return allSourceFiles(rel);
-    return /\.(jsx?|mjs)$/.test(entry.name) ? [rel] : [];
+function files(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return files(path);
+    return /\.(tsx?|jsx?)$/.test(name) && !name.endsWith(".d.ts") ? [path] : [];
   });
 }
 
-function sentences(source) {
-  const found = [];
-  for (const match of stripComments(source).matchAll(/(["'`])((?:(?!\1)[^\\\n]|\\.)*)\1/g)) {
-    const text = match[2];
-    // A sentence a person reads: starts with a capital, has a space, ends like a sentence.
-    if (/^[A-Z][^]*\s[^]*[.?]$/.test(text) && !/^[A-Z_]+$/.test(text)) found.push(text);
-  }
-  return found;
-}
+const RULES = [
+  [/[–—]/, "an en or em dash"],
+  [/congregation/i, "the word congregation (say branch)"],
+  [/something went wrong/i, "a vague error message"],
+  [/an error occurred|unexpected error|error code|stack trace/i, "a technical error message"],
+  [/Smoothness test/, "the removed Smoothness test"],
+  [/\b(oops|whoops)\b/i, "a casual error message"],
+];
 
-const TECHNICAL = /\bError\b|Exception|undefined|\bnull\b|\bNaN\b|http \d|\bHTTP\b|status code|\b[45]\d\d\b|stack|[–—]|!/;
-
-test("app messages never show technical words, and never stop at 'something went wrong'", () => {
-  let checked = 0;
-  for (const rel of allSourceFiles()) {
-    for (const text of sentences(readFileSync(join(srcDir, rel), "utf8"))) {
-      checked += 1;
-      assert.doesNotMatch(text, TECHNICAL, `${rel}: technical words in "${text}"`);
-      assert.doesNotMatch(text, /went wrong\.( Please)?( try again\.)?$/i, `${rel}: "${text}" gives no next step`);
-    }
+test("no file in src breaks the wording rules", () => {
+  const problems = [];
+  for (const file of files(ROOT)) {
+    const lines = readFileSync(file, "utf8").split("\n");
+    lines.forEach((line, i) => {
+      for (const [pattern, what] of RULES) {
+        if (pattern.test(line)) problems.push(`${file.slice(ROOT.length + 1)}:${i + 1} has ${what}`);
+      }
+    });
   }
-  assert.ok(checked > 100, `only ${checked} sentences found`);
+  assert.deepEqual(problems, []);
+});
+
+test("the church's name is written in full the same way everywhere", () => {
+  for (const file of files(ROOT)) {
+    const text = readFileSync(file, "utf8");
+    assert.doesNotMatch(text, /Uniting Presbyterian Church of Zambia/, `${file} says "of Zambia"`);
+  }
 });

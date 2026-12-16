@@ -28,34 +28,23 @@ test("keysToRemove removes personal upcz keys, keeps KEEP_KEYS, and ignores blob
   assert.deepEqual(result, removeExpected);
 });
 
-test("wipeLocalData clears prefs, greeting localStorage, blobs, store, and reminders once each", async () => {
+test("wipeLocalData clears personal prefs (greeting memory too), blobs, store and reminders once each", async () => {
   const prefs = memoryPrefs({
     "upcz.profile": '{"name":"Mary"}',
     "upcz.favs": '{"sermons":[]}',
     "upcz.cal.12": "99",
     "upcz.addedEvents": '["12"]',
     "upcz.readAnnouncements": '["1"]',
+    "upcz.greeting": '{"morning":2}',
+    "upcz.givingPending": '{"token":"t"}',
     "upcz.branches": "[]",
     "upcz.firstrun": "true",
-    "upcz.cacheV2": "true",
     "upcz.theme": "dark",
     "upcz.reduceMotion": "true",
     "upcz.textSize": "2",
     "upcz.opening": "true",
     "unrelated": "keep",
   });
-  const lsStore = new Map([
-    ["upcz.greeting", '{"morning":2}'],
-    ["upcz.theme", "dark"],
-    ["foreign", "1"],
-  ]);
-  const fakeLocalStorage = {
-    get length() { return lsStore.size; },
-    key: (i) => [...lsStore.keys()][i] ?? null,
-    getItem: (k) => lsStore.get(k) ?? null,
-    removeItem: (k) => lsStore.delete(k),
-  };
-
   let blobClearCalls = 0;
   const blobs = { clear: async () => { blobClearCalls += 1; } };
   let storeResetCalls = 0;
@@ -63,22 +52,20 @@ test("wipeLocalData clears prefs, greeting localStorage, blobs, store, and remin
   let cancelRemindersCalls = 0;
   const cancelAllReminders = async () => { cancelRemindersCalls += 1; };
 
-  await wipeLocalData({
-    prefs,
-    listKeys: async () => Object.keys(prefs.store),
-    blobs,
-    store,
-    cancelAllReminders,
-    localStorage: fakeLocalStorage,
-  });
+  await wipeLocalData({ prefs, blobs, store, cancelAllReminders });
 
   assert.deepEqual(Object.keys(prefs.store).sort(), [...KEEP_KEYS, "unrelated"].sort());
-  assert.equal(lsStore.has("upcz.greeting"), false);
-  assert.equal(lsStore.has("upcz.theme"), true);
-  assert.equal(lsStore.has("foreign"), true);
   assert.equal(blobClearCalls, 1);
   assert.equal(storeResetCalls, 1);
   assert.equal(cancelRemindersCalls, 1);
+});
+
+test("wipeLocalData still clears the rest when one step fails", async () => {
+  const prefs = memoryPrefs({ "upcz.profile": "{}" });
+  prefs.keys = async () => { throw new Error("blocked"); };
+  let cleared = false;
+  await wipeLocalData({ prefs, blobs: { clear: async () => { throw new Error("full"); } }, store: { reset: () => { cleared = true; } } });
+  assert.equal(cleared, true);
 });
 
 test("store.reset clears in-memory entries and notifies subscribers", async () => {

@@ -1,5 +1,5 @@
-import { CapacitorCalendar, CalendarPermissionScope } from "@capgo/capacitor-calendar";
-import { isNative } from "./device.js";
+// "Add to calendar": which events the person added, and putting them in the phone's own
+// calendar. The phone's calendar is passed in (src/platform/calendar.ts), so this is testable.
 import { readJSON, writeJSON } from "./storage.js";
 
 export const ADDED_KEY = "upcz.addedEvents";
@@ -25,7 +25,7 @@ export async function toggleAdded(prefs, id) {
 }
 
 export const ZAMBIA_OFFSET = "+02:00";
-const calKey = (eventId) => `upcz.cal.${eventId}`;
+export const calKey = (eventId) => `upcz.cal.${eventId}`;
 
 // Start and end in milliseconds, read as Zambian time (UTC+02:00 all year, no daylight saving).
 export function eventTimes(event) {
@@ -35,27 +35,22 @@ export function eventTimes(event) {
   return { start, end };
 }
 
-// Puts the event in the phone's own calendar. Returns "added" | "denied" | "failed" | "unavailable".
-export async function addToPhoneCalendar(event, prefs, { plugin = CapacitorCalendar, native = isNative() } = {}) {
-  if (!native) return "unavailable";
+// calendar: { available, permission(): Promise<boolean>, create(details): Promise<id>, remove(id) }.
+// Returns "added" | "denied" | "failed" | "unavailable".
+export async function addToPhoneCalendar(event, prefs, calendar) {
+  if (!calendar?.available) return "unavailable";
   try {
-    let { result } = await plugin.checkPermission({ scope: CalendarPermissionScope.WRITE_CALENDAR });
-    if (result !== "granted") {
-      ({ result } = await plugin.requestFullCalendarAccess());
-    }
-    if (result !== "granted") return "denied";
+    if (!(await calendar.permission())) return "denied";
     const { start, end } = eventTimes(event);
-    const { id } = await plugin.createEvent({
+    const id = await calendar.create({
       title: event.title,
-      startDate: start,
-      endDate: end,
+      startDate: new Date(start),
+      endDate: new Date(end),
       location: event.location || "",
-      description: event.details || "",
-      isAllDay: false,
+      notes: event.details || "",
+      timeZone: "Africa/Lusaka",
     });
-    if (id) {
-      await writeJSON(prefs, calKey(event.id), String(id));
-    }
+    if (id) await writeJSON(prefs, calKey(event.id), String(id));
     return "added";
   } catch {
     return "failed";
@@ -63,12 +58,12 @@ export async function addToPhoneCalendar(event, prefs, { plugin = CapacitorCalen
 }
 
 // Removes the phone-calendar entry this app made, if any. Always forgets the stored id.
-export async function removeFromPhoneCalendar(event, prefs, { plugin = CapacitorCalendar, native = isNative() } = {}) {
-  if (!native) return;
+export async function removeFromPhoneCalendar(event, prefs, calendar) {
+  if (!calendar?.available) return;
   const stored = await readJSON(prefs, calKey(event.id), null);
   if (stored != null) {
     try {
-      await plugin.deleteEvent({ id: String(stored) });
+      await calendar.remove(String(stored));
     } catch {
       // The person may have deleted it from their calendar already.
     }

@@ -1,22 +1,10 @@
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
+// https://docs.expo.dev/guides/using-eslint/
+const { defineConfig } = require("eslint/config");
+const expoConfig = require("eslint-config-expo/flat");
 
-export default [
-  { ignores: ["dist", "android", "node_modules"] },
-  {
-    files: ["**/*.{js,jsx,mjs}"],
-    languageOptions: {
-      ecmaVersion: "latest",
-      sourceType: "module",
-      globals: { ...globals.browser, ...globals.node },
-      parserOptions: { ecmaFeatures: { jsx: true } },
-    },
-    plugins: { "react-hooks": reactHooks },
-    rules: {
-      ...js.configs.recommended.rules,
-      ...reactHooks.configs.recommended.rules,
-      "no-unused-vars": ["error", { varsIgnorePattern: "^[A-Z_]", argsIgnorePattern: "^_" }],
-    },
-  },
-];
+module.exports = defineConfig([
+  expoConfig,
+  { ignores: ["dist-web/*", "android/*", "tests/*"] },
+  // Apostrophes and quotes in <Text> are plain text on a phone; the rule is for HTML.
+  { rules: { "react/no-unescaped-entities": "off" } },
+]);

@@ -1,0 +1,177 @@
+// You: who you are in the app, what you've kept, giving, and the few settings there are.
+import Constants from "expo-constants";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Platform, StyleSheet, View } from "react-native";
+import { sortAnnouncements } from "../lib/announcements.js";
+import { unreadCount } from "../lib/marks.js";
+import { BATTERY_GUIDE, needsBatteryGuide } from "../lib/phoneMake.js";
+import { announcementsResource } from "../lib/resources.js";
+import { haptic } from "../platform/haptics";
+import { openPage, PRIVACY_URL } from "../platform/links";
+import { askForReminders, reminderStatus, type ReminderStatus } from "../platform/reminders";
+import { useApp } from "../state/app";
+import type { Notice } from "../state/types";
+import { useResource } from "../state/useResource";
+import { Initial, Rise } from "../ui/Bits";
+import { shortName } from "../ui/BranchList";
+import { useCardStyle } from "../ui/Card";
+import { Crest } from "../ui/Crest";
+import { Group, Row, ToggleRow } from "../ui/Group";
+import { BellRinging, HandHeart, Heart, Info, Megaphone, PencilSimple, ShieldCheck, Trash } from "../ui/icons";
+import { Press } from "../ui/Press";
+import { Screen } from "../ui/Screen";
+import { Segmented } from "../ui/Segmented";
+import { T } from "../ui/Text";
+import { useTheme } from "../ui/theme";
+
+const REMINDER_TEXT: Record<ReminderStatus, string> = {
+  granted: "On. You'll get a reminder the evening before and the morning of an event you add.",
+  prompt: "Not asked yet. Tap to allow: you'll get a reminder the evening before and the morning of an event you add.",
+  denied: "Turned off. To get reminders, allow notifications for UPCZ in your phone's settings.",
+  unavailable: "Reminders work in the app on your phone.",
+};
+
+export default function You() {
+  const { profile, branchName, favs, marks, wipe } = useApp();
+  const { c, pref, setPref, appReduceMotion, setAppReduceMotion } = useTheme();
+  const card = useCardStyle();
+  const notices = useResource<{ announcements: Notice[] }>(profile.branchSlug ? announcementsResource(profile.branchSlug) : null);
+  const unread = unreadCount(sortAnnouncements(notices.data?.announcements ?? []), marks);
+  const kept = Object.values(favs).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0);
+  const [reminders, setReminders] = useState<ReminderStatus>("unavailable");
+  const [confirming, setConfirming] = useState(false);
+  const brand = (Platform.constants as { Brand?: string } | undefined)?.Brand ?? "";
+  const version = Constants.expoConfig?.version ?? "";
+
+  useFocusEffect(
+    useCallback(() => {
+      void reminderStatus().then(setReminders);
+      setConfirming(false);
+    }, []),
+  );
+
+  const erase = async () => {
+    if (!confirming) {
+      haptic.warn();
+      setConfirming(true);
+      return;
+    }
+    await wipe();
+  };
+
+  return (
+    <Screen title="You" back>
+      <Rise i={0} style={styles.pad}>
+        <Press onPress={() => router.push("/profile")} scaleTo={0.98} style={[card, styles.me]} accessibilityLabel="Edit your name, branch and email">
+          <Initial name={profile.name} size={58} />
+          <View style={styles.grow}>
+            <T v="title2" numberOfLines={1}>{profile.name || "Add your name"}</T>
+            <T v="footnote" color="ink2" numberOfLines={1}>{branchName ? shortName(branchName) : "Choose your branch"}</T>
+            {profile.email ? <T v="footnote" color="ink3" numberOfLines={1}>{profile.email}</T> : null}
+          </View>
+          <View style={[styles.edit, { backgroundColor: c.sunken }]}>
+            <PencilSimple size={16} color={c.ink} />
+          </View>
+        </Press>
+      </Rise>
+
+      <Rise i={1} style={styles.pad}>
+        <Group>
+          <Row
+            icon={<HandHeart size={22} color={c.tint} weight="duotone" />}
+            title="Give"
+            detail="Your tithe, offering or a project, with Mobile Money"
+            onPress={() => router.push("/give")}
+          />
+          <Row icon={<Heart size={22} color={c.red} weight="duotone" />} title="Favourites" value={kept ? String(kept) : ""} onPress={() => router.push("/favourites")} />
+          <Row
+            icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}
+            title="Notices"
+            value={unread ? `${unread} new` : ""}
+            onPress={() => router.push("/notices")}
+          />
+        </Group>
+      </Rise>
+
+      <Rise i={2} style={styles.pad}>
+        <T v="label" color="ink2" style={styles.groupTitle}>Appearance</T>
+        <View style={[card, styles.appearance]}>
+          <Segmented
+            options={[
+              { key: "system", label: "Phone" },
+              { key: "light", label: "Light" },
+              { key: "dark", label: "Dark" },
+            ]}
+            value={pref}
+            onChange={setPref}
+          />
+          <T v="footnote" color="ink2" style={styles.appearanceNote}>
+            {pref === "system" ? "Follows your phone's light or dark setting." : `Always ${pref}.`}
+          </T>
+        </View>
+        <View style={styles.gap} />
+        <Group>
+          <ToggleRow title="Reduce motion" detail="Gentle fades instead of movement" value={appReduceMotion} onChange={setAppReduceMotion} />
+        </Group>
+      </Rise>
+
+      <Rise i={3} style={styles.pad}>
+        <Group title="Reminders" footer={Platform.OS === "android" && needsBatteryGuide(brand) ? BATTERY_GUIDE : undefined}>
+          <Row
+            icon={<BellRinging size={22} color={c.ink2} weight="duotone" />}
+            title="Event reminders"
+            detail={REMINDER_TEXT[reminders]}
+            onPress={reminders === "prompt" ? () => void askForReminders().then(setReminders) : undefined}
+          />
+        </Group>
+      </Rise>
+
+      <Rise i={4} style={styles.pad}>
+        <Group title="About" footer="Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.">
+          {PRIVACY_URL ? (
+            <Row icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />} title="Privacy policy" onPress={() => void openPage(PRIVACY_URL)} />
+          ) : (
+            <Row
+              icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />}
+              title="Privacy policy"
+              detail="Published on the church's website with the app's release"
+            />
+          )}
+          <Row icon={<Info size={22} color={c.ink2} weight="duotone" />} title="Version" value={version} />
+        </Group>
+      </Rise>
+
+      <Rise i={5} style={styles.pad}>
+        <Group>
+          <Row
+            icon={<Trash size={22} color={c.red} weight="duotone" />}
+            title={confirming ? "Tap again to erase everything on this phone" : "Delete my information from this phone"}
+            detail="Your name, branch, email, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there."
+            danger
+            chevron={false}
+            onPress={() => void erase()}
+          />
+        </Group>
+      </Rise>
+
+      <View style={styles.colophon}>
+        <Crest height={44} />
+        <T v="footnote" color="ink3" center style={styles.church}>Uniting Presbyterian Church in Zambia</T>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  pad: { paddingHorizontal: 16, marginBottom: 22 },
+  me: { flexDirection: "row", alignItems: "center", gap: 16, padding: 18 },
+  grow: { flex: 1, gap: 2 },
+  edit: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  groupTitle: { marginLeft: 4, marginBottom: 8 },
+  appearance: { padding: 12 },
+  appearanceNote: { marginTop: 10, marginLeft: 4 },
+  gap: { height: 12 },
+  colophon: { alignItems: "center", marginTop: 12, gap: 10 },
+  church: { marginTop: 4 },
+});
