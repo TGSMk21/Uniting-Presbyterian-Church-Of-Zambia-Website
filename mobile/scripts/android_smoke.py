@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Runs the built APK on an Android emulator and walks through the app like a person would.
+
+It installs the APK, goes through first run (name, branch), opens every tab and the main
+pages, reopens the app to film the opening, and fails if the app closes at any point.
+After every step it checks the app is still running; on a crash it prints the Android
+crash log. Screenshots are saved to smoke-out/ and also printed into the job log as small
+JPEGs (base64 between ===SHOT and ===END lines) so they can be read without downloading.
+
+Usage: python3 android_smoke.py path/to/app.apk
+Needs: adb on PATH with one device, Pillow and imageio-ffmpeg (pip).
+"""
+import base64
+import io
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = "org.upcz.app"
+OUT = "smoke-out"
+failures = []
+
+
+def adb(*args, check=False, binary=False, timeout=60):
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=timeout)
+    if check and r.returncode != 0:
+        raise RuntimeError(f"adb {' '.join(args)} failed: {r.stderr.decode(errors='replace')}")
+    return r.stdout if binary else r.stdout.decode(errors="replace")
+
+
+def alive():
+    return adb("shell", "pidof", PKG).strip() != ""
+
+
+def log(msg):
+    print(f"[smoke] {msg}", flush=True)
+
+
+def shot(name, width=360):
+    from PIL import Image
+
+    png = adb("exec-out", "screencap", "-p", binary=True)
+    if not png:
+        return
+    os.makedirs(OUT, exist_ok=True)
+    with open(f"{OUT}/{name}.png", "wb") as f:
+        f.write(png)
+    im = Image.open(io.BytesIO(png)).convert("RGB")
+    im = im.resize((width, int(im.height * width / im.width)))
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=62)
+    print_image(name, buf.getvalue())
+
+
+def print_image(name, data):
+    b = base64.b64encode(data).decode()
+    print(f"===SHOT {name}===")
+    for i in range(0, len(b), 3000):
+        print(b[i : i + 3000])
+    print("===END===", flush=True)
+
+
+def nodes():
+    """The on-screen elements: (text, content-desc, (x, y) centre)."""
+    for _ in range(4):
+        adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/ui.xml", timeout=40)
+        xml = adb("exec-out", "cat", "/sdcard/ui.xml")
+        if xml.strip().startswith("<?xml"):
+            break
+        time.sleep(1)
+    else:
+        return []
+    out = []
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return []
+    for n in root.iter("node"):
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds", ""))
+        if not m:
+            continue
+        x1, y1, x2, y2 = map(int, m.groups())
+        out.append((n.get("text", ""), n.get("content-desc", ""), ((x1 + x2) // 2, (y1 + y2) // 2)))
+    return out
+
+
+def find(pattern, timeout=20):
+    rx = re.compile(pattern)
+    end = time.time() + timeout
+    while time.time() < end:
+        for text, desc, centre in nodes():
+            if rx.search(text) or rx.search(desc):
+                return centre
+        if not alive():
+            return None
+        time.sleep(1)
+    return None
+
+
+def tap(pattern, timeout=20):
+    at = find(pattern, timeout)
+    if not at:
+        raise RuntimeError(f"could not find {pattern!r} on screen")
+    adb("shell", "input", "tap", str(at[0]), str(at[1]))
+    return at
+
+
+def crash_log():
+    print("----- crash buffer -----")
+    print(adb("logcat", "-d", "-b", "crash")[-20000:])
+    print("----- app and runtime errors -----")
+    lines = adb("logcat", "-d", "-v", "brief").splitlines()
+    keep = [
+        l
+        for l in lines
+        if re.search(r"AndroidRuntime|ReactNativeJS|ReactNative|FATAL|libc|DEBUG|expo|Hermes|SoLoader|upcz", l)
+        and not re.search(r"^[VD]/ReactNativeJS", l)
+    ]
+    print("\n".join(keep[-400:]), flush=True)
+
+
+def step(name, action, wait=2.5, picture=True):
+    log(f"step: {name}")
+    try:
+        action()
+    except Exception as e:  # noqa: BLE001
+        failures.append(f"{name}: {e}")
+        log(f"FAILED {name}: {e}")
+    time.sleep(wait)
+    if not alive():
+        failures.append(f"{name}: the app closed")
+        log(f"CRASH after {name}")
+        shot(f"crash-{name}")
+        crash_log()
+        raise SystemExit(1)
+    if picture:
+        shot(name)
+
+
+def back():
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+
+
+def launch():
+    adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
+
+
+def film_launch(name, seconds=5):
+    """Films a cold start and prints a contact sheet of frames, 5 a second."""
+    from PIL import Image, ImageDraw
+
+    import imageio_ffmpeg
+
+    adb("shell", "am", "force-stop", PKG)
+    time.sleep(1)
+    rec = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", str(seconds), "--size", "540x1200", "/sdcard/launch.mp4"])
+    time.sleep(0.6)
+    launch()
+    rec.wait(timeout=seconds + 20)
+    time.sleep(1)
+    os.makedirs(OUT, exist_ok=True)
+    adb("pull", "/sdcard/launch.mp4", f"{OUT}/{name}.mp4")
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    frames = f"{OUT}/{name}-frames"
+    os.makedirs(frames, exist_ok=True)
+    subprocess.run([ff, "-loglevel", "error", "-y", "-i", f"{OUT}/{name}.mp4", "-vf", "fps=5,scale=180:-1", f"{frames}/%03d.png"], check=False)
+    files = sorted(os.listdir(frames))[:30]
+    if not files:
+        log("no frames recorded")
+        return
+    first = Image.open(f"{frames}/{files[0]}")
+    w, h = first.size
+    cols = 10
+    rows = (len(files) + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * w, rows * (h + 14)), "white")
+    d = ImageDraw.Draw(sheet)
+    for i, f in enumerate(files):
+        x, y = (i % cols) * w, (i // cols) * (h + 14)
+        sheet.paste(Image.open(f"{frames}/{f}").convert("RGB"), (x, y + 14))
+        d.text((x + 3, y + 1), f"{i * 0.2:.1f}s", fill="black")
+    sheet.save(f"{OUT}/{name}-sheet.png")
+    buf = io.BytesIO()
+    sheet.save(buf, "JPEG", quality=60)
+    print_image(f"{name}-sheet", buf.getvalue())
+
+
+def main(apk):
+    adb("wait-for-device", timeout=300)
+    adb("shell", "settings", "put", "global", "window_animation_scale", "1")
+    adb("shell", "settings", "put", "global", "transition_animation_scale", "1")
+    adb("shell", "settings", "put", "global", "animator_duration_scale", "1")
+    adb("uninstall", PKG)
+    log("installing")
+    adb("install", "-r", "-g", apk, check=True, timeout=240)
+    adb("logcat", "-c")
+
+    film_launch("first-open", seconds=6)
+    step("welcome", lambda: find(r"^Begin$|Uniting Presbyterian", 60))
+    step("name", lambda: tap(r"^Begin$"))
+    def type_name():
+        tap(r"first name")
+        time.sleep(0.5)
+        adb("shell", "input", "text", "Themba")
+        time.sleep(0.5)
+        adb("shell", "input", "keyevent", "KEYCODE_ESCAPE")
+    step("name-typed", type_name)
+    step("branch", lambda: tap(r"^Continue$"), wait=3)
+    step("branch-chosen", lambda: tap(r"Presbyterian Church", 40))
+    step("today", lambda: tap(r"^Start with"), wait=4)
+
+    for tab in ["Sermons", "Events", "Hymns", "Today", "Events", "Sermons", "Today"]:
+        step(f"tab-{tab.lower()}", lambda tab=tab: tap(f"^{tab}$"))
+
+    step("tab-events-2", lambda: tap(r"^Events$"))
+    step("events-calendar", lambda: tap(r"^Calendar$"))
+    step("tab-hymns-2", lambda: tap(r"^Hymns$"))
+    step("hymnbook", lambda: tap(r"hymns$|^English", 20), wait=3)
+    step("hymn", lambda: tap(r"^\d+$|Praise|God|Lord", 20), wait=3)
+    step("hymn-back", back)
+    step("hymnbook-back", back)
+    step("tab-today-2", lambda: tap(r"^Today$"))
+    step("give", lambda: tap(r"Give with Mobile Money"), wait=3)
+    step("give-back", back)
+    step("you", lambda: tap(r"^You$|^Your page$|^Profile|^T$"), wait=3)
+    step("you-back", back)
+    step("scroll-today", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
+    step("tab-sermons-3", lambda: tap(r"^Sermons$"))
+    step("scroll-sermons", lambda: adb("shell", "input", "swipe", "540", "1800", "540", "600", "400"))
+
+    film_launch("reopen", seconds=5)
+    step("after-reopen", lambda: find(r"^Today$", 30))
+    step("after-reopen-tab", lambda: tap(r"^Hymns$"))
+
+    log("done")
+    if failures:
+        print("\n".join(failures))
+        crash_log()
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

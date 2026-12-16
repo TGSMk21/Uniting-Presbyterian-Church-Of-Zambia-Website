@@ -1,5 +1,7 @@
-# Builds the Android app (mobile/, React Native with Expo) into an installable APK.
-# The APK appears under this run's "Artifacts" on GitHub, to download and install on a phone.
+# Builds the Android app (mobile/, React Native with Expo) into an installable APK, then runs
+# that same APK on an Android emulator and walks through it (scripts/android_smoke.py): first
+# run, every tab, the main pages and a reopen. The run fails if the app closes anywhere.
+# The APK and the emulator's screenshots appear under this run's "Artifacts" on GitHub.
 name: Android app
 
 on:
@@ -65,7 +67,8 @@ jobs:
         # installs directly. Play uploads come from android-release.yml with the upload key.
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          # x86_64 is included so the emulator below can run this exact APK.
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64
 
       - name: Name the APK after this build
         run: cp android/app/build/outputs/apk/release/app-release.apk "upcz-app-${GITHUB_SHA::7}.apk"
@@ -75,3 +78,44 @@ jobs:
           name: upcz-app-${{ github.run_number }}
           path: mobile/upcz-app-*.apk
           retention-days: 30
+
+  # The same APK on a real Android system (an emulator the size of a Pixel 6, Android 14).
+  device-test:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: upcz-app-${{ github.run_number }}
+          path: apk
+
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Tools for screenshots and the opening film
+        run: pip install --quiet pillow imageio-ffmpeg
+
+      - name: Walk through the app on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 mobile/scripts/android_smoke.py "$(ls apk/*.apk | head -1)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: device-test-${{ github.run_number }}
+          path: smoke-out
+          retention-days: 14
