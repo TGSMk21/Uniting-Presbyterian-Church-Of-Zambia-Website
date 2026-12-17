@@ -2,7 +2,7 @@
 // phone. Photos are made smaller on the phone first. A new event's photos are sent once
 // the event is saved; an existing event's photos are sent at once.
 import { Image } from "expo-image";
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { todayIso } from "../../lib/events.js";
@@ -14,7 +14,7 @@ import { haptic } from "../../platform/haptics";
 import { photoForm, pickPhoto, type Photo } from "../../platform/photos";
 import { pickDate, pickTime } from "../../platform/pickers";
 import { useStaff } from "../../state/staff";
-import { useLeaveGuard, useStaffBranch, type StaffEvent, type StaffPhoto } from "../../state/staffContent";
+import { backToList, useLeaveGuard, useStaffBranch, type StaffEvent, type StaffPhoto } from "../../state/staffContent";
 import { Button } from "../../ui/Button";
 import { shortName } from "../../ui/BranchList";
 import { Field } from "../../ui/Field";
@@ -157,7 +157,7 @@ export default function StaffEventForm() {
       return;
     }
     haptic.success();
-    router.back();
+    backToList("events", branch.slug);
   };
 
   const remove = async () => {
@@ -167,7 +167,7 @@ export default function StaffEventForm() {
     const { status, data } = await request(eventsPath(branch.slug, id), { method: "DELETE" });
     if (status === 204 || status === 404) {
       haptic.success();
-      router.back();
+      backToList("events", branch.slug);
       return;
     }
     setProblem(saveProblem(status, data).message);

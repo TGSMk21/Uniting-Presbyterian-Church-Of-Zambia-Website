@@ -53,3 +53,8 @@ export declare const BrowserIcon: FC<IconProps>;
 export declare const PlusIcon: FC<IconProps>;
 export declare const CameraIcon: FC<IconProps>;
 export declare const ImagesIcon: FC<IconProps>;
+export declare const YoutubeLogoIcon: FC<IconProps>;
+export declare const ChatCenteredTextIcon: FC<IconProps>;
+export declare const ClipboardTextIcon: FC<IconProps>;
+export declare const EyeSlashIcon: FC<IconProps>;
+export declare const SparkleIcon: FC<IconProps>;

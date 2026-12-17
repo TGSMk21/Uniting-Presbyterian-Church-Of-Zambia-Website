@@ -117,7 +117,7 @@ export function NoBranch() {
   return (
     <Empty
       title="Nothing to manage here"
-      text="Your role doesn't look after a branch's notices and events. The website's dashboard has your work."
+      text="Your role doesn't look after a branch's content. The website's dashboard has your work."
     />
   );
 }

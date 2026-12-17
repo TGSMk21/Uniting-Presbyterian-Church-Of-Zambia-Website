@@ -1,5 +1,5 @@
 // Staff lists and the branch being managed (docs/design/STAFF-APP.md, T28).
-import { useFocusEffect, useNavigation, usePreventRemove } from "expo-router";
+import { router, useFocusEffect, useNavigation, usePreventRemove } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Alert, Platform } from "react-native";
 import { loadProblem, manageableBranches, pageOf } from "../lib/staffContent.js";
@@ -8,6 +8,15 @@ import { useStaff } from "./staff";
 export type StaffBranch = { slug: string; name: string };
 export type StaffNotice = { id: number; title: string; body: string; starts_on: string; ends_on: string | null; is_pinned: boolean };
 export type StaffPhoto = { id: number; url: string; thumb: string };
+export type StaffSermon = {
+  id: number; title: string; series: string; reference_verse: string; description: string; preached_at: string;
+  video_id: string; duration: string; is_live: boolean; is_hidden: boolean;
+};
+export type StaffMessage = {
+  id: number; minister: number; minister_name: string; title: string; message: string; reference_verse: string; verse_text: string;
+  date: string; status: "pending_review" | "published" | "rejected"; ai_generated: boolean; source_titles: string[];
+};
+export type StaffMinister = { id: number; name: string };
 export type StaffEvent = {
   id: number; title: string; date: string; start_time: string; end_time: string; location: string; details: string; photos: StaffPhoto[];
 };
@@ -32,7 +41,7 @@ export function useStaffList<Row>(path: string | null) {
     if (!path) return;
     const ticket = ++latest.current;
     setState((s) => ({ ...s, loading: true }));
-    const { status, data } = await request(`${path}?page=${page}`);
+    const { status, data } = await request(`${path}${path.includes("?") ? "&" : "?"}page=${page}`);
     if (ticket !== latest.current) return;
     if (status === 200) {
       const { results, next } = pageOf(data);
@@ -69,4 +78,11 @@ export function useLeaveGuard(dirty: boolean) {
       { text: "Leave", style: "destructive", onPress: () => navigation.dispatch(data.action) },
     ]);
   });
+}
+
+// After saving: back to the list the form was opened from, or to the list itself when the
+// form was the first page (opened from a link, or after the app restarted).
+export function backToList(list: "notices" | "events" | "sermons" | "messages", branch: string) {
+  if (router.canGoBack()) router.back();
+  else router.replace({ pathname: `/staff/${list}`, params: { branch } });
 }

@@ -20,7 +20,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Browser, CalendarDots, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash } from "../ui/icons";
+import { BellRinging, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -188,7 +188,7 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
           offline
             ? "You're offline. Staff details are from the last time the app was online."
             : manages
-              ? "Sermons and daily messages come to the app next. Until then, use the website's dashboard."
+              ? "Everything else is on the website's dashboard."
               : "Your role's work is on the website's dashboard."
         }
       >
@@ -211,6 +211,22 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
             title="Events"
             detail="Add events and their photos"
             onPress={() => router.push("/staff/events")}
+          />
+        ) : null}
+        {manages ? (
+          <Row
+            icon={<YoutubeLogo size={22} color={c.ink2} weight="duotone" />}
+            title="Sermons"
+            detail="Add a sermon by its YouTube link, or hide one"
+            onPress={() => router.push("/staff/sermons")}
+          />
+        ) : null}
+        {manages ? (
+          <Row
+            icon={<ChatCenteredText size={22} color={c.ink2} weight="duotone" />}
+            title="Daily messages"
+            detail="Write, check and publish"
+            onPress={() => router.push("/staff/messages")}
           />
         ) : null}
         <Row

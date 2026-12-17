@@ -15,7 +15,7 @@ export const UPLOAD_TIMEOUT_MS = 60000;
 
 export const OFFLINE_SAVE = "You're offline. Your changes are still here: try again when you're back online.";
 export const SIGNED_OUT = "Please sign in as staff again, on the You page.";
-export const NOT_ALLOWED = "Your role can't manage this branch's notices and events.";
+export const NOT_ALLOWED = "Your role can't manage this branch's content.";
 export const NOT_SAVED = "This couldn't be saved just now. Please try again in a moment.";
 export const GONE = "This was removed, perhaps on the website. Go back to see the list.";
 

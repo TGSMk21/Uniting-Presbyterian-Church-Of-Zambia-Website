@@ -19,7 +19,8 @@ from church_erp.media_library.models import MediaAsset
 
 # Every branch section, and the extra addresses it has besides list and detail.
 SECTIONS = {
-    "sermons": [], "services": [], "messages": [],
+    # A video's details from YouTube, before adding it as a sermon (T29).
+    "sermons": ["youtube"], "services": [], "messages": [],
     # Photos of projects and activities: add (photos) and remove one (photo).
     "projects": ["photos", "photo"], "activities": ["photos", "photo"],
     "ministers": ["photo"],

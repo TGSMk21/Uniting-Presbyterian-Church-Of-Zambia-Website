@@ -126,3 +126,27 @@ a test server).
 1. Each branch streams to its own YouTube channel.
 2. Ministers and the branch's media team may go live; the minister names the media team.
 3. Streams are public by default.
+
+## Also live on Facebook (the owner's idea, 2026-12-17, not yet decided)
+
+The owner would like a live service to go out on the branch's Facebook page as well as on
+YouTube, from the same Go live button. That is possible, but it changes T30 and T31, so the
+choice comes before T30 starts.
+
+**What Facebook needs.** Each branch connects its Facebook page once on the dashboard, as with
+YouTube. Starting a Facebook live from our app needs Facebook's permission to publish video on
+the page, which Meta gives only after Business Verification and App Review: the same steps as
+Stage 2 of `SOCIAL.md`, so one review can cover both.
+
+**How the video gets to both.** A phone sends one picture and sound; something has to send it to
+two places:
+
+| Way | What it costs | Weakness |
+| --- | --- | --- |
+| A. The phone sends two streams | Nothing extra | Twice the data (about 2.2 GB an hour at Clear) and twice the work for the phone; most phones and connections in a church can't hold it |
+| B. Our own relay server takes one stream and sends it to both | A small video server, about US$5 to 10 a month | One more server for us to run; Render's free plan can't do it |
+| C. A paid relay service (such as Restream) | About US$16 a month and up, per account | Another company holds the stream keys |
+| D. YouTube live from the phone; Facebook gets a post with the YouTube link the moment it starts | Nothing extra | Facebook viewers tap through to YouTube rather than watching on Facebook |
+
+D comes with Stage 2 of `SOCIAL.md` at no extra cost. B is the way to have the service play on
+both at once without asking more of the phone.

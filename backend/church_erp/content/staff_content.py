@@ -15,7 +15,7 @@ from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import APIException, PermissionDenied, ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -29,6 +29,7 @@ from .models import Activity, ActivityPhoto, Announcement, Project, ProjectPhoto
 from .page_content import can_edit
 from .serializers import PhotoSerializer
 from .staff_export import EXPORT_LIMIT, csv_response, export_filename
+from .youtube_lookup import look_up
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 YOUTUBE_HOSTS = {
@@ -224,6 +225,23 @@ class StaffSermonViewSet(BranchContentViewSet):
     queryset = Sermon.objects.order_by("-preached_at", "-pk")
     serializer_class = SermonSerializer
     ordering_fields = ["preached_at", "title"]
+
+    @action(detail=False, url_path="youtube")
+    def youtube(self, request, *args, **kwargs):
+        """A video's title, date and picture from YouTube, to check before adding
+        it (?video=<link or ID>). Adds nothing."""
+        video_id = video_id_from(request.query_params.get("video", "")[:300])
+        if not video_id:
+            raise ValidationError({"video": ["Please paste the link to a YouTube video."]})
+        existing = Sermon.objects.filter(branch=self.branch, video_id=video_id).first()
+        if existing:
+            # With the sermon's number, so the app can open it instead.
+            return Response({
+                "video": ["This video is already in your sermons."],
+                "sermon": existing.pk,
+            }, status=status.HTTP_400_BAD_REQUEST)
+        found = look_up(video_id)
+        return Response({"video_id": video_id, "state": found.state, **found.details})
 
 
 class ItemPhotosMixin:

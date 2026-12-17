@@ -51,3 +51,8 @@ export { BrowserIcon as Browser } from "phosphor-react-native/src/icons/Browser"
 export { PlusIcon as Plus } from "phosphor-react-native/src/icons/Plus";
 export { CameraIcon as Camera } from "phosphor-react-native/src/icons/Camera";
 export { ImagesIcon as Images } from "phosphor-react-native/src/icons/Images";
+export { YoutubeLogoIcon as YoutubeLogo } from "phosphor-react-native/src/icons/YoutubeLogo";
+export { ChatCenteredTextIcon as ChatCenteredText } from "phosphor-react-native/src/icons/ChatCenteredText";
+export { ClipboardTextIcon as ClipboardText } from "phosphor-react-native/src/icons/ClipboardText";
+export { EyeSlashIcon as EyeSlash } from "phosphor-react-native/src/icons/EyeSlash";
+export { SparkleIcon as Sparkle } from "phosphor-react-native/src/icons/Sparkle";

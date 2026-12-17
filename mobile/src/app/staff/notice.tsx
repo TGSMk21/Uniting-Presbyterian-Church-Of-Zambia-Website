@@ -1,6 +1,6 @@
 // Staff: write a notice, or change or remove one. Saved through the dashboard's own
 // address, so the website and the change history see it at once.
-import { router, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { todayIso } from "../../lib/events.js";
@@ -10,7 +10,7 @@ import {
 import { haptic } from "../../platform/haptics";
 import { pickDate } from "../../platform/pickers";
 import { useStaff } from "../../state/staff";
-import { useLeaveGuard, useStaffBranch, type StaffNotice } from "../../state/staffContent";
+import { backToList, useLeaveGuard, useStaffBranch, type StaffNotice } from "../../state/staffContent";
 import { Button } from "../../ui/Button";
 import { shortName } from "../../ui/BranchList";
 import { Field } from "../../ui/Field";
@@ -79,7 +79,7 @@ export default function StaffNoticeForm() {
       haptic.success();
       setOriginal(form);
       setBusy("");
-      router.back();
+      backToList("notices", branch.slug);
       return;
     }
     const answer = saveProblem(status, data);
@@ -97,7 +97,7 @@ export default function StaffNoticeForm() {
     if (status === 204 || status === 404) {
       haptic.success();
       setBusy("");
-      router.back();
+      backToList("notices", branch.slug);
       return;
     }
     setProblem(saveProblem(status, data).message);
