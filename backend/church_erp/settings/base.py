@@ -195,6 +195,8 @@ REST_FRAMEWORK = {
         "password_link": "30/hour",
         # Starting a gift in the app, per device (docs/design/GIVING.md).
         "giving_start": "20/hour",
+        # One-time passes from the website to the app, per staff member (STAFF-APP.md).
+        "app_pass": "20/hour",
     },
 }
 

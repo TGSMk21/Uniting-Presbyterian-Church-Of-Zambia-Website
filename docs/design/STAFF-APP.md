@@ -1,6 +1,6 @@
 # Staff in the app
 
-**Status:** draft for the owner's approval (2026-12-17).
+**Status:** approved by the owner on 2026-12-17, with the answers below.
 
 The owner's choices: the admin side lives in the same app, behind a staff sign-in that members
 never see. The first version does three jobs; everything else stays on the website dashboard:
@@ -58,7 +58,11 @@ person's name and branch. Members' screens do not change.
 
 ## Going live
 
-Only a branch's **minister** (the Minister record linked to their login) sees **Go live**.
+Only a branch's **minister** (the Minister record linked to their login) and the branch's
+**media team** see **Go live**. The minister (or a national admin) marks who is on the media
+team on the dashboard: a "May go live" switch on that person's staff page, for their own branch
+only. Each branch streams to **its own YouTube channel**, and a stream is **public** unless the
+person chooses "only people with the link".
 
 **Once per branch, on the website dashboard:** the person who owns the branch's YouTube channel
 connects it by signing in with Google. Our server keeps Google's permission, encrypted. The app
@@ -66,8 +70,8 @@ and the phone never hold it.
 
 **On a Sunday, in the app:**
 
-1. Go live: a title (filled in: "Sunday service, 20 December"), who can watch (public or only
-   people with the link), the camera (back by default) and quality (see data, below).
+1. Go live: a title (filled in: "Sunday service, 20 December"), who can watch (public by
+   default, or only people with the link), the camera (back by default) and quality (see data, below).
 2. A camera preview with a clear **Start** button.
 3. Start: our server asks YouTube to create the broadcast and gives the phone a stream key that
    works for this one broadcast only. The phone sends the camera and sound to YouTube.
@@ -117,9 +121,8 @@ Each task is tested the same way as T26: backend tests, app tests, web screensho
 Android emulator walk-through in CI (extended for the staff screens with a test staff account on
 a test server).
 
-## Questions for the owner
+## The owner's answers
 
-1. Whose YouTube channel does a branch stream to: **its own** (each branch's channel, already
-   stored for the sermon sync), or one **national** channel?
-2. Besides ministers, may anyone else go live (for example a branch admin the minister names)?
-3. Should a live stream be **public** by default, or **only people with the link**?
+1. Each branch streams to its own YouTube channel.
+2. Ministers and the branch's media team may go live; the minister names the media team.
+3. Streams are public by default.

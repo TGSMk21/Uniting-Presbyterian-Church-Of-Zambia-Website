@@ -72,3 +72,51 @@ class PasswordLink(models.Model):
 
     def __str__(self):
         return f"Password link for {self.user}"
+
+
+class AppPass(models.Model):
+    """A one-time pass from the website to the app (docs/design/STAFF-APP.md).
+
+    The website makes it for a signed-in staff member; the app swaps it once, within
+    60 seconds, for an app session. It only works with the secret the app made for
+    that sign-in (PKCE): the pass is bound to the secret's SHA-256, so a copied pass
+    is useless. Only a hash of the pass is kept."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='app_passes')
+    pass_hash = models.CharField(max_length=64, unique=True)
+    challenge = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"App pass for {self.user}"
+
+
+class AppSession(models.Model):
+    """A staff member signed in to the app on one phone.
+
+    The phone holds an opaque refresh secret, replaced at each use; only its hash is
+    kept, with the one before it so a reused secret can be spotted and the session
+    ended. A session lasts 30 days from its last use."""
+    END_REASONS = [
+        ('signed_out', 'Signed out on the phone'),
+        ('ended', 'Ended on the dashboard'),
+        ('reused', 'Ended because an old sign-in was used again'),
+        ('account', 'Ended because the account changed'),
+        ('password', 'Ended because the password or two-step login changed'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='app_sessions')
+    device_name = models.CharField(max_length=80)
+    refresh_hash = models.CharField(max_length=64, unique=True)
+    previous_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+    end_reason = models.CharField(max_length=12, choices=END_REASONS, blank=True)
+
+    class Meta:
+        ordering = ['-last_used_at']
+
+    def __str__(self):
+        return f"{self.user} on {self.device_name}"

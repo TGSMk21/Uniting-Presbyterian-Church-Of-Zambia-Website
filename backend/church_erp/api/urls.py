@@ -25,6 +25,7 @@ from church_erp.finance.staff_wallets import StaffWalletViewSet
 from church_erp.finance.staff_giving import (
     StaffGiftViewSet, StaffGivingNoticesView, StaffGivingOverviewView, StaffPayoutViewSet,
 )
+from church_erp.accounts.app_sessions import AppSessionRefreshView, AppSessionStartView, AppSignOutView, AppStaffMeView
 from church_erp.finance.app_views import AppGiftView, AppGivingView, lipila_webhook
 from church_erp.api.app_home import AppHomeView
 from church_erp.api.app_content import (
@@ -103,6 +104,11 @@ urlpatterns = [
     path('app/favourites/check/', AppFavouritesCheckView.as_view(), name='app-favourites-check'),
     path('app/messages/', AppMessagesView.as_view(), name='app-messages'),
     path('app/messages/<int:pk>/', AppMessageDetailView.as_view(), name='app-message-detail'),
+    # Staff signed in on the app (docs/design/STAFF-APP.md).
+    path('app/staff/session/', AppSessionStartView.as_view(), name='app-staff-session'),
+    path('app/staff/refresh/', AppSessionRefreshView.as_view(), name='app-staff-refresh'),
+    path('app/staff/sign-out/', AppSignOutView.as_view(), name='app-staff-sign-out'),
+    path('app/staff/me/', AppStaffMeView.as_view(), name='app-staff-me'),
     path('app/giving/', AppGivingView.as_view(), name='app-giving'),
     path('app/giving/<str:token>/', AppGiftView.as_view(), name='app-gift'),
     path('payments/lipila/webhook/', lipila_webhook, name='lipila-webhook'),

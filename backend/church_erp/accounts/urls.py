@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .access_requests import PasswordLinkCheckView, PasswordLinkUseView
+from .app_sessions import AppPassView, WebsiteAppSessionEndView, WebsiteAppSessionsView
 
 from .auth_views import (
     LoginVerifyView, LoginView, LogoutView, MeView, PasswordChangeView, RefreshView,
@@ -8,6 +9,10 @@ from .auth_views import (
 )
 
 urlpatterns = [
+    # The website hands the app a one-time pass, and lists and ends a person's phones.
+    path('app-pass/', AppPassView.as_view(), name='auth-app-pass'),
+    path('app-sessions/', WebsiteAppSessionsView.as_view(), name='auth-app-sessions'),
+    path('app-sessions/<int:pk>/', WebsiteAppSessionEndView.as_view(), name='auth-app-session-end'),
     path('login/', LoginView.as_view(), name='auth-login'),
     path('login/verify/', LoginVerifyView.as_view(), name='auth-login-verify'),
     path('refresh/', RefreshView.as_view(), name='auth-refresh'),

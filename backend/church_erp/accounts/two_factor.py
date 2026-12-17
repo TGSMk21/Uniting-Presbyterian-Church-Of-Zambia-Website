@@ -97,9 +97,12 @@ def setup_details(device):
 
 
 def end_sessions(user):
-    """Refresh tokens stop working now; access tokens run out within 15 minutes."""
+    """Refresh tokens stop working now; access tokens run out within 15 minutes.
+    The app's sessions end now too."""
+    from .app_sessions import end_sessions as end_app_sessions
     for token in OutstandingToken.objects.filter(user=user):
         BlacklistedToken.objects.get_or_create(token=token)
+    end_app_sessions(user, "password")
 
 
 def confirm_device(user, device):
