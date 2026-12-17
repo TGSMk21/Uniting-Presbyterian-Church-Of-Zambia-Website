@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { APP_LINK_COOKIE, afterSignInPath } from "@/Utilities/appLink.mjs";
 import { staffFetch } from "@/Services/staffApi";
 import {
   ACCESS_COOKIE,
@@ -41,6 +42,11 @@ async function clearTokens() {
   store.delete({ name: CHALLENGE_COOKIE, path: "/dashboard" });
 }
 
+// Back to the app's sign-in if one is waiting (docs/design/STAFF-APP.md), else the overview.
+async function afterSignIn() {
+  return afterSignInPath((await cookies()).get(APP_LINK_COOKIE)?.value);
+}
+
 export async function signIn(previousState, formData) {
   const username = String(formData.get("username") || "").trim();
   const password = String(formData.get("password") || "");
@@ -60,7 +66,7 @@ export async function signIn(previousState, formData) {
     return { error: loginFailureMessage(status) };
   }
   await saveTokens(data);
-  redirect("/dashboard");
+  redirect(await afterSignIn());
 }
 
 export async function verifyCode(previousState, formData) {
@@ -79,7 +85,7 @@ export async function verifyCode(previousState, formData) {
   if (status === 200 && data?.access && data?.refresh) {
     store.delete({ name: CHALLENGE_COOKIE, path: "/dashboard" });
     await saveTokens(data);
-    redirect("/dashboard");
+    redirect(await afterSignIn());
   }
   if (status === 401 && data?.detail === "Please sign in again.") {
     store.delete({ name: CHALLENGE_COOKIE, path: "/dashboard" });
@@ -198,7 +204,7 @@ export async function changePassword(previousState, formData) {
 
   if (status === 200 && data?.access && data?.refresh) {
     await saveTokens(data);
-    redirect("/dashboard");
+    redirect(await afterSignIn());
   }
   if (status === 401 || status === 403) redirect("/dashboard/login");
   if (status === 400 && data) {

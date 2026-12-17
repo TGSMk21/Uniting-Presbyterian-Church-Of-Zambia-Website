@@ -11,6 +11,7 @@ import {
 } from "@/Utilities/staffSession.mjs";
 
 import { BRANCH_COOKIE, STAY_COOKIE, homeRedirect } from "@/Utilities/myBranch.mjs";
+import { APP_LINK_COOKIE, APP_LINK_PATH, appLinkCookieOptions, encodeAppLink, fromSearchParams } from "@/Utilities/appLink.mjs";
 
 const LOGIN_PATH = "/dashboard/login";
 
@@ -41,6 +42,12 @@ function toLogin(request) {
   const response = NextResponse.redirect(new URL(LOGIN_PATH, request.url));
   response.cookies.delete({ name: ACCESS_COOKIE, path: "/dashboard" });
   response.cookies.delete({ name: REFRESH_COOKIE, path: "/dashboard" });
+  // Signing in to the app: keep its request while the person signs in here first.
+  const link = request.nextUrl.pathname === APP_LINK_PATH && fromSearchParams(request.nextUrl.searchParams);
+  if (link) {
+    const production = process.env.NODE_ENV === "production";
+    response.cookies.set(APP_LINK_COOKIE, encodeAppLink(link), appLinkCookieOptions({ production }));
+  }
   return response;
 }
 

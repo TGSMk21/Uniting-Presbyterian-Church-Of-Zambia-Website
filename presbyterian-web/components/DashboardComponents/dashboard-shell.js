@@ -4,8 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, Building2, FileText, History, Image as ImageIcon, KeyRound, Layers, LayoutDashboard,
-  CalendarDays, ClipboardCheck, FolderOpen, HandCoins, Wallet, ListChecks, LogOut, Megaphone, Menu, MessageSquareText, Music, Network, UserPlus, Users, X,
+  BookOpen, Building2, CalendarDays, ClipboardCheck, FileText, FolderOpen, HandCoins, History, Image as ImageIcon, KeyRound, Layers, LayoutDashboard, ListChecks, LogOut, Megaphone, Menu, MessageSquareText, Music, Network, Smartphone, UserPlus, Users, Wallet, X,
 } from "lucide-react";
 import ThemeToggle from "@/components/UniversalComponents/theme-toggle";
 import CrestLogo from "@/components/UniversalComponents/crest-logo";
@@ -86,6 +85,9 @@ export default function DashboardShell({ groups, person, signOut, notifications 
           </p>
           <Link href="/dashboard/change-password" className="dash-sidebar-action" prefetch={false} onClick={close}>
             <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" /> Change password
+          </Link>
+          <Link href="/dashboard/phones" className="dash-sidebar-action" prefetch={false} onClick={close}>
+            <Smartphone size={16} strokeWidth={1.75} aria-hidden="true" /> Phones
           </Link>
           <ThemeToggle className="dash-sidebar-action" withLabel iconSize={16} />
           <form action={signOut}>
