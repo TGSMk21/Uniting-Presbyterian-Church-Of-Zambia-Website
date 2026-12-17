@@ -2,9 +2,8 @@
 
 // Signing in to the UPCZ app, and the phones signed in (docs/design/STAFF-APP.md).
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { APP_LINK_COOKIE, appReturnUrl, readAppLink } from "@/Utilities/appLink.mjs";
+import { appReturnUrl, readAppLink } from "@/Utilities/appLink.mjs";
 import { trouble } from "@/Utilities/problems.mjs";
 import { staffRequest } from "./session";
 
@@ -13,8 +12,9 @@ export async function linkApp(previousState, formData) {
   if (!link) return { error: "This sign-in link isn't complete. Please start again from the UPCZ app.", url: null };
 
   const { status, data } = await staffRequest("/auth/app-pass/", { method: "POST", body: { challenge: link.challenge } });
+  // Nothing here may change cookies: that re-renders the page, and the form with
+  // the pass must stay on screen to open the app.
   if (status === 201 && data?.pass) {
-    (await cookies()).delete({ name: APP_LINK_COOKIE, path: "/dashboard" });
     return { error: null, url: appReturnUrl({ pass: data.pass, state: link.state }) };
   }
   if (status === 401 || status === 403) redirect("/dashboard/login");

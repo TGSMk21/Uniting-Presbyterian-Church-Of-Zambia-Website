@@ -1026,7 +1026,7 @@ body:has(.dash)::after { display: none; }
 
 /* ===== Shared workspace (AGENT_EXECUTION_PLAN.md, Phase 8) ===== */
 .dash-notice-warning { border-color: var(--d-warning-border); background: var(--d-warning-bg); color: var(--d-warning); }
-.dash-link-button { border: 0; background: none; padding: 0.5rem 0; font: inherit; font-size: 0.875rem; color: var(--d-brand); cursor: pointer; }
+.dash-link-button { border: 0; background: none; padding: 0.5rem 0; font: inherit; font-size: 0.875rem; color: var(--d-brand); cursor: pointer; white-space: nowrap; }
 .dash-link-button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .ws-level { margin-top: 1rem; }

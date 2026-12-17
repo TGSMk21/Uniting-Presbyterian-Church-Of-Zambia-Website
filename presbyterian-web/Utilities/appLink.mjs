@@ -36,9 +36,12 @@ export function decodeAppLink(value) {
   return readAppLink({ challenge, state });
 }
 
-// Where to go once signed in: back to the app's request if one is waiting.
+// Where to go once signed in: back to the app's request if one is waiting. The
+// request goes back into the address, so the page keeps it when it re-renders
+// after the person confirms (the cookie is gone by then).
 export function afterSignInPath(cookieValue) {
-  return decodeAppLink(cookieValue) ? APP_LINK_PATH : "/dashboard";
+  const link = decodeAppLink(cookieValue);
+  return link ? `${APP_LINK_PATH}?${new URLSearchParams(link)}` : "/dashboard";
 }
 
 // The app's own address, carrying the pass and the state it sent.

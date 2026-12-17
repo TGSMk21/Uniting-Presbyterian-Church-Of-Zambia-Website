@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import CrestLogo from "@/components/UniversalComponents/crest-logo";
 import AppLinkForm from "@/components/DashboardComponents/app-link-form";
-import { APP_LINK_COOKIE, decodeAppLink, fromSearchParams } from "@/Utilities/appLink.mjs";
+import { fromSearchParams } from "@/Utilities/appLink.mjs";
 import { requireStaff } from "../session";
 
 export const metadata = { title: "Sign in to the app", robots: { index: false } };
@@ -10,7 +9,7 @@ export const metadata = { title: "Sign in to the app", robots: { index: false } 
 // The UPCZ app opens this page to sign a staff member in (docs/design/STAFF-APP.md).
 export default async function AppLinkPage({ searchParams }) {
   const staff = await requireStaff();
-  const link = fromSearchParams(await searchParams) || decodeAppLink((await cookies()).get(APP_LINK_COOKIE)?.value);
+  const link = fromSearchParams(await searchParams);
   const where = [staff.role_label, staff.branch?.name].filter(Boolean).join(", ");
 
   return (

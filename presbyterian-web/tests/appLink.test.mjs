@@ -30,7 +30,9 @@ test("the request survives sign-in in a cookie", () => {
 });
 
 test("signing in returns to the app's request only when one is waiting", () => {
-  assert.equal(afterSignInPath(encodeAppLink({ challenge, state })), APP_LINK_PATH);
+  const back = new URL(afterSignInPath(encodeAppLink({ challenge, state })), "https://x");
+  assert.equal(back.pathname, APP_LINK_PATH);
+  assert.deepEqual(fromSearchParams(back.searchParams), { challenge, state });
   assert.equal(afterSignInPath(undefined), "/dashboard");
   assert.equal(afterSignInPath("rubbish"), "/dashboard");
 });
@@ -47,4 +49,13 @@ test("the proxy keeps the request, and every sign-in step returns to it", () => 
   assert.match(proxy, /APP_LINK_COOKIE/);
   const actions = readFileSync(new URL("../app/dashboard/actions.js", import.meta.url), "utf8");
   assert.equal((actions.match(/redirect\(await afterSignIn\(\)\)/g) || []).length, 3);
+});
+
+// Changing a cookie in the confirm step re-renders the page and drops the pass
+// before the app opens (found in the T27 end-to-end test).
+test("confirming changes no cookies, and the page reads the request from its address", () => {
+  const confirm = readFileSync(new URL("../app/dashboard/app-link-actions.js", import.meta.url), "utf8");
+  assert.doesNotMatch(confirm, /cookies\(/);
+  const page = readFileSync(new URL("../app/dashboard/app-link/page.js", import.meta.url), "utf8");
+  assert.doesNotMatch(page, /cookies\(/);
 });

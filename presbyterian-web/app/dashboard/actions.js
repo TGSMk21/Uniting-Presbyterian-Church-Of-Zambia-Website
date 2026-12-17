@@ -43,8 +43,12 @@ async function clearTokens() {
 }
 
 // Back to the app's sign-in if one is waiting (docs/design/STAFF-APP.md), else the overview.
+// The cookie has done its job once the request is back in the address.
 async function afterSignIn() {
-  return afterSignInPath((await cookies()).get(APP_LINK_COOKIE)?.value);
+  const store = await cookies();
+  const path = afterSignInPath(store.get(APP_LINK_COOKIE)?.value);
+  store.delete({ name: APP_LINK_COOKIE, path: "/dashboard" });
+  return path;
 }
 
 export async function signIn(previousState, formData) {
