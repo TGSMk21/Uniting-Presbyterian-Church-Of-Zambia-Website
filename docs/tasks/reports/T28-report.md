@@ -35,6 +35,7 @@ Screenshots in light and dark were checked by eye.
 | Typecheck and lint | Clean |
 | `expo prebuild` | Writes the Android project; storage, microphone and overlay permissions stay removed |
 | API and website | No change |
+| Android, run 50168390874 | APK upcz-app-60 built. The first device test stopped because the emulator's own home screen (Pixel Launcher) stopped responding and covered the screen; the app was drawn correctly underneath. The re-run passed every step and the reopen, with no crash |
 
 ## Still to know
 
