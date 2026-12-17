@@ -8,9 +8,11 @@ import { unreadCount } from "../lib/marks.js";
 import { BATTERY_GUIDE, needsBatteryGuide } from "../lib/phoneMake.js";
 import { announcementsResource } from "../lib/resources.js";
 import { haptic } from "../platform/haptics";
+import { SITE_URL } from "../lib/staff.js";
 import { openPage, PRIVACY_URL } from "../platform/links";
 import { askForReminders, reminderStatus, type ReminderStatus } from "../platform/reminders";
 import { useApp } from "../state/app";
+import { useStaff } from "../state/staff";
 import type { Notice } from "../state/types";
 import { useResource } from "../state/useResource";
 import { Initial, Rise } from "../ui/Bits";
@@ -18,7 +20,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, HandHeart, Heart, Info, Megaphone, PencilSimple, ShieldCheck, Trash } from "../ui/icons";
+import { BellRinging, Browser, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -34,6 +36,7 @@ const REMINDER_TEXT: Record<ReminderStatus, string> = {
 
 export default function You() {
   const { profile, branchName, favs, marks, wipe } = useApp();
+  const staff = useStaff();
   const { c, pref, setPref, appReduceMotion, setAppReduceMotion } = useTheme();
   const card = useCardStyle();
   const notices = useResource<{ announcements: Notice[] }>(profile.branchSlug ? announcementsResource(profile.branchSlug) : null);
@@ -57,6 +60,7 @@ export default function You() {
       setConfirming(true);
       return;
     }
+    await staff.signOut();
     await wipe();
   };
 
@@ -128,6 +132,10 @@ export default function You() {
       </Rise>
 
       <Rise i={4} style={styles.pad}>
+        <StaffSection staff={staff} />
+      </Rise>
+
+      <Rise i={5} style={styles.pad}>
         <Group title="About" footer="Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.">
           {PRIVACY_URL ? (
             <Row icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />} title="Privacy policy" onPress={() => void openPage(PRIVACY_URL)} />
@@ -142,7 +150,7 @@ export default function You() {
         </Group>
       </Rise>
 
-      <Rise i={5} style={styles.pad}>
+      <Rise i={6} style={styles.pad}>
         <Group>
           <Row
             icon={<Trash size={22} color={c.red} weight="duotone" />}
@@ -160,6 +168,66 @@ export default function You() {
         <T v="footnote" color="ink3" center style={styles.church}>Uniting Presbyterian Church in Zambia</T>
       </View>
     </Screen>
+  );
+}
+
+// Staff sign-in, quiet for members; once signed in, who you are and signing out
+// (docs/design/STAFF-APP.md). The staff tools arrive here task by task.
+function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
+  const { c } = useTheme();
+  const [confirming, setConfirming] = useState(false);
+  const { status, me, offline, error } = staff;
+
+  if (status === "signed-in") {
+    const where = [me?.role_label, me?.branch ? shortName(me.branch.name) : ""].filter(Boolean).join(", ");
+    return (
+      <Group
+        title="Staff"
+        footer={
+          offline
+            ? "You're offline. Staff details are from the last time the app was online."
+            : "Notices, events, sermons and messages come to the app next. Until then, use the website's dashboard."
+        }
+      >
+        <Row
+          icon={<IdentificationBadge size={22} color={c.tint} weight="duotone" />}
+          title={me?.name ?? "Signed in as staff"}
+          detail={where || undefined}
+        />
+        <Row
+          icon={<Browser size={22} color={c.ink2} weight="duotone" />}
+          title="Open the dashboard"
+          onPress={() => void openPage(`${SITE_URL}/dashboard`)}
+        />
+        <Row
+          icon={<SignOut size={22} color={c.red} weight="duotone" />}
+          title={confirming ? "Tap again to sign out of staff" : "Sign out of staff"}
+          danger
+          chevron={false}
+          onPress={() => {
+            if (!confirming) {
+              haptic.warn();
+              setConfirming(true);
+              return;
+            }
+            setConfirming(false);
+            void staff.signOut();
+          }}
+        />
+      </Group>
+    );
+  }
+
+  const busy = status === "signing-in" || status === "loading";
+  return (
+    <Group footer={error ?? undefined}>
+      <Row
+        icon={<IdentificationBadge size={22} color={c.ink2} weight="duotone" />}
+        title={status === "signing-in" ? "Signing in on the church's website" : "Sign in as staff"}
+        detail="For ministers and branch staff. You sign in on the church's website, then come back here."
+        onPress={busy ? undefined : () => void staff.signIn()}
+      />
+    </Group>
   );
 }
 

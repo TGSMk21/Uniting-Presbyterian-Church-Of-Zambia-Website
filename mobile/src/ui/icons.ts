@@ -45,3 +45,6 @@ export { PencilSimpleIcon as PencilSimple } from "phosphor-react-native/src/icon
 export { FeatherIcon as Feather } from "phosphor-react-native/src/icons/Feather";
 export { BellIcon as Bell } from "phosphor-react-native/src/icons/Bell";
 export type { IconProps } from "phosphor-react-native";
+export { IdentificationBadgeIcon as IdentificationBadge } from "phosphor-react-native/src/icons/IdentificationBadge";
+export { SignOutIcon as SignOut } from "phosphor-react-native/src/icons/SignOut";
+export { BrowserIcon as Browser } from "phosphor-react-native/src/icons/Browser";

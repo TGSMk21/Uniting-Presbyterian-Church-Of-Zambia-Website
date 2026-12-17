@@ -8,8 +8,9 @@ from django.conf import settings
 
 APP_PATHS = re.compile(r"^/api/(app|branches)/")
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-# The one address the app may send to: starting a gift (docs/design/GIVING.md).
-APP_POST_PATHS = re.compile(r"^/api/app/giving/$")
+# The addresses the app may send to: starting a gift (docs/design/GIVING.md), and staff
+# sign-in (docs/design/STAFF-APP.md), whose secrets travel in the body, never in cookies.
+APP_POST_PATHS = re.compile(r"^/api/app/(giving|staff/(session|refresh|sign-out))/$")
 
 
 def allow_app_origin(sender, request, **kwargs):

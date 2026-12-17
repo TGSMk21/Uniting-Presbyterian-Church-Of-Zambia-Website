@@ -54,6 +54,7 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.UPCZ_API_URL }}
           EXPO_PUBLIC_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          EXPO_PUBLIC_SITE_URL: ${{ vars.UPCZ_SITE_URL }}
           UPCZ_VERSION_CODE: ${{ github.run_number }}
         run: npx expo prebuild --platform android --no-install
 
@@ -62,6 +63,7 @@ jobs:
         env:
           EXPO_PUBLIC_API_URL: ${{ vars.UPCZ_API_URL }}
           EXPO_PUBLIC_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          EXPO_PUBLIC_SITE_URL: ${{ vars.UPCZ_SITE_URL }}
           NODE_ENV: production
         # A release build (fast, with the app's code inside), signed with the test key so it
         # installs directly. Play uploads come from android-release.yml with the upload key.

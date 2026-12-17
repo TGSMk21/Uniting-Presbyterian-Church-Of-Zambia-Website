@@ -47,3 +47,6 @@ export declare const DownloadSimpleIcon: FC<IconProps>;
 export declare const PencilSimpleIcon: FC<IconProps>;
 export declare const FeatherIcon: FC<IconProps>;
 export declare const BellIcon: FC<IconProps>;
+export declare const IdentificationBadgeIcon: FC<IconProps>;
+export declare const SignOutIcon: FC<IconProps>;
+export declare const BrowserIcon: FC<IconProps>;

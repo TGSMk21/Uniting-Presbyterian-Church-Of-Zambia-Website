@@ -258,3 +258,14 @@ class AppSessionTests(APITestCase):
         self.assertEqual(self.me(tokens["access"]).data["content_branches"], [])
         boss = self.sign_in(self.boss)
         self.assertEqual(len(self.me(boss["access"]).data["content_branches"]), 2)
+
+    @override_settings(APP_CORS_ORIGINS=["https://localhost"])
+    def test_the_apps_origin_may_send_to_the_sign_in_addresses_only(self):
+        allowed = self.client.post(reverse("app-staff-refresh"), {"refresh": "x"}, format="json", HTTP_ORIGIN="https://localhost")
+        self.assertEqual(allowed.headers.get("Access-Control-Allow-Origin"), "https://localhost")
+        tokens = self.sign_in()
+        staff_write = self.client.post(
+            f"/api/staff/{self.branch.slug}/announcements/", {}, format="json",
+            HTTP_ORIGIN="https://localhost", **self.as_app(tokens["access"]),
+        )
+        self.assertNotIn("Access-Control-Allow-Origin", staff_write.headers)

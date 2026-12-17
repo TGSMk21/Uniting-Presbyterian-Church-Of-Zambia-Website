@@ -1,6 +1,7 @@
 // The app's settings for Expo. Values that differ per build come from the environment:
 //   EXPO_PUBLIC_API_URL      the church's API (GitHub variable UPCZ_API_URL)
 //   EXPO_PUBLIC_PRIVACY_URL  the privacy page (GitHub variable UPCZ_PRIVACY_URL)
+//   EXPO_PUBLIC_SITE_URL     the church's website, for staff sign-in (GitHub variable UPCZ_SITE_URL)
 //   UPCZ_VERSION_CODE / UPCZ_VERSION_NAME   set by the release workflow
 const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
 const NIGHT = "#1B1A17"; // THEME_COLORS.dark

@@ -14,6 +14,7 @@ import { THEME_COLORS } from "../lib/theme.js";
 import { hydratePrefs } from "../platform/prefs";
 import { onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
+import { StaffProvider } from "../state/staff";
 import { CrashScreen } from "../ui/CrashScreen";
 import { FONT_FILES } from "../ui/fonts";
 import { Opening } from "../ui/Opening";
@@ -43,7 +44,9 @@ export default function Root() {
         <CrashScreen>
           <ThemeProvider>
             <AppProvider>
-              <Shell onReady={() => setAppReady(true)} />
+              <StaffProvider>
+                <Shell onReady={() => setAppReady(true)} />
+              </StaffProvider>
             </AppProvider>
           </ThemeProvider>
         </CrashScreen>
