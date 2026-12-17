@@ -194,20 +194,6 @@ One organised place for the church at branch, presbytery and synod level to plan
 
 Members give a tithe, an offering or a gift to a project from the app with Mobile Money (Airtel, MTN or Zamtel). Their phone asks for their PIN, the Lipila payment gateway collects the money, and each branch's gifts are sent once a day to that branch's own Mobile Money wallet. The giver pays Lipila's fee on top, so the branch receives the full gift. Treasurers see every gift and payout in the dashboard. The full design, with its safeguards and tasks (T19 to T23), is in `docs/design/GIVING.md`.
 
-### Next feature set: social media management (noted 2026-12-10, not designed yet)
+### Next feature set: social media (design drafted 2026-12-17, waiting for the owner's approval)
 
-An all-in-one tool in the staff dashboard for running the church's social media accounts from one place, instead of logging in to each platform separately. The idea, to be shaped with the owner before any work starts:
-
-- **Write once, post everywhere:** one post, sent to several accounts at once, with a preview of how it looks on each.
-- **Schedule posts** on a calendar, alongside the church's events.
-- **Reuse what the church already publishes:** turn a new sermon, the daily message, an event or an announcement into a ready-made draft post.
-- **Approval before posting:** drafts can be reviewed by a minister or a chosen role before they go out, following the dashboard's existing roles and branches.
-- **One inbox** for comments and messages from every account.
-- **Simple numbers:** reach and engagement per post and per account.
-
-Open questions for the owner:
-
-- Which platforms first (for example Facebook, YouTube, WhatsApp channels, Instagram, TikTok, X)?
-- National accounts only, or each branch's own accounts too?
-- Who may post, and who must approve?
-- Each platform's rules for connecting a business account (some need an app review that takes weeks), and any running costs.
+Each branch's posts to Facebook and WhatsApp, prepared in one place. Posts are drafted automatically from the branch's notices, events, sermons and daily messages, approved by the minister, planned on a calendar, and shared from the staff app to WhatsApp and Facebook in two taps. Once Meta has verified the church and approved our app, approved posts go to each branch's Facebook page by themselves. WhatsApp has no official way to post from another system, so WhatsApp posts are always shared from the phone. The full design, with its stages and tasks (T32 to T35), is in `docs/design/SOCIAL.md`.
