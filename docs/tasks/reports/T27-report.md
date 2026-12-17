@@ -42,6 +42,7 @@ continuing changes no cookies. A test keeps it that way (`presbyterian-web/tests
 | Migrations check | Clean |
 | Website tests | 361 pass; lint clean; production build includes both new pages |
 | App tests | 159 pass, including 15 new for staff sign-in; typecheck and lint clean; `expo prebuild` writes the Android project |
+| Android, run 49948887847 | APK upcz-app-58 built; the emulator device test passed every step and the reopen, with no crash, including You with the new secure storage |
 
 ## Still to know
 
