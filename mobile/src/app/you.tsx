@@ -20,7 +20,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Browser, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash } from "../ui/icons";
+import { BellRinging, Browser, CalendarDots, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -180,13 +180,16 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
 
   if (status === "signed-in") {
     const where = [me?.role_label, me?.branch ? shortName(me.branch.name) : ""].filter(Boolean).join(", ");
+    const manages = (me?.content_branches?.length ?? 0) > 0;
     return (
       <Group
         title="Staff"
         footer={
           offline
             ? "You're offline. Staff details are from the last time the app was online."
-            : "Notices, events, sermons and messages come to the app next. Until then, use the website's dashboard."
+            : manages
+              ? "Sermons and daily messages come to the app next. Until then, use the website's dashboard."
+              : "Your role's work is on the website's dashboard."
         }
       >
         <Row
@@ -194,6 +197,22 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
           title={me?.name ?? "Signed in as staff"}
           detail={where || undefined}
         />
+        {manages ? (
+          <Row
+            icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}
+            title="Notices"
+            detail="Write, change or remove your branch's notices"
+            onPress={() => router.push("/staff/notices")}
+          />
+        ) : null}
+        {manages ? (
+          <Row
+            icon={<CalendarDots size={22} color={c.ink2} weight="duotone" />}
+            title="Events"
+            detail="Add events and their photos"
+            onPress={() => router.push("/staff/events")}
+          />
+        ) : null}
         <Row
           icon={<Browser size={22} color={c.ink2} weight="duotone" />}
           title="Open the dashboard"

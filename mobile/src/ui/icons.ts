@@ -48,3 +48,6 @@ export type { IconProps } from "phosphor-react-native";
 export { IdentificationBadgeIcon as IdentificationBadge } from "phosphor-react-native/src/icons/IdentificationBadge";
 export { SignOutIcon as SignOut } from "phosphor-react-native/src/icons/SignOut";
 export { BrowserIcon as Browser } from "phosphor-react-native/src/icons/Browser";
+export { PlusIcon as Plus } from "phosphor-react-native/src/icons/Plus";
+export { CameraIcon as Camera } from "phosphor-react-native/src/icons/Camera";
+export { ImagesIcon as Images } from "phosphor-react-native/src/icons/Images";

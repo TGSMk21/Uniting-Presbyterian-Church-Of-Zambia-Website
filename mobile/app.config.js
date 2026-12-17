@@ -25,7 +25,8 @@ module.exports = {
         foregroundImage: "./assets/adaptive-foreground.png",
         monochromeImage: "./assets/adaptive-monochrome.png",
       },
-      // Only what the app uses: the internet, reminders and the phone's calendar.
+      // Only what the app uses: the internet, reminders, the phone's calendar, and the camera
+      // for staff photos of their branch's events (asked only when staff take one).
       blockedPermissions: [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
@@ -43,6 +44,13 @@ module.exports = {
       "expo-font",
       "expo-web-browser",
       "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          cameraPermission: "UPCZ uses the camera when staff take a photo for their branch's events.",
+          microphonePermission: false,
+        },
+      ],
       [
         "expo-splash-screen",
         {

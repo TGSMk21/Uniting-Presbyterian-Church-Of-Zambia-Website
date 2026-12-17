@@ -194,6 +194,6 @@ One organised place for the church at branch, presbytery and synod level to plan
 
 Members give a tithe, an offering or a gift to a project from the app with Mobile Money (Airtel, MTN or Zamtel). Their phone asks for their PIN, the Lipila payment gateway collects the money, and each branch's gifts are sent once a day to that branch's own Mobile Money wallet. The giver pays Lipila's fee on top, so the branch receives the full gift. Treasurers see every gift and payout in the dashboard. The full design, with its safeguards and tasks (T19 to T23), is in `docs/design/GIVING.md`.
 
-### Next feature set: social media (design drafted 2026-12-17, waiting for the owner's approval)
+### Next feature set: social media (design approved by the owner on 2026-12-17)
 
 Each branch's posts to Facebook and WhatsApp, prepared in one place. Posts are drafted automatically from the branch's notices, events, sermons and daily messages, approved by the minister, planned on a calendar, and shared from the staff app to WhatsApp and Facebook in two taps. Once Meta has verified the church and approved our app, approved posts go to each branch's Facebook page by themselves. WhatsApp has no official way to post from another system, so WhatsApp posts are always shared from the phone. The full design, with its stages and tasks (T32 to T35), is in `docs/design/SOCIAL.md`.

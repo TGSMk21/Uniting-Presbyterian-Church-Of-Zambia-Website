@@ -1,6 +1,6 @@
 # Social media
 
-**Status:** draft for the owner, 2026-12-17. Nothing is built until the owner approves it.
+**Status:** approved by the owner on 2026-12-17.
 
 The owner's answers (2026-12-17):
 

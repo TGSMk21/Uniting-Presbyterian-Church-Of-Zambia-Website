@@ -95,6 +95,10 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="message/[id]" />
           <Stack.Screen name="hymnbook/[collection]" />
           <Stack.Screen name="hymn/[collection]/[id]" />
+          <Stack.Screen name="staff/notices" />
+          <Stack.Screen name="staff/notice" />
+          <Stack.Screen name="staff/events" />
+          <Stack.Screen name="staff/event" />
           <Stack.Screen
             name="event/[id]"
             options={{

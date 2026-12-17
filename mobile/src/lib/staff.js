@@ -100,10 +100,12 @@ async function call(fetchImpl, url, { method = "GET", body, access, timeoutMs = 
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const headers = { accept: "application/json" };
-    if (body !== undefined) headers["content-type"] = "application/json";
+    // A photo goes as a form; fetch sets its own content type with the boundary.
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    if (body !== undefined && !isForm) headers["content-type"] = "application/json";
     if (access) headers.authorization = `Bearer ${access}`;
     const res = await fetchImpl(url, {
-      method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: controller.signal,
+      method, headers, body: body === undefined ? undefined : isForm ? body : JSON.stringify(body), signal: controller.signal,
     });
     let data = null;
     try {
