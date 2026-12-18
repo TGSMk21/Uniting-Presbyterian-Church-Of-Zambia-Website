@@ -30,6 +30,8 @@ export const Field = forwardRef<FieldRef, Props>(function Field({ label, hint, e
           selectionColor={c.tint}
           cursorColor={c.tint}
           maxFontSizeMultiplier={1.4}
+          // Screen readers name the box by its label, which is drawn above it.
+          accessibilityLabel={label}
           {...rest}
           onFocus={(e) => {
             setFocused(true);

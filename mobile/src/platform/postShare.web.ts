@@ -1,5 +1,5 @@
 // The web preview (used for checks on a computer) has no Android share menu: the words are
-// copied, and the browser's own share is used when it has one.
+// copied, and the browser's own share is used when it has one, with the words only.
 import { wordsFor } from "../lib/socialPosts.js";
 
 export type SharePost = {
@@ -23,12 +23,12 @@ async function share(post: SharePost, platform: "whatsapp" | "facebook"): Promis
   if (nav?.share) {
     try {
       await nav.share({ title: post.title, text });
-      return { opened: "words", copied, pictureMissing: Boolean(post.picture) };
+      return { opened: "words", copied, pictureMissing: false };
     } catch {
       // Closed, or not allowed here: the words are copied all the same.
     }
   }
-  return { opened: "failed", copied, pictureMissing: Boolean(post.picture) };
+  return { opened: "failed", copied, pictureMissing: false };
 }
 
 export const shareToWhatsApp = (post: SharePost) => share(post, "whatsapp");

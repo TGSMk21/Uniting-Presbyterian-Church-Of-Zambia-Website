@@ -167,7 +167,7 @@ export default function StaffPostForm() {
           error={errors.link}
           hint="Added after the words if they don't have it already."
         />
-        <View style={styles.row}>
+        <View style={styles.when}>
           <PickField
             label="Day it goes out"
             value={shortDate(form.date)}
@@ -178,9 +178,9 @@ export default function StaffPostForm() {
             onPress={() => void pickDate(form.date || zambiaToday()).then((day) => day && set({ date: day }))}
           />
           <PickField
-            label="Time"
+            label="Time it goes out"
             value={form.time}
-            placeholder="Choose"
+            placeholder="Choose a time"
             icon={<Clock size={18} color={c.ink2} />}
             onPress={() => void pickTime(form.time).then((time) => time && set({ time }))}
           />
@@ -203,6 +203,6 @@ export default function StaffPostForm() {
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: 16, marginBottom: 8, gap: 16 },
-  row: { flexDirection: "row", gap: 12 },
+  when: { gap: 12 },
   long: { minHeight: 130 },
 });

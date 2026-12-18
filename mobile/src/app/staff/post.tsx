@@ -178,6 +178,8 @@ export default function StaffPost() {
   const whatsapp = wordsFor(post, "whatsapp");
   const facebook = wordsFor(post, "facebook");
   const by = post.written_by_name ? `, by ${post.written_by_name}` : "";
+  // The main button is the first place it still has to go; none once it has gone to both.
+  const main: Platform | null = whatsapp && !post.posted_whatsapp_at ? "whatsapp" : facebook && !post.posted_facebook_at ? "facebook" : null;
 
   return (
     <Screen
@@ -263,7 +265,8 @@ export default function StaffPost() {
             {whatsapp ? (
               <Button
                 label="Post to WhatsApp"
-                icon={<WhatsappLogo size={20} color={c.onPrimary} weight="fill" />}
+                kind={main === "whatsapp" ? "primary" : "secondary"}
+                icon={<WhatsappLogo size={20} color={main === "whatsapp" ? c.onPrimary : c.ink} weight="fill" />}
                 onPress={() => void share("whatsapp")}
                 busy={busy === "whatsapp"}
                 disabled={working}
@@ -272,8 +275,8 @@ export default function StaffPost() {
             {facebook ? (
               <Button
                 label="Post to Facebook"
-                kind={whatsapp ? "secondary" : "primary"}
-                icon={<FacebookLogo size={20} color={whatsapp ? c.ink : c.onPrimary} weight="fill" />}
+                kind={main === "facebook" ? "primary" : "secondary"}
+                icon={<FacebookLogo size={20} color={main === "facebook" ? c.onPrimary : c.ink} weight="fill" />}
                 onPress={() => void share("facebook")}
                 busy={busy === "facebook"}
                 disabled={working}
@@ -337,6 +340,9 @@ export default function StaffPost() {
               <Button label="Choose" kind="secondary" small icon={<Images size={18} color={c.ink} />} onPress={() => void picture("library")} busy={busy === "picture"} disabled={working} style={styles.flex} />
               <Button label="Take" kind="secondary" small icon={<Camera size={18} color={c.ink} />} onPress={() => void picture("camera")} disabled={working} style={styles.flex} />
             </View>
+          ) : null}
+          {!posted && post.status === "approved" && !post.may_approve ? (
+            <T v="footnote" color="ink2">It is approved. Another picture sends it back to the minister.</T>
           ) : null}
           {!posted && post.picture_from === "upload" ? (
             <Button label="Go back to the item's own picture" kind="quiet" small onPress={() => void picture("remove")} disabled={working} />
