@@ -22,6 +22,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from church_erp.api.throttling import ClientAddressMixin
 from church_erp.content.page_content import can_edit
+from church_erp.content.youtube_live import go_live_branch
 from church_erp.core.models import Branch
 
 from .authentication import is_active_staff
@@ -232,6 +233,7 @@ class AppStaffMeView(APIView):
     def get(self, request):
         user = request.user
         branch = user.branch
+        live = go_live_branch(user)
         return Response({
             "name": user.get_full_name() or user.username,
             "first_name": user.first_name or user.get_full_name() or user.username,
@@ -244,6 +246,8 @@ class AppStaffMeView(APIView):
                 {"slug": b.slug, "name": b.name, "youtube_linked": bool(b.youtube_channel_id)}
                 for b in editable_branches(user)
             ],
+            # The branch this person may go live for on YouTube (T31): its minister and media team.
+            "go_live": {"slug": live.slug, "name": live.name} if live else None,
         })
 
 

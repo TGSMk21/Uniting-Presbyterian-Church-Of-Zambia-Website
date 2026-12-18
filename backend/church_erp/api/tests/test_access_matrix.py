@@ -12,7 +12,9 @@ from rest_framework.test import APITestCase
 
 from church_erp.accounts.models import AccessRequest, User
 from church_erp.ai_messages.models import DailyMessage, SermonDocument
-from church_erp.content.models import Activity, ActivityPhoto, Announcement, Project, ProjectPhoto, Sermon
+from church_erp.content.models import (
+    Activity, ActivityPhoto, Announcement, LiveBroadcast, Project, ProjectPhoto, Sermon,
+)
 from church_erp.core.models import Minister, ServiceTime
 from church_erp.core.tests.helpers import make_branch
 from church_erp.media_library.models import MediaAsset
@@ -90,6 +92,9 @@ class AccessMatrixTests(APITestCase):
             "announcements": Announcement.objects.create(branch=cls.beta, title="B", body="b", starts_on=date(2026, 11, 1)),
         }
 
+        # A live service on beta's channel (T31).
+        cls.live_b = LiveBroadcast.objects.create(branch=cls.beta, broadcast_id="b-live", stream_id="b-stream", title="B")
+
         cls.photo_pks = {
             "projects": ProjectPhoto.objects.create(project=cls.rows["projects"], image="item_photos/b.webp").pk,
             "activities": ActivityPhoto.objects.create(activity=cls.rows["activities"], image="item_photos/b.webp").pk,
@@ -124,6 +129,12 @@ class AccessMatrixTests(APITestCase):
         yield "get", reverse("staff-branch-youtube", args=[scope])
         yield "post", reverse("staff-branch-youtube-connect", args=[scope])
         yield "post", reverse("staff-branch-youtube-disconnect", args=[scope])
+        # Going live (T31): its minister and media team only, in content/tests/test_youtube_live.py.
+        yield "get", reverse("staff-branch-live", args=[scope])
+        yield "post", reverse("staff-branch-live-start", args=[scope])
+        yield "get", reverse("staff-branch-live-detail", args=[scope, self.live_b.pk])
+        yield "post", reverse("staff-branch-live-resume", args=[scope, self.live_b.pk])
+        yield "post", reverse("staff-branch-live-end", args=[scope, self.live_b.pk])
         for page in ("home", "about"):
             yield "get", reverse("page-content-page", args=[scope, page])
             yield "put", reverse("page-content-page", args=[scope, page])
@@ -173,6 +184,8 @@ class AccessMatrixTests(APITestCase):
         # content/tests/test_youtube_connect.py, as it belongs to whoever started connecting.
         listed |= {"staff-branch-youtube", "staff-branch-youtube-connect", "staff-branch-youtube-disconnect",
                    "staff-youtube-connected"}
+        listed |= {"staff-branch-live", "staff-branch-live-start", "staff-branch-live-detail",
+                   "staff-branch-live-resume", "staff-branch-live-end"}
         # Counts for the Overview, limited to what each person may see (core/tests/test_staff_overview.py).
         listed |= {"staff-overview"}
         listed |= {f"staff-people-{name}" for name in PEOPLE_ACTIONS}

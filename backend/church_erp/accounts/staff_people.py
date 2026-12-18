@@ -88,7 +88,7 @@ class PersonSerializer(serializers.ModelSerializer):
         fields = [
             "id", "username", "first_name", "last_name", "email", "role", "role_label", "branch", "branch_name",
             "is_active", "must_change_password", "two_factor_enabled", "last_login", "date_joined", "can_manage",
-            "minister", "minister_name",
+            "minister", "minister_name", "may_go_live",
         ]
         read_only_fields = ["is_active", "must_change_password", "last_login", "date_joined"]
 
@@ -157,6 +157,11 @@ class PersonSerializer(serializers.ModelSerializer):
         return attrs
 
     def save(self, **kwargs):
+        # Going live is for their own branch's channel (T31): moving branch switches it off.
+        moving = self.instance is not None and "branch" in self.validated_data \
+            and self.validated_data["branch"] != self.instance.branch
+        if moving and "may_go_live" not in self.validated_data:
+            self.validated_data["may_go_live"] = False
         linking = "minister" in self.validated_data
         minister = self.validated_data.pop("minister", None)
         with transaction.atomic():

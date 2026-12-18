@@ -45,6 +45,9 @@ from church_erp.content.staff_content import (
 from church_erp.content.youtube_connect_views import (
     BranchYouTubeConnectView, BranchYouTubeDisconnectView, BranchYouTubeView, YouTubeConnectedView,
 )
+from church_erp.content.youtube_live_views import (
+    LiveDetailView, LiveEndView, LiveResumeView, LiveStartView, LiveStatusView,
+)
 
 router = DefaultRouter()
 router.register(r'branches', BranchViewSet)
@@ -101,6 +104,12 @@ urlpatterns = [
     path('staff/<slug:scope>/youtube/disconnect/', BranchYouTubeDisconnectView.as_view(),
          name='staff-branch-youtube-disconnect'),
     path('staff-youtube/connected/', YouTubeConnectedView.as_view(), name='staff-youtube-connected'),
+    # Going live from the app (docs/design/STAFF-APP.md, T31).
+    path('staff/<slug:scope>/live/', LiveStatusView.as_view(), name='staff-branch-live'),
+    path('staff/<slug:scope>/live/start/', LiveStartView.as_view(), name='staff-branch-live-start'),
+    path('staff/<slug:scope>/live/<int:pk>/', LiveDetailView.as_view(), name='staff-branch-live-detail'),
+    path('staff/<slug:scope>/live/<int:pk>/resume/', LiveResumeView.as_view(), name='staff-branch-live-resume'),
+    path('staff/<slug:scope>/live/<int:pk>/end/', LiveEndView.as_view(), name='staff-branch-live-end'),
     path('staff-overview/', StaffOverviewView.as_view(), name='staff-overview'),
     path('staff-giving-overview/', StaffGivingOverviewView.as_view(), name='staff-giving-overview'),
     path('staff-giving-notices/', StaffGivingNoticesView.as_view(), name='staff-giving-notices'),

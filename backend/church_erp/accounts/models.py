@@ -17,6 +17,12 @@ class User(AbstractUser):
         # Ministers' fellow office bearers: the shared workspace only, never the website (Task 8.1).
         ('elder', 'Elder / office bearer'),
     ], default='content_editor')
+    # On the branch's media team: may go live on its YouTube channel from the app (T31). The
+    # branch's minister may always; they (or a national admin) switch this on for others.
+    may_go_live = models.BooleanField(
+        default=False,
+        help_text="May go live on their branch's YouTube channel from the UPCZ app.",
+    )
     must_change_password = models.BooleanField(
         default=False,
         help_text="Ask this person to choose a new password when they next sign in to the dashboard.",

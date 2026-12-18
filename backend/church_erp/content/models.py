@@ -202,3 +202,40 @@ class YouTubeConnectAttempt(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     used_at = models.DateTimeField(null=True, blank=True)
+
+
+class LiveBroadcast(models.Model):
+    """A live service started from the app on a branch's YouTube channel (T31).
+
+    The stream key is never kept: YouTube gives it out again for the phone that continues the
+    stream, and it stops working when the broadcast ends."""
+    PRIVACY = [("public", "Anyone"), ("unlisted", "Only people with the link")]
+
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name="live_broadcasts")
+    broadcast_id = models.CharField(max_length=64, unique=True)
+    stream_id = models.CharField(max_length=128)
+    title = models.CharField(max_length=100)
+    privacy = models.CharField(max_length=10, choices=PRIVACY, default="public")
+    started_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+    )
+    started_by_name = models.CharField(max_length=200, blank=True)
+    started_at = models.DateTimeField(auto_now_add=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+    ended_by_name = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        constraints = [
+            # One live service at a time per branch.
+            models.UniqueConstraint(
+                fields=["branch"], condition=models.Q(ended_at__isnull=True), name="one_open_broadcast_per_branch",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.title} ({self.branch.name})"
+
+    @property
+    def watch_url(self):
+        return f"https://www.youtube.com/watch?v={self.broadcast_id}"
