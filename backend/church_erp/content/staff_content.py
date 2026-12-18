@@ -30,6 +30,7 @@ from .models import Activity, ActivityPhoto, Announcement, Project, ProjectPhoto
 from .page_content import can_edit
 from .serializers import PhotoSerializer
 from .staff_export import EXPORT_LIMIT, csv_response, export_filename
+from .push import forget_notice, notice_phones, queue_notice
 from .social_posts import forget_item, post_for_event, post_for_notice, post_for_sermon
 from .youtube_lookup import look_up
 
@@ -144,10 +145,22 @@ class ActivitySerializer(serializers.ModelSerializer):
 class AnnouncementStaffSerializer(serializers.ModelSerializer):
     title = serializers.CharField(max_length=200)
     body = serializers.CharField(max_length=2000)
+    # What happened to its message to members' phones (T35): None, or {state, count, at}.
+    phones = serializers.SerializerMethodField()
 
     class Meta:
         model = Announcement
-        fields = ["id", "title", "body", "starts_on", "ends_on", "is_pinned"]
+        fields = ["id", "title", "body", "starts_on", "ends_on", "is_pinned", "send_to_phones", "phones"]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        # Chosen when the notice is made; a message already on its way can't be taken back.
+        if self.instance is not None:
+            fields["send_to_phones"].read_only = True
+        return fields
+
+    def get_phones(self, obj):
+        return notice_phones(obj)
 
     def validate(self, attrs):
         start = attrs.get("starts_on", getattr(self.instance, "starts_on", None))
@@ -534,8 +547,15 @@ class StaffAnnouncementViewSet(BranchContentViewSet):
     def perform_create(self, serializer):
         super().perform_create(serializer)
         post_for_notice(serializer.instance, self.request.user)
+        queue_notice(serializer.instance)
+
+    def perform_update(self, serializer):
+        super().perform_update(serializer)
+        # A message still waiting goes with the notice's new words and days.
+        queue_notice(serializer.instance)
 
     def perform_destroy(self, instance):
         pk = instance.pk
         super().perform_destroy(instance)
         forget_item("notice", pk)
+        forget_notice(pk)

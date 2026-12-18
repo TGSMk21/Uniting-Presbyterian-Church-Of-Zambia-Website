@@ -506,7 +506,7 @@ def _page_broken(page):
         where = page.branch.name if page.branch_id else "the national church"
         notify([page.connected_by], "social",
                f"Facebook no longer accepts UPCZ's permission for {where}'s page. Please connect it again.",
-               _social_link(page.branch))
+               _social_link(page.branch), title="Facebook page")
 
 
 def _social_link(branch):
@@ -518,7 +518,7 @@ def _tell_planner(post, text, page=None):
     the dashboard's bell)."""
     from church_erp.workspace.notify import notify
     notify([post.planned_by or post.written_by, page.connected_by if page else None], "social",
-           f"{post.title}: {text}", f"{_social_link(post.branch)}/{post.pk}")
+           f"{post.title}: {text}", f"{_social_link(post.branch)}/{post.pk}", title="Facebook")
 
 
 RESET = {"facebook_state": "", "facebook_object_id": "", "facebook_post_id": "", "facebook_url": "",

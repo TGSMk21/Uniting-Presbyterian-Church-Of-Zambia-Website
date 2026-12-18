@@ -197,6 +197,9 @@ REST_FRAMEWORK = {
         "giving_start": "20/hour",
         # One-time passes from the website to the app, per staff member (STAFF-APP.md).
         "app_pass": "20/hour",
+        # A phone registering for push notifications, or forgetting itself (T35). Generous: many
+        # phones can share one mobile network address.
+        "push_device": "300/hour",
     },
 }
 
@@ -269,6 +272,13 @@ FACEBOOK_CONNECT_RETURN_URL = os.environ.get("FACEBOOK_CONNECT_RETURN_URL") or (
     os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0].strip().rstrip("/")
     + "/dashboard/facebook/connected"
 )
+
+# Push notifications to the app (docs/tasks/T35-push-notifications.md), through Firebase Cloud
+# Messaging. The service account key (the whole JSON file from Firebase) lives in Render's settings
+# only; nothing is sent until it is set.
+FCM_SERVICE_ACCOUNT = os.environ.get("FCM_SERVICE_ACCOUNT", "")
+# Sending straight after a save happens in a background thread; tests turn it off.
+PUSH_SEND_IN_BACKGROUND = True
 
 # --- Giving through the app with Lipila (docs/design/GIVING.md) ---
 # The key and webhook secret live in Render's settings only. Giving stays

@@ -23,14 +23,15 @@ from rest_framework.response import Response
 from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import record
 from church_erp.core.models import Branch
+from church_erp.workspace.notify import notify
 
 from . import facebook_pages
 from .image_sizes import delete_photo, save_photo
 from .models import Activity, SocialPost
 from .page_content import NATIONAL
 from .social_posts import (
-    FACEBOOK_MAX, LINK_MAX, NOTE_MAX, TITLE_MAX, WHATSAPP_MAX, can_approve, can_write, person_name,
-    picture_for, stage_of,
+    FACEBOOK_MAX, LINK_MAX, NOTE_MAX, TITLE_MAX, WHATSAPP_MAX, approvers, can_approve, can_write, person_name,
+    picture_for, post_link, stage_of,
 )
 from .social_posts import picture_file as read_picture
 
@@ -213,6 +214,21 @@ class StaffPostViewSet(viewsets.ModelViewSet):
     def note(self, post, action, changes=()):
         record(self.request.user, "social", action, branch=self.branch, target=post.title, target_id=post.pk,
                changes=changes)
+        self.tell(post, action, changes)
+
+    def tell(self, post, action, changes):
+        """Who needs to know, under the dashboard's bell and on their phone (T35)."""
+        user, link = self.request.user, post_link(post)
+        if action == "sent for approval" or (action == "changed" and "approval" in changes):
+            again = " changed, and" if action == "changed" else ""
+            notify(approvers(self.branch), "social", f"{post.title}:{again} waiting for your approval.", link,
+                   actor=user, title="A post to approve")
+        elif action == "sent back":
+            notify([post.written_by], "social", f"{post.title}: sent back. {post.review_note}", link,
+                   actor=user, title="Your post was sent back")
+        elif action == "approved":
+            notify([post.written_by], "social", f"{post.title}: approved by {post.approved_by_name}.", link,
+                   actor=user, title="Your post was approved")
 
     def answer(self, post, code=status.HTTP_200_OK):
         return Response(self.get_serializer(post).data, status=code)

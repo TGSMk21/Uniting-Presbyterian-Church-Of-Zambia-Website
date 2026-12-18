@@ -18,6 +18,7 @@ from church_erp.core.models import Branch
 
 from . import youtube_connect
 from .models import LiveBroadcast, YouTubeConnection
+from .push import queue_live
 from .social_posts import post_for_live
 from .youtube_live import (
     NOT_ALLOWED, PRIVACY, LiveProblem, can_end, can_go_live, clean_title, end, open_broadcast, resume, start,
@@ -108,6 +109,9 @@ class LiveDetailView(LiveBase):
         data = broadcast_data(request.user, broadcast)
         if broadcast.ended_at is None:
             data["youtube"] = youtube_state(broadcast)
+            # YouTube shows the picture: members who asked are told the branch is live (T35).
+            if data["youtube"]["stage"] == "live":
+                queue_live(broadcast.branch, broadcast.broadcast_id, broadcast.title, broadcast.privacy)
             data["ended_at"] = broadcast.ended_at.isoformat() if broadcast.ended_at else None
         return Response(data)
 

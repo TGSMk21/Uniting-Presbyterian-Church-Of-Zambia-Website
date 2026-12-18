@@ -57,6 +57,23 @@ def can_approve(user, branch):
     return branch is not None and user.role == "branch_admin" and user.branch_id == branch.pk
 
 
+def approvers(branch):
+    """Who is told a post waits for approval: the branch's minister, or the national admins for
+    the national church's posts and for a branch with no minister."""
+    from django.contrib.auth import get_user_model
+    people = get_user_model().objects.filter(is_active=True)
+    if branch is not None:
+        ministers = list(people.filter(role="branch_admin", branch=branch, is_superuser=False))
+        if ministers:
+            return ministers
+    return list(people.filter(is_superuser=True))
+
+
+def post_link(post):
+    """The post's page on the dashboard."""
+    return f"/dashboard/social/{post.branch.slug if post.branch_id else 'national'}/{post.pk}"
+
+
 def posts_scope(user):
     """Whose posts this person looks after, for the dashboard's menu: "all" for a superuser,
     "national" for national staff, their branch's slug, or None."""

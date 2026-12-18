@@ -128,6 +128,8 @@ class Announcement(models.Model):
     starts_on = models.DateField(help_text="Shown on the website from this day")
     ends_on = models.DateField(null=True, blank=True, help_text="Taken off the website after this day; empty keeps it up")
     is_pinned = models.BooleanField(default=False, help_text="Keep it at the top")
+    # Sent to the phones of the branch's members who turned on notices (T35); chosen when made.
+    send_to_phones = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -385,3 +387,55 @@ class FacebookDeletion(models.Model):
     facebook_user_hash = models.CharField(max_length=64)
     requested_at = models.DateTimeField(auto_now_add=True)
     pages_removed = models.PositiveIntegerField(default=0)
+
+
+class PushDevice(models.Model):
+    """A phone that gets push notifications (T35): its token from Firebase, its branch, what the
+    member turned on, and the staff sign-in it belongs to, if any. No name, email or number."""
+    token = models.CharField(max_length=512, unique=True)
+    branch = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    live = models.BooleanField(default=False)
+    notices = models.BooleanField(default=False)
+    session = models.ForeignKey(
+        "accounts.AppSession", on_delete=models.SET_NULL, null=True, blank=True, related_name="push_devices",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen_at = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["branch", "live"]), models.Index(fields=["branch", "notices"])]
+
+    def __str__(self):
+        return f"Phone {self.pk}"
+
+
+class PushMessage(models.Model):
+    """One push notification in the outbox (T35): to a branch's members (live, notice) or to one
+    staff member (staff). Sent once, from `send_after`, and dropped if not sent by `expires_at`."""
+    KINDS = [("live", "Live now"), ("notice", "New notice"), ("staff", "Staff")]
+    OUTCOMES = [("sent", "Sent"), ("dropped", "Dropped")]
+
+    key = models.CharField(max_length=100, unique=True)
+    kind = models.CharField(max_length=10, choices=KINDS)
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    person = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+",
+    )
+    # What it is about, to check it is still wanted when it goes: a video id, a notice or a post.
+    ref = models.CharField(max_length=64, blank=True)
+    title = models.CharField(max_length=200)
+    body = models.CharField(max_length=400, blank=True)
+    data = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    send_after = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    finished_at = models.DateTimeField(null=True, blank=True)
+    outcome = models.CharField(max_length=10, choices=OUTCOMES, blank=True)
+    reached = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["send_after", "pk"]
+        indexes = [models.Index(fields=["finished_at", "send_after"])]
+
+    def __str__(self):
+        return self.key

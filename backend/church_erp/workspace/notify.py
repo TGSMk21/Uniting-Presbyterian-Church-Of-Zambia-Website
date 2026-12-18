@@ -1,7 +1,7 @@
 """Telling people about workspace events (AGENT_EXECUTION_PLAN.md, Task 8.2).
 
-`notify` is the one place notifications are made, so the mobile app (Task 8.7) can
-send the same events to phones later by adding to it."""
+`notify` is the one place notifications are made. Those about social posts also go to the
+person's phone, if they are signed in to the app on it (T35)."""
 import re
 
 from django.utils import timezone
@@ -16,8 +16,13 @@ DASHBOARD_LINK = re.compile(r"^/dashboard/[A-Za-z0-9/_\-?=&#.]*$")
 SHOWN = 30
 
 
-def notify(people, kind, text, link="", *, actor=None):
-    """One notification each for `people` (duplicates and `actor` left out)."""
+# The title of the phone's message, by kind; kinds not listed aren't sent to phones (yet).
+PUSH_TITLES = {"social": "Social posts"}
+
+
+def notify(people, kind, text, link="", *, actor=None, title=""):
+    """One notification each for `people` (duplicates and `actor` left out). `title` heads the
+    phone's message, where the kind goes to phones."""
     link = link if DASHBOARD_LINK.fullmatch(link or "") and "//" not in link else ""
     seen, rows = set(), []
     for person in people:
@@ -26,6 +31,10 @@ def notify(people, kind, text, link="", *, actor=None):
         seen.add(person.pk)
         rows.append(Notification(person=person, kind=kind, text=text[:300], link=link))
     Notification.objects.bulk_create(rows)
+    if kind in PUSH_TITLES:
+        from church_erp.content.push import queue_for_person
+        for row in rows:
+            queue_for_person(row.person, title or PUSH_TITLES[kind], row.text, row.link)
     return rows
 
 

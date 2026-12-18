@@ -16,7 +16,8 @@ class SyncEndpointTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # The same call also checks the posts planned on Facebook pages (T34).
         self.assertEqual(response.json(), {"alpha": {"created": 2, "live": 0, "error": ""},
-                                           "facebook": {"published": 0, "given_back": 0, "handed_over": 0}})
+                                           "facebook": {"published": 0, "given_back": 0, "handed_over": 0},
+                                           "push": {"sent": 0, "dropped": 0, "reached": 0}})
         task.assert_called_once_with()
 
     def test_wrong_or_missing_token_is_forbidden(self):

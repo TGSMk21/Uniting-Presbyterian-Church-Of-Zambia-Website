@@ -9,6 +9,7 @@ from django.views.decorators.http import require_POST
 from church_erp.ai_messages.generation import run_daily
 from church_erp.content.tasks import sync_youtube_sermons
 from church_erp.content.facebook_pages import check as check_facebook_posts
+from church_erp.content.push import send_due
 from church_erp.core.backups import make_backup
 from church_erp.finance.giving import check_waiting_gifts
 from church_erp.finance.payouts import check_sent_payouts, run_payouts
@@ -29,6 +30,10 @@ def _token_ok(request):
     return hmac.compare_digest(token.encode(), settings.SYNC_TOKEN.encode())
 
 
+# Sending push notifications from the regular call stops after this, so the call stays short.
+PUSH_SECONDS = 15
+
+
 @csrf_exempt
 @require_POST
 def sync_youtube(request):
@@ -43,6 +48,12 @@ def sync_youtube(request):
     except Exception:
         logger.exception("Checking the posts planned on Facebook failed")
         result["facebook"] = {"error": "The Facebook check failed; see the server's logs."}
+    # And sends the push notifications that are due, or were left over (T35).
+    try:
+        result["push"] = send_due(seconds=PUSH_SECONDS)
+    except Exception:
+        logger.exception("Sending push notifications failed")
+        result["push"] = {"error": "Sending push notifications failed; see the server's logs."}
     return JsonResponse(result)
 
 

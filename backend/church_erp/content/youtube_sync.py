@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils.dateparse import parse_datetime
 
 from .models import Sermon
+from .push import queue_live
 from .social_posts import post_for_sermon
 
 logger = logging.getLogger(__name__)
@@ -126,10 +127,19 @@ def sync_branch(branch, client=None):
                 Sermon.objects.filter(pk=sermon.pk).update(duration=duration)
 
         # For branches with a channel, YouTube is the source of truth for is_live.
+        was_live = set(Sermon.objects.filter(branch=branch, is_live=True).values_list("video_id", flat=True))
         finished = Sermon.objects.filter(branch=branch, is_live=True).exclude(video_id__in=live_ids)
         finished_ids = list(finished.values_list("pk", flat=True))
         finished.update(is_live=False)
         result.live = Sermon.objects.filter(branch=branch, video_id__in=live_ids).update(is_live=True)
+    # Members who asked are told when a service has just gone live (T35); once per service.
+    titles = {video["id"]: video["snippet"]["title"] for video in videos}
+    for video_id in live_ids:
+        if video_id not in was_live:
+            try:
+                queue_live(branch, video_id, titles.get(video_id, ""))
+            except Exception:  # noqa: BLE001 - the sync itself must still finish
+                logger.exception("Couldn't queue the live message for branch %s", branch.slug)
     # A post for each new sermon (T32): a live one once it has finished, as a recording.
     for sermon in new_sermons:
         if sermon.video_id not in live_ids:

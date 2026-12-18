@@ -26,6 +26,7 @@ from church_erp.finance.staff_wallets import StaffWalletViewSet
 from church_erp.finance.staff_giving import (
     StaffGiftViewSet, StaffGivingNoticesView, StaffGivingOverviewView, StaffPayoutViewSet,
 )
+from church_erp.api.app_push import AppDeviceForgetView, AppDeviceView
 from church_erp.accounts.app_sessions import AppSessionRefreshView, AppSessionStartView, AppSignOutView, AppStaffMeView
 from church_erp.finance.app_views import AppGiftView, AppGivingView, lipila_webhook
 from church_erp.api.app_home import AppHomeView
@@ -144,6 +145,8 @@ urlpatterns = [
     path('app/staff/refresh/', AppSessionRefreshView.as_view(), name='app-staff-refresh'),
     path('app/staff/sign-out/', AppSignOutView.as_view(), name='app-staff-sign-out'),
     path('app/staff/me/', AppStaffMeView.as_view(), name='app-staff-me'),
+    path('app/devices/', AppDeviceView.as_view(), name='app-devices'),
+    path('app/devices/forget/', AppDeviceForgetView.as_view(), name='app-devices-forget'),
     path('app/giving/', AppGivingView.as_view(), name='app-giving'),
     path('app/giving/<str:token>/', AppGiftView.as_view(), name='app-gift'),
     path('payments/lipila/webhook/', lipila_webhook, name='lipila-webhook'),
