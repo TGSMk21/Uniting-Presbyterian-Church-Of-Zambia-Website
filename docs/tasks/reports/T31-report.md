@@ -49,8 +49,8 @@ on Postgres, with a local stand-in for Google's token address and YouTube's live
 
 ## CI
 
-- **Stream proof** (run on commit 7e27b7c): the proof screen is now the Go live camera screen. All
-  20 checks passed: it goes live, stays live 25 seconds, says it is trying again when the server
+- **Stream proof** (runs on commits 7e27b7c and 2bedd18): the proof screen is now the Go live
+  camera screen. All 17 checks passed both times: it goes live, stays live 25 seconds, says it is trying again when the server
   drops, comes back by itself, one tap on End doesn't end it, the second does, and the app keeps
   running. Both recordings are H.264 and AAC and now **854x480, sideways** (28.8 and 21.3
   seconds; T30's were 480x854). The emulator's screenshots show the LIVE mark and End in the
