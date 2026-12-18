@@ -98,6 +98,9 @@ export function postSummary(post) {
   const bits = [post.source];
   if (post.stage === "posted") bits.push(`Posted on ${wentOutOn(post)}`);
   else if (post.planned_for) bits.push(whenText(post.planned_for));
+  // How it stands with Facebook (T34).
+  if (post.stage !== "posted" && post.facebook_state === "scheduled") bits.push("Facebook posts it by itself");
+  else if (post.facebook_problem && !post.posted_facebook_at) bits.push("Share on Facebook from the phone");
   return bits.filter(Boolean).join(" · ");
 }
 
@@ -159,5 +162,6 @@ export function summaryText(counts) {
   if (counts.waiting) bits.push(`${counts.waiting} waiting for approval`);
   if (counts.sent_back) bits.push(`${counts.sent_back} sent back`);
   if (counts.missed) bits.push(`${counts.missed} missed`);
+  if (counts.facebook_problems) bits.push(`${counts.facebook_problems} to share on Facebook from the phone`);
   return bits.join(" · ");
 }

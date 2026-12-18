@@ -101,6 +101,10 @@ export function MyBranchBar({ slug, name }) {
   );
 }
 
+// Pages where the question would only be in the way: choosing a branch, and the policy pages
+// people reach from Google Play or Facebook (T34), who may not be members at all.
+const NO_PICKER = new Set(["/find-a-branch", "/privacy", "/facebook-data-deletion"]);
+
 // On the church-wide pages, for someone who hasn't chosen a branch yet.
 export function BranchPicker({ branches }) {
   const mine = useChosenBranch();
@@ -108,7 +112,7 @@ export function BranchPicker({ branches }) {
   const router = useRouter();
   const pathname = usePathname();
   const [picked, setPicked] = useState("");
-  if (mine !== null || dismissed || !branches?.length || pathname === "/find-a-branch") return null;
+  if (mine !== null || dismissed || !branches?.length || NO_PICKER.has(pathname)) return null;
   return (
     <PromptCard title="Which branch are you from?">
       <form

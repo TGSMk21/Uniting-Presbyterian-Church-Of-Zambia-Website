@@ -86,3 +86,9 @@ export async function getMinisters(branch) {
 export async function getDailyMessages(branch) {
   return fetchAPI(`/daily-messages/?branch=${branch}`, cachedFor(sectionTag('messages', branch)))
 }
+
+// --- Facebook data deletion (T34) ---
+// What was done for a deletion request Meta passed on, by its confirmation code. Never cached.
+export async function getFacebookDeletion(code) {
+  return fetchAPI(`/facebook/data-deletion/${encodeURIComponent(code)}/`, { next: { revalidate: 0 } })
+}

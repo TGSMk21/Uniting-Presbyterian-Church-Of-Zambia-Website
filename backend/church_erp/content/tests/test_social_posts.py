@@ -486,7 +486,8 @@ class ListsTests(PostsTestCase):
         self.post(status="waiting")
         self.approved(planned_for=timezone.now() - timedelta(days=2))
         counts = self.client.get(posts_url("alpha", "summary")).data
-        self.assertEqual(counts, {"drafts": 1, "waiting": 1, "approved": 1, "posted": 0, "missed": 1, "sent_back": 1})
+        self.assertEqual(counts, {"drafts": 1, "waiting": 1, "approved": 1, "posted": 0, "missed": 1, "sent_back": 1,
+                                  "facebook_problems": 0})
 
     def test_the_calendar_has_the_months_posts_and_events(self):
         zone = timezone.get_current_timezone()

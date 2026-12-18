@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import FacebookCard from "@/components/DashboardComponents/facebook-card";
 import { getBranch } from "@/Services/api";
+import { facebookProblem } from "@/Utilities/facebookConnect.mjs";
 import { EMPTY, NATIONAL, TABS, isPostScope, postSummary, scopeName, stageLabel, summaryText, tabOf } from "@/Utilities/socialPosts.mjs";
 import { requireStaff, staffRequest } from "../../../session";
 
 const SAVED = { deleted: "Deleted." };
+const FACEBOOK_NOTICES = {
+  connected: "The Facebook page is connected. Approved posts with a day and time now go to it by themselves.",
+  disconnected: "The Facebook page is disconnected. Approved posts need sharing from the phone.",
+};
 
 // A branch's posts for Facebook and WhatsApp, in four lists (docs/design/SOCIAL.md).
 export default async function PostList({ params, searchParams }) {
@@ -17,10 +23,11 @@ export default async function PostList({ params, searchParams }) {
   const base = `/dashboard/social/${scope}`;
 
   // The API decides who can look after which branch's posts; this page only asks it.
-  const [list, counts, branch] = await Promise.all([
+  const [list, counts, branch, facebook] = await Promise.all([
     staffRequest(`/staff/${encodeURIComponent(scope)}/posts/?tab=${tab}&page=${page}`),
     staffRequest(`/staff/${encodeURIComponent(scope)}/posts/summary/`),
     scope === NATIONAL ? null : getBranch(scope),
+    staffRequest(`/staff/${encodeURIComponent(scope)}/facebook/`),
   ]);
   if (list.status === 401) redirect("/dashboard/login");
   if (list.status === 403 || list.status === 404) notFound();
@@ -37,6 +44,9 @@ export default async function PostList({ params, searchParams }) {
       <p className="dash-text">
         <strong>{scopeName(scope, branch?.name)}.</strong> Posts for Facebook and WhatsApp. The minister approves each
         one before it goes out, then you post it and mark where it went.
+        {facebook.status === 200 && facebook.data.connected && !facebook.data.needs_connecting_again
+          ? " Facebook posts planned ones by itself."
+          : ""}
       </p>
       {summary && summaryText(summary) && <p className="dash-help">{summaryText(summary)}</p>}
       {saved && <p className="dash-notice" role="status">{saved}</p>}
@@ -80,6 +90,15 @@ export default async function PostList({ params, searchParams }) {
           <span>Page {page}</span>
           {list.data.next ? <Link href={pageLink(page + 1)} prefetch={false}>Next →</Link> : <span />}
         </nav>
+      )}
+
+      {facebook.status === 200 && (
+        <FacebookCard
+          scope={scope}
+          status={facebook.data}
+          notice={Object.hasOwn(FACEBOOK_NOTICES, query.facebook ?? "") ? FACEBOOK_NOTICES[query.facebook] : null}
+          problem={facebookProblem(query.facebook_problem)}
+        />
       )}
     </main>
   );

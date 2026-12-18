@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import PostForm from "@/components/DashboardComponents/post-form";
 import { CopyButton, PostPicture, PostSteps } from "@/components/DashboardComponents/post-parts";
 import { getBranch } from "@/Services/api";
+import { facebookLine } from "@/Utilities/facebookConnect.mjs";
 import { NATIONAL, isPostId, isPostScope, plannedInputs, scopeName, stageLabel, wentOutOn, whenText } from "@/Utilities/socialPosts.mjs";
 import { requireStaff, staffRequest } from "../../../../session";
 
@@ -41,6 +42,7 @@ export default async function PostPage({ params, searchParams }) {
   const saved = Object.hasOwn(SAVED, query.saved ?? "") ? SAVED[query.saved] : null;
   const posted = post.stage === "posted";
   const planned = plannedInputs(post.planned_for);
+  const facebook = facebookLine(post);
 
   return (
     <main className="dash-main">
@@ -67,6 +69,16 @@ export default async function PostPage({ params, searchParams }) {
         <div className="dash-notice dash-notice-warning" role="note">
           <strong>The minister sent it back:</strong> <span className="dash-prewrap">{post.review_note}</span>
         </div>
+      )}
+      {facebook && (
+        <p className={facebook.tone === "warning" ? "dash-notice dash-notice-warning" : "dash-help"} role={facebook.tone === "warning" ? "note" : undefined}>
+          {facebook.text}
+          {facebook.url && (
+            <>
+              {" "}<a href={facebook.url} className="dash-link" target="_blank" rel="noopener noreferrer">See it on Facebook</a>
+            </>
+          )}
+        </p>
       )}
       {post.stage === "missed" && (
         <p className="dash-notice dash-notice-warning">The planned day has passed. Post it now and mark it, or give it a new time.</p>

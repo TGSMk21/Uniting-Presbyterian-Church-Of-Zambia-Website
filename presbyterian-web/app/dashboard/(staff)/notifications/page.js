@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
-import { Bell, CalendarDays, CheckCircle2, ClipboardList, FileText } from "lucide-react";
+import { Bell, CalendarDays, CheckCircle2, ClipboardList, FileText, Share2 } from "lucide-react";
 import { openNotification, readAllNotifications } from "../../workspace-actions";
 import { requireStaff, staffRequest } from "../../session";
 
 const ICONS = {
   meeting_invited: CalendarDays, meeting_changed: CalendarDays, meeting_cancelled: CalendarDays,
   deliverable_assigned: ClipboardList, deliverable_submitted: ClipboardList, deliverable_reviewed: CheckCircle2,
-  document_shared: FileText,
+  document_shared: FileText, social: Share2,
 };
 
 const when = (iso) => new Intl.DateTimeFormat("en-GB", {

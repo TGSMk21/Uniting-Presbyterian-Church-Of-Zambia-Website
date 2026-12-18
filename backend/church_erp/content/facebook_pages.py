@@ -513,10 +513,12 @@ def _social_link(branch):
     return f"/dashboard/social/{branch.slug if branch else 'national'}"
 
 
-def _tell_planner(post, text):
+def _tell_planner(post, text, page=None):
+    """Tells who planned the post, and who connected the page (usually the minister, who sees
+    the dashboard's bell)."""
     from church_erp.workspace.notify import notify
-    notify([post.planned_by or post.written_by], "social", f"{post.title}: {text}",
-           f"{_social_link(post.branch)}/{post.pk}")
+    notify([post.planned_by or post.written_by, page.connected_by if page else None], "social",
+           f"{post.title}: {text}", f"{_social_link(post.branch)}/{post.pk}")
 
 
 RESET = {"facebook_state": "", "facebook_object_id": "", "facebook_post_id": "", "facebook_url": "",
@@ -621,12 +623,12 @@ def _sync(client, post):
         if exc.token_gone:
             _page_broken(page)
             _save(post, **{**RESET, "facebook_problem": PAGE_BROKEN})
-            _tell_planner(post, PAGE_BROKEN)
+            _tell_planner(post, PAGE_BROKEN, page)
         elif exc.passing:
             _save(post, **{**RESET, "facebook_problem": DIDNT_ANSWER})
         else:
             _save(post, **{**RESET, "facebook_state": "failed", "facebook_fingerprint": mark, "facebook_problem": REFUSED})
-            _tell_planner(post, REFUSED)
+            _tell_planner(post, REFUSED, page)
         return
     except httpx.HTTPError:
         _save(post, **{**RESET, "facebook_problem": DIDNT_ANSWER})
@@ -690,7 +692,7 @@ def check(client=None):
             elif post.planned_for < now - GIVE_UP_AFTER:
                 _save(post, **{**RESET, "facebook_state": "failed", "facebook_fingerprint": fingerprint(post),
                                "facebook_problem": NOT_POSTED})
-                _tell_planner(post, NOT_POSTED)
+                _tell_planner(post, NOT_POSTED, page)
                 counts["given_back"] += 1
         for page in FacebookPage.objects.filter(broken_at__isnull=True).select_related("branch"):
             counts["handed_over"] += hand_over_waiting(page.branch if not page.national else None, client=client)

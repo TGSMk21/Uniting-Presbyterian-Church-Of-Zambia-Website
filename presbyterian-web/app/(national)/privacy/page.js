@@ -147,6 +147,21 @@ export default function PrivacyPolicy() {
             </a>
             , including its Limited Use requirements.
           </p>
+          <h2>Connecting a branch&rsquo;s Facebook page</h2>
+          <p>
+            A branch&rsquo;s minister, or a national admin, can connect the branch&rsquo;s Facebook page on the
+            dashboard by signing in with Facebook. UPCZ then receives the page&rsquo;s ID and name, the ID Facebook
+            gives the person who connected it, and permission to publish posts to that page. UPCZ uses it only to
+            publish the branch&rsquo;s posts that its minister approved, at the time they were planned for, and to
+            check that they went out.
+          </p>
+          <p>
+            The page&rsquo;s permission is kept encrypted on the church&rsquo;s server. It is never sent to phones,
+            never shared with anyone else, never sold and never used for advertising. UPCZ reads nothing else from
+            the person&rsquo;s Facebook account. Removing it is immediate: press Disconnect on the dashboard, or
+            remove UPCZ in Facebook&rsquo;s settings. See{" "}
+            <Link href="/facebook-data-deletion">Facebook data deletion</Link> for every way to remove it.
+          </p>
           <h2>Going live from the app</h2>
           <p>
             A branch&rsquo;s minister, and the people they name for its media team, can stream a service from

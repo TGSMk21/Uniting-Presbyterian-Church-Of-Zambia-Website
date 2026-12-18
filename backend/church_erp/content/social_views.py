@@ -449,10 +449,13 @@ class StaffPostViewSet(viewsets.ModelViewSet):
 
     @action(detail=False)
     def summary(self, request, *args, **kwargs):
-        """How many posts are in each list, and how many were missed."""
+        """How many posts are in each list, how many were missed, and how many Facebook didn't take."""
         rows = SocialPost.objects.filter(branch=self.branch)
         counts = {tab: rows.filter(rule).count() for tab, rule in TABS.items()}
         start_of_today = timezone.make_aware(datetime.combine(timezone.localdate(), time.min))
         counts["missed"] = rows.filter(TABS["approved"], planned_for__lt=start_of_today).count()
         counts["sent_back"] = rows.filter(status="draft").exclude(review_note="").count()
+        # Posts Facebook didn't take (T34): they need sharing from the phone.
+        counts["facebook_problems"] = (rows.filter(status="approved", posted_facebook_at__isnull=True)
+                                       .exclude(facebook_problem="").count())
         return Response(counts)

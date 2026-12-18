@@ -649,7 +649,11 @@ class ProblemTests(FacebookTestCase):
         self.assertEqual(post.facebook_state, "failed")
         self.assertEqual(post.facebook_problem, facebook_pages.REFUSED)
         self.assertEqual(self.notes(self.editor), [f"Choir practice: {facebook_pages.REFUSED}"])
-        self.assertEqual(Notification.objects.get().link, f"/dashboard/social/alpha/{post.pk}")
+        # Who connected the page (the minister here) is told too, as the bell is theirs.
+        self.assertEqual(self.notes(self.minister), [f"Choir practice: {facebook_pages.REFUSED}"])
+        self.assertEqual(Notification.objects.filter(person=self.editor).get().link, f"/dashboard/social/alpha/{post.pk}")
+        # And the Social posts summary counts it for everyone who looks after the posts.
+        self.assertEqual(self.client.get(posts_url("alpha", "summary")).data["facebook_problems"], 1)
         # It isn't tried again as it is, but a change hands it over again.
         self.facebook.post_answer = None
         facebook_pages.sync(post)
@@ -673,7 +677,7 @@ class ProblemTests(FacebookTestCase):
         self.page.refresh_from_db()
         self.assertIsNotNone(self.page.broken_at)
         self.assertEqual((post.facebook_state, post.facebook_problem), ("", facebook_pages.PAGE_BROKEN))
-        self.assertIn("Please connect it again.", self.notes(self.minister)[0])
+        self.assertTrue(any("Please connect it again." in note for note in self.notes(self.minister)))
         self.assertEqual(self.notes(self.editor), [f"Choir practice: {facebook_pages.PAGE_BROKEN}"])
         self.as_user(self.minister)
         self.assertTrue(self.client.get(status_url()).data["needs_connecting_again"])

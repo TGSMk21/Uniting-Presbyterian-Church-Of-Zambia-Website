@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { changePostPicture, deletePost, postStep, removePostPicture } from "@/app/dashboard/social-actions";
+import { marksFacebookByHand } from "@/Utilities/facebookConnect.mjs";
 import { NOTE_MAX } from "@/Utilities/socialPosts.mjs";
 import { useConfirm } from "./confirm-dialog";
 
@@ -188,10 +189,15 @@ export function PostSteps({ scope, post }) {
       {post.status === "approved" && (
         <div className="so-marks">
           <p className="dash-text">
-            {posted ? "Posted. Mark the other one when it goes out too." : "Once you have posted it, mark where it went."}
+            {!marksFacebookByHand(post)
+              ? post.posted_whatsapp_at ? "Posted on WhatsApp too." : "Mark WhatsApp once you have shared it there."
+              : posted ? "Posted. Mark the other one when it goes out too." : "Once you have posted it, mark where it went."}
           </p>
           <div className="dash-links">
-            {[["whatsapp", "WhatsApp"], ["facebook", "Facebook"]].map(([platform, label]) => {
+            {[["whatsapp", "WhatsApp"], ["facebook", "Facebook"]]
+              // While Facebook posts it by itself (T34), nobody marks Facebook by hand.
+              .filter(([platform]) => platform !== "facebook" || marksFacebookByHand(post))
+              .map(([platform, label]) => {
               const at = post[`posted_${platform}_at`];
               return (
                 <button key={platform} type="button" className={at ? "btn-primary" : "btn-ghost"} aria-pressed={Boolean(at)}

@@ -30,6 +30,7 @@ export const HISTORY_SECTIONS = [
   { value: "hymns", label: "Hymns", noun: "the hymn" },
   { value: "youtube", label: "YouTube channel", noun: "the YouTube channel" },
   { value: "live", label: "Live services", noun: "the live service" },
+  { value: "facebook", label: "Facebook page", noun: "the Facebook page" },
 ];
 
 export function canManageStaff(staff) {
