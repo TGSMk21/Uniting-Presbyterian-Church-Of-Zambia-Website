@@ -68,6 +68,12 @@ function Proof() {
     applyLater.current = apply;
   }, [apply]);
 
+  // The CI proof reads the state from the device's log: Android's screen reader (uiautomator)
+  // can't read a screen with a moving camera picture (stream proof run 5).
+  useEffect(() => {
+    console.log(`[proof] ${shown.phase} | ${connectionWords(shown, Date.now())} | library ${library}`);
+  }, [shown, library]);
+
   const going = shown.phase === "connecting" || shown.phase === "live" || shown.phase === "reconnecting";
 
   return (

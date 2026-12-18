@@ -23,7 +23,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import android_smoke  # noqa: E402
-from android_smoke import OUT, PKG, adb, alive, crash_log, find, log, nodes, shot, tap  # noqa: E402
+from android_smoke import OUT, PKG, adb, alive, crash_log, find, log, nodes, shot  # noqa: E402
 
 android_smoke.WAIT_ON_EVERY_BOX = True
 
@@ -84,16 +84,38 @@ def screen_text():
     return " | ".join(t for t, _, _ in nodes() if t)
 
 
-def wait_for(pattern, timeout):
+def proof_state():
+    """(phase, the whole line) the proof screen last wrote to the device's log, for example
+    ("live", "live | Live for 0:31 | library streaming"). (None, "") before it writes one."""
+    lines = [l for l in adb("logcat", "-d", "-s", "ReactNativeJS:*").splitlines() if "[proof] " in l]
+    if not lines:
+        return None, ""
+    line = lines[-1].split("[proof] ", 1)[1].strip()
+    return line.split(" | ")[0], line
+
+
+def wait_state(phases, timeout):
+    """The proof screen's line once it reaches one of phases, or None."""
     end = time.time() + timeout
     while time.time() < end:
-        text = screen_text()
-        if re.search(pattern, text):
-            return text
+        phase, line = proof_state()
+        if phase in phases:
+            return line
         if not alive():
             return None
-        time.sleep(2)
+        time.sleep(1)
     return None
+
+
+def bottom_centre():
+    """Where the button is if the screen can't be read: near the bottom, in the middle."""
+    m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
+    width, height = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+    return width // 2, int(height * 0.94)
+
+
+def press(at):
+    adb("shell", "input", "tap", str(at[0]), str(at[1]))
 
 
 def expect(name, ok, detail=""):
@@ -110,31 +132,35 @@ def main(apk):
     log("installing")
     # -g allows the camera and microphone, as a person would on the first Go live.
     adb("install", "-r", "-g", apk, check=True, timeout=240)
+    # The proof screen's state is read from the log, which a long run must not push out.
+    adb("logcat", "-G", "16M")
     adb("logcat", "-c")
 
     first, first_path = receiver("first")
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", "upcz://live-proof", PKG)
-    ready = wait_for(r"Stream proof", 90)
+    ready = wait_state({"ready"}, 90)
     shot("proof-ready")
-    expect("the proof screen opens", bool(ready), screen_text())
+    expect("the proof screen opens", bool(ready), ready or screen_text())
     if not ready:
         crash_log()
         raise SystemExit(1)
+    # Start and End are one button, in one place. Find it while the screen can still be read.
+    button = find(r"^Start$", 60) or bottom_centre()
     # The camera's preview starts, and the app's opening finishes: until then it covers the screen
-    # and takes taps, though the screen's text below it can already be read (run 3).
+    # and takes taps (run 3).
     time.sleep(10)
-    # Press Start again only while the screen, read afresh, still says nothing has begun: a press
-    # that did take turns the button into End, and pressing that would stop the stream.
+    # Press again only while the app still says nothing has begun: a press that did take turns the
+    # button into End, and pressing that would stop the stream.
     for attempt in range(3):
-        tap(r"^Start$")
-        if wait_for(r"Connecting to YouTube|Live for|The signal dropped", 15):
+        press(button)
+        began = wait_state({"connecting", "live", "reconnecting"}, 20)
+        if began:
             break
-        text = screen_text()
-        log(f"after Start (try {attempt + 1}): {text or 'the screen could not be read'}")
-        if "Not live yet" not in text:
+        log(f"after Start (try {attempt + 1}): {proof_state()[1] or 'nothing in the log'}")
+        if proof_state()[0] != "ready":
             break
-    live = wait_for(r"Live for", 60)
-    expect("the app goes live", bool(live), screen_text())
+    live = wait_state({"live"}, 60)
+    expect("the app goes live", bool(live), proof_state()[1])
     if not live and not alive():
         crash_log()
     if not live:
@@ -144,20 +170,20 @@ def main(apk):
         raise SystemExit(1)
     time.sleep(25)
     shot("proof-live")
-    text = screen_text()
-    log(text)
-    expect("the app stays live for 25 seconds", "Live for" in text, text)
+    phase, line = proof_state()
+    log(line)
+    expect("the app stays live for 25 seconds", phase == "live" and "library streaming" in line, line)
 
     log("dropping the signal: the server stops")
     stop(first)
-    trying = wait_for(r"The signal dropped. Trying again", 30)
+    trying = wait_state({"reconnecting"}, 30)
     shot("proof-dropped")
-    expect("the app says it is trying again", bool(trying), screen_text())
+    expect("the app says it is trying again", bool(trying) and "The signal dropped. Trying again" in trying, trying)
 
     time.sleep(8)  # a few tries fail while the server is away
     second, second_path = receiver("second")
-    back = wait_for(r"Live for", 60)
-    expect("the app comes back by itself", bool(back), screen_text())
+    back = wait_state({"live"}, 60)
+    expect("the app comes back by itself", bool(back), proof_state()[1])
     if not alive():
         shot("proof-app-gone")
         crash_log()
@@ -165,10 +191,14 @@ def main(apk):
         raise SystemExit(1)
     time.sleep(15)
     shot("proof-back")
+    phase, line = proof_state()
+    log(line)
+    expect("the app stays live after coming back", phase == "live" and "library streaming" in line, line)
 
-    tap(r"^End$")
-    ended = wait_for(r"The stream has ended", 20)
-    expect("End stops the stream", bool(ended), screen_text())
+    press(button)
+    ended = wait_state({"ended"}, 20)
+    expect("End stops the stream", bool(ended) and "The stream has ended" in ended, proof_state()[1])
+    shot("proof-ended")
     time.sleep(3)
     stop(second)
     expect("the app is still running", alive())
