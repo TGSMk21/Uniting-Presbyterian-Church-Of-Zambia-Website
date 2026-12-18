@@ -4,6 +4,7 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { routeForPush } from "../lib/push.js";
+import { SITE_URL } from "../lib/staff.js";
 
 type Route = NonNullable<ReturnType<typeof routeForPush>>;
 let channels: Promise<unknown> | null = null;
@@ -29,6 +30,18 @@ export function setUpPushChannels() {
       importance: importance.HIGH,
       lightColor: "#182868",
     });
+    await Notifications.setNotificationChannelAsync("daily", {
+      name: "Daily message and verse",
+      description: "Each morning, when your minister has written one.",
+      importance: importance.DEFAULT,
+      lightColor: "#182868",
+    });
+    await Notifications.setNotificationChannelAsync("events", {
+      name: "New events",
+      description: "When your branch adds an event.",
+      importance: importance.DEFAULT,
+      lightColor: "#182868",
+    });
     await Notifications.setNotificationChannelAsync("notices", {
       name: "Notices from your branch",
       description: "New notices your branch sends to members' phones.",
@@ -36,8 +49,8 @@ export function setUpPushChannels() {
       lightColor: "#182868",
     });
     await Notifications.setNotificationChannelAsync("staff", {
-      name: "Posts to approve",
-      description: "For staff: posts waiting for you, sent back or approved.",
+      name: "For staff",
+      description: "Posts to approve, daily messages to check, meetings, work and documents for you.",
       importance: importance.HIGH,
       lightColor: "#182868",
     });
@@ -67,13 +80,13 @@ export function onPushTokenChanged(changed: (token: string) => void) {
 // Tapping a message opens its page: while the app runs, and when the tap started the app.
 export function onPushOpened(open: (route: Route) => void) {
   const sub = Notifications.addNotificationResponseReceivedListener((response) => {
-    const route = routeForPush(response.notification.request.content.data);
+    const route = routeForPush(response.notification.request.content.data, { site: SITE_URL });
     if (route) open(route);
   });
   void (async () => {
     try {
       const last = await Notifications.getLastNotificationResponseAsync();
-      const route = last ? routeForPush(last.notification.request.content.data, { cold: true }) : null;
+      const route = last ? routeForPush(last.notification.request.content.data, { cold: true, site: SITE_URL }) : null;
       if (route) {
         open(route);
         await Notifications.clearLastNotificationResponseAsync().catch(() => {});

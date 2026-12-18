@@ -3,26 +3,40 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  PUSH_KEY, PUSH_SENT_KEY, RESEND_AFTER_MS, cleanChoice, emptyChoice, needsSending, pushNote, registration, routeForPush, showInvite,
+  PUSH_KEY, PUSH_SENT_KEY, RESEND_AFTER_MS, SWITCHES, answeredChoice, cleanChoice, emptyChoice, needsSending, pushNote, registration,
+  routeForPush, shouldAsk,
 } from "../src/lib/push.js";
 import { phonesLine } from "../src/lib/staffContent.js";
 import { keysToRemove } from "../src/lib/wipe.js";
 
 const TOKEN = "fcm-token:" + "x".repeat(140);
 
-test("a saved choice is made safe, and starts with everything off", () => {
-  assert.deepEqual(emptyChoice(), { live: false, notices: false, card: "" });
+test("a saved choice is made safe, and starts with everything off and nothing asked", () => {
+  assert.deepEqual(SWITCHES, ["live", "daily", "events", "notices"]);
+  assert.deepEqual(emptyChoice(), { live: false, daily: false, events: false, notices: false, asked: false });
   assert.deepEqual(cleanChoice(null), emptyChoice());
-  assert.deepEqual(cleanChoice({ live: "yes", notices: true, card: "maybe" }), { live: false, notices: true, card: "" });
-  assert.deepEqual(cleanChoice({ live: true, notices: false, card: "later" }), { live: true, notices: false, card: "later" });
+  assert.deepEqual(cleanChoice({ live: "yes", daily: true, notices: true, asked: "true" }),
+    { live: false, daily: true, events: false, notices: true, asked: false });
+  // The first test build saved a card answer instead: the question is asked again.
+  assert.equal(cleanChoice({ live: true, notices: true, card: "on" }).asked, false);
+});
+
+test("the question at the start: asked once, everything on if allowed, off if not", () => {
+  assert.deepEqual(answeredChoice(true), { live: true, daily: true, events: true, notices: true, asked: true });
+  assert.deepEqual(answeredChoice(false), { live: false, daily: false, events: false, notices: false, asked: true });
+  const base = { choice: emptyChoice(), available: true, branch: "alpha" };
+  assert.equal(shouldAsk(base), true);
+  assert.equal(shouldAsk({ ...base, choice: answeredChoice(false) }), false, "asked already");
+  assert.equal(shouldAsk({ ...base, available: false }), false, "a build that can't receive messages");
+  assert.equal(shouldAsk({ ...base, branch: "" }), false, "not before a branch is chosen");
 });
 
 test("the server is told the branch and the switches, and nothing is on without a branch", () => {
-  const choice = { live: true, notices: true, card: "on" };
+  const choice = answeredChoice(true);
   assert.deepEqual(registration({ token: TOKEN, branch: "alpha", choice, staff: false }),
-    { token: TOKEN, branch: "alpha", live: true, notices: true, staff: false });
+    { token: TOKEN, branch: "alpha", live: true, daily: true, events: true, notices: true, staff: false });
   assert.deepEqual(registration({ token: TOKEN, branch: "", choice, staff: true }),
-    { token: TOKEN, branch: "", live: false, notices: false, staff: true });
+    { token: TOKEN, branch: "", live: false, daily: false, events: false, notices: false, staff: true });
   assert.equal(registration({ token: TOKEN, branch: "Not a slug", choice }).branch, "");
 });
 
@@ -35,6 +49,8 @@ test("the server is told when something changes, and otherwise once a day", () =
   assert.equal(needsSending({ ...last, at: now - RESEND_AFTER_MS }, next, now), true, "a day later");
   assert.equal(needsSending(last, { ...next, branch: "beta" }, now), true, "a new branch");
   assert.equal(needsSending(last, { ...next, notices: true }, now), true, "a switch");
+  assert.equal(needsSending(last, { ...next, daily: true }, now), true, "the daily switch");
+  assert.equal(needsSending(last, { ...next, events: true }, now), true, "the events switch");
   assert.equal(needsSending(last, { ...next, token: TOKEN + "y" }, now), true, "a new address");
   assert.equal(needsSending(last, { ...next, staff: true }, now), true, "signed in as staff");
   // Everything off: the server is told once, so it forgets the phone, and then left alone.
@@ -45,15 +61,26 @@ test("the server is told when something changes, and otherwise once a day", () =
   assert.equal(needsSending(null, { ...next, token: null }, now), false, "no address: no call");
 });
 
-test("a tapped message opens Today, the notice, or the post", () => {
+test("a tapped message opens Today, the message, the event, the notice, the post or the dashboard", () => {
+  const site = "https://upcz.example";
   assert.deepEqual(routeForPush({ open: "live", branch: "alpha" }), { pathname: "/" });
+  assert.deepEqual(routeForPush({ open: "message", branch: "alpha", id: "31" }), { pathname: "/message/[id]", params: { id: "31" } });
+  assert.deepEqual(routeForPush({ open: "event", branch: "alpha", id: "8" }), { pathname: "/event/[id]", params: { id: "8" } });
+  assert.deepEqual(routeForPush({ open: "messages", scope: "alpha" }), { pathname: "/staff/messages", params: { branch: "alpha" } });
+  assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/workspace/meetings/4" }, { site }),
+    { external: "https://upcz.example/dashboard/workspace/meetings/4" });
+  assert.equal(routeForPush({ open: "dashboard", link: "/dashboard/x" }), null, "no site, nowhere to go");
+  for (const link of ["https://evil.example/dashboard", "//evil.example/dashboard", "/dashboard/../../x y", "/elsewhere", "/dashboard//evil.example"]) {
+    assert.equal(routeForPush({ open: "dashboard", link }, { site }), null, link);
+  }
   assert.deepEqual(routeForPush({ open: "notice", branch: "alpha", id: "12" }), { pathname: "/notices", params: { open: "12" } });
   assert.deepEqual(routeForPush({ open: "posts", scope: "national" }), { pathname: "/staff/posts", params: { scope: "national" } });
   // A post is opened by the post reminders' handler while the app runs; here only on a cold start.
   assert.equal(routeForPush({ postId: "7", scope: "alpha" }), null);
   assert.deepEqual(routeForPush({ postId: "7", scope: "alpha" }, { cold: true }), { pathname: "/staff/post", params: { scope: "alpha", id: "7" } });
   for (const bad of [null, "live", {}, { open: "notice", id: "../x" }, { open: "live", branch: "A B" }, { open: "posts", scope: "x/../y" },
-    { postId: "7; drop", scope: "alpha" }, { open: "elsewhere" }]) {
+    { postId: "7; drop", scope: "alpha" }, { open: "elsewhere" }, { open: "message", id: "x" }, { open: "event", id: "1 2" },
+    { open: "messages", scope: "A/B" }]) {
     assert.equal(routeForPush(bad, { cold: true }), null, JSON.stringify(bad));
   }
 });
@@ -63,18 +90,7 @@ test("the words under the switches say what is wrong, if anything", () => {
   assert.match(pushNote({ available: true, permission: "denied" }), /phone's settings/);
   assert.match(pushNote({ available: true, permission: "granted", failed: true }), /couldn't reach the church's server/);
   assert.equal(pushNote({ available: true, permission: "granted" }),
-    "Only this phone's notification address, your branch and these two choices are sent to the church's server.");
-});
-
-test("Today's card shows once, only where it can work", () => {
-  const base = { choice: emptyChoice(), available: true, permission: "prompt", branch: "alpha" };
-  assert.equal(showInvite(base), true);
-  assert.equal(showInvite({ ...base, choice: { ...emptyChoice(), card: "later" } }), false);
-  assert.equal(showInvite({ ...base, choice: { ...emptyChoice(), live: true } }), false);
-  assert.equal(showInvite({ ...base, available: false }), false);
-  assert.equal(showInvite({ ...base, available: null }), false, "not while checking");
-  assert.equal(showInvite({ ...base, permission: "denied" }), false);
-  assert.equal(showInvite({ ...base, branch: "" }), false);
+    "Only this phone's notification address, your branch and these choices are sent to the church's server.");
 });
 
 test("deleting my information removes the choice and what the server was told", () => {

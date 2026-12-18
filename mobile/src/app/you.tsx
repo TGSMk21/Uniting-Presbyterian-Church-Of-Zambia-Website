@@ -22,7 +22,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -145,7 +145,23 @@ export default function You() {
             title="When a service is live"
             detail={branchName ? `When ${shortName(branchName)} starts a live service` : undefined}
             value={push.choice.live}
-            onChange={(on) => void push.setLive(on)}
+            onChange={(on) => void push.setSwitch("live", on)}
+            disabled={!push.available || !profile.branchSlug}
+          />
+          <ToggleRow
+            icon={<SunHorizon size={22} color={c.ink2} weight="duotone" />}
+            title="Daily message and verse"
+            detail="Each morning, when your minister has written one"
+            value={push.choice.daily}
+            onChange={(on) => void push.setSwitch("daily", on)}
+            disabled={!push.available || !profile.branchSlug}
+          />
+          <ToggleRow
+            icon={<CalendarDots size={22} color={c.ink2} weight="duotone" />}
+            title="New events"
+            detail="When your branch adds an event"
+            value={push.choice.events}
+            onChange={(on) => void push.setSwitch("events", on)}
             disabled={!push.available || !profile.branchSlug}
           />
           <ToggleRow
@@ -153,7 +169,7 @@ export default function You() {
             title="New notices"
             detail="When your branch sends a notice to members' phones"
             value={push.choice.notices}
-            onChange={(on) => void push.setNotices(on)}
+            onChange={(on) => void push.setSwitch("notices", on)}
             disabled={!push.available || !profile.branchSlug}
           />
         </Group>

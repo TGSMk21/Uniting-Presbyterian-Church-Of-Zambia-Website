@@ -10,25 +10,45 @@ export const PUSH_SENT_KEY = "upcz.pushSent";
 export const RESEND_AFTER_MS = 24 * 60 * 60 * 1000;
 const SLUG = /^[a-z0-9-]{1,100}$/;
 const ID = /^\d{1,10}$/;
+const DASHBOARD = /^\/dashboard(\/[A-Za-z0-9/_\-?=&#.]*)?$/;
 
+// What a member can turn on: a live service, the day's message and verse, new events, notices.
+export const SWITCHES = ["live", "daily", "events", "notices"];
+
+// `asked`: the phone's permission was asked for once, at the start, and every switch set from
+// the answer. After that only the switches in You change them.
 export function emptyChoice() {
-  return { live: false, notices: false, card: "" };
+  return { live: false, daily: false, events: false, notices: false, asked: false };
 }
 
-// What was saved on the phone, made safe: two switches, and the answer to Today's card.
+// What was saved on the phone, made safe.
 export function cleanChoice(raw) {
-  const card = raw?.card === "on" || raw?.card === "later" ? raw.card : "";
-  return { live: raw?.live === true, notices: raw?.notices === true, card };
+  const choice = emptyChoice();
+  for (const name of SWITCHES) choice[name] = raw?.[name] === true;
+  choice.asked = raw?.asked === true;
+  return choice;
 }
 
-// What the server is told: this phone's address, its branch and the two switches.
+// Every switch on, or every switch off, after the question at the start.
+export function answeredChoice(allowed) {
+  const choice = emptyChoice();
+  for (const name of SWITCHES) choice[name] = Boolean(allowed);
+  choice.asked = true;
+  return choice;
+}
+
+// Whether to ask now: once, where the phone can receive messages, once the member has a branch.
+// A phone that already allows notifications isn't asked again; its switches are just turned on.
+export function shouldAsk({ choice, available, branch }) {
+  return Boolean(available && branch && !choice?.asked);
+}
+
+// What the server is told: this phone's address, its branch and the four switches.
 export function registration({ token, branch, choice, staff }) {
   const slug = SLUG.test(branch ?? "") ? branch : "";
+  const on = (name) => Boolean(slug && choice?.[name]);
   return {
-    token,
-    branch: slug,
-    live: Boolean(slug && choice?.live),
-    notices: Boolean(slug && choice?.notices),
+    token, branch: slug, live: on("live"), daily: on("daily"), events: on("events"), notices: on("notices"),
     staff: Boolean(staff),
   };
 }
@@ -37,31 +57,39 @@ export function registration({ token, branch, choice, staff }) {
 // turned on, not signed in as staff and never registered isn't sent at all.
 export function needsSending(last, next, now = Date.now()) {
   if (!next?.token) return false;
-  const wants = next.live || next.notices || next.staff;
+  const wants = SWITCHES.some((name) => next[name]) || next.staff;
   if (!last) return wants;
-  const same = last.token === next.token && last.branch === next.branch && last.live === next.live
-    && last.notices === next.notices && last.staff === next.staff;
+  const same = last.token === next.token && last.branch === next.branch && last.staff === next.staff
+    && SWITCHES.every((name) => Boolean(last[name]) === Boolean(next[name]));
   if (!same) return true;
   return wants && !(now - Number(last.at || 0) < RESEND_AFTER_MS);
 }
 
-// Where tapping a message from the server goes. A staff message about one post (postId) is opened
-// by the post reminders' own handler while the app is running; `cold` covers the app being
-// started by the tap.
-export function routeForPush(data, { cold = false } = {}) {
+// Where tapping a message from the server goes: a page in the app, or `external` for a page on
+// the website's dashboard (meetings, work, documents and giving aren't in the app). A staff
+// message about one post (postId) is opened by the post reminders' own handler while the app is
+// running; `cold` covers the app being started by the tap.
+export function routeForPush(data, { cold = false, site = "" } = {}) {
   if (!data || typeof data !== "object") return null;
+  const id = String(data.id ?? "");
   if (data.open === "live" && SLUG.test(String(data.branch ?? ""))) return { pathname: "/" };
-  if (data.open === "notice" && ID.test(String(data.id ?? ""))) {
-    return { pathname: "/notices", params: { open: String(data.id) } };
+  if (data.open === "notice" && ID.test(id)) return { pathname: "/notices", params: { open: id } };
+  if (data.open === "message" && ID.test(id)) return { pathname: "/message/[id]", params: { id } };
+  if (data.open === "event" && ID.test(id)) return { pathname: "/event/[id]", params: { id } };
+  if (data.open === "messages" && SLUG.test(String(data.scope ?? ""))) {
+    return { pathname: "/staff/messages", params: { branch: String(data.scope) } };
   }
   if (data.open === "posts" && isPostScope(data.scope)) return { pathname: "/staff/posts", params: { scope: data.scope } };
+  if (data.open === "dashboard" && site && DASHBOARD.test(String(data.link ?? "")) && !String(data.link).includes("//")) {
+    return { external: `${site}${data.link}` };
+  }
   if (cold && ID.test(String(data.postId ?? "")) && isPostScope(data.scope)) {
     return { pathname: "/staff/post", params: { scope: data.scope, id: String(data.postId) } };
   }
   return null;
 }
 
-// The words under the "From your branch" group in You.
+// The words under the notifications group in You.
 export function pushNote({ available, permission, failed }) {
   if (!available) {
     return "This version of the app can't receive messages from your branch yet. They come with an update of the app.";
@@ -69,14 +97,6 @@ export function pushNote({ available, permission, failed }) {
   if (permission === "denied") {
     return "Notifications are turned off for UPCZ in your phone's settings. Allow them there to get these messages.";
   }
-  if (failed) return "We couldn't reach the church's server. Your choice is saved here and is sent next time.";
-  return "Only this phone's notification address, your branch and these two choices are sent to the church's server.";
-}
-
-// Today's one-time card: shown until answered, only where it can work, and only while both
-// switches are off.
-export function showInvite({ choice, available, permission, branch }) {
-  return Boolean(
-    available && branch && permission !== "denied" && !choice?.card && !choice?.live && !choice?.notices,
-  );
+  if (failed) return "We couldn't reach the church's server. Your choices are saved here and are sent next time.";
+  return "Only this phone's notification address, your branch and these choices are sent to the church's server.";
 }

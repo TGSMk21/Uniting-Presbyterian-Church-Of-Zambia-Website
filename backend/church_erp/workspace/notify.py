@@ -1,7 +1,7 @@
 """Telling people about workspace events (AGENT_EXECUTION_PLAN.md, Task 8.2).
 
-`notify` is the one place notifications are made. Those about social posts also go to the
-person's phone, if they are signed in to the app on it (T35)."""
+`notify` is the one place notifications are made. Each also goes to the person's phone, if they
+are signed in to the app on it (T35)."""
 import re
 
 from django.utils import timezone
@@ -16,8 +16,19 @@ DASHBOARD_LINK = re.compile(r"^/dashboard/[A-Za-z0-9/_\-?=&#.]*$")
 SHOWN = 30
 
 
-# The title of the phone's message, by kind; kinds not listed aren't sent to phones (yet).
-PUSH_TITLES = {"social": "Social posts"}
+# The title of the phone's message, by kind. Every kind goes to the person's phone, if they are
+# signed in to the app on it (T35).
+PUSH_TITLES = {
+    "meeting_invited": "A meeting invitation",
+    "meeting_changed": "A meeting changed",
+    "meeting_cancelled": "A meeting was cancelled",
+    "deliverable_assigned": "Something to prepare",
+    "deliverable_submitted": "Something was handed in",
+    "deliverable_reviewed": "Your work was reviewed",
+    "document_shared": "A document for you",
+    "giving": "Giving",
+    "social": "Social posts",
+}
 
 
 def notify(people, kind, text, link="", *, actor=None, title=""):

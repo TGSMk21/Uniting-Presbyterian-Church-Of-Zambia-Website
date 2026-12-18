@@ -111,14 +111,14 @@ class PushTestCase(PostsTestCase):
             patcher.start()
             self.addCleanup(patcher.stop)
 
-    def phone(self, token, branch=None, live=False, notices=False, user=None, seen=None):
+    def phone(self, token, branch=None, live=False, notices=False, user=None, seen=None, **switches):
         session = None
         if user is not None:
             app_token_for(user)
             session = AppSession.objects.filter(user=user).latest("pk")
         return PushDevice.objects.create(
             token=token, branch=branch, live=live, notices=notices, session=session,
-            last_seen_at=seen or timezone.now(),
+            last_seen_at=seen or timezone.now(), **switches,
         )
 
     def send(self, when=None):
@@ -141,7 +141,7 @@ class RegisteringTests(PushTestCase):
     def test_a_member_registers_with_no_sign_in_and_registering_again_updates_the_same_phone(self):
         answer = self.register(branch="alpha", live=True)
         self.assertEqual(answer.status_code, 200)
-        self.assertEqual(answer.json(), {"registered": True, "branch": "alpha", "live": True, "notices": False,
+        self.assertEqual(answer.json(), {"registered": True, "branch": "alpha", "live": True, "daily": False, "events": False, "notices": False,
                                          "staff": False})
         first_seen = PushDevice.objects.get().last_seen_at
         answer = self.register(branch="beta", live=True, notices=True)
@@ -173,7 +173,7 @@ class RegisteringTests(PushTestCase):
         staff_app = APIClient()
         staff_app.credentials(HTTP_AUTHORIZATION=f"Bearer {app_token_for(self.minister)}")
         answer = self.register(staff_app, branch="alpha")
-        self.assertEqual(answer.json(), {"registered": True, "branch": "alpha", "live": False, "notices": False,
+        self.assertEqual(answer.json(), {"registered": True, "branch": "alpha", "live": False, "daily": False, "events": False, "notices": False,
                                          "staff": True})
         self.assertEqual(PushDevice.objects.get().session.user, self.minister)
         # The website's own sign-in is not an app sign-in.

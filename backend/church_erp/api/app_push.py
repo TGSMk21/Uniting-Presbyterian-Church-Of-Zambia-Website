@@ -1,7 +1,7 @@
 """The app registering a phone for push notifications (docs/tasks/T35-push-notifications.md).
 
 No sign-in is needed: members have no accounts. The phone sends its token from Firebase, its
-branch and what the member turned on. A staff member signed in to the app sends the same with
+branch and what the member turned on (live services, the daily message, events, notices). A staff member signed in to the app sends the same with
 their app sign-in, which links the phone to it, so staff messages reach it while they stay signed
 in. Nothing else about the phone or the person is kept.
 """
@@ -18,6 +18,9 @@ from church_erp.api.throttling import ClientAddressMixin
 from church_erp.content.models import PushDevice
 from church_erp.content.push import TOKEN_RE
 from church_erp.core.models import Branch
+
+# What a member can turn on; older versions of the app send only live and notices.
+SWITCHES = ("live", "daily", "events", "notices")
 
 BAD_TOKEN = "This phone's notification address isn't valid. Please try again."
 BAD_BRANCH = "That branch wasn't found. Please choose your branch again."
@@ -55,22 +58,21 @@ class AppDeviceView(APIView):
             branch = Branch.objects.filter(slug=str(slug)[:100], is_active=True).first()
             if branch is None:
                 return Response({"branch": [BAD_BRANCH]}, status=status.HTTP_400_BAD_REQUEST)
-        live, notices = _flag(request.data.get("live")), _flag(request.data.get("notices"))
+        switches = {name: _flag(request.data.get(name)) for name in SWITCHES}
         session = None
         claim = request.auth.get(SESSION_CLAIM) if request.auth is not None and hasattr(request.auth, "get") else None
         if claim is not None:
             session = live_session(claim)
         if branch is None:
-            live = notices = False
-        if not (live or notices or session):
+            switches = dict.fromkeys(SWITCHES, False)
+        if not (any(switches.values()) or session):
             PushDevice.objects.filter(token=token).delete()
             return Response({"registered": False})
         PushDevice.objects.update_or_create(token=token, defaults={
-            "branch": branch, "live": live, "notices": notices, "session": session,
-            "last_seen_at": timezone.now(),
+            "branch": branch, **switches, "session": session, "last_seen_at": timezone.now(),
         })
-        return Response({"registered": True, "branch": branch.slug if branch else "", "live": live,
-                         "notices": notices, "staff": session is not None})
+        return Response({"registered": True, "branch": branch.slug if branch else "", **switches,
+                         "staff": session is not None})
 
 
 class AppDeviceForgetView(APIView):

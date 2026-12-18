@@ -1,10 +1,11 @@
 // Messages from the church's server (T35): what this member turned on, whether this phone can
-// receive them, and keeping the server told. Staff signed in on the app are registered too, so
-// posts to approve reach them. See docs/tasks/T35-push-notifications.md.
+// receive them, and keeping the server told. The phone's permission is asked for once, as soon as
+// the member has chosen their branch, and every switch follows the answer. Staff signed in on the
+// app are registered too, so what needs them reaches them. See docs/tasks/T35-push-notifications.md.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { API_BASE } from "../lib/api.js";
-import { cleanChoice, emptyChoice, needsSending, PUSH_KEY, PUSH_SENT_KEY, registration } from "../lib/push.js";
+import { answeredChoice, cleanChoice, emptyChoice, needsSending, PUSH_KEY, PUSH_SENT_KEY, registration, shouldAsk, SWITCHES } from "../lib/push.js";
 import { readJSON, removeKey, writeJSON } from "../lib/storage.js";
 import { prefs } from "../platform/prefs";
 import { onPushTokenChanged, pushToken, setUpPushChannels } from "../platform/push";
@@ -13,6 +14,7 @@ import { useApp } from "./app";
 import { useStaff } from "./staff";
 
 type Choice = ReturnType<typeof emptyChoice>;
+export type PushSwitch = "live" | "daily" | "events" | "notices";
 
 type PushValue = {
   // Whether this phone can receive messages at all (a token from Firebase); null while checking.
@@ -20,9 +22,7 @@ type PushValue = {
   permission: ReminderStatus;
   choice: Choice;
   failed: boolean;
-  setLive: (on: boolean) => Promise<void>;
-  setNotices: (on: boolean) => Promise<void>;
-  answerCard: (on: boolean) => Promise<void>;
+  setSwitch: (name: PushSwitch, on: boolean) => Promise<void>;
   forget: () => Promise<void>;
 };
 
@@ -47,7 +47,7 @@ async function post(path: string, body: unknown) {
 }
 
 export function PushProvider({ children }: { children: ReactNode }) {
-  const { ready, profile } = useApp();
+  const { ready, firstRunDone, profile } = useApp();
   const staff = useStaff();
   const [choice, setChoice] = useState<Choice>(emptyChoice());
   const [loaded, setLoaded] = useState(false);
@@ -86,7 +86,8 @@ export function PushProvider({ children }: { children: ReactNode }) {
       const next = registration({ token, branch: profile.branchSlug, choice, staff: signedIn });
       const last = await readJSON(prefs, PUSH_SENT_KEY, null);
       if (!needsSending(last, next)) return;
-      const body = { token: next.token, branch: next.branch, live: next.live, notices: next.notices };
+      const body: Record<string, unknown> = { token: next.token, branch: next.branch };
+      for (const name of SWITCHES) body[name] = next[name as PushSwitch];
       const status = signedIn
         ? (await staffRequest("/app/devices/", { method: "POST", body })).status
         : await post("/app/devices/", body);
@@ -109,31 +110,31 @@ export function PushProvider({ children }: { children: ReactNode }) {
     await writeJSON(prefs, PUSH_KEY, next);
   }, []);
 
-  // Turning something on asks for the phone's permission first; refused, it stays off.
-  const allowed = useCallback(async () => {
-    const status = await askForReminders();
-    setPermission(status);
-    return status === "granted";
-  }, []);
+  // The question at the start, once: right after the member chooses their branch, and on the
+  // first open of an app that had no messages before. Allowed, every switch is on.
+  const asking = useRef(false);
+  useEffect(() => {
+    if (!ready || !firstRunDone || !loaded || asking.current) return;
+    if (!shouldAsk({ choice: choiceRef.current, available: Boolean(token), branch: profile.branchSlug })) return;
+    asking.current = true;
+    void (async () => {
+      const status = await askForReminders();
+      setPermission(status);
+      // A phone that can't answer (no notifications at all) is asked again next time.
+      if (status !== "unavailable") await save(answeredChoice(status === "granted"));
+      asking.current = false;
+    })();
+  }, [ready, firstRunDone, loaded, token, profile.branchSlug, save]);
 
-  const setLive = useCallback(async (on: boolean) => {
-    if (on && !(await allowed())) return;
-    await save({ ...choiceRef.current, live: on, card: choiceRef.current.card || "on" });
-  }, [allowed, save]);
-
-  const setNotices = useCallback(async (on: boolean) => {
-    if (on && !(await allowed())) return;
-    await save({ ...choiceRef.current, notices: on, card: choiceRef.current.card || "on" });
-  }, [allowed, save]);
-
-  const answerCard = useCallback(async (on: boolean) => {
-    if (!on) {
-      await save({ ...choiceRef.current, card: "later" });
-      return;
+  // A switch turned on asks for the phone's permission if it isn't allowed; refused, it stays off.
+  const setSwitch = useCallback(async (name: PushSwitch, on: boolean) => {
+    if (on) {
+      const status = await askForReminders();
+      setPermission(status);
+      if (status !== "granted") return;
     }
-    const granted = await allowed();
-    await save({ live: granted, notices: granted, card: "on" });
-  }, [allowed, save]);
+    await save({ ...choiceRef.current, [name]: on, asked: true });
+  }, [save]);
 
   // "Delete my information": the server forgets this phone before the phone forgets it.
   const forget = useCallback(async () => {
@@ -147,9 +148,9 @@ export function PushProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PushValue>(
     () => ({
       available: token === undefined ? null : Boolean(token),
-      permission, choice, failed, setLive, setNotices, answerCard, forget,
+      permission, choice, failed, setSwitch, forget,
     }),
-    [token, permission, choice, failed, setLive, setNotices, answerCard, forget],
+    [token, permission, choice, failed, setSwitch, forget],
   );
   return <PushContext.Provider value={value}>{children}</PushContext.Provider>;
 }

@@ -395,6 +395,9 @@ class PushDevice(models.Model):
     token = models.CharField(max_length=512, unique=True)
     branch = models.ForeignKey(Branch, on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     live = models.BooleanField(default=False)
+    # The day's message from the branch's minister, with its verse.
+    daily = models.BooleanField(default=False)
+    events = models.BooleanField(default=False)
     notices = models.BooleanField(default=False)
     session = models.ForeignKey(
         "accounts.AppSession", on_delete=models.SET_NULL, null=True, blank=True, related_name="push_devices",
@@ -410,9 +413,10 @@ class PushDevice(models.Model):
 
 
 class PushMessage(models.Model):
-    """One push notification in the outbox (T35): to a branch's members (live, notice) or to one
+    """One push notification in the outbox (T35): to a branch's members (live, daily, event, notice) or to one
     staff member (staff). Sent once, from `send_after`, and dropped if not sent by `expires_at`."""
-    KINDS = [("live", "Live now"), ("notice", "New notice"), ("staff", "Staff")]
+    KINDS = [("live", "Live now"), ("daily", "Daily message and verse"), ("event", "New event"),
+             ("notice", "New notice"), ("staff", "Staff")]
     OUTCOMES = [("sent", "Sent"), ("dropped", "Dropped")]
 
     key = models.CharField(max_length=100, unique=True)
@@ -421,7 +425,8 @@ class PushMessage(models.Model):
     person = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+",
     )
-    # What it is about, to check it is still wanted when it goes: a video id, a notice or a post.
+    # What it is about, to check it is still wanted when it goes: a video id, a notice, a daily
+    # message, an event, a post, or "draft:<id>" for a daily message waiting to be checked.
     ref = models.CharField(max_length=64, blank=True)
     title = models.CharField(max_length=200)
     body = models.CharField(max_length=400, blank=True)

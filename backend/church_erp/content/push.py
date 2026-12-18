@@ -1,7 +1,8 @@
 """Push notifications to the app (docs/tasks/T35-push-notifications.md).
 
-Messages go into an outbox (`PushMessage`) when they are made: a branch is live, a notice is saved
-for members' phones, or a staff member is told something about a post. They are sent through
+Messages go into an outbox (`PushMessage`) when they are made: a branch is live, a daily message
+is published, an event is added, a notice is saved for members' phones, or a staff member is told
+something that needs them (anything under the dashboard's bell, or a daily message to check). They are sent through
 Firebase Cloud Messaging's HTTP v1 API, straight away in a background thread once the save has
 gone through, and again by the regular task call for anything due or left over. Each message goes
 once, and is dropped if it is no longer wanted or has gone stale.
@@ -27,7 +28,9 @@ from django.db import connection, transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from .models import Announcement, LiveBroadcast, PushDevice, PushMessage, Sermon, SocialPost
+from church_erp.ai_messages.models import DailyMessage
+
+from .models import Activity, Announcement, LiveBroadcast, PushDevice, PushMessage, Sermon, SocialPost
 
 logger = logging.getLogger(__name__)
 
@@ -43,11 +46,14 @@ KEEP_FOR = timedelta(days=3)
 FORGET_AFTER = timedelta(days=90)
 NIGHT_STARTS = 21
 STAFF_MORNING = 6
+DAILY_MORNING = 6
 NOTICE_MORNING = 7
 
 TOKEN_MAX = 512
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_:\-.]{20,512}$")
-CHANNELS = {"live": "live", "notice": "notices", "staff": "staff"}
+CHANNELS = {"live": "live", "daily": "daily", "event": "events", "notice": "notices", "staff": "staff"}
+# Which of a phone's switches each kind of member message needs.
+SWITCHES = {"live": "live", "daily": "daily", "event": "events", "notice": "notices"}
 NAVY = "#182868"
 POST_LINK = re.compile(r"^/dashboard/social/([a-z0-9-]+)(?:/(\d{1,10}))?$")
 
@@ -212,6 +218,70 @@ def queue_notice(notice):
     return message
 
 
+def _daily_text(daily):
+    verse = short(daily.verse_text, 150)
+    if verse:
+        return f"{verse} ({daily.reference_verse})" if daily.reference_verse else verse
+    return short(daily.message, 160)
+
+
+def queue_daily(daily):
+    """The day's message and its verse, at 06:00 on its day (or when it is published, if later),
+    once per branch and day. Nothing for a day that has passed or is nearly over."""
+    branch = getattr(daily.minister, "branch", None)
+    if daily.status != "published" or branch is None:
+        return None
+    now = timezone.now()
+    end = _at(daily.date + timedelta(days=1), 0)
+    first = _at(daily.date, DAILY_MORNING)
+    send_after = first if first > now else after_night(now, DAILY_MORNING)
+    if send_after >= end:
+        return None
+    fields = {
+        "kind": "daily", "branch": branch, "ref": str(daily.pk),
+        "title": short(f"Today's message: {daily.title}", 200), "body": _daily_text(daily),
+        "data": {"open": "message", "branch": branch.slug, "id": str(daily.pk)},
+        "send_after": send_after, "expires_at": end,
+    }
+    message, created = PushMessage.objects.get_or_create(
+        key=f"daily:{branch.pk}:{daily.date.isoformat()}", defaults=fields,
+    )
+    # Changed before it went: the phones get the new words. Another minister's message for the
+    # same day doesn't replace the first.
+    if not created and message.finished_at is None and message.ref == str(daily.pk):
+        for name in ("title", "body", "send_after"):
+            setattr(message, name, fields[name])
+        message.save(update_fields=["title", "body", "send_after"])
+    if message.finished_at is None and message.send_after <= now:
+        kick()
+    return message
+
+
+def event_starts(activity):
+    return timezone.make_aware(datetime.combine(activity.date, activity.start_time))
+
+
+def queue_event(activity):
+    """A new event, once, for members who turned events on. Not for one that has started."""
+    now = timezone.now()
+    starts = event_starts(activity)
+    if activity.branch_id is None or starts <= now:
+        return None
+    send_after = after_night(now, NOTICE_MORNING)
+    expires = min(send_after + KEEP_FOR, starts)
+    if send_after >= expires:
+        return None
+    local = timezone.localtime(starts)
+    when = f"{local:%A} {local.day} {local:%B} at {local:%H:%M}"
+    return _queue(
+        f"event:{activity.pk}", kind="event", branch=activity.branch, ref=str(activity.pk),
+        title=short(f"New event: {activity.title}", 200),
+        body=short(", ".join(part for part in (when, activity.location) if part), 200),
+        data={"open": "event", "branch": activity.branch.slug, "id": str(activity.pk)},
+        send_after=send_after, expires_at=expires,
+    )
+
+
 def forget_notice(pk):
     PushMessage.objects.filter(key=f"notice:{pk}", finished_at__isnull=True).update(
         finished_at=timezone.now(), outcome="dropped",
@@ -237,21 +307,53 @@ def _staff_devices(person, now):
     )
 
 
-def queue_for_person(person, title, body, link):
-    """A staff message about a post (`link` is the post's dashboard address), for a person signed
-    in to the app on a phone. Nothing if they aren't."""
+def _staff_data(link):
+    """What a tap opens: a post, the posts list, or (for the workspace and giving, which aren't in
+    the app) the page on the dashboard. Returns the data and the post's id, if any."""
     found = POST_LINK.match(link or "")
+    if found:
+        scope, post_id = found.groups()
+        if post_id:
+            return {"postId": post_id, "scope": scope}, post_id
+        return {"open": "posts", "scope": scope}, ""
+    return {"open": "dashboard", "link": link or "/dashboard"}, ""
+
+
+def queue_for_person(person, title, body, link="", *, data=None, ref=""):
+    """A message for one staff member signed in to the app on a phone; nothing if they aren't.
+    `link` is the dashboard page it is about; `data` and `ref` replace what it would give."""
     now = timezone.now()
-    if person is None or not found or not _staff_devices(person, now).exists():
+    if person is None or not _staff_devices(person, now).exists():
         return None
-    scope, post_id = found.groups()
-    data = {"postId": post_id, "scope": scope} if post_id else {"open": "posts", "scope": scope}
+    found_data, post_id = _staff_data(link)
     send_after = after_night(now, STAFF_MORNING)
     return _queue(
-        f"staff:{uuid.uuid4().hex}", kind="staff", person=person, ref=post_id or "",
-        title=short(title, 200), body=short(body, 300), data=data,
+        f"staff:{uuid.uuid4().hex}", kind="staff", person=person, ref=ref or post_id,
+        title=short(title, 200), body=short(body, 300), data=data or found_data,
         send_after=send_after, expires_at=send_after + KEEP_FOR,
     )
+
+
+def queue_draft(daily):
+    """A daily message waiting to be checked, for the branch's staff who check them."""
+    from church_erp.accounts.models import User
+    from .page_content import EDITOR_ROLES
+
+    branch = getattr(daily.minister, "branch", None)
+    if branch is None or daily.status != "pending_review":
+        return []
+    people = User.objects.filter(branch=branch, role__in=EDITOR_ROLES, is_active=True, is_staff=True)
+    local = datetime.combine(daily.date, clock(12))
+    day = f"{local:%A} {local.day} {local:%B}"
+    made = []
+    for person in people:
+        message = queue_for_person(
+            person, "A daily message to check", f"{daily.title}: for {day}. Please check it before it goes out.",
+            data={"open": "messages", "scope": branch.slug}, ref=f"draft:{daily.pk}",
+        )
+        if message is not None:
+            made.append(message)
+    return made
 
 
 # --- Sending ----------------------------------------------------------------------------------------
@@ -267,6 +369,14 @@ def _still_wanted(message):
         )
     if message.kind == "notice":
         return message.ref.isdigit() and Announcement.objects.filter(pk=int(message.ref), branch=message.branch).exists()
+    if message.kind == "daily":
+        return message.ref.isdigit() and DailyMessage.objects.filter(pk=int(message.ref), status="published").exists()
+    if message.kind == "event":
+        today = timezone.localdate()
+        return message.ref.isdigit() and Activity.objects.filter(pk=int(message.ref), date__gte=today).exists()
+    if message.ref.startswith("draft:"):
+        pk = message.ref.removeprefix("draft:")
+        return pk.isdigit() and DailyMessage.objects.filter(pk=int(pk), status="pending_review").exists()
     if message.ref:
         return message.ref.isdigit() and SocialPost.objects.filter(pk=int(message.ref)).exists()
     return True
@@ -276,7 +386,7 @@ def _devices(message, now):
     if message.kind == "staff":
         return _staff_devices(message.person, now)
     rows = PushDevice.objects.filter(branch=message.branch, last_seen_at__gte=now - FORGET_AFTER)
-    return rows.filter(live=True) if message.kind == "live" else rows.filter(notices=True)
+    return rows.filter(**{SWITCHES[message.kind]: True})
 
 
 def payload(message, token, now):
@@ -289,7 +399,7 @@ def payload(message, token, now):
         "notification": notification,
         "data": {str(k): str(v) for k, v in (message.data or {}).items()},
         "android": {
-            "priority": "normal" if message.kind == "notice" else "high",
+            "priority": "high" if message.kind in ("live", "staff") else "normal",
             "ttl": f"{ttl}s",
             "notification": {"channel_id": CHANNELS[message.kind], "tag": message.key[:64], "color": NAVY},
         },
@@ -355,7 +465,7 @@ def tidy(now):
     PushMessage.objects.filter(finished_at__lt=now - FORGET_AFTER).delete()
     PushDevice.objects.filter(last_seen_at__lt=now - FORGET_AFTER).delete()
     signed_out = Q(session__isnull=True) | Q(session__ended_at__isnull=False) | Q(session__expires_at__lte=now)
-    PushDevice.objects.filter(live=False, notices=False).filter(signed_out).delete()
+    PushDevice.objects.filter(live=False, daily=False, events=False, notices=False).filter(signed_out).delete()
     return dropped
 
 

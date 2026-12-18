@@ -12,6 +12,7 @@ import { Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { THEME_COLORS } from "../lib/theme.js";
 import { hydratePrefs } from "../platform/prefs";
+import { openPage } from "../platform/links";
 import { onPushOpened } from "../platform/push";
 import { onPostReminderOpened, onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
@@ -81,7 +82,12 @@ function Shell({ onReady }: { onReady: () => void }) {
   // A message from the church's server opens its page (T35), once the pages are there.
   useEffect(() => {
     if (!ready || !firstRunDone) return;
-    return onPushOpened((route) => (route.pathname === "/" ? router.navigate("/") : router.push(route as never)));
+    return onPushOpened((route) => {
+      // Meetings, work, documents and giving are on the website's dashboard, not in the app.
+      if ("external" in route && route.external) void openPage(route.external);
+      else if (route.pathname === "/") router.navigate("/");
+      else router.push(route as never);
+    });
   }, [ready, firstRunDone]);
 
   if (!ready) return null;
