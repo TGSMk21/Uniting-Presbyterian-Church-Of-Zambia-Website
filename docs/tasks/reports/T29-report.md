@@ -51,6 +51,7 @@ form stayed on screen. Every staff form now goes to its list in that case.
 | App tests | 186 pass, including 15 new for sermon and message rules, Zambia time and links |
 | Typecheck and lint | Clean |
 | Android, run 50188803603 | APK upcz-app-63 built; the emulator device test passed every step and the reopen, with no crash, first time |
+| Android, run 50247050333 | After the sermons-arrive-by-themselves change: APK upcz-app-64 built; the device test passed every step and the reopen |
 
 ## The device test made steadier
 
