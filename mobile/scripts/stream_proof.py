@@ -120,9 +120,14 @@ def main(apk):
     if not ready:
         crash_log()
         raise SystemExit(1)
-    time.sleep(4)  # the camera's preview starts
-
-    tap(r"^Start$")
+    # The camera's preview starts, and the app's opening finishes: until then it covers the screen
+    # and takes taps, though the screen's text below it can already be read (run 3).
+    time.sleep(10)
+    for attempt in range(3):
+        tap(r"^Start$")
+        if wait_for(r"Connecting to YouTube|Live for|The signal dropped", 10):
+            break
+        log(f"Start didn't take (try {attempt + 1}); pressing it again")
     live = wait_for(r"Live for", 60)
     expect("the app goes live", bool(live), screen_text())
     if not live and not alive():
