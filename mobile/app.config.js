@@ -52,7 +52,8 @@ module.exports = {
         "expo-image-picker",
         {
           cameraPermission: "UPCZ uses the camera when staff take a photo for their branch's events.",
-          microphonePermission: false,
+          // false also blocks the microphone for the whole app, which the stream proof needs.
+          microphonePermission: STREAM_PROOF ? "UPCZ uses the microphone when staff go live." : false,
         },
       ],
       [

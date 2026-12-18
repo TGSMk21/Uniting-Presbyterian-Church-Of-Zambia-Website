@@ -135,7 +135,12 @@ test("members' builds keep the microphone blocked; only the stream-proof build l
     if (proof) process.env.UPCZ_STREAM_PROOF = "1";
     else delete process.env.UPCZ_STREAM_PROOF;
     try {
-      return require(path).expo.android.blockedPermissions;
+      const { expo } = require(path);
+      const picker = expo.plugins.find((plugin) => Array.isArray(plugin) && plugin[0] === "expo-image-picker");
+      // The image picker blocks the microphone for the whole app when its microphonePermission is false.
+      return picker[1].microphonePermission === false
+        ? [...expo.android.blockedPermissions, "android.permission.RECORD_AUDIO"]
+        : expo.android.blockedPermissions;
     } finally {
       if (before === undefined) delete process.env.UPCZ_STREAM_PROOF;
       else process.env.UPCZ_STREAM_PROOF = before;
