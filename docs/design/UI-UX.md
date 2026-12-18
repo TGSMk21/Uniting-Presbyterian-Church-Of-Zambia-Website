@@ -251,13 +251,13 @@ Springs are described by response (seconds) and damping ratio, as Apple does
   Events (`events.tsx`), Give (`give.tsx`). Each tab is a filled icon with its name underneath and
   a soft pill behind the current one; each tab is as wide as its name needs.
 - **You** (`you.tsx`) opens from the initial in the top corner of Today. It holds the profile,
-  branch, appearance, reduce motion, reminders, the "From your branch" group (two `ToggleRow`s for
-  live services and notices, with `pushNote` from `lib/push.js` as the footer), favourites,
-  privacy, deleting your information and, for staff, the Staff rows.
-- **Invite card** on Today (`InviteCard` in `(tabs)/index.tsx`): a `Card` with a bell icon, a
-  serif title, one line of callout text and a small primary "Turn on" with a quiet "Not now".
-  Shown once, only while `showInvite` (`lib/push.js`) allows it; use this shape for any other
-  one-time question on Today, and never more than one at a time.
+  branch, appearance, reduce motion, reminders, the "From your branch" group (four `ToggleRow`s:
+  live services with `Broadcast`, the daily message and verse with `SunHorizon`, new events with
+  `CalendarDots`, notices with `Megaphone`; `pushNote` from `lib/push.js` is the footer),
+  favourites, privacy, deleting your information and, for staff, the Staff rows.
+- **Permission at the start**: Android's own notification question appears once, straight after
+  the branch is chosen (`state/push.tsx`, `shouldAsk` in `lib/push.js`). There is no card of our
+  own before it and no card on Today; any later change happens under You.
 - **Detail pages** push on top: `sermon/[id]`, `message/[id]`, `hymnbook/[collection]`,
   `hymn/[collection]/[id]`, `notices`, `favourites`, `profile`.
 - **Event details** open as a form sheet over the list (`event/[id].tsx`).

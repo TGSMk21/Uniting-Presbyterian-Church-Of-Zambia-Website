@@ -49,7 +49,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | From your branch: current notices | Live | T25 |
 | Follow your branch: its Facebook page, WhatsApp channel and YouTube channel | Live | T33 |
 | A Give card | Live | T22 |
-| A one-time card, "Know when (branch) is live", with Turn on and Not now; not shown when the phone can't receive messages or refused notifications | Built; on once Firebase is set up | T35 |
+| Asks for the phone's permission to show notifications as soon as the branch is chosen (and once on the first open after the update); allowed, every kind below is on | Built; on once Firebase is set up | T35 |
 
 ### Sermons and hymns (tab 2)
 
@@ -91,8 +91,8 @@ The app opens to the member's own branch and works offline from what it last sav
 | Appearance: light, dark or follow the phone | Live | T25 |
 | Reduce motion (as well as the phone's own setting) | Live | T25 |
 | Event reminders on or off, with a plain explanation before Android asks | Live | T04 |
-| **From your branch**: "When a service is live" and "New notices" switches. The phone tells the server only its notification address, the branch and these two choices; with both off, the server forgets the phone | Built; on once Firebase is set up | T35 |
-| Messages from the church: "Alpha is live now" (opens Today) and new notices (open the notice). Notices wait until 07:00 at night; a live message is dropped once the service ends or after 2 hours | Built; on once Firebase is set up | T35 |
+| **From your branch**: "When a service is live", "Daily message and verse", "New events" and "New notices" switches. The phone tells the server only its notification address, the branch and these four choices; with all four off, the server forgets the phone | Built; on once Firebase is set up | T35 |
+| Messages from the church: "Alpha is live now" (opens Today); the daily message with its verse at 06:00 (opens the message); a new event (opens the event); new notices (open the notice). Events and notices wait until 07:00 at night; a live message is dropped once the service ends or after 2 hours | Built; on once Firebase is set up | T35 |
 | Privacy policy | Live | T09, T23 |
 | Delete my information: removes everything the app saved and every reminder, and the server forgets the phone | Live; the server part from T35 | T09, T35 |
 | The Staff section for staff who have signed in (see section 2) | Live | T27 |
@@ -128,7 +128,9 @@ their role allows, for their own branch (superusers: any branch, and national po
 | A reminder on the phone when a post you planned is due; tapping it opens the post | Planner | Live; owner's phone check pending | T33 |
 | Mark where a post went, and undo a mark | Planner | Live | T33 |
 | When Facebook posts it by itself: the post says when, Post to Facebook and marking Facebook go away, and it links to the post once Facebook has posted it; a post Facebook refused says to share it from the phone; reminders are for WhatsApp only | Planner | Built; on once Meta approves the app | T34 |
-| Told on the phone about posts: a post to approve (ministers; superusers for national posts and branches with no minister), your post sent back or approved, and Facebook trouble. Staff messages wait until 06:00 at night; tapping opens the post | Staff signed in on the app | Built; on once Firebase is set up | T35 |
+| Told on the phone about posts: a post to approve (ministers; superusers for national posts and branches with no minister), your post sent back or approved, and Facebook trouble; tapping opens the post | Staff signed in on the app | Built; on once Firebase is set up | T35 |
+| Told on the phone about a daily message to check (the branch's minister and content editors); tapping opens Daily messages | Minister, content editor | Built; on once Firebase is set up | T35 |
+| Told on the phone about everything else under the dashboard's bell: meetings, things to prepare or review, shared documents, giving; tapping opens that dashboard page. Staff messages wait until 06:00 at night | Staff signed in on the app | Built; on once Firebase is set up | T35 |
 | Open the dashboard | All staff | Live | T27 |
 
 ---
@@ -334,10 +336,10 @@ person must bring, and share documents only with the people who should see them.
 | The app's own API (`/api/app/...`) open to the app for public reads only; staff addresses closed to it | Live | T01, T02 |
 | Staff app sessions with their own tokens, listed and ended on the dashboard | Live | T27 |
 | YouTube broadcasts created and ended by the server; the stream key never stored or logged | Live | T30, T31 |
-| Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
+| Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,299 backend (including an access matrix that tries every staff address as every role), 412 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,321 backend (including an access matrix that tries every staff address as every role), 412 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
