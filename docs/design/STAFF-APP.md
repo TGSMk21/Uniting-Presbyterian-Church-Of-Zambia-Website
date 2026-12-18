@@ -61,10 +61,10 @@ person's name and branch. Members' screens do not change.
 
 ## Going live
 
-Only a branch's **minister** (the Minister record linked to their login) and the branch's
-**media team** see **Go live**. The minister (or a national admin) marks who is on the media
-team on the dashboard: a "May go live" switch on that person's staff page, for their own branch
-only. Each branch streams to **its own YouTube channel**, and a stream is **public** unless the
+Only a branch's **minister** (its Branch Admin) and the branch's **media team** see **Go live**.
+The minister (or a national admin) marks who is on the media team on the dashboard: a "May go
+live" switch on that person's staff page (a content editor or elder of the same branch), for
+their own branch only. Moving someone to another branch turns it off. Each branch streams to **its own YouTube channel**, and a stream is **public** unless the
 person chooses "only people with the link".
 
 **Once per branch, on the website dashboard** (Branch content, Details and YouTube): the branch's
@@ -82,8 +82,9 @@ in Sermons by themselves (the YouTube sync), without anyone setting the channel 
 3. Start: our server asks YouTube to create the broadcast and gives the phone a stream key that
    works for this one broadcast only. The phone sends the camera and sound to YouTube.
 4. While live: the time, a red "Live" mark, the connection's health, and **End**. If the signal
-   drops, the app keeps retrying for two minutes before it gives up and says so.
-5. End asks once, then our server tells YouTube the broadcast is over. The recording then
+   drops, the app keeps retrying for two minutes before it gives up and says so. The camera
+   screen is sideways (landscape), whichever way the phone was held.
+5. End asks once ("Tap again to end"), then our server tells YouTube the broadcast is over. The recording then
    appears in Sermons, through the YouTube sync that already runs.
 
 **Data and phones.** Streaming uses mobile data or wifi:
@@ -121,7 +122,7 @@ YouTube's own app or a free streaming app, so pastors still start from UPCZ.
 | T28 | Notices and events from the phone | Nothing |
 | T29 | Sermons by YouTube link, and daily messages | Nothing |
 | T30 | Go live, part 1: prove the streaming library on the emulator; connect a branch's YouTube channel on the dashboard (`docs/tasks/T30-youtube-live-part-1.md`) | The Google Cloud project; a test YouTube channel with live streaming on |
-| T31 | Go live, part 2: the "May go live" switch, the app's Go live screen, start, stay live, end | A test run with the owner's phone |
+| T31 | Go live, part 2: the "May go live" switch, the app's Go live screen, start, stay live, end (`docs/tasks/T31-go-live.md`) | A test run with the owner's phone |
 
 Each task is tested the same way as T26: backend tests, app tests, web screenshots, and the
 Android emulator walk-through in CI (extended for the staff screens with a test staff account on
