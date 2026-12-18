@@ -69,6 +69,9 @@ def print_image(name, data):
 def nodes(_retry=3):
     """The on-screen elements: (text, content-desc, (x, y) centre)."""
     for _ in range(4):
+        # A dump can fail (a screen that never stops moving, like a camera's). Then the last
+        # file would still be there and read as the screen now (stream proof run 4).
+        adb("shell", "rm", "-f", "/sdcard/ui.xml")
         adb("shell", "uiautomator", "dump", "--compressed", "/sdcard/ui.xml", timeout=40)
         xml = adb("exec-out", "cat", "/sdcard/ui.xml")
         if xml.strip().startswith("<?xml"):

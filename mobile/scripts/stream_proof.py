@@ -123,11 +123,16 @@ def main(apk):
     # The camera's preview starts, and the app's opening finishes: until then it covers the screen
     # and takes taps, though the screen's text below it can already be read (run 3).
     time.sleep(10)
+    # Press Start again only while the screen, read afresh, still says nothing has begun: a press
+    # that did take turns the button into End, and pressing that would stop the stream.
     for attempt in range(3):
         tap(r"^Start$")
-        if wait_for(r"Connecting to YouTube|Live for|The signal dropped", 10):
+        if wait_for(r"Connecting to YouTube|Live for|The signal dropped", 15):
             break
-        log(f"Start didn't take (try {attempt + 1}); pressing it again")
+        text = screen_text()
+        log(f"after Start (try {attempt + 1}): {text or 'the screen could not be read'}")
+        if "Not live yet" not in text:
+            break
     live = wait_for(r"Live for", 60)
     expect("the app goes live", bool(live), screen_text())
     if not live and not alive():

@@ -12,6 +12,7 @@ on:
       - "mobile/src/lib/live.js"
       - "mobile/scripts/stream_proof.py"
       - "mobile/scripts/android_smoke.py"
+      - "mobile/scripts/patch-live-stream.mjs"
       - "mobile/app.config.js"
       - "mobile/package.json"
       - ".github/workflows/stream-proof.yml"
