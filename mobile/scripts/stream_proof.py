@@ -22,7 +22,10 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import android_smoke  # noqa: E402
 from android_smoke import OUT, PKG, adb, alive, crash_log, find, log, nodes, shot, tap  # noqa: E402
+
+android_smoke.WAIT_ON_EVERY_BOX = True
 
 URL = "rtmp://0.0.0.0:1935/live/proof"
 failures = []
@@ -122,6 +125,8 @@ def main(apk):
     tap(r"^Start$")
     live = wait_for(r"Live for", 60)
     expect("the app goes live", bool(live), screen_text())
+    if not live and not alive():
+        crash_log()
     if not live:
         shot("proof-not-live")
         print(adb("logcat", "-d", "-s", "ExpoLiveStream:*", "RtmpCamera2:*", "Rtmp*:*")[-6000:], flush=True)
@@ -129,7 +134,9 @@ def main(apk):
         raise SystemExit(1)
     time.sleep(25)
     shot("proof-live")
-    log(screen_text())
+    text = screen_text()
+    log(text)
+    expect("the app stays live for 25 seconds", "Live for" in text, text)
 
     log("dropping the signal: the server stops")
     stop(first)
@@ -141,6 +148,11 @@ def main(apk):
     second, second_path = receiver("second")
     back = wait_for(r"Live for", 60)
     expect("the app comes back by itself", bool(back), screen_text())
+    if not alive():
+        shot("proof-app-gone")
+        crash_log()
+        stop(second)
+        raise SystemExit(1)
     time.sleep(15)
     shot("proof-back")
 

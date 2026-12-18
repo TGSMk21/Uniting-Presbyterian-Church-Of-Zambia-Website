@@ -13,7 +13,8 @@ import { connectionWords, eventFromLibrary, liveStep, quality, readyState } from
 import { T } from "../ui/Text";
 
 const TARGET = String(process.env.EXPO_PUBLIC_STREAM_PROOF_URL || "");
-const QUALITY = quality("clear");
+// The emulator has no hardware video encoder, so CI proves Standard; Clear is proven on a phone (T31).
+const QUALITY = quality(String(process.env.EXPO_PUBLIC_STREAM_PROOF_QUALITY || "clear"));
 
 export default function LiveProof() {
   if (!TARGET) return <Redirect href="/" />;

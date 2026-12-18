@@ -22,6 +22,9 @@ import xml.etree.ElementTree as ET
 PKG = "org.upcz.app"
 OUT = "smoke-out"
 failures = []
+# Press Wait on every "isn't responding" box, never "Close app". The stream proof sets this:
+# closing System UI there restarted the emulator's whole screen and took the app with it.
+WAIT_ON_EVERY_BOX = False
 
 
 def adb(*args, check=False, binary=False, timeout=60):
@@ -90,7 +93,7 @@ def nodes(_retry=3):
     # Our own app's box: press Wait, so a slow moment isn't mistaken for a hang.
     stalled = next((t for t, _, _ in out if re.search(r"isn.t responding", t)), None)
     if stalled and _retry:
-        ours = stalled.startswith("UPCZ")
+        ours = stalled.startswith("UPCZ") or WAIT_ON_EVERY_BOX
         button = next((c for t, _, c in out if t == ("Wait" if ours else "Close app")), None)
         if button:
             print(f"[smoke] {'waited on' if ours else 'closed'} a system box: {stalled}", flush=True)

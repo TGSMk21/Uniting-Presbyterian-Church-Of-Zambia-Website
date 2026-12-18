@@ -11,6 +11,8 @@ on:
       - "mobile/src/app/live-proof.tsx"
       - "mobile/src/lib/live.js"
       - "mobile/scripts/stream_proof.py"
+      - "mobile/scripts/android_smoke.py"
+      - "mobile/app.config.js"
       - "mobile/package.json"
       - ".github/workflows/stream-proof.yml"
   workflow_dispatch:
@@ -61,6 +63,8 @@ jobs:
           EXPO_PUBLIC_SITE_URL: ${{ vars.UPCZ_SITE_URL }}
           # 10.0.2.2 is this machine, seen from the emulator.
           EXPO_PUBLIC_STREAM_PROOF_URL: rtmp://10.0.2.2:1935/live/proof
+          # Standard (480p): the emulator encodes video in software, without a phone's hardware.
+          EXPO_PUBLIC_STREAM_PROOF_QUALITY: standard
           UPCZ_STREAM_PROOF: "1"
           NODE_ENV: production
         run: |
@@ -88,6 +92,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
+          cores: 4
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back emulated -camera-front emulated
           script: python3 mobile/scripts/stream_proof.py mobile/android/app/build/outputs/apk/release/app-release.apk
