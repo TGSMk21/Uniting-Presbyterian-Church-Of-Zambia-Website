@@ -29,6 +29,7 @@ export const HISTORY_SECTIONS = [
   { value: "branches", label: "Branches", noun: "the branch" },
   { value: "hymns", label: "Hymns", noun: "the hymn" },
   { value: "youtube", label: "YouTube channel", noun: "the YouTube channel" },
+  { value: "live", label: "Live services", noun: "the live service" },
 ];
 
 export function canManageStaff(staff) {
@@ -86,6 +87,7 @@ export function personSummary(person) {
     !person.is_active && "Suspended",
     person.is_active && person.must_change_password && "Hasn't chosen their own password yet",
     person.two_factor_enabled && "Two-step login on",
+    person.may_go_live && "May go live",
   ].filter(Boolean).join(" · ");
 }
 
@@ -129,7 +131,14 @@ const ACTION_WORDS = {
   "set-password link made": "made a set-password link for",
   "two-step login reset": "reset two-step login for",
 };
-const FIELD_WORDS = { is_active: "shown on the website", youtube_channel_id: "YouTube channel" };
+const FIELD_WORDS = { is_active: "shown on the website", youtube_channel_id: "YouTube channel", may_go_live: "may go live" };
+
+// Who sees the "May go live" switch on a person's page (T31). A Branch Admin is the branch's
+// minister, who may always go live; people with no branch have no channel to go live on.
+export function goLiveSwitch(person) {
+  if (!person?.can_manage || !person.branch) return "none";
+  return person.role === "branch_admin" ? "minister" : "switch";
+}
 const words = (name) => FIELD_WORDS[name] || name.replace(/_/g, " ");
 
 export function changeSummary(entry) {

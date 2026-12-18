@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import GoLiveSwitch from "@/components/DashboardComponents/go-live-switch";
 import PersonActions from "@/components/DashboardComponents/person-actions";
 import PersonForm from "@/components/DashboardComponents/person-form";
 import { isRowId } from "@/Utilities/branchContent.mjs";
-import { canManageStaff, personSummary } from "@/Utilities/staffAdmin.mjs";
+import { canManageStaff, goLiveSwitch, personSummary } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff, staffRequest } from "../../../session";
 import { allBranches, allMinisters } from "../../../staff-data";
 
@@ -57,6 +58,15 @@ export default async function Person({ params, searchParams }) {
             branches={usable}
             ministers={ministers}
           />
+          {goLiveSwitch(person) !== "none" && (
+            <GoLiveSwitch
+              id={id}
+              name={name}
+              branchName={person.branch_name}
+              mayGoLive={Boolean(person.may_go_live)}
+              minister={goLiveSwitch(person) === "minister"}
+            />
+          )}
           <PersonActions
             id={id}
             username={person.username}

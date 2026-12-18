@@ -59,6 +59,16 @@ export async function personAction(id, kind) {
   return { error: outcome.error || trouble("It couldn't be done right now. Please try again in a moment.", status, data) };
 }
 
+// The "May go live" switch (T31): they may go live on their branch's YouTube channel from the app.
+export async function setMayGoLive(id, on) {
+  if (!isRowId(id) || typeof on !== "boolean") return { error: "This page is out of date, so nothing was changed. Reload it and try again." };
+  const { status, data } = await staffRequest(`/staff-people/${id}/`, { method: "PATCH", body: { may_go_live: on } });
+  if (status === 200) return { done: Boolean(data.may_go_live) };
+  const outcome = personFailure(status, data);
+  if (outcome.signedOut) redirect("/dashboard/login");
+  return { error: outcome.error || trouble("It couldn't be changed right now. Please try again in a moment.", status, data) };
+}
+
 function refreshBranch(slug) {
   // The branch's own pages and the lists of branches.
   updateTag(branchTag(slug));

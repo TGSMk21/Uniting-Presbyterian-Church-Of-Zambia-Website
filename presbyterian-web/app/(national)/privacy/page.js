@@ -147,6 +147,15 @@ export default function PrivacyPolicy() {
             </a>
             , including its Limited Use requirements.
           </p>
+          <h2>Going live from the app</h2>
+          <p>
+            A branch&rsquo;s minister, and the people they name for its media team, can stream a service from
+            the app to the branch&rsquo;s YouTube channel. Only then does the app ask for the phone&rsquo;s camera
+            and microphone, and it uses them only while the Go live screen is open. The picture and sound go
+            straight from the phone to YouTube; the church&rsquo;s server never receives or keeps them. YouTube
+            keeps the recording on the branch&rsquo;s channel, under YouTube&rsquo;s own terms. Members&rsquo; phones
+            are never asked for the camera or microphone.
+          </p>
           <h2>Children</h2>
           <p>
             The app is for church members of all ages and does not ask anyone&rsquo;s age. Apart from giving,

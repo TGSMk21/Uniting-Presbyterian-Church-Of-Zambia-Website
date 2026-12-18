@@ -8,6 +8,7 @@ import {
   branchFromForm,
   canManageStaff,
   changeSummary,
+  goLiveSwitch,
   historyQuery,
   personFailure,
   ministerGroups,
@@ -155,5 +156,29 @@ test("a linked account says whose it is", () => {
   assert.equal(
     personSummary({ role_label: "Branch Admin", branch_name: "Alpha", is_active: true, minister_name: "Banda" }),
     "Branch Admin · Alpha · Minister: Banda",
+  );
+});
+
+test("the May go live switch shows for a branch's people, not its minister or people with no branch (T31)", () => {
+  assert.equal(goLiveSwitch({ can_manage: true, branch: "chilanga", role: "content_editor" }), "switch");
+  assert.equal(goLiveSwitch({ can_manage: true, branch: "chilanga", role: "elder" }), "switch");
+  assert.equal(goLiveSwitch({ can_manage: true, branch: "chilanga", role: "branch_admin" }), "minister");
+  assert.equal(goLiveSwitch({ can_manage: true, branch: null, role: "content_editor" }), "none");
+  assert.equal(goLiveSwitch({ can_manage: false, branch: "chilanga", role: "content_editor" }), "none");
+  assert.equal(goLiveSwitch(null), "none");
+});
+
+test("the media team shows in a person's summary and in the change history (T31)", () => {
+  assert.match(
+    personSummary({ role_label: "Content Editor", branch_name: "Chilanga", is_active: true, may_go_live: true }),
+    /May go live$/,
+  );
+  assert.equal(
+    changeSummary({ username: "grace", action: "changed", section: "people", target: "peter", changes: ["may_go_live"] }),
+    "grace changed the account “peter”: may go live",
+  );
+  assert.equal(
+    changeSummary({ username: "peter", action: "started", section: "live", target: "Sunday service, 20 December", changes: [] }),
+    "peter started the live service “Sunday service, 20 December”",
   );
 });
