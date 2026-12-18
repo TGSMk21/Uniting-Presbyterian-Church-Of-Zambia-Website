@@ -1,0 +1,100 @@
+# The stream proof (docs/design/STAFF-APP.md, T30): builds a test copy of the app whose hidden
+# live-proof screen streams the emulator's camera and sound to ffmpeg on this machine (playing
+# YouTube's part), then checks what arrived and that the app comes back by itself after the
+# signal drops (mobile/scripts/stream_proof.py). This copy is for this check only: it is never
+# installed on a phone, and members' builds don't have the stream address or the microphone.
+name: Stream proof
+
+on:
+  push:
+    paths:
+      - "mobile/src/app/live-proof.tsx"
+      - "mobile/src/lib/live.js"
+      - "mobile/scripts/stream_proof.py"
+      - "mobile/package.json"
+      - ".github/workflows/stream-proof.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stream-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        working-directory: mobile
+        run: npm ci
+
+      - name: Write the Android project
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.UPCZ_API_URL }}
+          EXPO_PUBLIC_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          EXPO_PUBLIC_SITE_URL: ${{ vars.UPCZ_SITE_URL }}
+          UPCZ_STREAM_PROOF: "1"
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build the test APK (for the emulator only)
+        working-directory: mobile/android
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.UPCZ_API_URL }}
+          EXPO_PUBLIC_PRIVACY_URL: ${{ vars.UPCZ_PRIVACY_URL }}
+          EXPO_PUBLIC_SITE_URL: ${{ vars.UPCZ_SITE_URL }}
+          # 10.0.2.2 is this machine, seen from the emulator.
+          EXPO_PUBLIC_STREAM_PROOF_URL: rtmp://10.0.2.2:1935/live/proof
+          UPCZ_STREAM_PROOF: "1"
+          NODE_ENV: production
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=x86_64
+
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: The streaming server's tools (ffmpeg) and Pillow
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet pillow
+
+      # The emulator's cameras show its moving test scene; its microphone is on.
+      - name: Stream from the emulator and check what arrives
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back emulated -camera-front emulated
+          script: python3 mobile/scripts/stream_proof.py mobile/android/app/build/outputs/apk/release/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stream-proof-${{ github.run_number }}
+          path: smoke-out
+          retention-days: 14
