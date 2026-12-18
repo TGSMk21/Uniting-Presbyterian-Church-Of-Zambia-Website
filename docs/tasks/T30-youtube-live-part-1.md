@@ -86,6 +86,12 @@ and `rtmps://` addresses, which is what YouTube takes. Rejected: `react-native-n
 (needs a commercial licence) and `@api.video/react-native-livestream` (last updated for React
 Native 0.76; kept as the fallback).
 
+**A fix to the library** (`mobile/scripts/patch-live-stream.mjs`, run after every install): when a
+connection failed or dropped, 1.4.4 stopped reporting a stream but left its encoders and
+microphone running, so End did nothing and trying again crashed the app. The fix stops them
+whenever the connection is gone. It applies to 1.4.4 only: an update fails the install until the
+fix is looked at again.
+
 **Staying live** (`mobile/src/lib/live.js`, tested on its own): when the signal drops, the app
 tries again after 2 and 3 seconds, then every 5 seconds, for two minutes from the first drop,
 then stops and says so. Coming back keeps the stream's start time. A drop the library reports
@@ -105,6 +111,7 @@ scene. ffmpeg on the CI machine plays YouTube's part. The app streams for 25 sec
 then stops, as if the signal dropped; the app must say it is trying again, come back by itself
 when the server returns, and stream 15 more seconds; then **End**. Both recordings must hold
 H.264 video and AAC sound of the expected length, and a picture from each is printed in the log.
+It passes (run 6; the details are in `docs/tasks/reports/T30-report.md`).
 
 **Still to prove with the owner (T31):** a real YouTube test broadcast from a real phone, on the
 church's connection, once the Google project and test channel exist.
@@ -182,7 +189,8 @@ usually takes days to a few weeks. I'll prepare the video and the answers when w
   sign-in page only, dates in Zambia's time, the return page keeps Google's code out of other
   sites' logs).
 - App: `tests/live.test.mjs` (staying live, qualities, words, and that members' builds keep the
-  microphone blocked and the proof screen closed).
+  microphone blocked and the proof screen closed), and `tests/patchLiveStream.test.mjs` (the
+  library fix is applied, exactly once, to the pinned version).
 - Browser, end to end: the real API and website with a stand-in for Google.
 - CI: the stream proof, and the usual APK build and emulator walk-through.
 
