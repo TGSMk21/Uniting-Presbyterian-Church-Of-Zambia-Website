@@ -127,11 +127,13 @@ a test server).
 2. Ministers and the branch's media team may go live; the minister names the media team.
 3. Streams are public by default.
 
-## Also live on Facebook (the owner's idea, 2026-12-17, not yet decided)
+## Also live on Facebook (on hold)
 
-The owner would like a live service to go out on the branch's Facebook page as well as on
-YouTube, from the same Go live button. That is possible, but it changes T30 and T31, so the
-choice comes before T30 starts.
+**On hold by the owner on 2026-12-18:** going live is YouTube only for now (T30, T31). The notes
+below are kept for when it comes back.
+
+The owner suggested (2026-12-17) that a live service go out on the branch's Facebook page as
+well as on YouTube, from the same Go live button.
 
 **What Facebook needs.** Each branch connects its Facebook page once on the dashboard, as with
 YouTube. Starting a Facebook live from our app needs Facebook's permission to publish video on
