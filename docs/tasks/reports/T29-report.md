@@ -47,6 +47,15 @@ form stayed on screen. Every staff form now goes to its list in that case.
 | API tests | 1091 pass, including 12 new for the YouTube lookup and the access matrix's new address |
 | App tests | 186 pass, including 15 new for sermon and message rules, Zambia time and links |
 | Typecheck and lint | Clean |
+| Android, run 50188803603 | APK upcz-app-63 built; the emulator device test passed every step and the reopen, with no crash, first time |
+
+## The device test made steadier
+
+Runs 60 (T28) and 62 failed before reaching our app's screens: the emulator's own home screen,
+Pixel Launcher, stopped responding and its box came straight back each time the test pressed
+Wait. The test opens the app itself, so it now turns the launcher off before it starts, and
+closes any other stalled app instead of waiting on it. It still waits on our own app, so a real
+hang in UPCZ would fail the test. Run 63 passed first time with this change.
 
 ## Still to know
 
