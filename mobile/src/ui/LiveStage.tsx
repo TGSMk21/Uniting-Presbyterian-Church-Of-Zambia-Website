@@ -153,7 +153,7 @@ export function LiveStage({ quality, front = false, title, connect, onEnd, onLea
   } else if (phase === "ended") {
     label = "Ended";
     onPress = undefined;
-    tone = styles.off;
+    tone = styles.done;
   }
 
   return (
@@ -244,4 +244,6 @@ const styles = StyleSheet.create({
   end: { backgroundColor: "#B3261E" },
   quiet: { backgroundColor: "rgba(255,255,255,0.18)" },
   off: { opacity: 0.45 },
+  // Readable over a bright picture, but plainly not a button any more.
+  done: { backgroundColor: "rgba(0,0,0,0.6)" },
 });
