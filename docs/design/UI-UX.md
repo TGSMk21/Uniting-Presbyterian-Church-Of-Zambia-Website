@@ -251,8 +251,13 @@ Springs are described by response (seconds) and damping ratio, as Apple does
   Events (`events.tsx`), Give (`give.tsx`). Each tab is a filled icon with its name underneath and
   a soft pill behind the current one; each tab is as wide as its name needs.
 - **You** (`you.tsx`) opens from the initial in the top corner of Today. It holds the profile,
-  branch, appearance, reduce motion, reminders, favourites, privacy, deleting your information
-  and, for staff, the Staff rows.
+  branch, appearance, reduce motion, reminders, the "From your branch" group (two `ToggleRow`s for
+  live services and notices, with `pushNote` from `lib/push.js` as the footer), favourites,
+  privacy, deleting your information and, for staff, the Staff rows.
+- **Invite card** on Today (`InviteCard` in `(tabs)/index.tsx`): a `Card` with a bell icon, a
+  serif title, one line of callout text and a small primary "Turn on" with a quiet "Not now".
+  Shown once, only while `showInvite` (`lib/push.js`) allows it; use this shape for any other
+  one-time question on Today, and never more than one at a time.
 - **Detail pages** push on top: `sermon/[id]`, `message/[id]`, `hymnbook/[collection]`,
   `hymn/[collection]/[id]`, `notices`, `favourites`, `profile`.
 - **Event details** open as a form sheet over the list (`event/[id].tsx`).
@@ -298,7 +303,9 @@ last.
 
 Native features sit behind small modules with a `.web.ts` twin so the web build (used for tests)
 works: `reminders`, `calendar`, `pickers`, `postShare`, `secure`, `blobs`, `livePublisher`,
-`haptics`, `share`, `links`, `photos`, `orientation`, `prefs`, `store`, `staffAuth`. Use these
+`haptics`, `share`, `links`, `photos`, `orientation`, `prefs`, `store`, `staffAuth`, `push`
+(notification channels, the Firebase address, and opening a tapped message). In tests,
+localStorage `test.upczPushToken` and `test.upczPermission` stand in for the phone. Use these
 from screens; never import a native library directly in a screen.
 
 ### 3.11 Adding an app screen
@@ -540,7 +547,7 @@ grow (`transform: none`).
 `-success`, `-danger`, `-live`; `.dash-attention` with a dot.
 
 **Forms:** `.dash-form` (a column, 1.125rem gaps), `.dash-field`, `.dash-field-error`,
-`.dash-optional`, `.dash-check`, `.dash-choice`, `.dash-submit`, `.dash-savebar` (sticky, with
+`.dash-optional`, `.dash-check` (a checkbox field with `help` is wrapped in `.dash-check-group`, the help under it and linked with `aria-describedby`), `.dash-choice`, `.dash-submit`, `.dash-savebar` (sticky, with
 `.dash-savebar-status`), `.dash-editor`, image fields (`.dash-image-*`), photo grids
 (`.dash-photo-*`), the media library (`.dash-media-*`).
 

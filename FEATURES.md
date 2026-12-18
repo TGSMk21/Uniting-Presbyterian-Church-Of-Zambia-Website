@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 18 December 2026, after T34.**
+to be made at the end. **Last updated 19 December 2026, after T35.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -49,6 +49,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | From your branch: current notices | Live | T25 |
 | Follow your branch: its Facebook page, WhatsApp channel and YouTube channel | Live | T33 |
 | A Give card | Live | T22 |
+| A one-time card, "Know when (branch) is live", with Turn on and Not now; not shown when the phone can't receive messages or refused notifications | Built; on once Firebase is set up | T35 |
 
 ### Sermons and hymns (tab 2)
 
@@ -90,8 +91,10 @@ The app opens to the member's own branch and works offline from what it last sav
 | Appearance: light, dark or follow the phone | Live | T25 |
 | Reduce motion (as well as the phone's own setting) | Live | T25 |
 | Event reminders on or off, with a plain explanation before Android asks | Live | T04 |
+| **From your branch**: "When a service is live" and "New notices" switches. The phone tells the server only its notification address, the branch and these two choices; with both off, the server forgets the phone | Built; on once Firebase is set up | T35 |
+| Messages from the church: "Alpha is live now" (opens Today) and new notices (open the notice). Notices wait until 07:00 at night; a live message is dropped once the service ends or after 2 hours | Built; on once Firebase is set up | T35 |
 | Privacy policy | Live | T09, T23 |
-| Delete my information: removes everything the app saved and every reminder | Live | T09 |
+| Delete my information: removes everything the app saved and every reminder, and the server forgets the phone | Live; the server part from T35 | T09, T35 |
 | The Staff section for staff who have signed in (see section 2) | Live | T27 |
 
 ### Throughout the app
@@ -115,6 +118,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Sign in through the website: a one-time pass hands over to the app; the app keeps its own session | All staff | Live | T27 |
 | Sign out on the phone, or end a phone's session from the dashboard's Phones page | All staff | Live | T27 |
 | **Notices**: write, pin to the top, choose the first and last day, remove | Minister, content editor | Live | T28 |
+| Send a new notice to members' phones (ticked by default); the notice then says whether it was sent, to how many phones, or when it goes | Minister, content editor | Built; on once Firebase is set up | T35 |
 | **Events**: add with day, start and end, place, details and a photo (take or choose) | Minister, content editor | Live | T28 |
 | **Sermons**: add by pasting a YouTube link (title and date filled in), change the words, hide from members | Minister, content editor | Live | T29 |
 | **Daily messages**: write one, check an AI draft, publish or turn it down | Minister, content editor | Live | T29 |
@@ -124,6 +128,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | A reminder on the phone when a post you planned is due; tapping it opens the post | Planner | Live; owner's phone check pending | T33 |
 | Mark where a post went, and undo a mark | Planner | Live | T33 |
 | When Facebook posts it by itself: the post says when, Post to Facebook and marking Facebook go away, and it links to the post once Facebook has posted it; a post Facebook refused says to share it from the phone; reminders are for WhatsApp only | Planner | Built; on once Meta approves the app | T34 |
+| Told on the phone about posts: a post to approve (ministers; superusers for national posts and branches with no minister), your post sent back or approved, and Facebook trouble. Staff messages wait until 06:00 at night; tapping opens the post | Staff signed in on the app | Built; on once Firebase is set up | T35 |
 | Open the dashboard | All staff | Live | T27 |
 
 ---
@@ -207,6 +212,7 @@ Every page and API address checks the person's role and branch; nobody sees anot
 | AI daily message drafts (Google Gemini) from the minister's own written sermons, for ministers who turn it on; always checked by staff | Live | Phase 4 |
 | Written sermons: paste or upload many Word, PDF or text files; private | Live | Task 4.1 |
 | Announcements, sermons (edits survive the YouTube sync), projects and events with photos | Live | Task 5.3 |
+| "Send to members' phones" on a new announcement (ticked by default, with a note on night-time waiting); the announcement's page then says whether it was sent, to how many phones, or when it goes | Built; on once Firebase is set up | T35 |
 | Add a sermon by its YouTube link, or hide one | Live | T29 |
 | Ministers with photos and order; service times | Live | Task 5.3 |
 | Branch details: email, phone, address, map pin, Facebook page and WhatsApp channel | Live | Task 5.3, T32 |
@@ -328,9 +334,10 @@ person must bring, and share documents only with the people who should see them.
 | The app's own API (`/api/app/...`) open to the app for public reads only; staff addresses closed to it | Live | T01, T02 |
 | Staff app sessions with their own tokens, listed and ended on the dashboard | Live | T27 |
 | YouTube broadcasts created and ended by the server; the stream key never stored or logged | Live | T30, T31 |
+| Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,263 backend (including an access matrix that tries every staff address as every role), 407 website, 235 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,299 backend (including an access matrix that tries every staff address as every role), 412 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -344,6 +351,7 @@ person must bring, and share documents only with the people who should see them.
 | Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20% (`mobile/RELEASE.md`) | Gets the app to members through the store |
 | Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
+| Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
 
 ---
 
@@ -353,7 +361,7 @@ person must bring, and share documents only with the people who should see them.
 
 | Feature | Surface | Task | Needs first |
 | --- | --- | --- | --- |
-| **Comments and numbers**: read and answer comments on the branches' Facebook posts; reach, reactions and shares per post | Dashboard | T35 (Stage 3) | A second App Review; decided after T34 is in use |
+| **Comments and numbers**: read and answer comments on the branches' Facebook posts; reach, reactions and shares per post | Dashboard | T36 (Stage 3) | A second App Review; decided after T34 is in use |
 
 ### On hold
 
@@ -365,7 +373,6 @@ person must bring, and share documents only with the people who should see them.
 
 | Feature | Surface | Where it was raised |
 | --- | --- | --- |
-| Push notifications from the server, such as "a service is live now" | App, server | `MOBILE_APP_PLAN.md` |
 | The workspace in the app: meeting invitations, the day before a meeting, work due | App | `AGENT_EXECUTION_PLAN.md`, Task 8.7 |
 | Email reminders for meetings and work | Workspace | Phase 8 |
 | Meetings that repeat on their own | Workspace | Phase 8 |
