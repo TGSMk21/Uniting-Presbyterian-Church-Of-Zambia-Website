@@ -3,9 +3,13 @@
 //   EXPO_PUBLIC_PRIVACY_URL  the privacy page (GitHub variable UPCZ_PRIVACY_URL)
 //   EXPO_PUBLIC_SITE_URL     the church's website, for staff sign-in (GitHub variable UPCZ_SITE_URL)
 //   UPCZ_VERSION_CODE / UPCZ_VERSION_NAME   set by the release workflow
+//   UPCZ_STREAM_PROOF        "1" only in the stream-proof build (.github/workflows/stream-proof.yml)
 const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
 const NIGHT = "#1B1A17"; // THEME_COLORS.dark
 const NAVY = "#182868";
+// The stream proof (T30) sends the microphone too. Members' builds keep it blocked until
+// staff can go live from the app (T31).
+const STREAM_PROOF = process.env.UPCZ_STREAM_PROOF === "1";
 
 module.exports = {
   expo: {
@@ -31,7 +35,7 @@ module.exports = {
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        "android.permission.RECORD_AUDIO",
+        ...(STREAM_PROOF ? [] : ["android.permission.RECORD_AUDIO"]),
       ],
     },
     web: {
