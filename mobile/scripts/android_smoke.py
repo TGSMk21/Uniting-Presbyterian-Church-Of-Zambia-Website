@@ -85,13 +85,16 @@ def nodes(_retry=3):
         x1, y1, x2, y2 = map(int, m.groups())
         out.append((n.get("text", ""), n.get("content-desc", ""), ((x1 + x2) // 2, (y1 + y2) // 2)))
     # The emulator's own apps (Pixel Launcher, System UI) sometimes stall on the slow software
-    # graphics and Android puts an "isn't responding" box over everything. That is not our app:
-    # press Wait and look again, so the box cannot hide the app from the test.
-    if any(re.search(r"isn.t responding", t) for t, _, _ in out):
-        wait = next((c for t, _, c in out if t == "Wait"), None)
-        if wait and _retry:
-            print("[smoke] dismissed a system 'isn't responding' box", flush=True)
-            adb("shell", "input", "tap", str(wait[0]), str(wait[1]))
+    # graphics and Android puts an "isn't responding" box over everything. That is not our app.
+    # Another app's box: close that app, or it comes straight back (runs 60 and 62 failed so).
+    # Our own app's box: press Wait, so a slow moment isn't mistaken for a hang.
+    stalled = next((t for t, _, _ in out if re.search(r"isn.t responding", t)), None)
+    if stalled and _retry:
+        ours = stalled.startswith("UPCZ")
+        button = next((c for t, _, c in out if t == ("Wait" if ours else "Close app")), None)
+        if button:
+            print(f"[smoke] {'waited on' if ours else 'closed'} a system box: {stalled}", flush=True)
+            adb("shell", "input", "tap", str(button[0]), str(button[1]))
             time.sleep(1)
             return nodes(_retry - 1)
     return out
@@ -218,6 +221,9 @@ def main(apk):
     adb("shell", "settings", "put", "global", "window_animation_scale", "1")
     adb("shell", "settings", "put", "global", "transition_animation_scale", "1")
     adb("shell", "settings", "put", "global", "animator_duration_scale", "1")
+    # The test opens the app itself and never needs the home screen, whose launcher is the
+    # app that most often stalls on the emulator and covers the screen with its box.
+    print(adb("shell", "pm", "disable-user", "--user", "0", "com.google.android.apps.nexuslauncher").strip(), flush=True)
     adb("uninstall", PKG)
     log("installing")
     adb("install", "-r", "-g", apk, check=True, timeout=240)
