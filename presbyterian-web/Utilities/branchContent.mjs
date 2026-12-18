@@ -110,6 +110,9 @@ export const SECTIONS = {
       { key: "ends_on", label: "Last day on the website", type: "date",
         help: "Leave empty to keep it up until you remove it." },
       { key: "is_pinned", label: "Keep it at the top", type: "checkbox" },
+      // Members who turned on notices in the app get it on their phone (T35). Chosen once.
+      { key: "send_to_phones", label: "Send to members' phones", type: "checkbox", newOnly: true,
+        help: "Members who turned on notices in the app get it on their phone. At night, or when it starts on a later day, it waits until 07:00." },
     ],
   },
   ministers: {
@@ -207,7 +210,7 @@ export const NEW_DEFAULTS = {
   sermons: {},
   projects: { status: "PENDING", progress: "0" },
   activities: {},
-  announcements: { is_pinned: false },
+  announcements: { is_pinned: false, send_to_phones: true },
   ministers: { order: "0" },
   services: { order: "0" },
   messages: { status: "pending_review" },
@@ -397,6 +400,24 @@ export function rowSummary(name, row) {
   const day = row.date ? formatted(new Date(`${row.date}T12:00:00Z`), { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
   const times = [row.start_time, row.end_time].filter(Boolean).map((t) => t.slice(0, 5)).join("–");
   return [day, times, row.location].filter(Boolean).join(" · ");
+}
+
+// What happened to an announcement's message to members' phones (T35), in a sentence, or "".
+// `phones` is the API's { state, count, at }.
+export function phonesLine(phones, now = new Date()) {
+  if (!phones || typeof phones !== "object") return "";
+  if (phones.state === "sent") {
+    const n = Number(phones.count) || 0;
+    if (!n) return "Sent to members' phones. No phones had notices turned on yet.";
+    return `Sent to ${n} ${n === 1 ? "phone" : "phones"}.`;
+  }
+  if (phones.state === "dropped") return "Not sent to phones: it was no longer current.";
+  if (phones.state !== "waiting") return "";
+  const at = new Date(phones.at);
+  if (Number.isNaN(at.getTime()) || at <= now) return "Going to members' phones now.";
+  const time = formatted(at, { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TIME_ZONE });
+  const day = formatted(at, { weekday: "long", day: "numeric", month: "long", timeZone: TIME_ZONE });
+  return `Goes to members' phones at ${time} on ${day}.`;
 }
 
 // Short coloured labels beside a row in a list (Task 7.3).

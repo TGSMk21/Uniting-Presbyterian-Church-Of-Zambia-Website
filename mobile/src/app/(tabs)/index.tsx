@@ -13,14 +13,17 @@ import { announcementsResource, homeResource } from "../../lib/resources.js";
 import { openLink, openVideo } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
+import { showInvite } from "../../lib/push.js";
 import { useApp } from "../../state/app";
+import { usePush } from "../../state/push";
 import type { ChurchEvent, HomeData, Notice, Verse } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { shortName } from "../../ui/BranchList";
 import { DateStamp, HeartButton, Initial, Rise, SavedNote, SectionHead } from "../../ui/Bits";
+import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Crest } from "../../ui/Crest";
-import { ArrowRight, ArrowUpRight, Broadcast, CaretRight, FacebookLogo, ShareNetwork, WhatsappLogo, YoutubeLogo } from "../../ui/icons";
+import { ArrowRight, ArrowUpRight, BellRinging, Broadcast, CaretRight, FacebookLogo, ShareNetwork, WhatsappLogo, YoutubeLogo } from "../../ui/icons";
 import { Emboss, VideoPicture } from "../../ui/Media";
 import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
@@ -42,6 +45,7 @@ function useNow(everyMs = 60_000) {
 export default function Today() {
   const { profile, branchName, favs, toggleFav, marks } = useApp();
   const { c } = useTheme();
+  const push = usePush();
   const now = useNow();
   const slug = profile.branchSlug;
   const home = useResource<Home>(slug ? homeResource(slug) : null);
@@ -181,6 +185,11 @@ export default function Today() {
         </Rise>
       ) : null}
 
+      {showInvite({ choice: push.choice, available: push.available, permission: push.permission, branch: slug }) ? (
+        <Rise i={++i} style={styles.block}>
+          <InviteCard name={name} onAnswer={push.answerCard} />
+        </Rise>
+      ) : null}
 
       {data?.sermons?.length ? (
         <Rise i={++i} style={styles.blockWide}>
@@ -261,6 +270,37 @@ export default function Today() {
         </T>
       ) : null}
     </Screen>
+  );
+}
+
+// Asked once (T35): the phone can say when the branch is live and when it sends a notice. Either
+// answer hides it; the switches stay under You.
+function InviteCard({ name, onAnswer }: { name: string; onAnswer: (on: boolean) => Promise<void> }) {
+  const { c } = useTheme();
+  const [busy, setBusy] = useState(false);
+  const branch = name ? shortName(name) : "your branch";
+  const answer = async (on: boolean) => {
+    setBusy(true);
+    try {
+      await onAnswer(on);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card style={styles.invite}>
+      <View style={styles.inviteHead}>
+        <BellRinging size={22} color={c.tint} weight="duotone" />
+        <T v="title2" style={styles.grow}>Know when {branch} is live</T>
+      </View>
+      <T v="callout" color="ink2">
+        Your phone can tell you when a service starts, and when your branch sends a notice. You can change this under You.
+      </T>
+      <View style={styles.inviteActions}>
+        <Button label="Turn on" small busy={busy} onPress={() => void answer(true)} />
+        <Button label="Not now" small kind="quiet" disabled={busy} onPress={() => void answer(false)} />
+      </View>
+    </Card>
   );
 }
 
@@ -352,6 +392,9 @@ const styles = StyleSheet.create({
   follow: { paddingTop: 16, paddingHorizontal: 4, paddingBottom: 4 },
   followRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 14 },
   quiet: { padding: 28, gap: 8 },
+  invite: { padding: 18, gap: 10 },
+  inviteHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  inviteActions: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 4 },
   updated: { marginTop: 12 },
 });
 

@@ -56,10 +56,13 @@ test("a notice needs a title, words and a first day; the last day can't come fir
 
 test("a notice is sent trimmed, with no last day as null", () => {
   assert.deepEqual(noticePayload({ title: " Choir ", body: " Words ", starts_on: today, ends_on: "", is_pinned: true }), {
-    title: "Choir", body: "Words", starts_on: today, ends_on: null, is_pinned: true,
+    title: "Choir", body: "Words", starts_on: today, ends_on: null, is_pinned: true, send_to_phones: false,
   });
   const loaded = noticeForm({ id: 1, title: "T", body: "B", starts_on: today, ends_on: null, is_pinned: false });
-  assert.deepEqual(loaded, { title: "T", body: "B", starts_on: today, ends_on: "", is_pinned: false });
+  assert.deepEqual(loaded, { title: "T", body: "B", starts_on: today, ends_on: "", is_pinned: false, send_to_phones: false });
+  // A new notice goes to members' phones unless turned off (T35).
+  assert.equal(emptyNotice(today).send_to_phones, true);
+  assert.equal(noticePayload({ ...emptyNotice(today), title: "T", body: "B" }).send_to_phones, true);
   assert.ok(sameForm(loaded, { ...loaded }));
   assert.ok(!sameForm(loaded, { ...loaded, is_pinned: true }));
 });

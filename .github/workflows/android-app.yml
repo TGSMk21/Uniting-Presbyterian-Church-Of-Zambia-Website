@@ -48,6 +48,14 @@ jobs:
           npm run typecheck
           npm run lint
 
+      # Firebase's settings for messages from the church's server (T35). Without the secret the
+      # app is built without push, and says so under You.
+      - name: Add Firebase's settings, if the secret is set
+        env:
+          GOOGLE_SERVICES: ${{ secrets.UPCZ_GOOGLE_SERVICES }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES" ]; then printf '%s' "$GOOGLE_SERVICES" > google-services.json; echo "Push is included."; else echo "No UPCZ_GOOGLE_SERVICES secret: built without push."; fi
+
       # Expo writes the native Android project from app.config.js; it isn't kept in the repo.
       # EXPO_PUBLIC_ values are built into the app, so only public settings go here.
       - name: Write the Android project

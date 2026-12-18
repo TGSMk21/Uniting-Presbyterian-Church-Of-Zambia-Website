@@ -4,7 +4,7 @@
 #   UPCZ_KEYSTORE_B64   the upload keystore file, base64-encoded (base64 -w0 keystore.jks)
 #   UPCZ_KEYSTORE_PASSWORD, UPCZ_KEY_ALIAS, UPCZ_KEY_PASSWORD
 # The keystore itself is stored in the owner's password manager / safe, never in the repo.
-# The debug APK workflow (android-app.yml) is unchanged and needs no secrets.
+# The debug APK workflow (android-app.yml) needs no secrets (UPCZ_GOOGLE_SERVICES, for push, is optional).
 name: Android app (release)
 
 on:
@@ -63,6 +63,15 @@ jobs:
           npm test
           npm run typecheck
           npm run lint
+
+      # Firebase's settings for messages from the church's server (T35). Without the secret the
+      # app is built without push, and says so under You.
+      - name: Add Firebase's settings, if the secret is set
+        working-directory: mobile
+        env:
+          GOOGLE_SERVICES: ${{ secrets.UPCZ_GOOGLE_SERVICES }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES" ]; then printf '%s' "$GOOGLE_SERVICES" > google-services.json; echo "Push is included."; else echo "No UPCZ_GOOGLE_SERVICES secret: built without push."; fi
 
       # Expo writes the native Android project from app.config.js, with this version.
       - name: Write the Android project

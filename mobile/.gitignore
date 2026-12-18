@@ -42,3 +42,6 @@ yarn-error.*
 
 # Web preview build
 /dist-web
+
+# Firebase settings for push (T35): written by the Android workflows from a secret
+google-services.json

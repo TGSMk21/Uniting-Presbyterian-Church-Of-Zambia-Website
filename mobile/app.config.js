@@ -4,11 +4,14 @@
 //   EXPO_PUBLIC_SITE_URL     the church's website, for staff sign-in (GitHub variable UPCZ_SITE_URL)
 //   UPCZ_VERSION_CODE / UPCZ_VERSION_NAME   set by the release workflow
 //   UPCZ_STREAM_PROOF        "1" only in the stream-proof build (.github/workflows/stream-proof.yml)
+// google-services.json (Firebase, for messages from the church's server, T35) is written by the
+// Android workflows from the UPCZ_GOOGLE_SERVICES secret. Without it the app builds without push.
 const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
 const NIGHT = "#1B1A17"; // THEME_COLORS.dark
 const NAVY = "#182868";
 // The stream-proof build opens straight on the camera (src/app/live-proof.tsx).
 const STREAM_PROOF = process.env.UPCZ_STREAM_PROOF === "1";
+const GOOGLE_SERVICES = require("node:fs").existsSync(`${__dirname}/google-services.json`) ? "./google-services.json" : undefined;
 
 module.exports = {
   expo: {
@@ -23,6 +26,7 @@ module.exports = {
     android: {
       package: "org.upcz.app",
       versionCode: Number(process.env.UPCZ_VERSION_CODE || 1),
+      ...(GOOGLE_SERVICES ? { googleServicesFile: GOOGLE_SERVICES } : {}),
       adaptiveIcon: {
         backgroundColor: PAPER,
         foregroundImage: "./assets/adaptive-foreground.png",

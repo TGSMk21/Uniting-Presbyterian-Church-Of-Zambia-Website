@@ -7,7 +7,11 @@ import { useStaff } from "./staff";
 
 // youtube_linked: the branch's YouTube channel is set, so its videos arrive as sermons by themselves.
 export type StaffBranch = { slug: string; name: string; youtube_linked?: boolean };
-export type StaffNotice = { id: number; title: string; body: string; starts_on: string; ends_on: string | null; is_pinned: boolean };
+export type StaffNotice = {
+  id: number; title: string; body: string; starts_on: string; ends_on: string | null; is_pinned: boolean;
+  // Sent to members' phones (T35), and what happened to that message.
+  send_to_phones?: boolean; phones?: { state: string; count: number; at: string | null } | null;
+};
 export type StaffPhoto = { id: number; url: string; thumb: string };
 export type StaffSermon = {
   id: number; title: string; series: string; reference_verse: string; description: string; preached_at: string;

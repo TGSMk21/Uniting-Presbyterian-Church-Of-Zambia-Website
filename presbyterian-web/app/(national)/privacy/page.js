@@ -27,8 +27,8 @@ export default function PrivacyPolicy() {
           <h2>The short answer</h2>
           <p>
             <strong>Your details stay on your phone.</strong> The app sends information only when you choose to
-            give with Mobile Money, and then only what is needed to take the payment (see Giving, below). Members
-            need no account and no password. Church staff sign in to do their work (see Church staff, below).
+            give with Mobile Money, and then only what is needed to take the payment (see Giving, below), or when
+            you turn on messages from your branch (see Notifications, below). Members need no account and no password. Church staff sign in to do their work (see Church staff, below).
           </p>
           <h2>What the app asks for on first start</h2>
           <ul>
@@ -38,7 +38,7 @@ export default function PrivacyPolicy() {
           </ul>
           <h2>What the app reads from the internet</h2>
           <p>
-            Apart from giving, the app only reads public church content (your branch’s sermons, daily messages,
+            Apart from giving and notifications, the app only reads public church content (your branch’s sermons, daily messages,
             events, announcements and the hymn collections) from the church’s public website address. These
             requests contain only your branch’s name, and no personal information.
           </p>
@@ -94,9 +94,22 @@ export default function PrivacyPolicy() {
           </p>
           <h2>Notifications</h2>
           <p>
-            The app asks your phone’s permission before showing any notification (Android 13 and newer). All
+            The app asks your phone’s permission before showing any notification (Android 13 and newer). Event
             reminders are created and shown by your phone, not sent over the internet. You can turn them off in
             your phone’s settings at any time, or remove an event’s reminders by tapping it again in the app.
+          </p>
+          <p>
+            If you turn on &ldquo;When a service is live&rdquo; or &ldquo;New notices&rdquo; in the app, the church
+            sends those messages to your phone through Google&rsquo;s Firebase Cloud Messaging. For this, the
+            church&rsquo;s server keeps the address Google gives your phone for notifications, your branch, and
+            which of the two you turned on. It keeps nothing else about you: no name, number or location. Church
+            staff who are signed in to the app are also told about their branch&rsquo;s posts, such as a post
+            waiting for their approval.
+          </p>
+          <p>
+            Turning both off, or Settings &rarr; Delete my information, removes your phone from the
+            church&rsquo;s list straight away. A phone that has not opened the app for 90 days is removed
+            automatically. Messages are not sent at night: notices wait until the morning.
           </p>
           <h2>Favourites</h2>
           <p>Things you mark with a heart are saved on your phone only and work without internet.</p>

@@ -12,8 +12,10 @@ import { Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { THEME_COLORS } from "../lib/theme.js";
 import { hydratePrefs } from "../platform/prefs";
+import { onPushOpened } from "../platform/push";
 import { onPostReminderOpened, onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
+import { PushProvider } from "../state/push";
 import { StaffProvider } from "../state/staff";
 import { CrashScreen } from "../ui/CrashScreen";
 import { FONT_FILES } from "../ui/fonts";
@@ -45,7 +47,9 @@ export default function Root() {
           <ThemeProvider>
             <AppProvider>
               <StaffProvider>
-                <Shell onReady={() => setAppReady(true)} />
+                <PushProvider>
+                  <Shell onReady={() => setAppReady(true)} />
+                </PushProvider>
               </StaffProvider>
             </AppProvider>
           </ThemeProvider>
@@ -74,6 +78,11 @@ function Shell({ onReady }: { onReady: () => void }) {
 
   useEffect(() => onReminderOpened((id) => router.push({ pathname: "/event/[id]", params: { id } })), []);
   useEffect(() => onPostReminderOpened(({ id, scope }) => router.push({ pathname: "/staff/post", params: { scope, id } })), []);
+  // A message from the church's server opens its page (T35), once the pages are there.
+  useEffect(() => {
+    if (!ready || !firstRunDone) return;
+    return onPushOpened((route) => (route.pathname === "/" ? router.navigate("/") : router.push(route as never)));
+  }, [ready, firstRunDone]);
 
   if (!ready) return null;
   return (

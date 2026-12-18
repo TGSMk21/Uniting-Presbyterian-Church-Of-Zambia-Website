@@ -71,8 +71,9 @@ export function noticeState(notice, today) {
   return { key: "showing", label: notice.ends_on ? `Showing until ${shortDate(notice.ends_on, year)}` : "Showing now" };
 }
 
+// A new notice goes to members' phones unless the writer turns it off (T35).
 export function emptyNotice(today) {
-  return { title: "", body: "", starts_on: today, ends_on: "", is_pinned: false };
+  return { title: "", body: "", starts_on: today, ends_on: "", is_pinned: false, send_to_phones: true };
 }
 
 export function noticeForm(notice) {
@@ -82,7 +83,27 @@ export function noticeForm(notice) {
     starts_on: notice.starts_on ?? "",
     ends_on: notice.ends_on ?? "",
     is_pinned: Boolean(notice.is_pinned),
+    send_to_phones: Boolean(notice.send_to_phones),
   };
+}
+
+// What happened to a notice's message to members' phones (T35), in a sentence, or "".
+// `phones` is the server's { state, count, at }; times are Zambia's (UTC+2 all year).
+export function phonesLine(phones, now = new Date()) {
+  if (!phones || typeof phones !== "object") return "";
+  if (phones.state === "sent") {
+    const n = Number(phones.count) || 0;
+    if (!n) return "Sent to members' phones. No phones had notices turned on yet.";
+    return `Sent to ${n} ${n === 1 ? "phone" : "phones"}.`;
+  }
+  if (phones.state === "dropped") return "Not sent to phones: it was no longer current.";
+  if (phones.state !== "waiting") return "";
+  const at = new Date(phones.at);
+  if (Number.isNaN(at.getTime()) || at <= now) return "Going to members' phones now.";
+  const zambia = new Date(at.getTime() + 2 * 60 * 60 * 1000);
+  const time = `${String(zambia.getUTCHours()).padStart(2, "0")}:${String(zambia.getUTCMinutes()).padStart(2, "0")}`;
+  const day = zambia.toISOString().slice(0, 10);
+  return `Goes to members' phones at ${time} on ${shortDate(day, now.getUTCFullYear())}.`;
 }
 
 export function noticeErrors(form) {
@@ -103,6 +124,7 @@ export function noticePayload(form) {
     starts_on: form.starts_on,
     ends_on: form.ends_on || null,
     is_pinned: Boolean(form.is_pinned),
+    send_to_phones: Boolean(form.send_to_phones),
   };
 }
 

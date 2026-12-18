@@ -20,7 +20,7 @@ test("staff fill in a title, the words, the days and whether to pin it", () => {
   assert.equal(fields.is_pinned.type, "checkbox");
   assert.equal(newRowDefaults("announcements", { now: new Date("2026-11-08T08:00:00Z") }).starts_on, "2026-11-08");
   const values = valuesFromForm("announcements", form({ title: "T", body: "B", starts_on: "2026-11-08", ends_on: "" }), { isNew: true });
-  assert.deepEqual(values, { title: "T", body: "B", starts_on: "2026-11-08", ends_on: null, is_pinned: false });
+  assert.deepEqual(values, { title: "T", body: "B", starts_on: "2026-11-08", ends_on: null, is_pinned: false, send_to_phones: false });
 });
 
 test("the list says the days and whether it's on the website now", () => {

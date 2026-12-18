@@ -10,6 +10,7 @@ import {
   isBranchSlug,
   isRowId,
   ministerChoices,
+  phonesLine,
   rowTitle,
   section,
 } from "@/Utilities/branchContent.mjs";
@@ -45,6 +46,7 @@ export default async function EditRow({ params }) {
           . The video itself can&apos;t be changed here.
         </p>
       )}
+      {name === "announcements" && phonesLine(data.phones) && <p className="dash-text">{phonesLine(data.phones)}</p>}
       {name === "ministers" && (
         <p className="dash-text">
           {data.account_username

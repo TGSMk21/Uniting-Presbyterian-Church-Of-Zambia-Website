@@ -12,11 +12,24 @@ const INPUT_TYPES = { datetime: "datetime-local", date: "date", time: "time", nu
 function Box({ field, value, error, choices }) {
   const invalid = error ? true : undefined;
   if (field.type === "checkbox") {
-    return (
+    const box = (
       <label className="dash-check">
-        <input key={String(value)} type="checkbox" name={field.key} defaultChecked={value} />
+        <input
+          key={String(value)}
+          type="checkbox"
+          name={field.key}
+          defaultChecked={value}
+          aria-describedby={field.help ? `${field.key}-help` : undefined}
+        />
         <span>{field.label}</span>
       </label>
+    );
+    if (!field.help) return box;
+    return (
+      <div className="dash-check-group">
+        {box}
+        <small id={`${field.key}-help`} className="dash-help">{field.help}</small>
+      </div>
     );
   }
 

@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { todayIso } from "../../lib/events.js";
 import {
-  NOTICE_BODY_MAX, NOTICE_TITLE_MAX, emptyNotice, noticeErrors, noticeForm, noticePayload, noticesPath, sameForm, saveProblem, shortDate,
+  NOTICE_BODY_MAX, NOTICE_TITLE_MAX, emptyNotice, noticeErrors, noticeForm, noticePayload, noticesPath, phonesLine, sameForm, saveProblem,
+  shortDate,
 } from "../../lib/staffContent.js";
 import { haptic } from "../../platform/haptics";
 import { pickDate } from "../../platform/pickers";
@@ -35,6 +36,7 @@ export default function StaffNoticeForm() {
   const [busy, setBusy] = useState<"" | "save" | "remove">("");
   const [problem, setProblem] = useState<string | null>(null);
   const [serverFields, setServerFields] = useState<Record<string, string>>({});
+  const [phones, setPhones] = useState("");
   const signedIn = staff.status === "signed-in";
   const { request } = staff;
 
@@ -47,6 +49,7 @@ export default function StaffNoticeForm() {
         const loaded = noticeForm(data as StaffNotice);
         setOriginal(loaded);
         setForm(loaded);
+        setPhones(phonesLine((data as StaffNotice).phones));
       } else {
         setProblem(saveProblem(status, data).message);
       }
@@ -160,6 +163,13 @@ export default function StaffNoticeForm() {
         <Group footer="A pinned notice stays at the top of your branch's notices.">
           <ToggleRow title="Pin to the top" value={form.is_pinned} onChange={(is_pinned) => set({ is_pinned })} disabled={!ready} />
         </Group>
+        {!id ? (
+          <Group footer="Members who turned on notices in the app get it on their phone. At night, or when it shows from a later day, it waits until 07:00.">
+            <ToggleRow title="Send to members' phones" value={form.send_to_phones} onChange={(send_to_phones) => set({ send_to_phones })} />
+          </Group>
+        ) : phones ? (
+          <T v="footnote" color="ink2">{phones}</T>
+        ) : null}
       </View>
       <View style={styles.pad}>
         <Problem text={problem} />

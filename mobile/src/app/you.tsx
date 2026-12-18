@@ -11,7 +11,9 @@ import { haptic } from "../platform/haptics";
 import { SITE_URL } from "../lib/staff.js";
 import { openPage, PRIVACY_URL } from "../platform/links";
 import { askForReminders, reminderStatus, type ReminderStatus } from "../platform/reminders";
+import { pushNote } from "../lib/push.js";
 import { useApp } from "../state/app";
+import { usePush } from "../state/push";
 import { useStaff } from "../state/staff";
 import type { Notice } from "../state/types";
 import { useResource } from "../state/useResource";
@@ -37,6 +39,7 @@ const REMINDER_TEXT: Record<ReminderStatus, string> = {
 export default function You() {
   const { profile, branchName, favs, marks, wipe } = useApp();
   const staff = useStaff();
+  const push = usePush();
   const { c, pref, setPref, appReduceMotion, setAppReduceMotion } = useTheme();
   const card = useCardStyle();
   const notices = useResource<{ announcements: Notice[] }>(profile.branchSlug ? announcementsResource(profile.branchSlug) : null);
@@ -60,6 +63,7 @@ export default function You() {
       setConfirming(true);
       return;
     }
+    await push.forget();
     await staff.signOut();
     await wipe();
   };
@@ -132,10 +136,34 @@ export default function You() {
       </Rise>
 
       <Rise i={4} style={styles.pad}>
-        <StaffSection staff={staff} />
+        <Group
+          title="From your branch"
+          footer={pushNote({ available: push.available !== false, permission: push.permission, failed: push.failed })}
+        >
+          <ToggleRow
+            icon={<Broadcast size={22} color={c.ink2} weight="duotone" />}
+            title="When a service is live"
+            detail={branchName ? `When ${shortName(branchName)} starts a live service` : undefined}
+            value={push.choice.live}
+            onChange={(on) => void push.setLive(on)}
+            disabled={!push.available || !profile.branchSlug}
+          />
+          <ToggleRow
+            icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}
+            title="New notices"
+            detail="When your branch sends a notice to members' phones"
+            value={push.choice.notices}
+            onChange={(on) => void push.setNotices(on)}
+            disabled={!push.available || !profile.branchSlug}
+          />
+        </Group>
       </Rise>
 
       <Rise i={5} style={styles.pad}>
+        <StaffSection staff={staff} />
+      </Rise>
+
+      <Rise i={6} style={styles.pad}>
         <Group title="About" footer="Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.">
           {PRIVACY_URL ? (
             <Row icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />} title="Privacy policy" onPress={() => void openPage(PRIVACY_URL)} />
@@ -150,7 +178,7 @@ export default function You() {
         </Group>
       </Rise>
 
-      <Rise i={6} style={styles.pad}>
+      <Rise i={7} style={styles.pad}>
         <Group>
           <Row
             icon={<Trash size={22} color={c.red} weight="duotone" />}

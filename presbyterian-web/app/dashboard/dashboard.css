@@ -504,6 +504,8 @@ body:has(.dash)::after { display: none; }
   cursor: pointer;
 }
 .dash-check input { width: 1.125rem; height: 1.125rem; flex: none; accent-color: var(--d-brand); }
+.dash-check-group { display: grid; gap: 0.125rem; }
+.dash-check-group > .dash-help { margin: 0 0 0 1.75rem; }
 .dash-choice { border: 0; padding: 0; margin: 0; display: grid; gap: 0.125rem; }
 .dash-choice legend { margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 500; color: var(--d-text); }
 .dash-submit { width: 100%; text-align: center; }
