@@ -168,3 +168,37 @@ class Hymn(models.Model):
 
     def __str__(self):
         return f"{self.get_collection_display()} {self.number}: {self.title}"
+
+
+class YouTubeConnection(models.Model):
+    """A branch's YouTube channel, connected by signing in with Google (docs/design/STAFF-APP.md, T30).
+
+    Google's permission (a refresh token) is kept encrypted (content/youtube_connect.py). It never
+    leaves the server: the app and the dashboard only see the channel's name."""
+    branch = models.OneToOneField(Branch, on_delete=models.CASCADE, related_name='youtube_connection')
+    channel_id = models.CharField(max_length=40, unique=True)
+    channel_title = models.CharField(max_length=200, blank=True)
+    refresh_token = models.TextField(help_text="Encrypted")
+    scope = models.CharField(max_length=500, blank=True)
+    connected_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name='+')
+    # Kept as written, so it outlives the account.
+    connected_by_name = models.CharField(max_length=150, blank=True)
+    connected_at = models.DateTimeField()
+    # When Google stopped accepting the permission (the owner removed it, or it lapsed while the
+    # Google project is unverified). Someone connects again to fix it.
+    broken_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"{self.branch.name}: {self.channel_title or self.channel_id}"
+
+
+class YouTubeConnectAttempt(models.Model):
+    """One trip to Google's sign-in page. Single use, for the person who started it, for 15 minutes."""
+    state_hash = models.CharField(max_length=64, unique=True)
+    code_verifier = models.CharField(max_length=128)
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name='+')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='+')
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)

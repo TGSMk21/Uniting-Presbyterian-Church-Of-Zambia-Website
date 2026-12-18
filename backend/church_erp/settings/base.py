@@ -238,6 +238,19 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 # Shared secret for POST /api/tasks/sync-youtube/ (empty disables the endpoint)
 SYNC_TOKEN = os.environ.get("SYNC_TOKEN", "")
 
+# Connecting a branch's YouTube channel by signing in with Google (docs/design/STAFF-APP.md, T30).
+# The client ID and secret come from UPCZ's Google Cloud project and live in Render's settings
+# only. Connecting stays closed until both are set.
+GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")
+GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "")
+# Where Google sends people back: the dashboard page that finishes connecting. It must be listed,
+# exactly, as a redirect address in the Google Cloud project. FRONTEND_URL may list several
+# addresses; the first is the website's own.
+YOUTUBE_CONNECT_RETURN_URL = os.environ.get("YOUTUBE_CONNECT_RETURN_URL") or (
+    os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0].strip().rstrip("/")
+    + "/dashboard/youtube/connected"
+)
+
 # --- Giving through the app with Lipila (docs/design/GIVING.md) ---
 # The key and webhook secret live in Render's settings only. Giving stays
 # closed until LIPILA_API_KEY is set; the sandbox is used until the owner

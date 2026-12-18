@@ -42,6 +42,9 @@ from church_erp.content.staff_content import (
     StaffSermonViewSet,
     StaffServiceTimeViewSet,
 )
+from church_erp.content.youtube_connect_views import (
+    BranchYouTubeConnectView, BranchYouTubeDisconnectView, BranchYouTubeView, YouTubeConnectedView,
+)
 
 router = DefaultRouter()
 router.register(r'branches', BranchViewSet)
@@ -92,6 +95,12 @@ urlpatterns = [
     path('page-content/<slug:scope>/<slug:page>/', PageContentPageView.as_view(), name='page-content-page'),
     path('page-content/<slug:scope>/<slug:page>/images/<slug:key>/', PageImageView.as_view(), name='page-image'),
     path('staff/<slug:scope>/details/', BranchDetailsView.as_view(), name='staff-branch-details'),
+    # Connecting a branch's YouTube channel (docs/design/STAFF-APP.md, T30).
+    path('staff/<slug:scope>/youtube/', BranchYouTubeView.as_view(), name='staff-branch-youtube'),
+    path('staff/<slug:scope>/youtube/connect/', BranchYouTubeConnectView.as_view(), name='staff-branch-youtube-connect'),
+    path('staff/<slug:scope>/youtube/disconnect/', BranchYouTubeDisconnectView.as_view(),
+         name='staff-branch-youtube-disconnect'),
+    path('staff-youtube/connected/', YouTubeConnectedView.as_view(), name='staff-youtube-connected'),
     path('staff-overview/', StaffOverviewView.as_view(), name='staff-overview'),
     path('staff-giving-overview/', StaffGivingOverviewView.as_view(), name='staff-giving-overview'),
     path('staff-giving-notices/', StaffGivingNoticesView.as_view(), name='staff-giving-notices'),

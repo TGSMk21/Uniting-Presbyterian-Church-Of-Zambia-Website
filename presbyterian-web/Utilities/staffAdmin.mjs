@@ -28,6 +28,7 @@ export const HISTORY_SECTIONS = [
   { value: "people", label: "Staff", noun: "the account" },
   { value: "branches", label: "Branches", noun: "the branch" },
   { value: "hymns", label: "Hymns", noun: "the hymn" },
+  { value: "youtube", label: "YouTube channel", noun: "the YouTube channel" },
 ];
 
 export function canManageStaff(staff) {

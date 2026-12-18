@@ -67,8 +67,9 @@ team on the dashboard: a "May go live" switch on that person's staff page, for t
 only. Each branch streams to **its own YouTube channel**, and a stream is **public** unless the
 person chooses "only people with the link".
 
-**Once per branch, on the website dashboard:** the person who owns the branch's YouTube channel
-connects it by signing in with Google. Our server keeps Google's permission, encrypted. The app
+**Once per branch, on the website dashboard** (Branch content, Details and YouTube): the branch's
+minister or a national admin connects the channel by signing in with the Google account that
+manages it (built in T30). Our server keeps Google's permission, encrypted. The app
 and the phone never hold it.
 Connecting also records the branch's channel, so its videos and finished live services arrive
 in Sermons by themselves (the YouTube sync), without anyone setting the channel by hand.
@@ -119,8 +120,8 @@ YouTube's own app or a free streaming app, so pastors still start from UPCZ.
 | T27 | Staff sign-in in the app: website hand-off, one-time pass, the app's own sessions, the Staff section, sessions on the dashboard | Nothing |
 | T28 | Notices and events from the phone | Nothing |
 | T29 | Sermons by YouTube link, and daily messages | Nothing |
-| T30 | Go live, part 1: prove the streaming library on the emulator; connect a branch's YouTube channel on the dashboard | The Google Cloud project; a test YouTube channel with live streaming on |
-| T31 | Go live, part 2: the app's Go live screen, start, stay live, end | A test run with the owner's phone |
+| T30 | Go live, part 1: prove the streaming library on the emulator; connect a branch's YouTube channel on the dashboard (`docs/tasks/T30-youtube-live-part-1.md`) | The Google Cloud project; a test YouTube channel with live streaming on |
+| T31 | Go live, part 2: the "May go live" switch, the app's Go live screen, start, stay live, end | A test run with the owner's phone |
 
 Each task is tested the same way as T26: backend tests, app tests, web screenshots, and the
 Android emulator walk-through in CI (extended for the staff screens with a test staff account on

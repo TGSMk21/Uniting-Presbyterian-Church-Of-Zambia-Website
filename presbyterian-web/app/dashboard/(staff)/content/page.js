@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 import { getBranches } from "@/Services/api";
 import { SECTIONS, manageableBranches } from "@/Utilities/branchContent.mjs";
+import { youtubeProblem } from "@/Utilities/youtubeConnect.mjs";
 import { requireStaff } from "../../session";
 
 const ICONS = {
@@ -18,7 +19,7 @@ const GROUPS = [
 ];
 const EXTRA = {
   media: { label: "Media library", summary: "Photos, documents and recordings for staff" },
-  details: { label: "Contact details and map", summary: "Phone, email, address and Find a Branch pin" },
+  details: { label: "Details and YouTube", summary: "Contact details, Find a Branch pin and the YouTube channel" },
 };
 
 function card(slug, key) {
@@ -37,8 +38,10 @@ function card(slug, key) {
   );
 }
 
-export default async function BranchContent() {
+export default async function BranchContent({ searchParams }) {
   const staff = await requireStaff();
+  // Back from connecting a YouTube channel, when the sign-in could not be matched to a branch.
+  const problem = youtubeProblem((await searchParams).youtube_problem);
   const branches = staff.is_superuser ? (await getBranches())?.results || [] : [];
   const manageable = manageableBranches(staff, branches);
 
@@ -48,6 +51,7 @@ export default async function BranchContent() {
         <h1 className="dash-heading">Branch content</h1>
         <p className="dash-text">Everything your branch keeps here, grouped by what it&apos;s for.</p>
       </header>
+      {problem && <p className="dash-notice dash-notice-ai" role="alert">{problem}</p>}
       {manageable.length === 0 && (
         <p className="dash-text">
           {staff.is_superuser

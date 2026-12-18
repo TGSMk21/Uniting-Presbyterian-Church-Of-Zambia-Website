@@ -120,6 +120,10 @@ class AccessMatrixTests(APITestCase):
                 yield method, reverse(f"staff-{section}-detail", args=[scope, pk(section)])
         yield "get", reverse("staff-branch-details", args=[scope])
         yield "patch", reverse("staff-branch-details", args=[scope])
+        # The branch's YouTube channel (T30). Connecting is for its minister: content/tests/test_youtube_connect.py.
+        yield "get", reverse("staff-branch-youtube", args=[scope])
+        yield "post", reverse("staff-branch-youtube-connect", args=[scope])
+        yield "post", reverse("staff-branch-youtube-disconnect", args=[scope])
         for page in ("home", "about"):
             yield "get", reverse("page-content-page", args=[scope, page])
             yield "put", reverse("page-content-page", args=[scope, page])
@@ -165,6 +169,10 @@ class AccessMatrixTests(APITestCase):
     def test_every_staff_address_is_listed_here(self):
         listed = {f"staff-{section}-{kind}" for section, extras in SECTIONS.items() for kind in ["list", "detail", "export", *extras]}
         listed |= {"staff-branch-details", "staff-people-list", "staff-people-detail"}
+        # Connecting a branch's YouTube channel (T30); staff-youtube-connected is checked in
+        # content/tests/test_youtube_connect.py, as it belongs to whoever started connecting.
+        listed |= {"staff-branch-youtube", "staff-branch-youtube-connect", "staff-branch-youtube-disconnect",
+                   "staff-youtube-connected"}
         # Counts for the Overview, limited to what each person may see (core/tests/test_staff_overview.py).
         listed |= {"staff-overview"}
         listed |= {f"staff-people-{name}" for name in PEOPLE_ACTIONS}

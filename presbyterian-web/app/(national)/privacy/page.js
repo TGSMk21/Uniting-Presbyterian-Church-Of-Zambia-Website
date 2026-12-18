@@ -15,7 +15,7 @@ export default function PrivacyPolicy() {
         <div className="page-banner-inner">
           <span className="page-banner-label">UPCZ app</span>
           <h1 style={{ fontFamily: "var(--font-playfair)" }}>Privacy policy</h1>
-          <p>Last updated: 14 December 2026</p>
+          <p>Last updated: 18 December 2026</p>
         </div>
       </section>
       <section className="page-section">
@@ -27,8 +27,8 @@ export default function PrivacyPolicy() {
           <h2>The short answer</h2>
           <p>
             <strong>Your details stay on your phone.</strong> The app sends information only when you choose to
-            give with Mobile Money, and then only what is needed to take the payment (see Giving, below). There
-            are no accounts and no passwords in the app.
+            give with Mobile Money, and then only what is needed to take the payment (see Giving, below). Members
+            need no account and no password. Church staff sign in to do their work (see Church staff, below).
           </p>
           <h2>What the app asks for on first start</h2>
           <ul>
@@ -118,8 +118,34 @@ export default function PrivacyPolicy() {
           </p>
           <h2>Photos and videos</h2>
           <p>
-            Sermon videos open in the YouTube app or your browser. The app does not upload any photos or videos
-            from your phone.
+            Sermon videos open in the YouTube app or your browser. For members, the app does not upload any
+            photos or videos from your phone. Staff can add a photo to their branch&rsquo;s event, which then
+            shows on the church&rsquo;s website and in the app.
+          </p>
+          <h2>Church staff</h2>
+          <p>
+            Staff sign in to the app through the church&rsquo;s website, with the same account they use for the
+            website&rsquo;s dashboard. The app keeps their sign-in on the phone, protected by the phone, and they
+            can sign out of any phone from the dashboard.
+          </p>
+          <h2>Connecting a branch&rsquo;s YouTube channel</h2>
+          <p>
+            A branch&rsquo;s minister, or a national admin, can connect the branch&rsquo;s YouTube channel on the
+            dashboard by signing in with Google. UPCZ then receives the channel&rsquo;s ID and name, and
+            permission to manage the channel&rsquo;s YouTube account. UPCZ uses it only to create, start and end
+            the branch&rsquo;s live services when its minister or media team goes live from the app, and to
+            show the channel&rsquo;s videos as the branch&rsquo;s sermons.
+          </p>
+          <p>
+            Google&rsquo;s permission is kept encrypted on the church&rsquo;s server. It is never sent to phones,
+            never shared with anyone else, never sold and never used for advertising. Removing it is immediate:
+            press Disconnect on the dashboard, or remove UPCZ from the Google account&rsquo;s third-party access
+            at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.
+            UPCZ&rsquo;s use of information received from Google APIs follows the{" "}
+            <a href="https://developers.google.com/terms/api-services-user-data-policy">
+              Google API Services User Data Policy
+            </a>
+            , including its Limited Use requirements.
           </p>
           <h2>Children</h2>
           <p>
