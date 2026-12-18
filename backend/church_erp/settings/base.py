@@ -255,6 +255,21 @@ YOUTUBE_CONNECT_RETURN_URL = os.environ.get("YOUTUBE_CONNECT_RETURN_URL") or (
     + "/dashboard/youtube/connected"
 )
 
+# Posting to Facebook pages by themselves (docs/design/SOCIAL.md, stage 2, T34). The app ID and
+# secret come from UPCZ's Meta app and live in Render's settings only. Connecting a page stays
+# closed until both are set.
+FACEBOOK_APP_ID = os.environ.get("FACEBOOK_APP_ID", "")
+FACEBOOK_APP_SECRET = os.environ.get("FACEBOOK_APP_SECRET", "")
+# The Graph API version UPCZ asks for. Meta keeps each version for about two years; change it
+# here (or in Render) when Meta retires it.
+FACEBOOK_GRAPH_VERSION = os.environ.get("FACEBOOK_GRAPH_VERSION", "v26.0")
+# Where Facebook sends people back: the dashboard page that finishes connecting. It must be
+# listed, exactly, as a valid OAuth redirect address in the Meta app.
+FACEBOOK_CONNECT_RETURN_URL = os.environ.get("FACEBOOK_CONNECT_RETURN_URL") or (
+    os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0].strip().rstrip("/")
+    + "/dashboard/facebook/connected"
+)
+
 # --- Giving through the app with Lipila (docs/design/GIVING.md) ---
 # The key and webhook secret live in Render's settings only. Giving stays
 # closed until LIPILA_API_KEY is set; the sandbox is used until the owner

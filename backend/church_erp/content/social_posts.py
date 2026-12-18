@@ -254,6 +254,8 @@ def stage_of(post, today=None):
         return "waiting"
     if post.posted:
         return "posted"
+    if post.facebook_state == "scheduled":
+        return "planned"  # Facebook posts it at its time (T34)
     if post.planned_for is None:
         return "approved"
     today = today or timezone.localdate()

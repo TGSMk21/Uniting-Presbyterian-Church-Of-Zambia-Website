@@ -24,6 +24,7 @@ from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import record
 from church_erp.core.models import Branch
 
+from . import facebook_pages
 from .image_sizes import delete_photo, save_photo
 from .models import Activity, SocialPost
 from .page_content import NATIONAL
@@ -44,6 +45,8 @@ SOURCE_WORDS = {
 }
 PLATFORMS = {"whatsapp": "WhatsApp", "facebook": "Facebook"}
 WORD_FIELDS = ("title", "facebook_text", "whatsapp_text", "link")
+# What a post planned on Facebook is made of (the picture is handled by its own action).
+FACEBOOK_FIELDS = ("facebook_text", "link", "planned_for")
 # Which posts each list shows (the dashboard's tabs).
 TABS = {
     "drafts": Q(status="draft"),
@@ -59,6 +62,16 @@ LATE = "Please choose a time that hasn't passed."
 class GoneOut(APIException):
     status_code = status.HTTP_409_CONFLICT
     default_detail = GONE_OUT
+
+
+class FacebookStillHasIt(APIException):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    default_detail = facebook_pages.STILL_THERE
+
+
+class FacebookPostsIt(APIException):
+    status_code = status.HTTP_409_CONFLICT
+    default_detail = "Facebook posts this by itself, so it isn't marked by hand."
 
 
 class NotApproved(APIException):
@@ -80,6 +93,8 @@ class PostSerializer(serializers.ModelSerializer):
     may_approve = serializers.SerializerMethodField()
     # So the app reminds the person who planned it (T33), and only them.
     planned_by_me = serializers.SerializerMethodField()
+    # Whether the branch's Facebook page is connected, so approved posts go there by themselves (T34).
+    facebook_by_itself = serializers.SerializerMethodField()
 
     class Meta:
         model = SocialPost
@@ -88,12 +103,14 @@ class PostSerializer(serializers.ModelSerializer):
             "link", "picture", "picture_from", "status", "stage", "review_note", "written_by_name",
             "approved_by_name", "approved_at", "planned_for", "planned_by_name",
             "posted_whatsapp_at", "posted_whatsapp_by_name", "posted_facebook_at", "posted_facebook_by_name",
-            "may_approve", "planned_by_me", "created_at", "updated_at",
+            "may_approve", "planned_by_me", "facebook_by_itself", "facebook_state", "facebook_url",
+            "facebook_problem", "created_at", "updated_at",
         ]
         read_only_fields = [
             "source_kind", "source_id", "status", "review_note", "written_by_name", "approved_by_name",
             "approved_at", "planned_by_name", "posted_whatsapp_at", "posted_whatsapp_by_name",
-            "posted_facebook_at", "posted_facebook_by_name", "created_at", "updated_at",
+            "posted_facebook_at", "posted_facebook_by_name", "facebook_state", "facebook_url", "facebook_problem",
+            "created_at", "updated_at",
         ]
 
     def get_source(self, obj):
@@ -121,6 +138,13 @@ class PostSerializer(serializers.ModelSerializer):
     def get_planned_by_me(self, obj):
         request = self.context.get("request")
         return bool(request and obj.planned_for and obj.planned_by_id == request.user.pk)
+
+    def get_facebook_by_itself(self, obj):
+        pages = self.context.setdefault("facebook_pages", {})
+        if obj.branch_id not in pages:
+            page = facebook_pages.page_for(obj.branch)
+            pages[obj.branch_id] = bool(page and not page.broken_at and facebook_pages.is_set_up())
+        return pages[obj.branch_id]
 
     def validate_title(self, value):
         value = " ".join(value.split())
@@ -217,12 +241,27 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         if not changes:
             return self.answer(post)
         extra = self.approval_after_change(post, [key for key in changes if key in WORD_FIELDS])
+        # What Facebook would post changes, or it goes back to the minister: take it back first.
+        if any(key in FACEBOOK_FIELDS for key in changes) or extra.get("status") == "waiting":
+            self.take_back(post)
         if "planned_for" in changes:
             extra.update(planned_by=request.user if data["planned_for"] else None,
                          planned_by_name=person_name(request.user) if data["planned_for"] else "")
         post = serializer.save(**extra)
         self.note(post, "changed", changes + (["approval"] if extra.get("status") == "waiting" else []))
-        return self.answer(post)
+        facebook_pages.sync(post)
+        return self.answer(self.fresh(post))
+
+    def take_back(self, post):
+        """A post planned on Facebook comes back before it is changed, so the old one can't go out."""
+        try:
+            facebook_pages.take_back(post)
+        except facebook_pages.StillThere:
+            raise FacebookStillHasIt()
+
+    def fresh(self, post):
+        post.refresh_from_db()
+        return post
 
     def approval_after_change(self, post, word_changes):
         """An approved post whose words change goes back to the minister, unless they changed it."""
@@ -238,6 +277,7 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         post = self.get_object()
         if post.posted:
             raise GoneOut()
+        self.take_back(post)
         upload, title, pk = post.image, post.title, post.pk
         post.delete()
         delete_photo(upload)
@@ -255,11 +295,13 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         if request.method == "DELETE":
             if not previous:
                 return self.answer(post)
+            self.take_back(post)
             name = ""
         else:
             uploaded = request.FILES.get("image")
             if not uploaded:
                 raise serializers.ValidationError({"image": ["Please choose a picture."]})
+            self.take_back(post)
             try:
                 name = save_photo(uploaded, PICTURE_SIDE, "social_posts")
             except DjangoValidationError as exc:
@@ -273,7 +315,8 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         delete_photo(previous)
         post.refresh_from_db()
         self.note(post, "changed", ["picture"] + (["approval"] if extra.get("status") == "waiting" else []))
-        return self.answer(post)
+        facebook_pages.sync(post)
+        return self.answer(self.fresh(post))
 
     @action(detail=True, url_path="picture-file")
     def picture_file(self, request, *args, **kwargs):
@@ -320,7 +363,9 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         post.approved_by_name, post.approved_at = person_name(user), timezone.now()
         post.save(update_fields=["status", "review_note", "approved_by_name", "approved_at", "updated_at"])
         self.note(post, "approved")
-        return self.answer(post)
+        # Planned and with a connected page: off to Facebook, to go out at its time.
+        facebook_pages.sync(post)
+        return self.answer(self.fresh(post))
 
     @action(detail=True, methods=["post"], url_path="send-back")
     def send_back(self, request, *args, **kwargs):
@@ -333,6 +378,7 @@ class StaffPostViewSet(viewsets.ModelViewSet):
             raise serializers.ValidationError({"note": ["Please say what to change."]})
         if len(note) > NOTE_MAX:
             raise serializers.ValidationError({"note": [f"Please keep this to {NOTE_MAX} characters."]})
+        self.take_back(post)
         post.status, post.review_note = "draft", note
         post.approved_by_name, post.approved_at = "", None
         post.save(update_fields=["status", "review_note", "approved_by_name", "approved_at", "updated_at"])
@@ -351,6 +397,8 @@ class StaffPostViewSet(viewsets.ModelViewSet):
             raise serializers.ValidationError({"platform": ["Please say WhatsApp or Facebook."]})
         if post.status != "approved":
             raise NotApproved()
+        if platform == "facebook" and post.facebook_state in ("scheduled", "published"):
+            raise FacebookPostsIt()
         done = request.data.get("done", True) not in (False, "false", "0", 0)
         at, by = f"posted_{platform}_at", f"posted_{platform}_by_name"
         if bool(getattr(post, at)) == done:

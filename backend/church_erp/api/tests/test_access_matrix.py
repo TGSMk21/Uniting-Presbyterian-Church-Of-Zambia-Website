@@ -150,6 +150,10 @@ class AccessMatrixTests(APITestCase):
             yield "post", reverse(f"staff-posts-{name}", args=[scope, self.post_b.pk])
         yield "delete", reverse("staff-posts-picture", args=[scope, self.post_b.pk])
         yield "get", reverse("staff-posts-picture-file", args=[scope, self.post_b.pk])
+        # The branch's Facebook page (T34). Connecting is for its minister: content/tests/test_facebook_pages.py.
+        yield "get", reverse("staff-facebook", args=[scope])
+        yield "post", reverse("staff-facebook-connect", args=[scope])
+        yield "post", reverse("staff-facebook-disconnect", args=[scope])
         for page in ("home", "about"):
             yield "get", reverse("page-content-page", args=[scope, page])
             yield "put", reverse("page-content-page", args=[scope, page])
@@ -204,6 +208,10 @@ class AccessMatrixTests(APITestCase):
                    "staff-branch-live-resume", "staff-branch-live-end"}
         listed |= {"staff-posts-list", "staff-posts-detail", "staff-posts-calendar", "staff-posts-summary", "staff-posts-reminders"}
         listed |= {f"staff-posts-{name}" for name in POST_ACTIONS} | {"staff-posts-picture-file"}
+        # Facebook pages (T34). The connected, choices and choose steps belong to whoever started
+        # connecting, so they are checked in content/tests/test_facebook_pages.py.
+        listed |= {"staff-facebook", "staff-facebook-connect", "staff-facebook-disconnect",
+                   "staff-facebook-connected", "staff-facebook-choices", "staff-facebook-choose"}
         # Counts for the Overview, limited to what each person may see (core/tests/test_staff_overview.py).
         listed |= {"staff-overview"}
         listed |= {f"staff-people-{name}" for name in PEOPLE_ACTIONS}

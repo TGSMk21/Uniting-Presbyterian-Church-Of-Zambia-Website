@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from church_erp.ai_messages.generation import run_daily
 from church_erp.content.tasks import sync_youtube_sermons
+from church_erp.content.facebook_pages import check as check_facebook_posts
 from church_erp.core.backups import make_backup
 from church_erp.finance.giving import check_waiting_gifts
 from church_erp.finance.payouts import check_sent_payouts, run_payouts
@@ -31,11 +32,18 @@ def _token_ok(request):
 @csrf_exempt
 @require_POST
 def sync_youtube(request):
-    """Run the YouTube sync on request. Calling it every 10 minutes also keeps a
-    free Render service from sleeping."""
+    """Run the YouTube sync, and check the posts planned on Facebook pages, on request. Calling
+    it every 10 minutes also keeps a free Render service from sleeping."""
     if not _token_ok(request):
         return HttpResponseForbidden()
-    return JsonResponse(sync_youtube_sermons())
+    result = sync_youtube_sermons()
+    # The same regular call checks the posts planned on Facebook pages (T34).
+    try:
+        result["facebook"] = check_facebook_posts()
+    except Exception:
+        logger.exception("Checking the posts planned on Facebook failed")
+        result["facebook"] = {"error": "The Facebook check failed; see the server's logs."}
+    return JsonResponse(result)
 
 
 @csrf_exempt

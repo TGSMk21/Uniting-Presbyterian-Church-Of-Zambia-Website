@@ -43,6 +43,10 @@ from church_erp.content.staff_content import (
     StaffSermonViewSet,
     StaffServiceTimeViewSet,
 )
+from church_erp.content.facebook_views import (
+    FacebookChoicesView, FacebookChooseView, FacebookConnectedView, FacebookConnectView, FacebookDisconnectView,
+    FacebookStatusView, facebook_data_deletion, facebook_data_deletion_status, facebook_deauthorize,
+)
 from church_erp.content.youtube_connect_views import (
     BranchYouTubeConnectView, BranchYouTubeDisconnectView, BranchYouTubeView, YouTubeConnectedView,
 )
@@ -106,6 +110,17 @@ urlpatterns = [
     path('staff/<slug:scope>/youtube/disconnect/', BranchYouTubeDisconnectView.as_view(),
          name='staff-branch-youtube-disconnect'),
     path('staff-youtube/connected/', YouTubeConnectedView.as_view(), name='staff-youtube-connected'),
+    # Posting to Facebook pages by themselves (docs/design/SOCIAL.md, stage 2, T34).
+    path('staff/<slug:scope>/facebook/', FacebookStatusView.as_view(), name='staff-facebook'),
+    path('staff/<slug:scope>/facebook/connect/', FacebookConnectView.as_view(), name='staff-facebook-connect'),
+    path('staff/<slug:scope>/facebook/disconnect/', FacebookDisconnectView.as_view(), name='staff-facebook-disconnect'),
+    path('staff-facebook/connected/', FacebookConnectedView.as_view(), name='staff-facebook-connected'),
+    path('staff-facebook/choices/', FacebookChoicesView.as_view(), name='staff-facebook-choices'),
+    path('staff-facebook/choose/', FacebookChooseView.as_view(), name='staff-facebook-choose'),
+    # Meta's callbacks, signed with the app secret.
+    path('facebook/deauthorize/', facebook_deauthorize, name='facebook-deauthorize'),
+    path('facebook/data-deletion/', facebook_data_deletion, name='facebook-data-deletion'),
+    path('facebook/data-deletion/<str:code>/', facebook_data_deletion_status, name='facebook-data-deletion-status'),
     # Going live from the app (docs/design/STAFF-APP.md, T31).
     path('staff/<slug:scope>/live/', LiveStatusView.as_view(), name='staff-branch-live'),
     path('staff/<slug:scope>/live/start/', LiveStartView.as_view(), name='staff-branch-live-start'),

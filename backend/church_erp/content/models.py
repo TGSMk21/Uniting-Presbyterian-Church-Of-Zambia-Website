@@ -282,6 +282,22 @@ class SocialPost(models.Model):
     posted_whatsapp_by_name = models.CharField(max_length=200, blank=True)
     posted_facebook_at = models.DateTimeField(null=True, blank=True)
     posted_facebook_by_name = models.CharField(max_length=200, blank=True)
+    # Handed to the branch's connected Facebook page (T34), which posts it at its time by itself.
+    FACEBOOK_STATES = [
+        ("", "Not handed to Facebook"),
+        ("scheduled", "Facebook posts it at its time"),
+        ("published", "On Facebook"),
+        ("failed", "Facebook didn't take it"),
+    ]
+    facebook_state = models.CharField(max_length=10, choices=FACEBOOK_STATES, blank=True, default="")
+    # The photo or post Facebook made (deleted to cancel it), and the post's own ID for its link.
+    facebook_object_id = models.CharField(max_length=100, blank=True)
+    facebook_post_id = models.CharField(max_length=100, blank=True)
+    facebook_url = models.CharField(max_length=500, blank=True)
+    # What was handed over (words, picture and time), so a change hands it over again.
+    facebook_fingerprint = models.CharField(max_length=64, blank=True)
+    # Plain words for staff when Facebook refused it or didn't answer.
+    facebook_problem = models.CharField(max_length=300, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -303,3 +319,69 @@ class SocialPost(models.Model):
     @property
     def posted(self):
         return bool(self.posted_whatsapp_at or self.posted_facebook_at)
+
+
+class FacebookPage(models.Model):
+    """A branch's Facebook page, or the national church's, connected by signing in with Facebook
+    (docs/design/SOCIAL.md, stage 2, T34). Approved posts planned for a time are handed to it, and
+    Facebook posts them then by itself.
+
+    The page's access token is kept encrypted (content/facebook_pages.py) and never leaves the
+    server: the dashboard and the app only see the page's name."""
+    branch = models.OneToOneField(Branch, on_delete=models.CASCADE, null=True, blank=True, related_name="facebook_page")
+    # The national church's page has no branch; there is at most one.
+    national = models.BooleanField(default=False)
+    page_id = models.CharField(max_length=40, unique=True)
+    page_name = models.CharField(max_length=200, blank=True)
+    page_token = models.TextField(help_text="Encrypted")
+    # The connecting person's ID for this app on Facebook, so their removing UPCZ from Facebook,
+    # or asking Facebook to delete their data, removes the pages they connected.
+    facebook_user = models.CharField(max_length=40, blank=True, db_index=True)
+    connected_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                     related_name="+")
+    connected_by_name = models.CharField(max_length=150, blank=True)
+    connected_at = models.DateTimeField()
+    # When Facebook stopped accepting the token (the page's admin removed UPCZ, or their role
+    # changed). Someone connects again to fix it.
+    broken_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["national"], condition=models.Q(national=True), name="one_national_facebook_page"),
+            models.CheckConstraint(
+                condition=models.Q(national=True, branch__isnull=True) | models.Q(national=False, branch__isnull=False),
+                name="facebook_page_is_national_or_a_branchs",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.branch.name if self.branch_id else 'National'}: {self.page_name or self.page_id}"
+
+
+class FacebookConnectAttempt(models.Model):
+    """One trip to Facebook's sign-in page. Single use, for the person who started it, for 15
+    minutes. When the person looks after several pages, it holds their Facebook permission
+    (encrypted) until they choose one, then forgets it."""
+    state_hash = models.CharField(max_length=64, unique=True)
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, null=True, blank=True, related_name="+")
+    national = models.BooleanField(default=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    # Choosing among several pages: a second single-use key, the pages offered and the permission.
+    choice_hash = models.CharField(max_length=64, blank=True, db_index=True)
+    pages = models.JSONField(default=list, blank=True)
+    user_token = models.TextField(blank=True, help_text="Encrypted; emptied once a page is chosen")
+    facebook_user = models.CharField(max_length=40, blank=True)
+    chosen_at = models.DateTimeField(null=True, blank=True)
+
+
+class FacebookDeletion(models.Model):
+    """A request from Facebook to delete what UPCZ holds for one person (Meta's data deletion
+    callback, T34). Only a hash of their Facebook ID is kept, with what was removed, so they can
+    look up the request by its code."""
+    code = models.CharField(max_length=40, unique=True)
+    facebook_user_hash = models.CharField(max_length=64)
+    requested_at = models.DateTimeField(auto_now_add=True)
+    pages_removed = models.PositiveIntegerField(default=0)
