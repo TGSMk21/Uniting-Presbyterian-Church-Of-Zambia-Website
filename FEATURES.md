@@ -158,6 +158,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | The crest palette (navy, with red as a small accent, no gradients) and the crest with its motto on every page | Live | Phase 7 |
 | Light and dark themes, following the device unless chosen | Live | Phase 7 |
 | Phone first, checked at phone and computer widths; reduced motion, transparency and contrast respected | Live | Phase 7 |
+| Headings in Playfair and Cormorant everywhere (the national and sermon headings had fallen back to a plain serif) | Built, on the working branch | Fix, 2026-12-18 |
 
 ---
 
@@ -364,9 +365,3 @@ person must bring, and share documents only with the people who should see them.
 | Help writing the giving reports taken to presbytery and synod meetings | Dashboard | `docs/design/GIVING.md` |
 | The app in languages other than English | App | `MOBILE_APP_PLAN.md` |
 | The app on iPhone (Expo can build it; not planned) | App | `MOBILE_APP_PLAN.md` |
-
-### Known fixes to make
-
-| Fix | Where |
-| --- | --- |
-| National and sermon page headings show a plain serif instead of Playfair and Cormorant | `presbyterian-web/app/globals.css`; see `docs/design/UI-UX.md`, section 8 |

@@ -367,13 +367,15 @@ do not switch to `next/font/google` (its build-time download failed about 1 buil
 
 | Font | How to use it | Where |
 | --- | --- | --- |
-| Inter (variable 100 to 900) | Default on `body` (`inter.className`) | All body and interface text |
+| Inter (variable 100 to 900) | Default on `body` (`inter.className`); elsewhere `font-family: var(--font-inter), system-ui, sans-serif;` | All body and interface text |
 | Playfair Display (variable 400 to 900) | `font-family: var(--font-playfair), Georgia, serif;` | Headings, titles, big dates |
 | Cormorant Garamond 400 to 700 | `font-family: var(--font-cormorant), Georgia, serif;` | The motto, the verse, the manifesto, theme descriptions |
 
-**Always use the CSS variables.** The fonts are registered as `playfair` and `cormorant`, so a
-literal `'Playfair Display'` or `'Cormorant Garamond'` does not match them and falls back to the
-browser's plain serif (see section 8).
+**Always use the CSS variables.** The fonts are registered as `inter`, `playfair` and
+`cormorant`, so a literal `'Inter'`, `'Playfair Display'` or `'Cormorant Garamond'` does not
+match them and falls back to the browser's plain font. Until 2026-12-18 nine headings on the
+national and sermon pages did exactly that. `tests/fonts.test.mjs` now fails on any literal font
+name in `globals.css` or `dashboard.css`.
 
 Key text styles:
 
@@ -663,21 +665,11 @@ The tests include the design guards: `palette.test.mjs` (crest palette), `polish
 
 Fix these when you touch the area, and update this list.
 
-1. **National and sermon headings fall back to a plain serif.** `globals.css` sets
-   `font-family: 'Playfair Display', serif` on `.nat-h1`, `.nat-h2`, `.nat-closing-title`,
-   `.nat-event-day`, `.nat-event-title`, `.sermon-title`, `.sermon-about-title` and
-   `.sermon-related-title`, and `'Cormorant Garamond', serif` on `.nat-manifesto-text`. The fonts
-   load under the names `playfair` and `cormorant`, so these rules get the browser's default serif
-   (confirmed on the live site on 2026-12-18: `.nat-manifesto-text` computes to
-   `"Cormorant Garamond", serif` while only `cormorant` is loaded). Fix: use
-   `var(--font-playfair), Georgia, serif` and `var(--font-cormorant), Georgia, serif`.
-2. **Inline font styles on branch pages.** `app/[branch]/page.js` and
+1. **Inline font styles on branch pages.** `app/[branch]/page.js` and
    `projects-and-events/page.js` set Playfair and Cormorant with inline `style` props on each
    heading. A class rule (for example on `.section-title`) would be simpler; until then, new branch
    headings follow the same inline pattern so they match.
-3. **`body` names `'Inter'`** in `globals.css`, which does not match either; Inter still applies
-   because `layout.js` puts `inter.className` on `<body>`. Leave the class in place.
-4. **The old plan describes Capacitor.** `MOBILE_APP_PLAN.md` was written for a Capacitor app;
+2. **The old plan describes Capacitor.** `MOBILE_APP_PLAN.md` was written for a Capacitor app;
    the app is now React Native with Expo. Its design notes are history; this guide and
    `mobile/DESIGN.md` are current.
 
