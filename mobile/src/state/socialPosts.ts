@@ -15,6 +15,9 @@ export type SocialPost = {
   posted_whatsapp_at: string | null; posted_whatsapp_by_name: string;
   posted_facebook_at: string | null; posted_facebook_by_name: string;
   may_approve: boolean; created_at: string; updated_at: string;
+  // Facebook posting by itself (T34). Older servers leave these out.
+  facebook_by_itself?: boolean; facebook_state?: "" | "scheduled" | "published" | "failed";
+  facebook_url?: string; facebook_problem?: string;
 };
 
 // The place chosen (from the address, else the person's own branch first).

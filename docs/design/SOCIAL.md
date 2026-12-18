@@ -122,7 +122,7 @@ Numbering follows the staff app tasks (T27 to T31 in `docs/design/STAFF-APP.md`)
 | --- | --- | --- |
 | T32 | Posts on the server and dashboard: drafts made from notices, events, sermons and daily messages; approval; the calendar; branch Facebook and WhatsApp links on the website. **Done**: `docs/tasks/T32-social-posts.md` | Nothing |
 | T33 | Posts in the staff app: drafts, approval, reminders, Post to WhatsApp and Post to Facebook; branch links on the app's Today page. **Done**: `docs/tasks/T33-app-posts.md` | A check on the owner's phone that WhatsApp and Facebook receive the post |
-| T34 | Facebook by itself: connect a page, hand approved posts to Facebook with their time, privacy and data deletion pages for Meta | Meta Business Verification done; our app approved by Meta |
+| T34 | Facebook by itself: connect a page, hand approved posts to Facebook with their time, privacy and data deletion pages for Meta. **Built**: `docs/tasks/T34-facebook-posting.md`; it switches on once the Meta app is approved and its ID and secret are in Render | Meta Business Verification done; our app approved by Meta |
 | T35 | Later: comments and numbers | A second App Review; decided after T34 |
 
 **Order.** T32 and T33 can come after T28 and T29 (notices, events, sermons and messages in the

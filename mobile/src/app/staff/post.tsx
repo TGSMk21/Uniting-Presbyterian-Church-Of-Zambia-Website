@@ -1,12 +1,13 @@
 // Staff: one post for Facebook and WhatsApp. Where it stands, the next step (send to the
 // minister, approve or send back), Post to WhatsApp and Post to Facebook once it is approved,
 // marking where it went, the words, and the picture (docs/design/SOCIAL.md, stage 1, T33).
+// When the branch's Facebook page is connected, Facebook posts it by itself (T34).
 import { Image } from "expo-image";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import {
-  COPIED_FOR_FACEBOOK, NOTE_MAX, PICTURE_FROM, postsPath, stepProblem, whenLine, wordsFor,
+  COPIED_FOR_FACEBOOK, NOTE_MAX, PICTURE_FROM, facebookHandles, facebookNote, postsPath, stepProblem, whenLine, wordsFor,
 } from "../../lib/socialPosts.js";
 import { UPLOAD_TIMEOUT_MS } from "../../lib/staffContent.js";
 import { haptic } from "../../platform/haptics";
@@ -178,8 +179,12 @@ export default function StaffPost() {
   const whatsapp = wordsFor(post, "whatsapp");
   const facebook = wordsFor(post, "facebook");
   const by = post.written_by_name ? `, by ${post.written_by_name}` : "";
+  // Facebook posts it by itself: no sharing to Facebook, and no marking it by hand.
+  const byItself = facebookHandles(post);
+  const fbNote = facebookNote(post);
   // The main button is the first place it still has to go; none once it has gone to both.
-  const main: Platform | null = whatsapp && !post.posted_whatsapp_at ? "whatsapp" : facebook && !post.posted_facebook_at ? "facebook" : null;
+  const main: Platform | null = whatsapp && !post.posted_whatsapp_at ? "whatsapp"
+    : facebook && !post.posted_facebook_at && !byItself ? "facebook" : null;
 
   return (
     <Screen
@@ -205,6 +210,18 @@ export default function StaffPost() {
             <T v="callout" selectable>{post.review_note}</T>
           </Card>
         ) : null}
+        {fbNote?.tone === "done" ? (
+          <Card style={styles.status}>
+            <View style={styles.fbLine}>
+              <FacebookLogo size={22} color={c.success} weight="fill" />
+              <T v="callout" style={styles.fbText}>{fbNote.text}</T>
+            </View>
+            {fbNote.url ? (
+              <Button label="See it on Facebook" kind="secondary" small onPress={() => void Linking.openURL(fbNote.url).catch(() => {})} />
+            ) : null}
+          </Card>
+        ) : null}
+        {fbNote?.tone === "problem" ? <Problem text={fbNote.text} /> : null}
         {post.stage === "missed" ? (
           <Problem text="The planned day has passed. Post it now and mark it, or give it a new time." />
         ) : null}
@@ -272,7 +289,7 @@ export default function StaffPost() {
                 disabled={working}
               />
             ) : null}
-            {facebook ? (
+            {facebook && !byItself ? (
               <Button
                 label="Post to Facebook"
                 kind={main === "facebook" ? "primary" : "secondary"}
@@ -296,22 +313,26 @@ export default function StaffPost() {
         <View style={styles.pad}>
           <Group
             title="Where it went"
-            footer={unmarking ? "Only mark it as not posted if it was marked by mistake." : posted ? "Mark the other one when it goes out too." : "Once you have posted it, mark where it went."}
+            footer={unmarking ? "Only mark it as not posted if it was marked by mistake."
+              : byItself ? "Mark WhatsApp once you have shared it there."
+              : posted ? "Mark the other one when it goes out too." : "Once you have posted it, mark where it went."}
           >
             {(["whatsapp", "facebook"] as Platform[]).map((platform) => {
               const at = post[`posted_${platform}_at`];
               const name = post[`posted_${platform}_by_name`];
+              const automatic = platform === "facebook" && byItself;
               return (
                 <Row
                   key={platform}
                   icon={platform === "whatsapp"
                     ? <WhatsappLogo size={22} color={at ? c.success : c.ink2} weight={at ? "fill" : "duotone"} />
                     : <FacebookLogo size={22} color={at ? c.success : c.ink2} weight={at ? "fill" : "duotone"} />}
-                  title={unmarking === platform ? `Tap again to mark as not posted on ${NAMES[platform]}` : at ? `Posted on ${NAMES[platform]}` : `Mark as posted on ${NAMES[platform]}`}
+                  title={unmarking === platform ? `Tap again to mark as not posted on ${NAMES[platform]}`
+                    : at ? `Posted on ${NAMES[platform]}` : automatic ? "Facebook posts it by itself" : `Mark as posted on ${NAMES[platform]}`}
                   detail={at && name ? `By ${name}` : undefined}
                   right={at ? <CheckCircle size={22} color={c.success} weight="fill" /> : undefined}
                   chevron={false}
-                  onPress={working ? undefined : () => void mark(platform)}
+                  onPress={working || automatic ? undefined : () => void mark(platform)}
                 />
               );
             })}
@@ -366,6 +387,8 @@ export default function StaffPost() {
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: 16, marginBottom: 16, gap: 12 },
   status: { padding: 18, gap: 8 },
+  fbLine: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
+  fbText: { flex: 1 },
   note: { minHeight: 110 },
   picture: { width: "100%", aspectRatio: 1.6, borderRadius: 12 },
   row: { flexDirection: "row", gap: 10 },

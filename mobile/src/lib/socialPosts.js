@@ -125,11 +125,33 @@ export function wentOutOn(post) {
   return [post.posted_whatsapp_at && "WhatsApp", post.posted_facebook_at && "Facebook"].filter(Boolean).join(" and ");
 }
 
+// Whether Facebook posts it by itself (T34): planned on the branch's page, or already posted
+// there. Then nobody shares it to Facebook or marks Facebook by hand.
+export function facebookHandles(post) {
+  return post?.facebook_state === "scheduled" || post?.facebook_state === "published";
+}
+
+// How the post stands with Facebook, for its screen: { tone, text, url } or null.
+export function facebookNote(post, now) {
+  if (!post) return null;
+  if (post.facebook_state === "published") {
+    const url = typeof post.facebook_url === "string" && post.facebook_url.startsWith("https://") ? post.facebook_url : "";
+    return { tone: "done", text: "Facebook posted it by itself.", url };
+  }
+  if (post.facebook_state === "scheduled") {
+    return { tone: "done", text: `Facebook posts it by itself, ${whenText(post.planned_for, now)}. Nothing to do on Facebook.`, url: "" };
+  }
+  if (post.facebook_problem && !post.posted_facebook_at) return { tone: "problem", text: post.facebook_problem, url: "" };
+  return null;
+}
+
 // A list row's grey line.
 export function postSummary(post, now) {
   const bits = [post.source];
   if (post.stage === "posted") bits.push(`Posted on ${wentOutOn(post)}`);
   else if (post.planned_for) bits.push(whenText(post.planned_for, now));
+  if (post.stage !== "posted" && post.facebook_state === "scheduled") bits.push("Facebook posts it by itself");
+  else if (post.facebook_problem && !post.posted_facebook_at) bits.push("Share on Facebook from the phone");
   return bits.filter(Boolean).join(" · ");
 }
 
@@ -260,13 +282,18 @@ export function postReminderPlan(posts, scope, now = new Date()) {
     const at = new Date(post.planned_for);
     if (Number.isNaN(at.getTime()) || at <= now) continue;
     const ready = post.status === "approved";
+    // Facebook posts it by itself (T34): a reminder only for WhatsApp, if it has words for it.
+    const byItself = facebookHandles(post);
+    if (byItself && !String(post.whatsapp_text ?? "").trim()) continue;
     plans.push({
       id: postReminderId(scope, post.id),
       at,
       title: `Time to post: ${post.title}`,
-      body: ready
-        ? "Open it and tap Post to WhatsApp or Post to Facebook."
-        : "It hasn't been approved yet. Open it to see where it stands.",
+      body: !ready
+        ? "It hasn't been approved yet. Open it to see where it stands."
+        : byItself
+          ? "Facebook posts it by itself. Open it and tap Post to WhatsApp."
+          : "Open it and tap Post to WhatsApp or Post to Facebook.",
       data: { postId: String(post.id), scope, planned_for: post.planned_for },
     });
   }

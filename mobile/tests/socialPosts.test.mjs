@@ -180,3 +180,40 @@ test("opening a reminder opens its post, and nothing else", () => {
   assert.equal(postFromReminder({ postId: "12", scope: "../x" }), null);
   assert.equal(postFromReminder({ eventId: "3" }), null);
 });
+
+// --- Facebook posting by itself (T34) ---------------------------------------------------------
+import { facebookHandles, facebookNote } from "../src/lib/socialPosts.js";
+
+test("Facebook handles a post planned on the page or already posted there", () => {
+  assert.equal(facebookHandles({ facebook_state: "scheduled" }), true);
+  assert.equal(facebookHandles({ facebook_state: "published" }), true);
+  assert.equal(facebookHandles({ facebook_state: "failed" }), false);
+  assert.equal(facebookHandles({}), false);
+});
+
+test("a post's screen says how it stands with Facebook", () => {
+  assert.deepEqual(facebookNote({ facebook_state: "scheduled", planned_for: "2026-12-19T12:00:00Z" }, NOW),
+    { tone: "done", text: `Facebook posts it by itself, ${whenText("2026-12-19T12:00:00Z", NOW)}. Nothing to do on Facebook.`, url: "" });
+  assert.deepEqual(facebookNote({ facebook_state: "published", facebook_url: "https://www.facebook.com/1_2" }),
+    { tone: "done", text: "Facebook posted it by itself.", url: "https://www.facebook.com/1_2" });
+  assert.equal(facebookNote({ facebook_state: "published", facebook_url: "intent://x" }).url, "");
+  assert.deepEqual(facebookNote({ facebook_state: "failed", facebook_problem: "Facebook didn't take this post." }),
+    { tone: "problem", text: "Facebook didn't take this post.", url: "" });
+  assert.equal(facebookNote({ facebook_state: "failed", facebook_problem: "x", posted_facebook_at: "2026-12-18T08:00:00Z" }), null);
+  assert.equal(facebookNote({ facebook_state: "" }), null);
+});
+
+test("list rows say which posts Facebook posts by itself", () => {
+  const post = { source: "From a notice", stage: "planned", planned_for: "2026-12-19T12:00:00Z" };
+  assert.match(postSummary({ ...post, facebook_state: "scheduled" }, NOW), / · Facebook posts it by itself$/);
+  assert.match(postSummary({ ...post, facebook_problem: "x" }, NOW), / · Share on Facebook from the phone$/);
+});
+
+test("reminders leave Facebook out when Facebook posts it by itself", () => {
+  const base = { planned_by_me: true, planned_for: "2026-12-19T12:00:00Z", status: "approved", title: "Choir" };
+  const [both] = postReminderPlan([{ ...base, id: 1, whatsapp_text: "Come", facebook_state: "scheduled" }], "alpha", NOW);
+  assert.equal(both.body, "Facebook posts it by itself. Open it and tap Post to WhatsApp.");
+  assert.deepEqual(postReminderPlan([{ ...base, id: 2, whatsapp_text: "", facebook_state: "scheduled" }], "alpha", NOW), []);
+  const [plain] = postReminderPlan([{ ...base, id: 3, whatsapp_text: "Come", facebook_state: "" }], "alpha", NOW);
+  assert.equal(plain.body, "Open it and tap Post to WhatsApp or Post to Facebook.");
+});

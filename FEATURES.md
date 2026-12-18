@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 18 December 2026, after T33.**
+to be made at the end. **Last updated 18 December 2026, after T34.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -18,7 +18,7 @@ of "Still to be made", and change the date above. How things look is described s
 check or release step), **Planned** (designed, with a task number), **Idea** (mentioned, not yet
 designed), **On hold** (paused by the owner).
 
-The "Task" column names where it was built: `T01` to `T33` are in `docs/tasks/` (T12 to T18
+The "Task" column names where it was built: `T01` to `T34` are in `docs/tasks/` (T12 to T18
 were never used); "Phase n" and "Task n.n" are in `AGENT_EXECUTION_PLAN.md` (the website and
 dashboard, built before the task files).
 
@@ -123,6 +123,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | **Post to WhatsApp** and **Post to Facebook**: the picture and words go straight to the app (Facebook gets the picture, the words are copied to paste) | Planner | Live; owner's phone check pending | T33 |
 | A reminder on the phone when a post you planned is due; tapping it opens the post | Planner | Live; owner's phone check pending | T33 |
 | Mark where a post went, and undo a mark | Planner | Live | T33 |
+| When Facebook posts it by itself: the post says when, Post to Facebook and marking Facebook go away, and it links to the post once Facebook has posted it; a post Facebook refused says to share it from the phone; reminders are for WhatsApp only | Planner | Built; on once Meta approves the app | T34 |
 | Open the dashboard | All staff | Live | T27 |
 
 ---
@@ -139,6 +140,9 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Find a branch (`/find-a-branch`): a map of every branch; "Find the nearest branch to me" | Live | Phase 7 |
 | Contact (`/contact`): a form that emails the church | Live | Task 1.1 |
 | Privacy (`/privacy`): covers the app, giving and staff sign-in | Live | T09, T23 |
+| Privacy section on connecting a branch's Facebook page | Built | T34 |
+| Facebook data deletion (`/facebook-data-deletion`): what UPCZ keeps, how to remove it, and the state of a request by its confirmation code (Meta sends people here) | Built | T34 |
+| The "Which branch are you from?" question stays off the privacy and data deletion pages | Built | T34 |
 
 ### Each branch's site (`/<branch>`)
 
@@ -220,6 +224,11 @@ Every page and API address checks the person's role and branch; nobody sees anot
 | A calendar of planned posts | Live | T32 |
 | Copy the words and download the picture, for posting from a computer; mark where it went | Live | T32 |
 | National posts for the superuser | Live | T32 |
+| **Facebook page card**: the minister (or a national admin, also for the national page) connects the page once by signing in with Facebook, choosing among several pages if needed; connect again; disconnect (posts planned there are taken back first) | Built; on once Meta approves the app | T34 |
+| Approved posts with a day and time go to Facebook by themselves, through Facebook's own scheduling; ones planned in the next few minutes go at once, ones more than 28 days away wait | Built; on once Meta approves the app | T34 |
+| A change to the Facebook words, link, picture or time, sending back or deleting takes the post back from Facebook first; if Facebook doesn't answer, the change is refused so the old post can't go out | Built | T34 |
+| A post Facebook refused, or didn't post, goes back to sharing from the phone: counted on the Social posts page, noted on its row, and the planner and whoever connected the page are told | Built | T34 |
+| Facebook page connections in the change history | Built | T34 |
 
 ### YouTube and going live
 
@@ -333,7 +342,7 @@ person must bring, and share documents only with the people who should see them.
 | A phone check of T33: Post to WhatsApp (picture and words arrive together), Post to Facebook (picture, then paste the words), a planned reminder that opens the post | Confirms the sharing works on a real phone |
 | The smoothness check on the lowest-end phone (`MOBILE_APP_PLAN.md`, Phase 0) | Confirms animations run well on cheap phones |
 | Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20% (`mobile/RELEASE.md`) | Gets the app to members through the store |
-| Meta Business Verification and a Meta app in the church's portfolio (`docs/design/SOCIAL.md`) | Needed for T34; runs on Meta's time |
+| Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
 
 ---
@@ -344,14 +353,13 @@ person must bring, and share documents only with the people who should see them.
 
 | Feature | Surface | Task | Needs first |
 | --- | --- | --- | --- |
-| **Facebook by itself**: connect a branch's page once; approved posts go to Facebook at their planned time through Facebook's own scheduling; a refused post falls back to "share from the phone"; Meta's privacy and data deletion pages | Dashboard, server | T34 (`docs/design/SOCIAL.md`, Stage 2) | Meta Business Verification and App Review |
 | **Comments and numbers**: read and answer comments on the branches' Facebook posts; reach, reactions and shares per post | Dashboard | T35 (Stage 3) | A second App Review; decided after T34 is in use |
 
 ### On hold
 
 | Feature | Notes |
 | --- | --- |
-| **Live on Facebook as well as YouTube** | Put on hold by the owner on 2026-12-18. Options are written in `docs/design/STAFF-APP.md` ("Also live on Facebook"); the cheapest (a Facebook post with the YouTube link when a service starts) comes with T34. |
+| **Live on Facebook as well as YouTube** | Put on hold by the owner on 2026-12-18. Options are written in `docs/design/STAFF-APP.md` ("Also live on Facebook"); the cheapest (a Facebook post with the YouTube link when a service starts) works with T34: going live makes a draft post with the link, and once the minister approves it with a time, Facebook posts it by itself. |
 
 ### Ideas (mentioned, not yet designed)
 
