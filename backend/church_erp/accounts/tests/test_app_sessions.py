@@ -76,13 +76,19 @@ class AppSessionTests(APITestCase):
 
     # --- the pass ---
 
+    def test_says_whether_each_branch_has_its_youtube_channel_linked(self):
+        self.branch.youtube_channel_id = "UC" + "a" * 22
+        self.branch.save()
+        tokens = self.sign_in()
+        self.assertTrue(self.me(tokens["access"]).data["content_branches"][0]["youtube_linked"])
+
     def test_sign_in_and_see_who_you_are(self):
         tokens = self.sign_in()
         response = self.me(tokens["access"])
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["name"], "Mary Banda")
         self.assertEqual(response.data["branch"], {"slug": "alpha", "name": self.branch.name})
-        self.assertEqual([b["slug"] for b in response.data["content_branches"]], ["alpha"])
+        self.assertEqual(response.data["content_branches"], [{"slug": "alpha", "name": self.branch.name, "youtube_linked": False}])
         session = AppSession.objects.get()
         self.assertEqual(session.device_name, "Samsung A15")
         # Only hashes are kept.

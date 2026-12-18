@@ -154,6 +154,11 @@ export default function StaffSermonForm() {
     <Screen title={title} eyebrow={shortName(branch.name)} back>
       {adding ? (
         <View style={styles.pad}>
+          {branch.youtube_linked ? (
+            <T v="footnote" color="ink2">
+              Videos on your branch's YouTube channel arrive in Sermons by themselves. Add one here only if it didn't, such as a video on another channel.
+            </T>
+          ) : null}
           <Field
             label="YouTube link"
             value={form.video}

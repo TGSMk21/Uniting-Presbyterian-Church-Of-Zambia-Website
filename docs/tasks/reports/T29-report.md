@@ -9,9 +9,12 @@ remove daily messages, from the UPCZ app.
 ## End-to-end test
 
 Run locally against the real API (Postgres), with a local stand-in for YouTube, and the app's web
-build on a phone-sized browser, signed in through real staff sessions. 46 checks, all passing:
+build on a phone-sized browser, signed in through real staff sessions. 49 checks, all passing:
 
 - You shows Sermons and Daily messages for a content editor, and not for a treasurer.
+- With no YouTube channel linked, Sermons says videos don't arrive by themselves and who links
+  the channel. With it linked, it says new videos arrive by themselves, and the add page says
+  adding is only for a video that didn't.
 - A link that isn't YouTube asks YouTube nothing. **Paste the link** puts the copied link in.
 - The server asks YouTube once, for that video only, with its own key. The title, description,
   day and time arrive; a live service is dated when it started, in Zambia's time (07:04 UTC
@@ -44,7 +47,7 @@ form stayed on screen. Every staff form now goes to its list in that case.
 
 | Check | Result |
 | --- | --- |
-| API tests | 1091 pass, including 12 new for the YouTube lookup and the access matrix's new address |
+| API tests | 1092 pass, including 13 new for the YouTube lookup, the access matrix's new address and whether a branch's channel is linked |
 | App tests | 186 pass, including 15 new for sermon and message rules, Zambia time and links |
 | Typecheck and lint | Clean |
 | Android, run 50188803603 | APK upcz-app-63 built; the emulator device test passed every step and the reopen, with no crash, first time |

@@ -50,7 +50,10 @@ person's name and branch. Members' screens do not change.
 
 ## Sermons and messages
 
-- **Add a sermon:** paste or share a YouTube link (sharing from the YouTube app straight into
+- **Sermons arrive by themselves** from each branch's own YouTube channel (the owner's aim:
+  every branch has its own channel, linked). Adding one by its link is the backup, for a video
+  that didn't arrive, such as one on another channel.
+- **Add a sermon (backup):** paste or share a YouTube link (sharing from the YouTube app straight into
   UPCZ also works). The title, date and picture come from YouTube; the person checks them and
   saves.
 - **Daily message:** see today's and upcoming messages; write one, or check the one drafted for
@@ -67,6 +70,8 @@ person chooses "only people with the link".
 **Once per branch, on the website dashboard:** the person who owns the branch's YouTube channel
 connects it by signing in with Google. Our server keeps Google's permission, encrypted. The app
 and the phone never hold it.
+Connecting also records the branch's channel, so its videos and finished live services arrive
+in Sermons by themselves (the YouTube sync), without anyone setting the channel by hand.
 
 **On a Sunday, in the app:**
 

@@ -16,6 +16,12 @@ import { BranchSwitch, NoBranch, NotSignedIn, Problem } from "../../ui/StaffPart
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 
+// Sermons come from the branch's YouTube channel; adding one by its link is the backup.
+const SYNC_ON =
+  "New videos on your branch's YouTube channel arrive here by themselves within about 10 minutes, live services included. Use + only for a video that didn't, such as one on another channel.";
+const SYNC_OFF =
+  "Your branch's YouTube channel isn't linked yet, so its videos don't arrive by themselves. A national admin links it on the website's dashboard, under Branches. Until then, add videos with +.";
+
 export default function StaffSermons() {
   const params = useLocalSearchParams<{ branch?: string }>();
   const staff = useStaff();
@@ -37,6 +43,11 @@ export default function StaffSermons() {
       right={<RoundButton onPress={add} label="Add a sermon"><Plus size={20} color={c.ink} weight="bold" /></RoundButton>}
     >
       <BranchSwitch branches={branches} branch={branch} onChange={(slug) => router.setParams({ branch: slug })} />
+      {branch.youtube_linked === false ? (
+        <View style={styles.pad}><Problem text={SYNC_OFF} /></View>
+      ) : branch.youtube_linked ? (
+        <View style={styles.pad}><T v="footnote" color="ink2">{SYNC_ON}</T></View>
+      ) : null}
       {list.problem ? <View style={styles.pad}><Problem text={list.problem} /></View> : null}
       {list.rows.length ? (
         <View style={styles.list}>
@@ -70,7 +81,7 @@ export default function StaffSermons() {
       ) : list.loading || list.problem ? null : (
         <Empty
           title="No sermons yet"
-          text="Sermons from your branch's YouTube channel appear here by themselves. You can also add one by its link."
+          text={branch.youtube_linked === false ? "Add a video by its YouTube link with +." : "Videos from your branch's YouTube channel appear here by themselves."}
           action="Add a sermon"
           onAction={add}
         />

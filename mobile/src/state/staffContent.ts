@@ -5,7 +5,8 @@ import { Alert, Platform } from "react-native";
 import { loadProblem, manageableBranches, pageOf } from "../lib/staffContent.js";
 import { useStaff } from "./staff";
 
-export type StaffBranch = { slug: string; name: string };
+// youtube_linked: the branch's YouTube channel is set, so its videos arrive as sermons by themselves.
+export type StaffBranch = { slug: string; name: string; youtube_linked?: boolean };
 export type StaffNotice = { id: number; title: string; body: string; starts_on: string; ends_on: string | null; is_pinned: boolean };
 export type StaffPhoto = { id: number; url: string; thumb: string };
 export type StaffSermon = {

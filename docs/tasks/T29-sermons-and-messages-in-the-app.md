@@ -17,6 +17,14 @@ rows.
 
 ### Sermons
 
+Sermons arrive by themselves from the branch's YouTube channel: the server checks every linked
+channel every 5 minutes (cron-job.org calls the sync), live services included. The owner's aim
+is that every branch has its own channel linked; on 2026-12-18 only Chilanga's was. Adding a
+sermon by its link is the backup, for a video that didn't arrive, such as one on another channel.
+The Sermons page says which applies: "New videos on your branch's YouTube channel arrive here by
+themselves", or, when the channel isn't linked, that a national admin links it on the dashboard
+under Branches. (The staff profile now tells the app whether each branch's channel is linked.)
+
 - The list shows the branch's sermons, newest first, with their picture, day and length. Hidden
   ones say "Hidden from members"; a live one says "Live".
 - **Add a sermon:** paste the YouTube link (a **Paste the link** button reads it from the phone's

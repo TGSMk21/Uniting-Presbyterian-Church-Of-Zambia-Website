@@ -238,8 +238,12 @@ class AppStaffMeView(APIView):
             "role": user.role,
             "role_label": "Superuser" if user.is_superuser else user.get_role_display(),
             "branch": {"slug": branch.slug, "name": branch.name} if branch else None,
-            # The branches whose notices, events, sermons and messages this person may manage.
-            "content_branches": [{"slug": b.slug, "name": b.name} for b in editable_branches(user)],
+            # The branches whose notices, events, sermons and messages this person may manage,
+            # and whether each has its YouTube channel linked, so sermons arrive by themselves.
+            "content_branches": [
+                {"slug": b.slug, "name": b.name, "youtube_linked": bool(b.youtube_channel_id)}
+                for b in editable_branches(user)
+            ],
         })
 
 
