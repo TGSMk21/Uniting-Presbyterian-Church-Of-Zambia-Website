@@ -123,8 +123,10 @@ class PostSerializer(serializers.ModelSerializer):
 
     def validate_link(self, value):
         value = value.strip()
-        if value and (not value.startswith("https://") or any(c.isspace() for c in value)):
-            raise serializers.ValidationError("Please use a whole web address that starts with https.")
+        # http too: the site's own address is plain http on a computer used for testing.
+        scheme, _, rest = value.partition("://")
+        if value and (scheme not in ("https", "http") or len(rest) < 4 or any(c.isspace() for c in value)):
+            raise serializers.ValidationError("Please use a whole web address that starts with http.")
         return value
 
     def validate_planned_for(self, value):

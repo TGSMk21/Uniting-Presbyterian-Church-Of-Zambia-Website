@@ -116,8 +116,8 @@ export function postFromForm(formData) {
   const errors = {};
   if (!values.title) errors.title = "Please give the post a name.";
   if (!values.facebook_text && !values.whatsapp_text) errors.facebook_text = "Please write the words for Facebook, WhatsApp or both.";
-  if (values.link && (!values.link.startsWith("https://") || /\s/.test(values.link))) {
-    errors.link = "Please use a whole web address that starts with https.";
+  if (values.link && (!/^https?:\/\/\S{4,}$/.test(values.link))) {
+    errors.link = "Please use a whole web address that starts with http.";
   }
   const date = text(formData, "planned_date");
   const time = text(formData, "planned_time");

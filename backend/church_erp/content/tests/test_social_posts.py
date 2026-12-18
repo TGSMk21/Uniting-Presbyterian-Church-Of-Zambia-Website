@@ -392,8 +392,11 @@ class CheckingTests(PostsTestCase):
         response = self.client.post(posts_url(), {"title": "T", "facebook_text": " ", "whatsapp_text": ""}, format="json")
         self.assertEqual(response.data["facebook_text"], ["Please write the words for Facebook, WhatsApp or both."])
 
-    def test_links_must_be_whole_secure_addresses(self):
-        for link in ("javascript:alert(1)", "http://upcz.example", "/alpha", "https://a b"):
+    def test_links_must_be_whole_web_addresses(self):
+        for link in ("https://upcz.example/alpha", "http://localhost:3000/alpha"):
+            response = self.client.post(posts_url(), {"title": "T", "facebook_text": "x", "link": link}, format="json")
+            self.assertEqual(response.status_code, 201, response.data)
+        for link in ("javascript:alert(1)", "ftp://upcz.example", "upcz.example/alpha", "/alpha", "https://a b", "https://"):
             with self.subTest(link=link):
                 response = self.client.post(posts_url(), {"title": "T", "facebook_text": "x", "link": link}, format="json")
                 self.assertEqual(response.status_code, 400)

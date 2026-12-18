@@ -144,10 +144,14 @@ test("the editor's boxes become what the API takes", () => {
     planned_for: "2026-12-19T14:00:00+02:00",
   });
   assert.equal(postFromForm(form({ title: "A", whatsapp_text: "B" })).values.planned_for, null, "no time clears it");
+  assert.deepEqual(postFromForm(form({ title: "A", whatsapp_text: "B", link: "http://localhost:3000/alpha" })).errors, {});
+  for (const bad of ["ftp://x.org", "javascript:alert(1)", "https://", "https://a b"]) {
+    assert.ok(postFromForm(form({ title: "A", whatsapp_text: "B", link: bad })).errors.link, bad);
+  }
 });
 
 test("the editor catches what it can before sending", () => {
-  const { errors } = postFromForm(form({ title: " ", link: "http://x", planned_date: "2026-12-19" }));
+  const { errors } = postFromForm(form({ title: " ", link: "upcz.example/alpha", planned_date: "2026-12-19" }));
   assert.deepEqual(Object.keys(errors).sort(), ["facebook_text", "link", "planned_for", "title"]);
   assert.match(postFromForm(form({ title: "A", facebook_text: "B", planned_date: "2026-02-30", planned_time: "10:00" })).errors.planned_for, /real day/);
 });
