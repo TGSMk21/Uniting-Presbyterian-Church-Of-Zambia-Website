@@ -10,7 +10,6 @@ const WAITS_MS = [2000, 3000, 5000];
 export const QUALITIES = {
   standard: {
     label: "Standard",
-    note: "480p, about 0.5 GB an hour",
     videoWidth: 854,
     videoHeight: 480,
     videoBitrate: 1_000_000,
@@ -19,7 +18,6 @@ export const QUALITIES = {
   },
   clear: {
     label: "Clear",
-    note: "720p, about 1.1 GB an hour",
     videoWidth: 1280,
     videoHeight: 720,
     videoBitrate: 2_500_000,

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""The stream proof (docs/design/STAFF-APP.md, T30): can the app send the phone's camera and
-sound to a streaming server, and stay live when the signal drops?
+"""The stream proof (docs/design/STAFF-APP.md, T30 and T31): can the app send the phone's camera
+and sound to a streaming server, and stay live when the signal drops? The proof screen is the same
+camera screen staff go live with (src/ui/LiveStage.tsx), so it turns the phone sideways and End
+asks for a second tap.
 
 On the CI machine, ffmpeg plays the streaming server (it listens for RTMP, the protocol YouTube
 takes). The emulator reaches the CI machine at 10.0.2.2. The app is the stream-proof build,
@@ -9,7 +11,8 @@ whose hidden live-proof screen streams to rtmp://10.0.2.2:1935/live/proof.
 1. Stream for about 25 seconds.
 2. Stop the server, as if the signal dropped. The app must say it is trying again.
 3. Start the server again. The app must come back by itself and stream for 15 more seconds.
-4. End. Both recordings must hold H.264 video and AAC sound of the expected length.
+4. End, with two taps. Both recordings must hold H.264 video and AAC sound of the expected
+   length, filmed sideways (wider than tall).
 
 Usage: python3 stream_proof.py path/to/app.apk
 Needs: adb with one device, ffmpeg and ffprobe on PATH, Pillow (pip).
@@ -107,11 +110,15 @@ def wait_state(phases, timeout):
     return None
 
 
-def bottom_centre():
-    """Where the button is if the screen can't be read: near the bottom, in the middle."""
+def start_button():
+    """Where Start is if the screen can't be read: the screen is sideways, and the button sits in
+    the bottom right corner (src/ui/LiveStage.tsx: 20 from the edges, 150 wide, 52 tall)."""
     m = re.search(r"(\d+)x(\d+)", adb("shell", "wm", "size"))
-    width, height = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
-    return width // 2, int(height * 0.94)
+    a, b = (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+    width, height = max(a, b), min(a, b)
+    d = re.search(r"(\d+)", adb("shell", "wm", "density") or "")
+    scale = (int(d.group(1)) if d else 420) / 160
+    return width - int((20 + 75) * scale), height - int((20 + 26) * scale)
 
 
 def press(at):
@@ -145,7 +152,7 @@ def main(apk):
         crash_log()
         raise SystemExit(1)
     # Start and End are one button, in one place. Find it while the screen can still be read.
-    button = find(r"^Start$", 60) or bottom_centre()
+    button = find(r"^Start$", 60) or start_button()
     # The camera's preview starts, and the app's opening finishes: until then it covers the screen
     # and takes taps (run 3).
     time.sleep(10)
@@ -195,6 +202,11 @@ def main(apk):
     log(line)
     expect("the app stays live after coming back", phase == "live" and "library streaming" in line, line)
 
+    # End asks once more ("Tap again to end"), so a stray tap can't end a service.
+    press(button)
+    time.sleep(1.5)
+    phase, line = proof_state()
+    expect("one tap on End doesn't end it", phase == "live", line)
     press(button)
     ended = wait_state({"ended"}, 20)
     expect("End stops the stream", bool(ended) and "The stream has ended" in ended, proof_state()[1])
@@ -209,6 +221,9 @@ def main(apk):
         expect(f"the {name} recording has H.264 video", bool(info) and info["video"] == "h264", info)
         expect(f"the {name} recording has AAC sound", bool(info) and info["audio"] == "aac", info)
         expect(f"the {name} recording is at least {at_least} seconds", bool(info) and info["seconds"] >= at_least, info)
+        w, _, h = (info or {}).get("size", "0x0").partition("x")
+        sideways = w.isdigit() and h.isdigit() and int(w) > int(h)
+        expect(f"the {name} recording is filmed sideways", sideways, info)
         picture = frames(path, name) if info else None
         if picture:
             from PIL import Image

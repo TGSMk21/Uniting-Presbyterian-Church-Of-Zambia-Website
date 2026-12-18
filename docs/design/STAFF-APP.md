@@ -91,7 +91,7 @@ in Sermons by themselves (the YouTube sync), without anyone setting the channel 
 | Quality | About | Per hour |
 | --- | --- | --- |
 | Standard (480p) | 1 Mbit/s | 0.5 GB |
-| Clear (720p, default) | 2.5 Mbit/s | 1.1 GB |
+| Clear (720p, default) | 2.5 Mbit/s | 1.2 GB |
 
 The app warns when the phone is on mobile data, keeps the screen on, and suggests a charger.
 

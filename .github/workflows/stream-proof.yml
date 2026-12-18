@@ -1,8 +1,8 @@
-# The stream proof (docs/design/STAFF-APP.md, T30): builds a test copy of the app whose hidden
-# live-proof screen streams the emulator's camera and sound to ffmpeg on this machine (playing
-# YouTube's part), then checks what arrived and that the app comes back by itself after the
+# The stream proof (docs/design/STAFF-APP.md, T30 and T31): builds a test copy of the app whose
+# hidden live-proof screen (the Go live camera screen) streams the emulator's camera and sound to
+# ffmpeg on this machine (playing YouTube's part), then checks what arrived and that the app comes back by itself after the
 # signal drops (mobile/scripts/stream_proof.py). This copy is for this check only: it is never
-# installed on a phone, and members' builds don't have the stream address or the microphone.
+# installed on a phone, and members' builds don't have the stream address.
 name: Stream proof
 
 on:
@@ -10,6 +10,10 @@ on:
     paths:
       - "mobile/src/app/live-proof.tsx"
       - "mobile/src/lib/live.js"
+      - "mobile/src/lib/goLive.js"
+      - "mobile/src/ui/LiveStage.tsx"
+      - "mobile/src/platform/livePublisher.tsx"
+      - "mobile/src/platform/orientation.ts"
       - "mobile/scripts/stream_proof.py"
       - "mobile/scripts/android_smoke.py"
       - "mobile/scripts/patch-live-stream.mjs"

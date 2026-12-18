@@ -7,8 +7,7 @@
 const PAPER = "#F6F3ED"; // THEME_COLORS.light in src/lib/theme.js
 const NIGHT = "#1B1A17"; // THEME_COLORS.dark
 const NAVY = "#182868";
-// The stream proof (T30) sends the microphone too. Members' builds keep it blocked until
-// staff can go live from the app (T31).
+// The stream-proof build opens straight on the camera (src/app/live-proof.tsx).
 const STREAM_PROOF = process.env.UPCZ_STREAM_PROOF === "1";
 
 module.exports = {
@@ -29,13 +28,13 @@ module.exports = {
         foregroundImage: "./assets/adaptive-foreground.png",
         monochromeImage: "./assets/adaptive-monochrome.png",
       },
-      // Only what the app uses: the internet, reminders, the phone's calendar, and the camera
-      // for staff photos of their branch's events (asked only when staff take one).
+      // Only what the app uses: the internet, reminders, the phone's calendar, the camera for
+      // staff photos of their branch's events, and the camera and microphone when staff go live
+      // (both asked only then, never of members).
       blockedPermissions: [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
-        ...(STREAM_PROOF ? [] : ["android.permission.RECORD_AUDIO"]),
       ],
     },
     web: {
@@ -52,8 +51,8 @@ module.exports = {
         "expo-image-picker",
         {
           cameraPermission: "UPCZ uses the camera when staff take a photo for their branch's events.",
-          // false also blocks the microphone for the whole app, which the stream proof needs.
-          microphonePermission: STREAM_PROOF ? "UPCZ uses the microphone when staff go live." : false,
+          // Going live (T31) sends the microphone; false here would block it for the whole app.
+          microphonePermission: "UPCZ uses the microphone when staff go live.",
         },
       ],
       [

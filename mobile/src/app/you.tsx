@@ -20,7 +20,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -227,6 +227,14 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
             title="Daily messages"
             detail="Write, check and publish"
             onPress={() => router.push("/staff/messages")}
+          />
+        ) : null}
+        {me?.go_live ? (
+          <Row
+            icon={<Broadcast size={22} color={c.red} weight="duotone" />}
+            title="Go live"
+            detail={`Stream a service to ${shortName(me.go_live.name)}'s YouTube channel`}
+            onPress={() => router.push("/staff/live")}
           />
         ) : null}
         <Row

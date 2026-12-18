@@ -13,6 +13,8 @@ export type StaffMe = {
   role_label: string;
   branch: { slug: string; name: string } | null;
   content_branches: { slug: string; name: string }[];
+  // The branch whose YouTube channel this person may go live on, if any (T31).
+  go_live?: { slug: string; name: string } | null;
 };
 
 type Status = "loading" | "signed-out" | "signing-in" | "signed-in";

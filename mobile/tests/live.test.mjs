@@ -126,7 +126,7 @@ test("the clock and the connection words read plainly", () => {
   }
 });
 
-test("members' builds keep the microphone blocked; only the stream-proof build lifts it", () => {
+test("every build allows the microphone, for going live, and still blocks what the app doesn't use", () => {
   const require = createRequire(import.meta.url);
   const path = require.resolve("../app.config.js");
   const blocked = (proof) => {
@@ -147,6 +147,10 @@ test("members' builds keep the microphone blocked; only the stream-proof build l
       delete require.cache[path];
     }
   };
-  assert.ok(blocked(false).includes("android.permission.RECORD_AUDIO"));
-  assert.ok(!blocked(true).includes("android.permission.RECORD_AUDIO"));
+  for (const proof of [false, true]) {
+    const list = blocked(proof);
+    assert.ok(!list.includes("android.permission.RECORD_AUDIO"));
+    assert.ok(list.includes("android.permission.READ_EXTERNAL_STORAGE"));
+    assert.ok(list.includes("android.permission.SYSTEM_ALERT_WINDOW"));
+  }
 });
