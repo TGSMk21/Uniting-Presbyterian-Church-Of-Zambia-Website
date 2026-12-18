@@ -45,7 +45,8 @@ async function cameraAndMicrophone() {
 const going = (phase: string) => phase === "connecting" || phase === "live" || phase === "reconnecting";
 
 export function LiveStage({ quality, front = false, title, connect, onEnd, onLeave, problem, youtube, onState }: Props) {
-  useKeepAwake();
+  // Leaving before the phone has kept the screen on is fine: nothing to undo.
+  useKeepAwake(undefined, { suppressDeactivateWarnings: true });
   const insets = useSafeAreaInsets();
   const publisher = useRef<LivePublisherRef>(null);
   const live = useRef(readyState());
@@ -135,7 +136,8 @@ export function LiveStage({ quality, front = false, title, connect, onEnd, onLea
   const phase = shown.phase;
   const mark = liveMark(shown, now);
   const words = connectionWords(shown, now);
-  const sending = going(phase) && bitrate > 0 ? `Sending ${(bitrate / 1e6).toFixed(1)} Mbit/s` : "";
+  // Only while the picture is actually going out: after a drop the last figure is stale.
+  const sending = phase === "live" && bitrate > 0 ? `Sending ${(bitrate / 1e6).toFixed(1)} Mbit/s` : "";
   const status = [words, sending].filter(Boolean).join(" · ");
   const pad = { paddingLeft: insets.left + 20, paddingRight: insets.right + 20 };
 
@@ -190,7 +192,7 @@ export function LiveStage({ quality, front = false, title, connect, onEnd, onLea
           ) : null}
         </View>
         <T v="callout" style={styles.light}>{status}</T>
-        {youtube && going(phase) ? <T v="footnote" style={styles.dim}>{youtube}</T> : null}
+        {youtube && phase === "live" ? <T v="footnote" style={styles.dim}>{youtube}</T> : null}
         {allowed === false && (
           <View style={styles.gap}>
             <T v="callout" style={styles.light}>

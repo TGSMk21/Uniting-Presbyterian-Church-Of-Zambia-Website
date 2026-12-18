@@ -121,7 +121,7 @@ test("the Go live screen and the proof share one camera screen", () => {
   assert.match(proof, /<LiveStage/);
   // Sideways before the camera starts, the screen kept on, and End asks once more.
   assert.match(stage, /sideways\(\)/);
-  assert.match(stage, /useKeepAwake\(\)/);
+  assert.match(stage, /useKeepAwake\(/);
   assert.match(stage, /Tap again to end/);
   // Leaving goes back upright.
   assert.match(stage, /upright\(\)/);
