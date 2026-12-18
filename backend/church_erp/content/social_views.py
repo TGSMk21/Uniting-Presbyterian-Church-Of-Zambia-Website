@@ -51,6 +51,7 @@ TABS = {
     "approved": Q(status="approved", posted_whatsapp_at__isnull=True, posted_facebook_at__isnull=True),
     "posted": Q(status="approved") & (Q(posted_whatsapp_at__isnull=False) | Q(posted_facebook_at__isnull=False)),
 }
+REMINDERS_MAX = 50
 GONE_OUT = "This post has gone out, so it can't be changed. Write a new one if you need to."
 LATE = "Please choose a time that hasn't passed."
 
@@ -77,6 +78,8 @@ class PostSerializer(serializers.ModelSerializer):
     picture = serializers.SerializerMethodField()
     picture_from = serializers.SerializerMethodField()
     may_approve = serializers.SerializerMethodField()
+    # So the app reminds the person who planned it (T33), and only them.
+    planned_by_me = serializers.SerializerMethodField()
 
     class Meta:
         model = SocialPost
@@ -85,7 +88,7 @@ class PostSerializer(serializers.ModelSerializer):
             "link", "picture", "picture_from", "status", "stage", "review_note", "written_by_name",
             "approved_by_name", "approved_at", "planned_for", "planned_by_name",
             "posted_whatsapp_at", "posted_whatsapp_by_name", "posted_facebook_at", "posted_facebook_by_name",
-            "may_approve", "created_at", "updated_at",
+            "may_approve", "planned_by_me", "created_at", "updated_at",
         ]
         read_only_fields = [
             "source_kind", "source_id", "status", "review_note", "written_by_name", "approved_by_name",
@@ -114,6 +117,10 @@ class PostSerializer(serializers.ModelSerializer):
     def get_may_approve(self, obj):
         request = self.context.get("request")
         return bool(request and can_approve(request.user, obj.branch))
+
+    def get_planned_by_me(self, obj):
+        request = self.context.get("request")
+        return bool(request and obj.planned_for and obj.planned_by_id == request.user.pk)
 
     def validate_title(self, value):
         value = " ".join(value.split())
@@ -383,6 +390,14 @@ class StaffPostViewSet(viewsets.ModelViewSet):
             "posts": self.get_serializer(posts, many=True).data,
             "events": events,
         })
+
+    @action(detail=False)
+    def reminders(self, request, *args, **kwargs):
+        """The posts this person planned that are still to go out, for the phone's reminders (T33)."""
+        rows = (SocialPost.objects.filter(branch=self.branch, planned_by=request.user, planned_for__gt=timezone.now(),
+                                          posted_whatsapp_at__isnull=True, posted_facebook_at__isnull=True)
+                .select_related("branch").order_by("planned_for", "pk")[:REMINDERS_MAX])
+        return Response(self.get_serializer(rows, many=True).data)
 
     @action(detail=False)
     def summary(self, request, *args, **kwargs):

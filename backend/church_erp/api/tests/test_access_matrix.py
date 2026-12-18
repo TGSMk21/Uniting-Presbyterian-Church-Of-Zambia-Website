@@ -143,6 +143,7 @@ class AccessMatrixTests(APITestCase):
         yield "post", reverse("staff-posts-list", args=[scope])
         yield "get", reverse("staff-posts-calendar", args=[scope])
         yield "get", reverse("staff-posts-summary", args=[scope])
+        yield "get", reverse("staff-posts-reminders", args=[scope])
         for method in ("get", "patch", "put", "delete"):
             yield method, reverse("staff-posts-detail", args=[scope, self.post_b.pk])
         for name in POST_ACTIONS:
@@ -201,7 +202,7 @@ class AccessMatrixTests(APITestCase):
                    "staff-youtube-connected"}
         listed |= {"staff-branch-live", "staff-branch-live-start", "staff-branch-live-detail",
                    "staff-branch-live-resume", "staff-branch-live-end"}
-        listed |= {"staff-posts-list", "staff-posts-detail", "staff-posts-calendar", "staff-posts-summary"}
+        listed |= {"staff-posts-list", "staff-posts-detail", "staff-posts-calendar", "staff-posts-summary", "staff-posts-reminders"}
         listed |= {f"staff-posts-{name}" for name in POST_ACTIONS} | {"staff-posts-picture-file"}
         # Counts for the Overview, limited to what each person may see (core/tests/test_staff_overview.py).
         listed |= {"staff-overview"}

@@ -265,6 +265,41 @@ class AppSessionTests(APITestCase):
         boss = self.sign_in(self.boss)
         self.assertEqual(len(self.me(boss["access"]).data["content_branches"]), 2)
 
+    # --- posts for Facebook and WhatsApp (T33) ---
+
+    def test_the_app_knows_whose_posts_each_person_looks_after(self):
+        minister = User.objects.create_user("minister", password=PASSWORD, is_staff=True, branch=self.branch, role="branch_admin")
+        national = User.objects.create_user("national", password=PASSWORD, is_staff=True, role="super_admin")
+        expected = {
+            self.editor: [{"slug": "alpha", "name": self.branch.name, "may_approve": False}],
+            minister: [{"slug": "alpha", "name": self.branch.name, "may_approve": True}],
+            national: [{"slug": "national", "name": "The national church", "may_approve": False}],
+            self.finance: [],
+        }
+        for user, rows in expected.items():
+            with self.subTest(user=user.username):
+                self.assertEqual(self.me(self.sign_in(user)["access"]).data["post_branches"], rows)
+        everything = self.me(self.sign_in(self.boss)["access"]).data["post_branches"]
+        self.assertEqual([row["slug"] for row in everything], ["national", "alpha", "beta"])
+        self.assertTrue(all(row["may_approve"] for row in everything))
+
+    def test_app_tokens_write_and_mark_posts(self):
+        minister = User.objects.create_user("minister", password=PASSWORD, is_staff=True, branch=self.branch, role="branch_admin")
+        editor = self.as_app(self.sign_in()["access"])
+        base = f"/api/staff/{self.branch.slug}/posts/"
+        made = self.client.post(base, {"title": "Youth day", "whatsapp_text": "Come on Saturday."}, format="json", **editor)
+        self.assertEqual(made.status_code, 201, made.data)
+        post = made.data["id"]
+        self.assertEqual(self.client.post(f"{base}{post}/submit/", **editor).data["status"], "waiting")
+        self.assertEqual(self.client.post(f"{base}{post}/approve/", **editor).status_code, 403)
+        boss = self.as_app(self.sign_in(minister)["access"])
+        self.assertEqual(self.client.post(f"{base}{post}/approve/", **boss).data["stage"], "approved")
+        went = self.client.post(f"{base}{post}/posted/", {"platform": "whatsapp"}, format="json", **editor)
+        self.assertEqual(went.data["posted_whatsapp_by_name"], "Mary Banda")
+        self.assertEqual(self.client.get(f"{base}?tab=posted", **editor).data["results"][0]["id"], post)
+        other = self.client.get(f"/api/staff/{self.other_branch.slug}/posts/", **editor)
+        self.assertEqual(other.status_code, 403)
+
     @override_settings(APP_CORS_ORIGINS=["https://localhost"])
     def test_the_apps_origin_may_send_to_the_sign_in_addresses_only(self):
         allowed = self.client.post(reverse("app-staff-refresh"), {"refresh": "x"}, format="json", HTTP_ORIGIN="https://localhost")

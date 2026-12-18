@@ -372,6 +372,20 @@ class ApprovalTests(PostsTestCase):
         self.assertEqual((response.data["status"], response.data["stage"], response.data["planned_by_name"]),
                          ("approved", "planned", "Peter Mwale"))
 
+    def test_the_phone_reminds_only_the_person_who_planned_it(self):
+        soon, later = timezone.now() + timedelta(hours=2), timezone.now() + timedelta(days=2)
+        mine = self.approved(title="Mine", planned_for=later, planned_by=self.editor)
+        first = self.post(title="Mine too, a draft", planned_for=soon, planned_by=self.editor)
+        self.approved(title="The minister's", planned_for=soon, planned_by=self.minister)
+        self.approved(title="Gone out", planned_for=soon, planned_by=self.editor, posted_whatsapp_at=timezone.now())
+        self.approved(title="Passed", planned_for=timezone.now() - timedelta(hours=1), planned_by=self.editor)
+        answer = self.client.get(posts_url("alpha", "reminders"))
+        self.assertEqual([row["id"] for row in answer.data], [first.pk, mine.pk])
+        self.assertTrue(all(row["planned_by_me"] for row in answer.data))
+        self.as_user(self.minister)
+        detail = self.client.get(posts_url("alpha", "detail", mine.pk)).data
+        self.assertFalse(detail["planned_by_me"])
+
     def test_the_minister_changing_an_approved_post_keeps_it_approved(self):
         post = self.approved(approved_by_name="Someone")
         self.as_user(self.minister)

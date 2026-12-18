@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import AccessToken
 
 from church_erp.api.throttling import ClientAddressMixin
-from church_erp.content.page_content import can_edit
+from church_erp.content.page_content import NATIONAL, can_edit
 from church_erp.content.youtube_live import go_live_branch
 from church_erp.core.models import Branch
 
@@ -248,7 +248,25 @@ class AppStaffMeView(APIView):
             ],
             # The branch this person may go live for on YouTube (T31): its minister and media team.
             "go_live": {"slug": live.slug, "name": live.name} if live else None,
+            # Whose Facebook and WhatsApp posts this person looks after (T33), and whether they
+            # approve them: their branch, the national church, or every branch for a superuser.
+            "post_branches": post_branches(user),
         })
+
+
+def post_branches(user):
+    from church_erp.content.social_posts import can_approve, can_write
+
+    rows = []
+    if can_write(user, None) or can_approve(user, None):
+        rows.append({"slug": NATIONAL, "name": "The national church", "may_approve": can_approve(user, None)})
+    branches = Branch.objects.filter(is_active=True).order_by("name") if user.is_superuser else (
+        [user.branch] if user.branch_id and user.branch.is_active else [])
+    for branch in branches:
+        writes, approves = can_write(user, branch), can_approve(user, branch)
+        if writes or approves:
+            rows.append({"slug": branch.slug, "name": branch.name, "may_approve": approves})
+    return rows
 
 
 class AppSignOutView(APIView):
