@@ -330,7 +330,7 @@ person must bring, and share documents only with the people who should see them.
 | YouTube broadcasts created and ended by the server; the stream key never stored or logged | Live | T30, T31 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,194 backend (including an access matrix that tries every staff address as every role), 389 website, 231 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,263 backend (including an access matrix that tries every staff address as every role), 407 website, 235 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
