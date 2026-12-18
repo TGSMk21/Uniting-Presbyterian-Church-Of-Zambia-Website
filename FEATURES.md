@@ -1,199 +1,372 @@
-# UPCZ Web App: Features Overview
+# UPCZ features: what is built and what is still to come
 
-An overview of everything the Uniting Presbyterian Church in Zambia web app does today, grouped by who uses it. Last updated 14 November 2026.
+Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
+to be made at the end. **Last updated 18 December 2026, after T33.**
 
-The app has three parts:
+This is a living document. After every task, update the rows it touched, move finished items out
+of "Still to be made", and change the date above. How things look is described separately in
+`docs/design/UI-UX.md`.
 
-| Part | Who it's for | Address |
-|---|---|---|
-| **National site** | The public | `/` |
-| **Branch sites** | The public, one site per congregation | `/<branch>` (for example `/chilanga`) |
-| **Staff dashboard** | Ministers, elders, office bearers, content editors and administrators | `/dashboard` |
+| Surface | Who it is for | Where |
+| --- | --- | --- |
+| **The app** | Members; staff after signing in | Android, `mobile/` |
+| **The public website** | Anyone | `/` (national) and `/<branch>` (for example `/chilanga`), `presbyterian-web/` |
+| **The staff dashboard** | Ministers, content editors, media teams, finance admins, elders, office bearers, superusers | `/dashboard`, `presbyterian-web/app/dashboard` |
+| **The server** | Everything above | Django API on Render, `backend/` |
+
+**Status words:** **Live** (on master and deployed), **Built** (finished, waiting for an owner's
+check or release step), **Planned** (designed, with a task number), **Idea** (mentioned, not yet
+designed), **On hold** (paused by the owner).
+
+The "Task" column names where it was built: `T01` to `T33` are in `docs/tasks/` (T12 to T18
+were never used); "Phase n" and "Task n.n" are in `AGENT_EXECUTION_PLAN.md` (the website and
+dashboard, built before the task files).
 
 ---
 
-## 1. The public website
+## 1. The app, for members
 
-### National site
-- **Welcome page**: the church's welcome, fellowships, and events from across the church, with a hero carousel whose slides are edited in the dashboard.
-- **"My branch"**: a visitor can choose their branch once. After that, the main link takes them straight to their branch's site. They can switch branches or go back to the national site at any time from a small chip and pop-up.
-- **Find a Branch** (`/find-a-branch`): a map of every branch (OpenStreetMap). "Find the nearest branch to me" uses the visitor's location and brings the nearest branch to the top of the page.
-- **Contact page**: a contact form that sends the message by email to the church.
+The app opens to the member's own branch and works offline from what it last saved.
 
-### Branch sites
-Each branch has its own site with the same layout:
-- **Home**: the branch's welcome, hero image, today's daily message, announcements, and a preview of upcoming projects and events.
-- **About**: the branch's story, its ministers and its service times.
-- **Sermons**: the branch's sermon videos, brought in automatically from its YouTube channel, each on its own page with title and Bible verses.
-- **Projects & Events** (`/<branch>/projects-and-events`): projects and events with photos, a gallery and a slideshow. The old "Projects & Activities" address still works and redirects here.
-- **Contact form**: messages go to that branch's own email address.
+### Getting started
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Opening animation: the crest draws itself in on every start (a simple fade with reduce motion) | Live | T25, T26 |
+| Welcome: choose your branch and give your name, in a few taps | Live | T25 |
+| Change branch at any time from You | Live | T25 |
+
+### Today (tab 1)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| A greeting that changes with the time of day and the church season | Live | T25 |
+| The verse of the day, which can be kept in favourites | Live | T25 |
+| Today's daily message from the branch's minister, with a link to read it all | Live | T07, T25 |
+| A live card when the branch is streaming a service now | Live | T25, T31 |
+| Coming up: the next events; recent ones when nothing is planned | Live | T07 |
+| Latest sermons | Live | T25 |
+| From your branch: current notices | Live | T25 |
+| Follow your branch: its Facebook page, WhatsApp channel and YouTube channel | Live | T33 |
+| A Give card | Live | T22 |
+
+### Sermons and hymns (tab 2)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Sermon videos from the branch's YouTube channel, with title, verse and description; watch on YouTube; share the video | Live | T25, T29 |
+| Daily messages, past and present, to read and share | Live | T07, T25 |
+| Hymnbooks on a shelf, each opening to its list of hymns | Live | T08, T25 |
+| The hymn reader, with its own text size remembered on the phone | Live | T08, T25 |
+| Keep any sermon, message, hymn or verse in favourites | Live | T06 |
+
+### Events (tab 3)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Coming up (soonest first) and Earlier (most recent first) | Live | T07 |
+| Event details in a sheet: when, where, details and photo | Live | T25 |
+| Add to the phone's calendar | Live | T03 |
+| Reminders the day before and on the day, made on the phone (work offline); tapping one opens the event | Live | T04 |
+
+### Give (tab 4)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Give a tithe, an offering or to one of the branch's projects | Live | T22 |
+| Amounts K20, K50, K100, K200 or your own; the giver sees Lipila's fee before paying | Live | T22 |
+| Mobile Money on Airtel, MTN or Zamtel; the network is worked out from the number | Live | T19, T22 |
+| "Check your phone and enter your PIN", with a retry if the prompt does not arrive | Live | T22 |
+| A receipt to save as a picture or share | Live | T22 |
+| Remember the number on this phone (optional) | Live | T22 |
+| Clear messages that say what happened and whether money was taken | Live | T24 |
+
+### You (from the initial on Today)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Your details and your branch | Live | T25 |
+| Favourites and notices | Live | T06, T25 |
+| Appearance: light, dark or follow the phone | Live | T25 |
+| Reduce motion (as well as the phone's own setting) | Live | T25 |
+| Event reminders on or off, with a plain explanation before Android asks | Live | T04 |
+| Privacy policy | Live | T09, T23 |
+| Delete my information: removes everything the app saved and every reminder | Live | T09 |
+| The Staff section for staff who have signed in (see section 2) | Live | T27 |
+
+### Throughout the app
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Shows what it saved straight away, then refreshes; works offline with a note of when it was saved | Live | T05 |
+| Photos in the right size for each screen | Live | T11 |
+| Text grows with the phone's text size; works with TalkBack | Live | T25 |
+| Every APK is walked through on an Android emulator in CI | Live | T26 |
+
+---
+
+## 2. The app, for staff
+
+Staff sign in once through the website and then work from their phone. Each person sees only what
+their role allows, for their own branch (superusers: any branch, and national posts).
+
+| Feature | Who | Status | Task |
+| --- | --- | --- | --- |
+| Sign in through the website: a one-time pass hands over to the app; the app keeps its own session | All staff | Live | T27 |
+| Sign out on the phone, or end a phone's session from the dashboard's Phones page | All staff | Live | T27 |
+| **Notices**: write, pin to the top, choose the first and last day, remove | Minister, content editor | Live | T28 |
+| **Events**: add with day, start and end, place, details and a photo (take or choose) | Minister, content editor | Live | T28 |
+| **Sermons**: add by pasting a YouTube link (title and date filled in), change the words, hide from members | Minister, content editor | Live | T29 |
+| **Daily messages**: write one, check an AI draft, publish or turn it down | Minister, content editor | Live | T29 |
+| **Go live**: stream a service to the branch's YouTube channel from the phone, with title, quality, who can watch, front or back camera; continue a stream on this phone; end it | Minister, media team, if the branch may go live | Live | T30, T31 |
+| **Social posts**: drafts, Waiting, Approved and Posted lists; write or change a post; approve or send back with a note | Writers; ministers approve | Live | T33 |
+| **Post to WhatsApp** and **Post to Facebook**: the picture and words go straight to the app (Facebook gets the picture, the words are copied to paste) | Planner | Live; owner's phone check pending | T33 |
+| A reminder on the phone when a post you planned is due; tapping it opens the post | Planner | Live; owner's phone check pending | T33 |
+| Mark where a post went, and undo a mark | Planner | Live | T33 |
+| Open the dashboard | All staff | Live | T27 |
+
+---
+
+## 3. The public website
+
+### National site (`/`)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Welcome page: the church's welcome, manifesto, fellowships, branch index and events from across the church | Live | Task 1.2 |
+| Banner slides edited in the dashboard | Live | Phase 5 |
+| "My branch": choose your branch once; the main link then goes straight to it; switch or go back from a small chip | Live | Phase 7 |
+| Find a branch (`/find-a-branch`): a map of every branch; "Find the nearest branch to me" | Live | Phase 7 |
+| Contact (`/contact`): a form that emails the church | Live | Task 1.1 |
+| Privacy (`/privacy`): covers the app, giving and staff sign-in | Live | T09, T23 |
+
+### Each branch's site (`/<branch>`)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Home: welcome, banner slides, the year's theme, today's daily message and verse, notices, a glimpse of projects and events | Live | Phase 1, 5 |
+| About: the branch's story, ministers with photos, service times and a map | Live | Phase 5 |
+| Sermons: videos brought in from the branch's YouTube channel, each on its own page with verses and related sermons | Live | Task 0.4 |
+| Projects and events: photos, a gallery and a slideshow, with progress for projects (the old "Projects & Activities" address redirects) | Live | Phase 5 |
+| Contact form that goes to the branch's own email | Live | Task 1.1 |
+| The branch's Facebook, WhatsApp and YouTube links in the footer | Live | T32 |
 
 ### Look and feel
-- Colours from the church crest (royal navy, with warm red as a small accent), with no gradients.
-- The crest with *NEC TAMEN CONSUMEBATUR* on every page, and the crest as the browser tab and phone home-screen icon.
-- Light and dark themes, following the device's setting by default.
-- Built for phones first, and checked at phone and computer widths.
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| The crest palette (navy, with red as a small accent, no gradients) and the crest with its motto on every page | Live | Phase 7 |
+| Light and dark themes, following the device unless chosen | Live | Phase 7 |
+| Phone first, checked at phone and computer widths; reduced motion, transparency and contrast respected | Live | Phase 7 |
 
 ---
 
-## 2. The staff dashboard
+## 4. The staff dashboard
 
 ### Signing in and accounts
-- **Secure sign-in**, with lockout after repeated wrong passwords.
-- **Two-step login** with an authenticator app (plus 10 one-time recovery codes). Required for superusers and branch admins.
-- **Temporary passwords** must be changed at first sign-in. Staff can change their own password, which ends their other sessions.
-- **Asking for access**: anyone can ask for a dashboard account. The branch's minister or a superuser approves it, chooses the role, and the person sets their own password from a one-time link.
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Secure sign-in with lockout after repeated wrong passwords | Live | Task 5.1 |
+| Two-step login with an authenticator app and 10 recovery codes; required for superusers and branch admins | Live | Task 5.1 |
+| Temporary passwords changed at first sign-in; changing your password ends your other sessions | Live | Task 5.1 |
+| Ask for access; the minister or a superuser approves, chooses the role, and the person sets a password from a one-time link | Live | Task 7.2 |
+| Hand over to the app (`/dashboard/app-link`) and see your signed-in phones (`/dashboard/phones`) | Live | T27 |
 
 ### Roles
 
 | Role | What they can do |
-|---|---|
-| **Superuser** | Everything: all branches, staff, presbyteries, checklists and the change history |
-| **Branch Admin (Minister)** | Their own branch's content and pages; adds and suspends their branch's content editors and elders; appoints their branch's Session Clerk and Treasurer |
-| **Content Editor** | Their own branch's website content |
-| **Elder / office bearer** | The shared workspace only (meetings, deliverables, documents) |
+| --- | --- |
+| **Superuser** | Everything: every branch, national content and posts, staff, branches, presbyteries, wallets, checklists, the change history |
+| **Branch admin (minister)** | Their branch's content, pages and posts; approves posts; adds and suspends their branch's editors and elders; names the media team; appoints the Session Clerk and Treasurer |
+| **Content editor** | Their branch's content and posts (not approving) |
+| **Media team** | Going live and posts for their branch (named by the minister) |
+| **Finance admin** | Their branch's giving only |
+| **Elder or office bearer** | The shared workspace only |
 
-Every page and every API address checks the person's role and branch. Staff at one branch can never see or change another branch's data.
+Every page and API address checks the person's role and branch; nobody sees another branch's data.
 
-### Overview (home page of the dashboard)
-- A greeting and a short **"Needs your attention"** list, linking to where each thing is done. Most urgent first:
-  - overdue work
-  - work handed in for you to check
-  - meeting invitations to answer
-  - new documents shared with you
-  - work due soon and meetings this week
-  - for content staff: access requests, AI drafts to check, a missing daily message for tomorrow
-- Shortcuts to everyday tasks for ministers and content editors, and a list of recent changes.
-- A **notification bell** with the unread count, on computers and phones.
+### Overview
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| A greeting and "Needs your attention", most urgent first: overdue work, work to check, meetings to answer, new documents, access requests, AI drafts to check, a missing message for tomorrow | Live | Task 7.3, Phase 8 |
+| Shortcuts, recent changes and a notification bell | Live | Task 7.3 |
 
 ### Website content (ministers, content editors, superusers)
-- **Pages**: edit the wording and images of every page of the national site and each branch site, using labelled fields so a layout can't be broken. Changes appear on the public site straight away.
-- **Daily messages**: write, schedule and publish each day's message per minister.
-- **AI daily message drafts**: for ministers who turn it on, the system reads their written sermons and drafts tomorrow's message (with Google Gemini). Drafts are clearly marked and must be checked and approved by staff before they are published.
-- **Written sermons**: paste a sermon, or upload many Word, PDF or text files at once. These feed the AI drafts and stay private.
-- **Announcements**, **Sermons** (titles and verses; edits survive the YouTube sync), **Projects** and **Events**, with photos.
-- **Ministers** (with photos and order) and **service times**.
-- **Branch details**: contact email, phone, address and the exact map pin.
-- **Media library**: private photos and documents (PDF, Word, Excel, PowerPoint, audio). The file type is read from inside each file, and photos are cleaned of hidden data such as location.
-- **CSV export** of every section, limited to what that person can see.
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Pages: edit the wording and images of every national and branch page in labelled fields | Live | Task 5.2 |
+| Daily messages: write, schedule and publish per minister | Live | Task 4.5 |
+| AI daily message drafts (Google Gemini) from the minister's own written sermons, for ministers who turn it on; always checked by staff | Live | Phase 4 |
+| Written sermons: paste or upload many Word, PDF or text files; private | Live | Task 4.1 |
+| Announcements, sermons (edits survive the YouTube sync), projects and events with photos | Live | Task 5.3 |
+| Add a sermon by its YouTube link, or hide one | Live | T29 |
+| Ministers with photos and order; service times | Live | Task 5.3 |
+| Branch details: email, phone, address, map pin, Facebook page and WhatsApp channel | Live | Task 5.3, T32 |
+| Media library: private photos and documents, checked by their contents, cleaned of hidden data | Live | Phase 3 |
+| CSV export of every section, limited to what the person can see | Live | Task 5.4 |
+| Photos resized automatically for every screen | Live | T11 |
+
+### Social posts
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Drafts made automatically from notices, events, sermons and daily messages | Live | T32 |
+| Write and change posts, with separate words for Facebook and WhatsApp and a picture | Live | T32 |
+| The minister approves or sends back; a changed approved post needs approving again | Live | T32 |
+| A calendar of planned posts | Live | T32 |
+| Copy the words and download the picture, for posting from a computer; mark where it went | Live | T32 |
+| National posts for the superuser | Live | T32 |
+
+### YouTube and going live
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Connect a branch's YouTube channel by signing in with Google | Live | T30 |
+| The "May go live" switch for each branch, and naming the media team | Live | T31 |
+
+### Giving (finance admins for their branch; superusers for all)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| A branch's Giving page: totals by week, month and year, split by tithe, offering, project, app and cash or bank; giving by month | Live | T21 |
+| Every gift and payout, including those waiting, held or with the payer | Live | T21 |
+| Cash and bank giving entered by hand; a wrong record is voided with a reason, never deleted | Live | T21 |
+| The projects members can give to | Live | T21 |
+| Branch wallets (superusers): a fresh authenticator code for every change; a new number waits 24 hours and must receive a K1 check | Live | T20 |
 
 ### People and branches
-- **Staff**: add, change and suspend accounts.
-- **Requests**: approve or decline requests for access.
-- **Branches** (superusers): add branches and place each one in its presbytery.
-- **Change history** (superusers): who changed what, and when, across the dashboard.
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Staff: add, change and suspend accounts | Live | Task 5.4 |
+| Requests for access: approve or decline | Live | Task 7.2 |
+| Branches (superusers): add branches and place each in its presbytery | Live | Phase 2 |
+| Hymns: add and edit hymnbooks and hymns | Live | T08 |
+| Change history (superusers): who changed what, and when | Live | Task 5.4 |
 
 ---
 
-## 3. The shared workspace (ministers, elders and office bearers)
+## 5. The shared workspace (ministers, elders and office bearers)
 
-One organised place for the church at branch, presbytery and synod level to plan meetings, track what each person must bring, and share documents only with the people who should see them.
+One place for the church at branch, presbytery and synod level to plan meetings, track what each
+person must bring, and share documents only with the people who should see them. Built in Phase 8.
 
 ### Church structure
-- The three levels: **branch → presbytery → synod**. The four presbyteries (Copperbelt, Eastern Zambia, M'chinga, Munali) are set up; superusers can add more (for example DR Congo).
-- **Offices**:
-  - branch: Session Clerk, Treasurer
-  - presbytery: Moderator, Clerk, Treasurer
-  - synod: Moderator, Clerk, Treasurer
 
-  Offices are stored as data, so new ones can be added later.
-- **Appointments**: a minister appoints their branch's office bearers. The superuser appoints presbytery and synod office bearers. Appointing a new holder ends the previous holder's term, and their unfinished work passes to the new holder.
-- The **Church structure** page shows who holds which office at your branch, your presbytery and the synod.
+- Three levels: branch, presbytery and synod. The four presbyteries (Copperbelt, Eastern Zambia,
+  M'chinga, Munali) are set up; superusers can add more (for example DR Congo).
+- Offices: at a branch, Session Clerk and Treasurer; at a presbytery and the synod, Moderator,
+  Clerk and Treasurer. Offices are data, so more can be added.
+- Appointments: a minister appoints their branch's office bearers; the superuser appoints
+  presbytery and synod office bearers. A new holder ends the previous term and takes over
+  unfinished work.
+- The Church structure page shows who holds which office at your branch, presbytery and the synod.
 
 ### Meetings and the calendar
-- **Who can plan meetings**:
-  - at a branch: the minister and the Session Clerk
-  - at a presbytery or the synod: the Moderator and the Clerk
-  - the superuser, anywhere
-- **Inviting people** in a few taps with ready-made groups (for example "Session Clerks in Munali Presbytery", "Ministers in Munali Presbytery", "Everyone at Chilanga"), or by searching names. Everyone invited is notified straight away.
-- **Calendar views**: Coming up, Month (a full grid on computers, dots and a list on phones), and Past.
-- **Meeting page**: when and where, a video call link, the agenda, who's coming, what to bring, and the meeting's documents.
-- **Answering**: each person taps **Attending** or **Sending apologies**. The organiser sees the counts.
-- **Organiser tools**:
-  - change the details (everyone is told if the time or place changes)
-  - cancel (everyone is told)
-  - invite more people or remove people
-  - **record who came** after the meeting
-  - **plan the next one** with the same people and agenda on a new date
-- **Phone calendar**: a private link adds your meetings to your phone's own calendar app. Making a new link stops the old one.
 
-### Deliverables (what each person must bring)
-- Each meeting has a **"To bring"** list. Each item has one person and a due date.
-- **Checklists**: planning a meeting offers the usual checklist for that kind of meeting:
-  - **Session meeting**: minutes (Session Clerk), financial report (Treasurer), minister's report (Minister)
-  - **Presbytery and Synod meetings**: minutes (Clerk), treasurer's report, moderator's report
+- Who can plan: at a branch, the minister and the Session Clerk; at a presbytery or the synod, the
+  Moderator and the Clerk; the superuser anywhere.
+- Inviting with ready-made groups (for example "Session Clerks in Munali Presbytery") or by name;
+  everyone invited is notified.
+- Views: Coming up, Month (a grid on computers, dots and a list on phones) and Past.
+- The meeting page: when and where, a video call link, the agenda, who is coming, what to bring and
+  the meeting's documents.
+- Answering: Attending or Sending apologies; the organiser sees the counts.
+- Organiser tools: change details (everyone is told of a new time or place), cancel, invite or
+  remove people, record who came, plan the next one with the same people and agenda.
+- A private link adds your meetings to your phone's own calendar; a new link stops the old one.
 
-  Each office holder is asked for their part automatically. The superuser edits the checklists on the **Checklists** page.
-- **Handing in**: the person attaches the file and adds a note. The file is shared with the meeting's people.
-- **Checking**: the organiser **accepts** it or **sends it back** with a reason. Nobody can accept their own work.
-- **Tracking**: the meeting shows how many are accepted and which are overdue. The **Deliverables** page lists "Yours to prepare" and "Handed in to you".
-- Reminders of due and overdue work appear on the Overview.
+### Deliverables
+
+- Each meeting has a "To bring" list; each item has one person and a due date.
+- Checklists for each kind of meeting (Session: minutes, financial report, minister's report;
+  Presbytery and Synod: minutes, treasurer's report, moderator's report), asked of each office
+  holder automatically. The superuser edits them on the Checklists page.
+- Handing in a file with a note; the organiser accepts it or sends it back with a reason; nobody
+  accepts their own work.
+- Tracking on the meeting and on the Deliverables page ("Yours to prepare", "Handed in to you");
+  due and overdue work on the Overview.
 
 ### Documents
-- **Add a document** by uploading a file (PDF, Word, Excel, PowerPoint, text or a picture, up to 4 MB) or by writing it in the dashboard.
-- **Private until you share it**, so the author can read it through first.
-- **Sharing** (only with the people who need it):
-  - one person
-  - the people at a meeting
-  - your branch
-  - your presbytery
-  - the whole synod (synod office bearers only)
 
-  You can stop sharing at any time.
-- **Viewer**:
-  - Word files show as a readable page
-  - PDFs and pictures open in the dashboard (phones use their own PDF viewer)
-  - written documents and text files show as text
-  - everything can be downloaded
-- **Versions**: upload a corrected file or change the words; every save is a new version. Old versions can be viewed and **brought back**.
-- **Who has opened it**: the author sees who has read each version.
-- **Documents page**: "Shared with you" (new ones marked) and "Yours", with search.
-- Meetings list the documents shared with them.
+- Upload a file (PDF, Word, Excel, PowerPoint, text or a picture, up to 4 MB) or write it in the
+  dashboard. Private until shared.
+- Share with one person, a meeting's people, your branch, your presbytery or the whole synod (synod
+  office bearers only); stop sharing at any time.
+- Viewer: Word as a readable page, PDFs and pictures in the dashboard, text as text, everything
+  downloadable.
+- Versions: every save is a new version; old ones can be viewed and brought back. The author sees
+  who has opened each version.
+- The Documents page: "Shared with you" (new ones marked) and "Yours", with search.
 
 ### Notifications
-- People are notified when:
-  - they are invited to a meeting
-  - a meeting changes or is cancelled
-  - work is assigned, handed in, accepted or sent back
-  - a document is shared with them
-- Opening a notification marks it read and goes to the right page.
+
+- For invitations, changed or cancelled meetings, work assigned, handed in, accepted or sent back,
+  and documents shared. Opening one marks it read and goes to the right page.
 
 ---
 
-## 4. Behind the scenes
+## 6. Behind the scenes
 
-- **Automatic jobs** (run by an hourly scheduled call):
-  - new YouTube sermons are imported
-  - tomorrow's AI daily message drafts are written
-- **Security**:
-  - strict security headers on every page
-  - rate limits on the API
-  - private files are only ever sent after an access check, never as public links
-  - uploaded files are checked by their contents, not their names
-- **Testing**: about 870 backend tests and 330 website tests. They include an access matrix that tries every staff address as every role and branch, and deliberate-mistake checks on the access rules.
-- **Hosting**:
-  - website on Vercel
-  - API on Render
-  - database on Supabase (PostgreSQL)
-  - files on Cloudflare R2
-  - email through Resend
+| Feature | Status | Task |
+| --- | --- | --- |
+| Scheduled jobs, called by cron-job.org (Render's free plan has no cron): import new YouTube sermons, write tomorrow's AI drafts, the nightly backup to private storage (30 days kept), giving status checks, the daily payouts to branch wallets | Live | Phase 4, 6, T19, T20 |
+| Lipila payments: the webhook, status checks, duplicate guards, "no answer" after 30 minutes with a late success still counted | Live | T19, T20 |
+| The app's own API (`/api/app/...`) open to the app for public reads only; staff addresses closed to it | Live | T01, T02 |
+| Staff app sessions with their own tokens, listed and ended on the dashboard | Live | T27 |
+| YouTube broadcasts created and ended by the server; the stream key never stored or logged | Live | T30, T31 |
+| Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
+| Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
+| Tests: 1,194 backend (including an access matrix that tries every staff address as every role), 389 website, 231 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
 
-## 5. Planned next
+## 7. Waiting on the owner
 
-- **Mobile app** with phone pop-up notifications:
-  - when invited to a meeting
-  - the day before a meeting
-  - a daily reminder of work due
+| What | Why it matters |
+| --- | --- |
+| A phone check of T33: Post to WhatsApp (picture and words arrive together), Post to Facebook (picture, then paste the words), a planned reminder that opens the post | Confirms the sharing works on a real phone |
+| The smoothness check on the lowest-end phone (`MOBILE_APP_PLAN.md`, Phase 0) | Confirms animations run well on cheap phones |
+| Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20% (`mobile/RELEASE.md`) | Gets the app to members through the store |
+| Meta Business Verification and a Meta app in the church's portfolio (`docs/design/SOCIAL.md`) | Needed for T34; runs on Meta's time |
+| Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
 
-  The design is written in `AGENT_EXECUTION_PLAN.md` (Task 8.7). The app will use the same API and rules.
-- Later: email reminders, meetings that repeat on their own, and comparing two versions of a document.
+---
 
-### Next feature set: giving through the app (approved 2026-12-13; T19 to T22 built)
+## 8. Still to be made
 
-Members give a tithe, an offering or a gift to a project from the app with Mobile Money (Airtel, MTN or Zamtel). Their phone asks for their PIN, the Lipila payment gateway collects the money, and each branch's gifts are sent once a day to that branch's own Mobile Money wallet. The giver pays Lipila's fee on top, so the branch receives the full gift. Treasurers see every gift and payout in the dashboard. The full design, with its safeguards and tasks (T19 to T23), is in `docs/design/GIVING.md`.
+### Planned (designed, with a task)
 
-### Next feature set: social media (design approved by the owner on 2026-12-17)
+| Feature | Surface | Task | Needs first |
+| --- | --- | --- | --- |
+| **Facebook by itself**: connect a branch's page once; approved posts go to Facebook at their planned time through Facebook's own scheduling; a refused post falls back to "share from the phone"; Meta's privacy and data deletion pages | Dashboard, server | T34 (`docs/design/SOCIAL.md`, Stage 2) | Meta Business Verification and App Review |
+| **Comments and numbers**: read and answer comments on the branches' Facebook posts; reach, reactions and shares per post | Dashboard | T35 (Stage 3) | A second App Review; decided after T34 is in use |
 
-Each branch's posts to Facebook and WhatsApp, prepared in one place. Posts are drafted automatically from the branch's notices, events, sermons and daily messages, approved by the minister, planned on a calendar, and shared from the staff app to WhatsApp and Facebook in two taps. Once Meta has verified the church and approved our app, approved posts go to each branch's Facebook page by themselves. WhatsApp has no official way to post from another system, so WhatsApp posts are always shared from the phone. The full design, with its stages and tasks (T32 to T35), is in `docs/design/SOCIAL.md`.
+### On hold
+
+| Feature | Notes |
+| --- | --- |
+| **Live on Facebook as well as YouTube** | Put on hold by the owner on 2026-12-18. Options are written in `docs/design/STAFF-APP.md` ("Also live on Facebook"); the cheapest (a Facebook post with the YouTube link when a service starts) comes with T34. |
+
+### Ideas (mentioned, not yet designed)
+
+| Feature | Surface | Where it was raised |
+| --- | --- | --- |
+| Push notifications from the server, such as "a service is live now" | App, server | `MOBILE_APP_PLAN.md` |
+| The workspace in the app: meeting invitations, the day before a meeting, work due | App | `AGENT_EXECUTION_PLAN.md`, Task 8.7 |
+| Email reminders for meetings and work | Workspace | Phase 8 |
+| Meetings that repeat on their own | Workspace | Phase 8 |
+| Comparing two versions of a document | Workspace | Phase 8 |
+| Help writing the giving reports taken to presbytery and synod meetings | Dashboard | `docs/design/GIVING.md` |
+| The app in languages other than English | App | `MOBILE_APP_PLAN.md` |
+| The app on iPhone (Expo can build it; not planned) | App | `MOBILE_APP_PLAN.md` |
+
+### Known fixes to make
+
+| Fix | Where |
+| --- | --- |
+| National and sermon page headings show a plain serif instead of Playfair and Cormorant | `presbyterian-web/app/globals.css`; see `docs/design/UI-UX.md`, section 8 |

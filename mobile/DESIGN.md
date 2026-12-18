@@ -3,6 +3,8 @@
 The app is React Native with Expo. This page is the short version of the design, so a change
 can be checked against it. The reasoning is in `docs/tasks/T25-app-redesign.md` and
 `docs/tasks/T26-app-on-the-phone.md` (which made it quieter and flatter after testing on a phone).
+The full guide for the app, the website and the dashboard, with every token and component, is
+`docs/design/UI-UX.md`.
 
 ## The idea
 
