@@ -1,6 +1,7 @@
 """The church's and each branch's Facebook, WhatsApp and YouTube addresses
 (docs/design/SOCIAL.md, T32). Only real addresses on those sites are kept, so a link on the
 website always goes where it says."""
+import re
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -58,3 +59,17 @@ def clean_youtube(value):
 
 
 CLEANERS = {"facebook": clean_facebook, "whatsapp": clean_whatsapp, "youtube": clean_youtube}
+
+
+YOUTUBE_CHANNEL = re.compile(r"^UC[\w-]{10,}$")
+
+
+def branch_links(branch):
+    """The branch's public Facebook page, WhatsApp channel and YouTube channel, for the app's
+    Today page (T33). Empty strings for the ones it hasn't set."""
+    channel = (branch.youtube_channel_id or "").strip()
+    return {
+        "facebook": branch.facebook_url or "",
+        "whatsapp": branch.whatsapp_url or "",
+        "youtube": f"https://www.youtube.com/channel/{channel}" if YOUTUBE_CHANNEL.match(channel) else "",
+    }

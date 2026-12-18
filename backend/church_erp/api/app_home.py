@@ -11,6 +11,7 @@ from church_erp.ai_messages.models import DailyMessage
 from church_erp.api.app_content import AppCacheMixin, sermon_row
 from church_erp.content.models import Activity, PageContent, Sermon
 from church_erp.core.models import Branch
+from church_erp.core.social_links import branch_links
 
 SERMONS_LIMIT = 5
 EVENTS_LIMIT = 5
@@ -83,6 +84,8 @@ class AppHomeView(AppCacheMixin, APIView):
         )
         return Response({
             "branch": {"slug": branch.slug, "name": branch.name},
+            # Where members can follow the branch: Facebook, WhatsApp and YouTube (T33).
+            "links": branch_links(branch),
             "date": today,
             "verse": home_verse(branch, message),
             "daily_message": None if message is None else {

@@ -67,11 +67,13 @@ export function BranchSwitch({ branches, branch, onChange }: { branches: StaffBr
 }
 
 // Removing asks once more, in place: "Tap again to remove".
-export function RemoveRow({ what, onRemove, busy }: { what: string; onRemove: () => void; busy?: boolean }) {
+export function RemoveRow({ what, onRemove, busy, footer = "Members will stop seeing it." }: {
+  what: string; onRemove: () => void; busy?: boolean; footer?: string;
+}) {
   const { c } = useTheme();
   const [asking, setAsking] = useState(false);
   return (
-    <Group footer={asking ? "Members will stop seeing it." : undefined}>
+    <Group footer={asking ? footer : undefined}>
       <Row
         icon={<Trash size={22} color={c.red} weight="duotone" />}
         title={busy ? "Removing" : asking ? `Tap again to remove this ${what}` : `Remove this ${what}`}

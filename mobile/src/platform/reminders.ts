@@ -2,8 +2,10 @@
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import { reconcileReminders, reminderIds, reminderPlan } from "../lib/reminders.js";
+import { POST_REMINDER_PREFIX, postFromReminder, postReminderPlan, reconcilePostReminders } from "../lib/socialPosts.js";
 
 const CHANNEL = "events";
+const POSTS_CHANNEL = "posts";
 let ready: Promise<unknown> | null = null;
 
 function setUp() {
@@ -22,6 +24,13 @@ function setUp() {
         description: "The evening before and the morning of an event you added.",
         // eslint-disable-next-line import/namespace -- re-exported through export *, which the rule can't follow
         importance: Notifications.AndroidImportance.DEFAULT,
+        lightColor: "#182868",
+      });
+      await Notifications.setNotificationChannelAsync(POSTS_CHANNEL, {
+        name: "Posts to send",
+        description: "When a Facebook or WhatsApp post you planned is due.",
+        // eslint-disable-next-line import/namespace -- re-exported through export *, which the rule can't follow
+        importance: Notifications.AndroidImportance.HIGH,
         lightColor: "#182868",
       });
     }
@@ -115,4 +124,51 @@ export function onReminderOpened(open: (eventId: string) => void) {
     if (typeof id === "string" && /^\d+$/.test(id)) open(id);
   });
   return () => sub.remove();
+}
+
+// Staff: a reminder at the planned time of each post this person planned (T33). Asks for
+// permission only when `ask` is set (they have just planned one); otherwise works quietly
+// if reminders are already allowed.
+type PostLike = Parameters<typeof postReminderPlan>[0][number];
+
+export async function syncPostReminders(posts: PostLike[], scope: string, ask = false) {
+  const status = ask ? await askForReminders() : await reminderStatus();
+  if (status !== "granted") return false;
+  try {
+    await setUp();
+    const pending = (await Notifications.getAllScheduledNotificationsAsync()).map((r) => ({ id: r.identifier, extra: r.content.data }));
+    const { cancel, schedule } = reconcilePostReminders(pending, postReminderPlan(posts, scope), scope);
+    for (const id of cancel) await Notifications.cancelScheduledNotificationAsync(id).catch(() => {});
+    for (const plan of schedule) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: plan.id,
+        content: { title: plan.title, body: plan.body, data: plan.data },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: plan.at, channelId: POSTS_CHANNEL },
+      });
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Opening a post's reminder opens the post.
+export function onPostReminderOpened(open: (post: { id: string; scope: string }) => void) {
+  void setUp();
+  const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+    const post = postFromReminder(response.notification.request.content.data);
+    if (post) open(post);
+  });
+  return () => sub.remove();
+}
+
+// Signing out takes this person's post reminders off the phone.
+export async function cancelPostReminders() {
+  try {
+    for (const r of await Notifications.getAllScheduledNotificationsAsync()) {
+      if (r.identifier.startsWith(POST_REMINDER_PREFIX)) await Notifications.cancelScheduledNotificationAsync(r.identifier).catch(() => {});
+    }
+  } catch {
+    // Nothing to read: nothing to cancel.
+  }
 }

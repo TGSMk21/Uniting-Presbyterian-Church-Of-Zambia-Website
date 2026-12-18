@@ -7,10 +7,10 @@ import { sortAnnouncements } from "../../lib/announcements.js";
 import { eventsOnDate, formatTime, todayIso } from "../../lib/events.js";
 import { dateLabel, isFaved, messageFavItem, verseFavItem } from "../../lib/favourites.js";
 import { partOfDay, pickGreetingSync } from "../../lib/greeting.js";
-import { timeAgo } from "../../lib/home.js";
+import { followLinks, timeAgo } from "../../lib/home.js";
 import { unreadOf } from "../../lib/marks.js";
 import { announcementsResource, homeResource } from "../../lib/resources.js";
-import { openVideo } from "../../platform/links";
+import { openLink, openVideo } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
 import { useApp } from "../../state/app";
@@ -20,7 +20,7 @@ import { shortName } from "../../ui/BranchList";
 import { DateStamp, HeartButton, Initial, Rise, SavedNote, SectionHead } from "../../ui/Bits";
 import { Card } from "../../ui/Card";
 import { Crest } from "../../ui/Crest";
-import { ArrowRight, Broadcast, CaretRight, ShareNetwork } from "../../ui/icons";
+import { ArrowRight, ArrowUpRight, Broadcast, CaretRight, FacebookLogo, ShareNetwork, WhatsappLogo, YoutubeLogo } from "../../ui/icons";
 import { Emboss, VideoPicture } from "../../ui/Media";
 import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
@@ -249,12 +249,47 @@ export default function Today() {
         </Rise>
       ) : null}
 
+      {data && followLinks(data.links).length ? (
+        <Rise i={++i} style={styles.block}>
+          <FollowCard name={name} links={followLinks(data.links)} />
+        </Rise>
+      ) : null}
+
       {home.fetchedAt ? (
         <T v="caption" color="ink3" center style={styles.updated}>
           {home.source === "cache" ? "Saved on this phone. " : ""}Updated {timeAgo(home.fetchedAt, now.getTime())}
         </T>
       ) : null}
     </Screen>
+  );
+}
+
+const FOLLOW_ICONS = { whatsapp: WhatsappLogo, facebook: FacebookLogo, youtube: YoutubeLogo } as const;
+
+// The branch's WhatsApp channel, Facebook page and YouTube channel (T33). They open in their
+// own apps when the phone has them.
+function FollowCard({ name, links }: { name: string; links: { key: string; label: string; url: string }[] }) {
+  const { c } = useTheme();
+  return (
+    <Card style={styles.follow}>
+      <T v="label" color="red" style={styles.followHead}>Follow {name ? shortName(name) : "your branch"}</T>
+      {links.map((link, k) => {
+        const Icon = FOLLOW_ICONS[link.key as keyof typeof FOLLOW_ICONS];
+        return (
+          <Press
+            key={link.key}
+            onPress={() => openLink(link.url)}
+            accessibilityRole="link"
+            accessibilityLabel={`Open the branch's ${link.label}`}
+            style={[styles.followRow, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
+          >
+            <Icon size={22} color={c.ink2} weight="duotone" />
+            <T v="headline" style={styles.grow}>{link.label}</T>
+            <ArrowUpRight size={18} color={c.ink3} />
+          </Press>
+        );
+      })}
+    </Card>
   );
 }
 
@@ -313,6 +348,9 @@ const styles = StyleSheet.create({
   sermonTitle: { marginTop: 10, marginBottom: 2 },
   events: { overflow: "hidden" },
   event: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
+  followHead: { paddingHorizontal: 14, marginBottom: 2 },
+  follow: { paddingTop: 16, paddingHorizontal: 4, paddingBottom: 4 },
+  followRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 14 },
   quiet: { padding: 28, gap: 8 },
   updated: { marginTop: 12 },
 });

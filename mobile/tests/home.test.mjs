@@ -53,3 +53,16 @@ test("homeResource: key, path and validate (wrong branch refused)", () => {
 test("homeResource encodes the branch in the path", () => {
   assert.equal(homeResource("st-columbus-kabwe").path, "/app/home/?branch=st-columbus-kabwe");
 });
+
+test("follow links: only https addresses on the site each label names", async () => {
+  const { followLinks } = await import("../src/lib/home.js");
+  assert.deepEqual(followLinks({
+    whatsapp: "https://whatsapp.com/channel/0029Va",
+    facebook: "https://www.facebook.com/chilangaupcz",
+    youtube: "https://www.youtube.com/channel/UCaaaaaaaaaaaaaaaaaaaaaa",
+  }).map((l) => l.key), ["whatsapp", "facebook", "youtube"]);
+  assert.deepEqual(followLinks({ facebook: "http://facebook.com/x", whatsapp: "https://evil.example/whatsapp.com", youtube: "" }), []);
+  assert.deepEqual(followLinks({ facebook: "https://facebook.com.evil.example/x" }), []);
+  assert.deepEqual(followLinks(undefined), []);
+  assert.equal(followLinks({ whatsapp: "https://chat.whatsapp.com/AbC" })[0].label, "WhatsApp channel");
+});

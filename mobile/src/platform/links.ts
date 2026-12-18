@@ -18,3 +18,8 @@ export function openPage(url: string) {
     void Linking.openURL(url).catch(() => {});
   });
 }
+
+// A branch's WhatsApp, Facebook or YouTube page: their own app when the phone has it.
+export function openLink(url: string) {
+  void Linking.openURL(url).catch(() => openPage(url));
+}

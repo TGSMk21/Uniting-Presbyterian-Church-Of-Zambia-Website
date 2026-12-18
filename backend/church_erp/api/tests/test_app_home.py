@@ -66,6 +66,18 @@ class AppHomeTests(APITestCase):
         self.assertEqual(response.data["branch"], {"slug": "chilanga", "name": "Chilanga"})
         self.assertEqual(response.json()["date"], self.today.isoformat())
 
+    def test_the_branch_links_show_where_to_follow_it(self):
+        self.assertEqual(self.get(branch="chilanga").data["links"], {"facebook": "", "whatsapp": "", "youtube": ""})
+        self.branch.facebook_url = "https://www.facebook.com/chilangaupcz"
+        self.branch.whatsapp_url = "https://whatsapp.com/channel/0029VaAbCdEfGhIjKlMnOp12"
+        self.branch.youtube_channel_id = "UC" + "a" * 22
+        self.branch.save()
+        self.assertEqual(self.get(branch="chilanga").data["links"], {
+            "facebook": "https://www.facebook.com/chilangaupcz",
+            "whatsapp": "https://whatsapp.com/channel/0029VaAbCdEfGhIjKlMnOp12",
+            "youtube": "https://www.youtube.com/channel/UC" + "a" * 22,
+        })
+
     def test_a_branch_with_nothing_published_gets_nulls_and_empty_lists(self):
         data = self.get(branch="chilanga").data
         self.assertIsNone(data["daily_message"])

@@ -37,6 +37,8 @@ export type BranchRef = { slug: string; name: string };
 
 export type HomeData = {
   branch: BranchRef;
+  // Where to follow the branch (T33); empty strings for the ones it hasn't set.
+  links?: { facebook: string; whatsapp: string; youtube: string };
   date: string;
   verse: Verse | null;
   daily_message: Message | null;

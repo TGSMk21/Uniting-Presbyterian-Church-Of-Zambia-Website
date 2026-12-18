@@ -1,0 +1,7 @@
+{
+  "name": "upcz-post-share",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shares a post's picture and words together through Android's share menu (docs/tasks/T33-app-posts.md).",
+  "main": "index.ts"
+}

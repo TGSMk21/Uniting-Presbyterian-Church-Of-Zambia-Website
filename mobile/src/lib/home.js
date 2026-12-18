@@ -25,3 +25,27 @@ export function homeSlots(data) {
   if (data?.events?.length) slots.push("events");
   return slots;
 }
+
+// Where members can follow their branch (T33), from the home answer's "links". Only https
+// addresses on the site each says it is, so a tap always goes where the label says.
+const FOLLOW = [
+  { key: "whatsapp", label: "WhatsApp channel", hosts: ["whatsapp.com", "chat.whatsapp.com", "wa.me"] },
+  { key: "facebook", label: "Facebook page", hosts: ["facebook.com", "fb.com", "m.facebook.com", "web.facebook.com"] },
+  { key: "youtube", label: "YouTube channel", hosts: ["youtube.com", "m.youtube.com"] },
+];
+
+export function followLinks(links) {
+  const out = [];
+  for (const { key, label, hosts } of FOLLOW) {
+    const url = typeof links?.[key] === "string" ? links[key].trim() : "";
+    let host = "";
+    try {
+      const parsed = new URL(url);
+      host = parsed.protocol === "https:" ? parsed.hostname.toLowerCase().replace(/^www\./, "") : "";
+    } catch {
+      host = "";
+    }
+    if (host && hosts.includes(host)) out.push({ key, label, url });
+  }
+  return out;
+}

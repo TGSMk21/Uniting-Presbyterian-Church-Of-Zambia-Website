@@ -3,6 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { createStaffClient, deviceName, OFFLINE } from "../lib/staff.js";
+import { postsPath } from "../lib/socialPosts.js";
+import { cancelPostReminders, syncPostReminders } from "../platform/reminders";
 import { secureStore } from "../platform/secure";
 import { deviceInfo, newSignIn, openSignIn } from "../platform/staffAuth";
 
@@ -15,6 +17,8 @@ export type StaffMe = {
   content_branches: { slug: string; name: string }[];
   // The branch whose YouTube channel this person may go live on, if any (T31).
   go_live?: { slug: string; name: string } | null;
+  // Whose Facebook and WhatsApp posts this person looks after, and whether they approve (T33).
+  post_branches?: { slug: string; name: string; may_approve: boolean }[];
 };
 
 type Status = "loading" | "signed-out" | "signing-in" | "signed-in";
@@ -38,6 +42,15 @@ const listeners = new Set<() => void>();
 export function deliverReturn(url: string) {
   waitingReturn = url;
   listeners.forEach((listener) => listener());
+}
+
+// The phone reminds this person when a post they planned is due (T33). Checked each time the
+// app opens, so posts planned or moved on the website are reminded too.
+async function keepPostReminders(request: StaffValue["request"], me: StaffMe) {
+  for (const place of me.post_branches ?? []) {
+    const { status, data } = await request(postsPath(place.slug, null, "reminders"));
+    if (status === 200 && Array.isArray(data)) await syncPostReminders(data, place.slug);
+  }
 }
 
 const StaffContext = createContext<StaffValue | null>(null);
@@ -64,6 +77,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
     setMe((answer.me as StaffMe | null) ?? null);
     setOffline(answer.status === "offline");
     setStatus("signed-in");
+    if (answer.status === "ok" && answer.me) void keepPostReminders(staffClient.request, answer.me as StaffMe);
   }, []);
 
   const finish = useCallback(async (url: string) => {
@@ -127,6 +141,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await staffClient.signOut();
+    await cancelPostReminders();
     setMe(null);
     setError(null);
     setStatus("signed-out");

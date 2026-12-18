@@ -12,7 +12,7 @@ import { Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { THEME_COLORS } from "../lib/theme.js";
 import { hydratePrefs } from "../platform/prefs";
-import { onReminderOpened } from "../platform/reminders";
+import { onPostReminderOpened, onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
 import { StaffProvider } from "../state/staff";
 import { CrashScreen } from "../ui/CrashScreen";
@@ -73,6 +73,7 @@ function Shell({ onReady }: { onReady: () => void }) {
   }, [c.paper, scheme]);
 
   useEffect(() => onReminderOpened((id) => router.push({ pathname: "/event/[id]", params: { id } })), []);
+  useEffect(() => onPostReminderOpened(({ id, scope }) => router.push({ pathname: "/staff/post", params: { scope, id } })), []);
 
   if (!ready) return null;
   return (
@@ -103,6 +104,9 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="staff/sermon" />
           <Stack.Screen name="staff/messages" />
           <Stack.Screen name="staff/message" />
+          <Stack.Screen name="staff/posts" />
+          <Stack.Screen name="staff/post" />
+          <Stack.Screen name="staff/post-edit" />
           <Stack.Screen
             name="event/[id]"
             options={{

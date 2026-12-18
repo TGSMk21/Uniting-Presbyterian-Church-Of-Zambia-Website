@@ -20,7 +20,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -227,6 +227,14 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
             title="Daily messages"
             detail="Write, check and publish"
             onPress={() => router.push("/staff/messages")}
+          />
+        ) : null}
+        {me?.post_branches?.length ? (
+          <Row
+            icon={<ShareNetwork size={22} color={c.ink2} weight="duotone" />}
+            title="Social posts"
+            detail="Approve, plan and post to WhatsApp and Facebook"
+            onPress={() => router.push("/staff/posts")}
           />
         ) : null}
         {me?.go_live ? (

@@ -56,3 +56,8 @@ export { ChatCenteredTextIcon as ChatCenteredText } from "phosphor-react-native/
 export { ClipboardTextIcon as ClipboardText } from "phosphor-react-native/src/icons/ClipboardText";
 export { EyeSlashIcon as EyeSlash } from "phosphor-react-native/src/icons/EyeSlash";
 export { SparkleIcon as Sparkle } from "phosphor-react-native/src/icons/Sparkle";
+export { WhatsappLogoIcon as WhatsappLogo } from "phosphor-react-native/src/icons/WhatsappLogo";
+export { FacebookLogoIcon as FacebookLogo } from "phosphor-react-native/src/icons/FacebookLogo";
+export { CopyIcon as Copy } from "phosphor-react-native/src/icons/Copy";
+export { PaperPlaneTiltIcon as PaperPlaneTilt } from "phosphor-react-native/src/icons/PaperPlaneTilt";
+export { ArrowUUpLeftIcon as ArrowUUpLeft } from "phosphor-react-native/src/icons/ArrowUUpLeft";

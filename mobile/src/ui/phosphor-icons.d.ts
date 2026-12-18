@@ -58,3 +58,8 @@ export declare const ChatCenteredTextIcon: FC<IconProps>;
 export declare const ClipboardTextIcon: FC<IconProps>;
 export declare const EyeSlashIcon: FC<IconProps>;
 export declare const SparkleIcon: FC<IconProps>;
+export declare const WhatsappLogoIcon: FC<IconProps>;
+export declare const FacebookLogoIcon: FC<IconProps>;
+export declare const CopyIcon: FC<IconProps>;
+export declare const PaperPlaneTiltIcon: FC<IconProps>;
+export declare const ArrowUUpLeftIcon: FC<IconProps>;
