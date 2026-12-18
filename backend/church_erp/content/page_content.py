@@ -14,6 +14,8 @@ from django.core.files.storage import default_storage
 from django.core.validators import validate_email
 from django.db import transaction
 
+from church_erp.core.social_links import CLEANERS as SOCIAL_CLEANERS
+
 from .image_sizes import srcset
 from .models import PageContent
 
@@ -81,6 +83,8 @@ def clean_value(spec, value):
         raise ValidationError("Please enter a valid phone number.")
     if value and spec["type"] == "link" and not LINK_RE.match(value):
         raise ValidationError(LINK_ERROR)
+    if spec["type"] in SOCIAL_CLEANERS:
+        value = SOCIAL_CLEANERS[spec["type"]](value)
     return value
 
 

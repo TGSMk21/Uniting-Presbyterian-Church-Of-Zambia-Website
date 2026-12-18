@@ -1,6 +1,7 @@
 """Sermons, projects and activities from the dashboard (AGENT_EXECUTION_PLAN.md, Task 5.3)."""
 from datetime import date, datetime, time, timezone as dt_timezone
 
+from django.core.cache import cache
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.test import APITestCase
@@ -55,6 +56,9 @@ class StaffContentTestCase(APITestCase):
         )
 
     def setUp(self):
+        # Each test starts with fresh write limits, whatever ran before it.
+        cache.clear()
+        self.addCleanup(cache.clear)
         self.client.force_authenticate(self.editor)
 
     def ids(self, response):

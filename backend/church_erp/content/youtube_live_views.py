@@ -18,6 +18,7 @@ from church_erp.core.models import Branch
 
 from . import youtube_connect
 from .models import LiveBroadcast, YouTubeConnection
+from .social_posts import post_for_live
 from .youtube_live import (
     NOT_ALLOWED, PRIVACY, LiveProblem, can_end, can_go_live, clean_title, end, open_broadcast, resume, start,
     youtube_state,
@@ -97,6 +98,7 @@ class LiveStartView(LiveBase):
             return Response(errors, status=400)
         broadcast, ingest = start(request.user, self.branch, title, privacy)
         record(request.user, "live", "started", branch=self.branch, target=broadcast.title, target_id=broadcast.pk)
+        post_for_live(broadcast, request.user)
         return with_ingest(broadcast_data(request.user, broadcast), ingest, status=201)
 
 

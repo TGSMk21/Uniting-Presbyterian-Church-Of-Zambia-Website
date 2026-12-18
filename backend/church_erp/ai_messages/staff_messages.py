@@ -6,6 +6,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from church_erp.content.social_posts import forget_item, post_for_message
 from church_erp.content.staff_content import BranchContentViewSet
 from church_erp.core.models import Minister
 
@@ -81,6 +82,13 @@ class StaffMessageViewSet(BranchContentViewSet):
             # The minister and day are checked against existing rows, so this is
             # the one published message per minister per day rule.
             raise serializers.ValidationError({"date": [SAME_DAY]})
+        # Published: a post for Facebook and WhatsApp (T32).
+        post_for_message(serializer.instance, self.request.user)
+
+    def perform_destroy(self, instance):
+        pk = instance.pk
+        super().perform_destroy(instance)
+        forget_item("message", pk)
 
     def perform_create(self, serializer):
         self.save_with_record(serializer)

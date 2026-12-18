@@ -239,3 +239,67 @@ class LiveBroadcast(models.Model):
     @property
     def watch_url(self):
         return f"https://www.youtube.com/watch?v={self.broadcast_id}"
+
+
+class SocialPost(models.Model):
+    """A post for Facebook and WhatsApp (docs/design/SOCIAL.md, T32). Made by itself from a
+    branch's notice, event, sermon, daily message or live service, or written from nothing; the
+    branch's minister approves it, someone plans when it goes out, and marks where it went.
+    `branch` is empty for the national church's posts."""
+    SOURCES = [
+        ("notice", "Notice"),
+        ("event", "Event"),
+        ("sermon", "Sermon"),
+        ("message", "Daily message"),
+        ("live", "Live service"),
+    ]
+    STATUSES = [
+        ("draft", "Draft"),
+        ("waiting", "Waiting for approval"),
+        ("approved", "Approved"),
+    ]
+
+    branch = models.ForeignKey(Branch, on_delete=models.CASCADE, null=True, blank=True, related_name="social_posts")
+    source_kind = models.CharField(max_length=10, choices=SOURCES, blank=True)
+    source_id = models.PositiveIntegerField(null=True, blank=True)
+    title = models.CharField(max_length=200)
+    facebook_text = models.TextField(blank=True)
+    whatsapp_text = models.TextField(blank=True)
+    link = models.CharField(max_length=500, blank=True)
+    image = models.CharField(max_length=300, blank=True, help_text="An uploaded picture, instead of the item's own")
+    status = models.CharField(max_length=10, choices=STATUSES, default="draft")
+    review_note = models.TextField(blank=True, help_text="Why the minister sent it back")
+    written_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
+    written_by_name = models.CharField(max_length=200, blank=True)
+    approved_by_name = models.CharField(max_length=200, blank=True)
+    approved_at = models.DateTimeField(null=True, blank=True)
+    planned_for = models.DateTimeField(null=True, blank=True)
+    planned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name="+")
+    planned_by_name = models.CharField(max_length=200, blank=True)
+    posted_whatsapp_at = models.DateTimeField(null=True, blank=True)
+    posted_whatsapp_by_name = models.CharField(max_length=200, blank=True)
+    posted_facebook_at = models.DateTimeField(null=True, blank=True)
+    posted_facebook_by_name = models.CharField(max_length=200, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            # One post made by itself per item, however often the item is saved.
+            models.UniqueConstraint(
+                fields=["source_kind", "source_id"],
+                condition=~models.Q(source_kind=""),
+                name="one_post_per_item",
+            ),
+        ]
+        indexes = [models.Index(fields=["branch", "planned_for"])]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def posted(self):
+        return bool(self.posted_whatsapp_at or self.posted_facebook_at)

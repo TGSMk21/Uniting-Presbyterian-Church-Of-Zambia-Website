@@ -23,12 +23,14 @@ from rest_framework.views import APIView
 from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import changed, editable_names, record, row_title
 from church_erp.core.models import Branch, Minister, ServiceTime
+from church_erp.core.social_links import clean_facebook, clean_whatsapp
 
 from .image_sizes import delete_photo, save_photo, srcset
 from .models import Activity, ActivityPhoto, Announcement, Project, ProjectPhoto, Sermon
 from .page_content import can_edit
 from .serializers import PhotoSerializer
 from .staff_export import EXPORT_LIMIT, csv_response, export_filename
+from .social_posts import forget_item, post_for_event, post_for_notice, post_for_sermon
 from .youtube_lookup import look_up
 
 VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
@@ -226,6 +228,10 @@ class StaffSermonViewSet(BranchContentViewSet):
     serializer_class = SermonSerializer
     ordering_fields = ["preached_at", "title"]
 
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        post_for_sermon(serializer.instance, self.request.user)
+
     @action(detail=False, url_path="youtube")
     def youtube(self, request, *args, **kwargs):
         """A video's title, date and picture from YouTube, to check before adding
@@ -308,6 +314,15 @@ class StaffActivityViewSet(ItemPhotosMixin, BranchContentViewSet):
     queryset = Activity.objects.prefetch_related("photos").order_by("-date", "-start_time", "-pk")
     serializer_class = ActivitySerializer
     ordering_fields = ["date", "title"]
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        post_for_event(serializer.instance, self.request.user)
+
+    def perform_destroy(self, instance):
+        pk = instance.pk
+        super().perform_destroy(instance)
+        forget_item("event", pk)
 
 
 class MinisterSerializer(serializers.ModelSerializer):
@@ -414,7 +429,8 @@ class StaffServiceTimeViewSet(BranchContentViewSet):
     serializer_class = ServiceTimeSerializer
 
 
-# Branch details: contact details and the map position for Find a Branch.
+# Branch details: contact details, the map position for Find a Branch, and where the branch posts
+# on Facebook and WhatsApp (T32).
 # The name, address in the website and YouTube channel stay with superusers in the admin.
 ZAMBIA_LATITUDE = (Decimal("-18.5"), Decimal("-8.0"))
 ZAMBIA_LONGITUDE = (Decimal("21.5"), Decimal("34.0"))
@@ -435,6 +451,13 @@ class PositionField(serializers.DecimalField):
         return super().to_internal_value(data)
 
 
+def _social(clean, value):
+    try:
+        return clean(value)
+    except DjangoValidationError as exc:
+        raise serializers.ValidationError(exc.messages)
+
+
 class BranchDetailsSerializer(serializers.ModelSerializer):
     address = serializers.CharField(max_length=500, allow_blank=True, required=False)
     latitude = PositionField()
@@ -442,8 +465,19 @@ class BranchDetailsSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Branch
-        fields = ["name", "slug", "contact_email", "contact_phone", "address", "latitude", "longitude", "location_confirmed"]
+        fields = [
+            "name", "slug", "contact_email", "contact_phone", "address", "latitude", "longitude",
+            "location_confirmed", "facebook_url", "whatsapp_url",
+        ]
         read_only_fields = ["name", "slug"]
+        # Checked (and tidied) by the methods below.
+        extra_kwargs = {"facebook_url": {"validators": []}, "whatsapp_url": {"validators": []}}
+
+    def validate_facebook_url(self, value):
+        return _social(clean_facebook, value)
+
+    def validate_whatsapp_url(self, value):
+        return _social(clean_whatsapp, value)
 
     def validate_contact_phone(self, value):
         if not PHONE.fullmatch(value):
@@ -496,3 +530,12 @@ class StaffAnnouncementViewSet(BranchContentViewSet):
     queryset = Announcement.objects.order_by("-is_pinned", "-starts_on", "-pk")
     serializer_class = AnnouncementStaffSerializer
     ordering_fields = ["starts_on", "title"]
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        post_for_notice(serializer.instance, self.request.user)
+
+    def perform_destroy(self, instance):
+        pk = instance.pk
+        super().perform_destroy(instance)
+        forget_item("notice", pk)

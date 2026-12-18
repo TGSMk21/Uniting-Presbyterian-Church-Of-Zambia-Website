@@ -13,7 +13,7 @@ from rest_framework.test import APITestCase
 from church_erp.accounts.models import AccessRequest, User
 from church_erp.ai_messages.models import DailyMessage, SermonDocument
 from church_erp.content.models import (
-    Activity, ActivityPhoto, Announcement, LiveBroadcast, Project, ProjectPhoto, Sermon,
+    Activity, ActivityPhoto, Announcement, LiveBroadcast, Project, ProjectPhoto, Sermon, SocialPost,
 )
 from church_erp.core.models import Minister, ServiceTime
 from church_erp.core.tests.helpers import make_branch
@@ -37,6 +37,7 @@ REQUEST_ACTIONS = ["approve", "turn-down"]
 # Branch admins manage staff; only superusers manage branches, the hymns and the history.
 SUPERUSER_ONLY = ["staff-branches", "staff-changes", "staff-presbyteries", "staff-hymns", "staff-giving-wallets"]
 HYMN_ACTIONS = ["import"]
+POST_ACTIONS = ["submit", "approve", "send-back", "posted", "picture"]
 
 
 def staff_url_names():
@@ -94,6 +95,8 @@ class AccessMatrixTests(APITestCase):
 
         # A live service on beta's channel (T31).
         cls.live_b = LiveBroadcast.objects.create(branch=cls.beta, broadcast_id="b-live", stream_id="b-stream", title="B")
+        # A post for Facebook and WhatsApp (T32).
+        cls.post_b = SocialPost.objects.create(branch=cls.beta, title="B", facebook_text="B")
 
         cls.photo_pks = {
             "projects": ProjectPhoto.objects.create(project=cls.rows["projects"], image="item_photos/b.webp").pk,
@@ -135,6 +138,16 @@ class AccessMatrixTests(APITestCase):
         yield "get", reverse("staff-branch-live-detail", args=[scope, self.live_b.pk])
         yield "post", reverse("staff-branch-live-resume", args=[scope, self.live_b.pk])
         yield "post", reverse("staff-branch-live-end", args=[scope, self.live_b.pk])
+        # Posts for Facebook and WhatsApp (T32); who may do what in content/tests/test_social_posts.py.
+        yield "get", reverse("staff-posts-list", args=[scope])
+        yield "post", reverse("staff-posts-list", args=[scope])
+        yield "get", reverse("staff-posts-calendar", args=[scope])
+        yield "get", reverse("staff-posts-summary", args=[scope])
+        for method in ("get", "patch", "put", "delete"):
+            yield method, reverse("staff-posts-detail", args=[scope, self.post_b.pk])
+        for name in POST_ACTIONS:
+            yield "post", reverse(f"staff-posts-{name}", args=[scope, self.post_b.pk])
+        yield "delete", reverse("staff-posts-picture", args=[scope, self.post_b.pk])
         for page in ("home", "about"):
             yield "get", reverse("page-content-page", args=[scope, page])
             yield "put", reverse("page-content-page", args=[scope, page])
@@ -172,6 +185,7 @@ class AccessMatrixTests(APITestCase):
         self.client.force_authenticate(user)
         wrong = []
         for method, url in addresses:
+            cache.clear()  # the write limit is not what this checks
             status = getattr(self.client, method)(url, {}, format="json").status_code
             if status not in allowed_statuses:
                 wrong.append(f"{method.upper()} {url} -> {status}")
@@ -186,6 +200,8 @@ class AccessMatrixTests(APITestCase):
                    "staff-youtube-connected"}
         listed |= {"staff-branch-live", "staff-branch-live-start", "staff-branch-live-detail",
                    "staff-branch-live-resume", "staff-branch-live-end"}
+        listed |= {"staff-posts-list", "staff-posts-detail", "staff-posts-calendar", "staff-posts-summary"}
+        listed |= {f"staff-posts-{name}" for name in POST_ACTIONS}
         # Counts for the Overview, limited to what each person may see (core/tests/test_staff_overview.py).
         listed |= {"staff-overview"}
         listed |= {f"staff-people-{name}" for name in PEOPLE_ACTIONS}

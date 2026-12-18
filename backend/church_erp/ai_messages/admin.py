@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from church_erp.content.social_posts import post_for_message
 from church_erp.core.admin_mixins import BranchScopedAdmin
 
 from .models import DailyMessage, SermonDocument, SermonEmbedding
@@ -60,6 +61,7 @@ class DailyMessageAdmin(BranchScopedAdmin):
                         status='published', reviewed_by=request.user, published_at=timezone.now(),
                     )
                 published += 1
+                post_for_message(DailyMessage.objects.get(pk=message.pk), request.user)
             except IntegrityError:
                 # One published message per minister per day.
                 clashes += 1

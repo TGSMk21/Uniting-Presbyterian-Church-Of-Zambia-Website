@@ -238,6 +238,10 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "")
 # Shared secret for POST /api/tasks/sync-youtube/ (empty disables the endpoint)
 SYNC_TOKEN = os.environ.get("SYNC_TOKEN", "")
 
+# The website's own address, for links in posts made for Facebook and WhatsApp (T32).
+# FRONTEND_URL may list several addresses; the first is the website's own.
+SITE_URL = (os.environ.get("SITE_URL") or os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0]).strip().rstrip("/")
+
 # Connecting a branch's YouTube channel by signing in with Google (docs/design/STAFF-APP.md, T30).
 # The client ID and secret come from UPCZ's Google Cloud project and live in Render's settings
 # only. Connecting stays closed until both are set.

@@ -129,6 +129,14 @@
           ]
         },
         {
+          "title": "Facebook, WhatsApp and YouTube",
+          "fields": [
+            { "key": "facebook_url", "label": "The church's Facebook page", "type": "facebook", "max": 300, "default": "" },
+            { "key": "whatsapp_url", "label": "The church's WhatsApp channel", "type": "whatsapp", "max": 300, "default": "" },
+            { "key": "youtube_url", "label": "The church's YouTube channel", "type": "youtube", "max": 300, "default": "" }
+          ]
+        },
+        {
           "title": "Footer",
           "fields": [
             { "key": "footer_text", "label": "Footer description", "type": "text", "max": 400, "default": "A family of branches across Zambia, rooted in the Gospel. Wherever you are, there is a place for you here." }

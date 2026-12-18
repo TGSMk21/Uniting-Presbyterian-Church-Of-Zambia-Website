@@ -49,7 +49,8 @@ class AccessTests(BranchDetailsTestCase):
         self.assertEqual(response.data["contact_email"], "alpha@example.org")
         self.assertEqual(
             set(response.data),
-            {"name", "slug", "contact_email", "contact_phone", "address", "latitude", "longitude", "location_confirmed"},
+            {"name", "slug", "contact_email", "contact_phone", "address", "latitude", "longitude", "location_confirmed",
+             "facebook_url", "whatsapp_url"},
         )
 
     def test_other_branch_is_refused(self):

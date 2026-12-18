@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from .social_links import clean_facebook, clean_whatsapp
 from .validators import validate_not_reserved
 
 
@@ -28,6 +29,11 @@ class Branch(models.Model):
     contact_phone = models.CharField(max_length=20, blank=True)
     address = models.TextField(blank=True)
     youtube_channel_id = models.CharField(max_length=100, blank=True)
+    # Where the branch posts (docs/design/SOCIAL.md, T32): linked from its pages and the app.
+    facebook_url = models.CharField("Facebook page", max_length=300, blank=True,
+                                    validators=[clean_facebook])
+    whatsapp_url = models.CharField("WhatsApp channel", max_length=300, blank=True,
+                                    validators=[clean_whatsapp])
     # Church locator map
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)

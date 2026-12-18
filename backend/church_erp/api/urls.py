@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter, SimpleRouter
 from church_erp.core.views import BranchViewSet, MinisterViewSet
+from church_erp.content.social_views import StaffPostViewSet
 from church_erp.content.views import ActivityViewSet, AnnouncementViewSet, ProjectViewSet, SermonViewSet
 from church_erp.media_library.views import MediaAssetViewSet
 from church_erp.ai_messages.views import DailyMessageViewSet
@@ -66,6 +67,7 @@ staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/sermons', StaffSermonVie
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/projects', StaffProjectViewSet, basename='staff-projects')
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/activities', StaffActivityViewSet, basename='staff-activities')
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/announcements', StaffAnnouncementViewSet, basename='staff-announcements')
+staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/posts', StaffPostViewSet, basename='staff-posts')
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/ministers', StaffMinisterViewSet, basename='staff-ministers')
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/services', StaffServiceTimeViewSet, basename='staff-services')
 staff_router.register(r'staff/(?P<scope>[-a-zA-Z0-9_]+)/messages', StaffMessageViewSet, basename='staff-messages')

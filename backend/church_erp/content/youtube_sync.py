@@ -13,6 +13,7 @@ from django.db import transaction
 from django.utils.dateparse import parse_datetime
 
 from .models import Sermon
+from .social_posts import post_for_sermon
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +98,7 @@ def sync_branch(branch, client=None):
 
     result = SyncResult()
     live_ids = []
+    new_sermons = []
     with transaction.atomic():
         for video in videos:
             snippet = video["snippet"]
@@ -118,13 +120,20 @@ def sync_branch(branch, client=None):
             )
             if created:
                 result.created += 1
+                new_sermons.append(sermon)
             elif sermon.duration != duration:
                 # Duration is YouTube's to own; titles etc. may be edited by staff.
                 Sermon.objects.filter(pk=sermon.pk).update(duration=duration)
 
         # For branches with a channel, YouTube is the source of truth for is_live.
-        Sermon.objects.filter(branch=branch, is_live=True).exclude(
-            video_id__in=live_ids
-        ).update(is_live=False)
+        finished = Sermon.objects.filter(branch=branch, is_live=True).exclude(video_id__in=live_ids)
+        finished_ids = list(finished.values_list("pk", flat=True))
+        finished.update(is_live=False)
         result.live = Sermon.objects.filter(branch=branch, video_id__in=live_ids).update(is_live=True)
+    # A post for each new sermon (T32): a live one once it has finished, as a recording.
+    for sermon in new_sermons:
+        if sermon.video_id not in live_ids:
+            post_for_sermon(sermon)
+    for sermon in Sermon.objects.filter(pk__in=finished_ids):
+        post_for_sermon(sermon)
     return result
