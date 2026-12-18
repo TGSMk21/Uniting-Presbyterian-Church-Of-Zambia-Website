@@ -3,6 +3,10 @@
 import { BRANCH_LIST_TAG } from "./branchContent.mjs";
 import { branchTag } from "./pageContent.mjs";
 import { trouble } from "./problems.mjs";
+import { socialLinkProblem } from "./socialLinks.mjs";
+
+// The branch's Facebook page and WhatsApp channel (docs/design/SOCIAL.md, T32).
+export const SOCIAL_FIELDS = { facebook_url: "facebook", whatsapp_url: "whatsapp" };
 
 // A little wider than Zambia itself, matching the API.
 export const ZAMBIA = { south: -18.5, north: -8.0, west: 21.5, east: 34.0 };
@@ -51,7 +55,16 @@ export function detailsFromForm(formData) {
     address: text("address"),
     location_confirmed: formData.get("location_confirmed") === "on",
   };
-  if (parsed.error) return { values, errors: { position: parsed.error } };
+  const errors = {};
+  // Only sent when the form has the box, so an older form can't empty them.
+  for (const [key, kind] of Object.entries(SOCIAL_FIELDS)) {
+    if (!formData.has(key)) continue;
+    values[key] = text(key);
+    const problem = socialLinkProblem(kind, values[key]);
+    if (problem) errors[key] = problem;
+  }
+  if (parsed.error) errors.position = parsed.error;
+  if (Object.keys(errors).length) return { values, errors };
   return {
     values: {
       ...values,
@@ -69,7 +82,7 @@ export function detailsFailure(status, data) {
   if (status === 404) return { error: "This branch couldn't be found.", fields: {} };
   if (status === 400 && data && typeof data === "object") {
     const boxes = { latitude: "position", longitude: "position" };
-    const known = new Set(["contact_email", "contact_phone", "address", "location_confirmed", "position"]);
+    const known = new Set(["contact_email", "contact_phone", "address", "location_confirmed", "position", ...Object.keys(SOCIAL_FIELDS)]);
     const fields = {};
     const other = [];
     for (const [key, messages] of Object.entries(data)) {

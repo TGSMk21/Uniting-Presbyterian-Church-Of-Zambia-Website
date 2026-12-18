@@ -54,3 +54,15 @@ test("the current page lights up its closest link", () => {
   assert.equal(activeHref("/dashboard/pages/chilanga/home", links), "/dashboard/pages");
   assert.equal(activeHref("/dashboard/contentious", links), "/dashboard");
 });
+
+test("Social posts is offered to whoever looks after a branch's posts", () => {
+  const last = (staff) => hrefs(staff).filter((href) => href.startsWith("/dashboard/social"));
+  assert.deepEqual(last({ ...editor, posts: "chilanga" }), ["/dashboard/social/chilanga"]);
+  assert.deepEqual(last({ ...superuser, posts: "all" }), ["/dashboard/social"]);
+  assert.deepEqual(last({ is_superuser: false, role: "super_admin", branch: null, posts: "national" }), ["/dashboard/social/national"]);
+  // The media team: elders the minister lets go live. Social posts is their only content link.
+  const media = { is_superuser: false, role: "elder", branch: { slug: "chilanga", name: "Chilanga" }, posts: "chilanga" };
+  assert.deepEqual(navGroups(media).find((g) => g.label === "Content").items.map((i) => i.href), ["/dashboard/social/chilanga"]);
+  assert.deepEqual(last({ ...finance, posts: null }), []);
+  assert.deepEqual(last({ ...editor, posts: "../../etc" }), [], "only a real scope makes a link");
+});

@@ -2,6 +2,7 @@
 // person can use; the API still checks every request.
 import { canManageStaff } from "./staffAdmin.mjs";
 import { givingNav } from "./giving.mjs";
+import { postsHref } from "./socialPosts.mjs";
 
 const CONTENT_ROLES = new Set(["branch_admin", "content_editor"]);
 
@@ -29,6 +30,9 @@ export function navGroups(staff) {
   if (ownBranch || staff.is_superuser || staff.role === "super_admin") {
     content.push({ href: "/dashboard/pages", label: "Pages", icon: "pages" });
   }
+  // Posts for Facebook and WhatsApp, for writers, the media team and ministers (docs/design/SOCIAL.md).
+  const social = postsHref(staff);
+  if (social) content.push({ href: social, label: "Social posts", icon: "social" });
 
   const people = canManageStaff(staff)
     ? [

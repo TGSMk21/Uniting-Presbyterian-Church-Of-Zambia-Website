@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BookOpen, Building2, CalendarDays, ClipboardCheck, FileText, FolderOpen, HandCoins, History, Image as ImageIcon, KeyRound, Layers, LayoutDashboard, ListChecks, LogOut, Megaphone, Menu, MessageSquareText, Music, Network, Smartphone, UserPlus, Users, Wallet, X,
+  BookOpen, Building2, CalendarDays, ClipboardCheck, FileText, FolderOpen, HandCoins, History, Image as ImageIcon, KeyRound, Layers, LayoutDashboard, ListChecks, LogOut, Megaphone, Menu, MessageSquareText, Music, Network, Share2, Smartphone, UserPlus, Users, Wallet, X,
 } from "lucide-react";
 import ThemeToggle from "@/components/UniversalComponents/theme-toggle";
 import CrestLogo from "@/components/UniversalComponents/crest-logo";
@@ -19,7 +19,7 @@ const ICONS = {
   structure: Network,
   overview: LayoutDashboard, messages: MessageSquareText, announcements: Megaphone, writings: BookOpen, content: Layers, media: ImageIcon,
   pages: FileText, staff: Users, requests: UserPlus, branches: Building2, history: History, hymns: Music,
-  giving: HandCoins, wallets: Wallet,
+  giving: HandCoins, wallets: Wallet, social: Share2,
 };
 
 // The sidebar on computers, and a menu that slides in on phones (Task 7.3).

@@ -4,11 +4,24 @@ import { useActionState } from "react";
 import { removePageImage, savePageContent, uploadPageImage } from "@/app/dashboard/actions";
 import ImageField from "./image-field";
 import { useUnsavedChanges } from "./unsaved-changes";
+import { SOCIAL_PLACEHOLDER } from "@/Utilities/socialLinks.mjs";
 
 const HELP = {
   title: "Put *stars* around words to show them in italics. Press Enter for a new line.",
   list: "One point per line.",
+  facebook: "Copy it from the browser's address bar on the page. Leave empty to hide the link.",
+  whatsapp: "In WhatsApp, open the channel, then Channel info, then Share. Leave empty to hide the link.",
+  youtube: "Copy it from the browser's address bar on the channel. Leave empty to hide the link.",
 };
+
+// Boxes for a web address: no spelling fixes or capitals, and a phone shows its address keyboard.
+const ADDRESS = { inputMode: "url", spellCheck: false, autoCapitalize: "none" };
+
+function addressProps(type) {
+  if (type === "link") return { ...ADDRESS, placeholder: "/find-a-branch" };
+  if (SOCIAL_PLACEHOLDER[type]) return { ...ADDRESS, placeholder: SOCIAL_PLACEHOLDER[type] };
+  return {};
+}
 
 function Field({ field, value, error }) {
   const help = [HELP[field.type], field.default.includes("{branch}") && "{branch} shows the branch's name."]
@@ -31,8 +44,7 @@ function Field({ field, value, error }) {
       {multiline ? (
         <textarea key={value} rows={rows} {...shared} />
       ) : (
-        <input key={value} type={inputType} {...shared}
-          {...(field.type === "link" ? { inputMode: "url", spellCheck: false, autoCapitalize: "none", placeholder: "/find-a-branch" } : {})} />
+        <input key={value} type={inputType} {...shared} {...addressProps(field.type)} />
       )}
       {help && <small>{help}</small>}
       {error && <span className="dash-field-error" role="alert">{error}</span>}

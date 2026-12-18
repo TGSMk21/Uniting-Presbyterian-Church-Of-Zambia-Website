@@ -41,6 +41,8 @@ export default async function BranchDetails({ params, searchParams }) {
           contact_phone: data.contact_phone || "",
           address: data.address || "",
           location_confirmed: Boolean(data.location_confirmed),
+          facebook_url: data.facebook_url || "",
+          whatsapp_url: data.whatsapp_url || "",
         }}
         positionText={formatPosition(data.latitude, data.longitude)}
         viewHref="/find-a-branch"

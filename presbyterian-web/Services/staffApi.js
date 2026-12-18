@@ -35,14 +35,15 @@ export async function staffDownload(path, { access, forwardedFor, timeoutMs = 30
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (!response.ok) return { status: response.status, body: null, disposition: null };
+    if (!response.ok) return { status: response.status, body: null, disposition: null, contentType: null };
     return {
       status: response.status,
       body: await response.arrayBuffer(),
       disposition: response.headers.get("content-disposition"),
+      contentType: response.headers.get("content-type"),
     };
   } catch (error) {
     console.error(`Staff API download failed: ${path}`, error);
-    return { status: 0, body: null, disposition: null };
+    return { status: 0, body: null, disposition: null, contentType: null };
   }
 }

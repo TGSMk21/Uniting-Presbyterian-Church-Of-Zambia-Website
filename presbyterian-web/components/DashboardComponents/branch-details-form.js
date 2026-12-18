@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { saveBranchDetails } from "@/app/dashboard/content-actions";
 import { parsePosition } from "@/Utilities/branchDetails.mjs";
+import { SOCIAL_MAX, SOCIAL_PLACEHOLDER } from "@/Utilities/socialLinks.mjs";
 import PositionMap from "./position-map";
 
 function Field({ label, help, error, optional = true, children }) {
@@ -57,6 +58,31 @@ export default function BranchDetailsForm({ branch, values, positionText, viewHr
         >
           <textarea key={shown.address} name="address" rows={3} defaultValue={shown.address} maxLength={500}
             aria-invalid={invalid("address")} />
+        </Field>
+      </fieldset>
+
+      <fieldset className="dash-section">
+        <legend>Facebook and WhatsApp</legend>
+        <p className="dash-text">
+          The links show at the foot of your branch&rsquo;s pages and on its About page. Leave a box empty to hide that link.
+        </p>
+        <Field
+          label="Facebook page"
+          help="Open the page on facebook.com and copy the address from the browser."
+          error={state.fields.facebook_url}
+        >
+          <input key={shown.facebook_url} type="text" name="facebook_url" defaultValue={shown.facebook_url}
+            maxLength={SOCIAL_MAX} inputMode="url" spellCheck={false} autoCapitalize="none" autoComplete="off"
+            placeholder={SOCIAL_PLACEHOLDER.facebook} aria-invalid={invalid("facebook_url")} />
+        </Field>
+        <Field
+          label="WhatsApp channel"
+          help="In WhatsApp, open the channel, then Channel info, then Share, and copy the link. A group's invite link works too."
+          error={state.fields.whatsapp_url}
+        >
+          <input key={shown.whatsapp_url} type="text" name="whatsapp_url" defaultValue={shown.whatsapp_url}
+            maxLength={SOCIAL_MAX} inputMode="url" spellCheck={false} autoCapitalize="none" autoComplete="off"
+            placeholder={SOCIAL_PLACEHOLDER.whatsapp} aria-invalid={invalid("whatsapp_url")} />
         </Field>
       </fieldset>
 

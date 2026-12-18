@@ -10,11 +10,13 @@ from datetime import date, datetime, time, timedelta
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.text import slugify
 from rest_framework import serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import APIException, PermissionDenied
+from rest_framework.exceptions import APIException, NotFound, PermissionDenied
 from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
@@ -29,6 +31,7 @@ from .social_posts import (
     FACEBOOK_MAX, LINK_MAX, NOTE_MAX, TITLE_MAX, WHATSAPP_MAX, can_approve, can_write, person_name,
     picture_for, stage_of,
 )
+from .social_posts import picture_file as read_picture
 
 PICTURE_SIDE = 1600
 SOURCE_WORDS = {
@@ -262,6 +265,21 @@ class StaffPostViewSet(viewsets.ModelViewSet):
         post.refresh_from_db()
         self.note(post, "changed", ["picture"] + (["approval"] if extra.get("status") == "waiting" else []))
         return self.answer(post)
+
+    @action(detail=True, url_path="picture-file")
+    def picture_file(self, request, *args, **kwargs):
+        """The picture as a file to save, so staff can post it by hand."""
+        post = self.get_object()
+        found = read_picture(post)
+        if found is None:
+            raise NotFound("This post has no picture to download.")
+        data, content_type = found
+        extension = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif"}.get(content_type, "bin")
+        name = slugify(post.title)[:60] or "post"
+        response = HttpResponse(data, content_type=content_type)
+        response["Content-Disposition"] = f'attachment; filename="{name}.{extension}"'
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
 
     # --- approval ---
 

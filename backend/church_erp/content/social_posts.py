@@ -4,8 +4,10 @@ publishes a notice, an event, a sermon, a daily message or goes live.
 
 Making a post never stops the thing it is made from: any failure is logged and passed over."""
 import logging
+import os
 from datetime import timedelta
 
+import httpx
 from django.conf import settings
 from django.core.files.storage import default_storage
 from django.db import IntegrityError, transaction
@@ -53,6 +55,21 @@ def can_approve(user, branch):
     if user.is_superuser:
         return True
     return branch is not None and user.role == "branch_admin" and user.branch_id == branch.pk
+
+
+def posts_scope(user):
+    """Whose posts this person looks after, for the dashboard's menu: "all" for a superuser,
+    "national" for national staff, their branch's slug, or None."""
+    if not user.is_active:
+        return None
+    if user.is_superuser:
+        return "all"
+    if can_write(user, None):
+        return "national"
+    branch = user.branch
+    if branch is not None and (can_write(user, branch) or can_approve(user, branch)):
+        return branch.slug
+    return None
 
 
 def person_name(user):
@@ -157,24 +174,74 @@ def _file_url(name, request=None):
     return request.build_absolute_uri(url) if request and url.startswith("/") else url
 
 
-def picture_for(post, request=None):
-    """(address, where it comes from): the uploaded picture, else the item's own, else the
-    branch's banner. ("", "") when there is none."""
+def picture_source(post):
+    """(kind, name, where it comes from) for the post's picture: kind "file" with a stored file's
+    name, or "youtube" with a video ID. None when there is none. The uploaded picture comes
+    first, then the item's own, then the branch's banner."""
     if post.image:
-        return _file_url(post.image, request), "upload"
+        return "file", post.image, "upload"
     if post.source_kind == "event" and post.source_id:
         photo = ActivityPhoto.objects.filter(activity_id=post.source_id).order_by("order", "pk").first()
         if photo:
-            return _file_url(photo.image.name, request), "item"
+            return "file", photo.image.name, "item"
     if post.source_kind in ("sermon", "live") and post.source_id:
         model = Sermon if post.source_kind == "sermon" else LiveBroadcast
         field = "video_id" if post.source_kind == "sermon" else "broadcast_id"
         video = model.objects.filter(pk=post.source_id).values_list(field, flat=True).first()
         if video:
-            return f"https://i.ytimg.com/vi/{video}/hqdefault.jpg", "item"
+            return "youtube", video, "item"
     if post.branch_id and post.branch.hero_image:
-        return _file_url(post.branch.hero_image.name, request), "banner"
-    return "", ""
+        return "file", post.branch.hero_image.name, "banner"
+    return None
+
+
+def youtube_thumbnail(video_id):
+    return f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+
+
+def picture_for(post, request=None):
+    """(address, where it comes from), or ("", "") when there is none."""
+    source = picture_source(post)
+    if source is None:
+        return "", ""
+    kind, name, origin = source
+    return (_file_url(name, request) if kind == "file" else youtube_thumbnail(name)), origin
+
+
+PICTURE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif"}
+PICTURE_DOWNLOAD_MAX = 10 * 1024 * 1024
+
+
+def picture_file(post, client=None):
+    """(bytes, content type) of the post's picture, to download and post by hand. None when
+    there is none, or it can't be fetched."""
+    source = picture_source(post)
+    if source is None:
+        return None
+    kind, name, _origin = source
+    try:
+        if kind == "file":
+            extension = os.path.splitext(name)[1].lower()
+            with default_storage.open(name, "rb") as file:
+                data = file.read(PICTURE_DOWNLOAD_MAX + 1)
+            content_type = PICTURE_TYPES.get(extension, "application/octet-stream")
+        else:
+            owns = client is None
+            client = client or httpx.Client(timeout=10)
+            try:
+                answer = client.get(youtube_thumbnail(name))
+            finally:
+                if owns:
+                    client.close()
+            if answer.status_code != 200:
+                return None
+            data, content_type = answer.content, "image/jpeg"
+    except (OSError, httpx.HTTPError):
+        logger.warning("Couldn't fetch the picture for post %s", post.pk)
+        return None
+    if len(data) > PICTURE_DOWNLOAD_MAX:
+        return None
+    return data, content_type
 
 
 # --- Where a post stands -------------------------------------------------------------------------

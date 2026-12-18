@@ -9,6 +9,7 @@ import os
 import shutil
 import tempfile
 from datetime import date, datetime, time, timedelta
+from unittest import mock
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -248,6 +249,35 @@ class PictureTests(PostsTestCase):
         response = self.client.post(posts_url("alpha", "picture", post.pk), {"image": bad}, format="multipart")
         self.assertEqual(response.status_code, 400)
         self.assertIn("image", response.data)
+
+    def test_the_picture_downloads_as_a_file_named_after_the_post(self):
+        post = self.post(title="Harvest Sunday!")
+        self.assertEqual(self.client.get(posts_url("alpha", "picture-file", post.pk)).status_code, 404, "no picture yet")
+        self.client.post(posts_url("alpha", "picture", post.pk), {"image": jpeg()}, format="multipart")
+        response = self.client.get(posts_url("alpha", "picture-file", post.pk))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/webp")
+        self.assertEqual(response["Content-Disposition"], 'attachment; filename="harvest-sunday.webp"')
+        self.assertTrue(response.content.startswith(b"RIFF"))
+
+    def test_a_sermons_thumbnail_is_fetched_from_youtube_for_the_download(self):
+        import httpx
+
+        sermon = Sermon.objects.create(branch=self.alpha, title="S", video_id="Gsh3pHerd01", preached_at=timezone.now())
+        post = social_posts.post_for_sermon(sermon)
+        asked = []
+
+        def youtube(request):
+            asked.append(str(request.url))
+            return httpx.Response(200, content=b"\xff\xd8jpeg")
+
+        with mock.patch.object(social_posts.httpx, "Client", return_value=httpx.Client(transport=httpx.MockTransport(youtube))):
+            response = self.client.get(posts_url("alpha", "picture-file", post.pk))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(asked, ["https://i.ytimg.com/vi/Gsh3pHerd01/hqdefault.jpg"])
+        self.assertEqual(response["Content-Type"], "image/jpeg")
+        with mock.patch.object(social_posts.httpx, "Client", return_value=httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(404)))):
+            self.assertEqual(self.client.get(posts_url("alpha", "picture-file", post.pk)).status_code, 404)
 
 
 class WhoMayTests(PostsTestCase):
@@ -496,3 +526,12 @@ class BranchLinksTests(PostsTestCase):
         self.assertEqual(response.status_code, 200, response.data)
         response = self.client.put(url, {"fields": {"whatsapp_url": "https://example.com/channel/x"}}, format="json")
         self.assertEqual(response.status_code, 400)
+
+
+class MenuTests(PostsTestCase):
+    def test_the_dashboard_is_told_whose_posts_each_person_looks_after(self):
+        for user, scope in ((self.editor, "alpha"), (self.minister, "alpha"), (self.media, "alpha"), (self.elder, None),
+                            (self.finance, None), (self.national, "national"), (self.superuser, "all")):
+            with self.subTest(user=user.username):
+                self.as_user(user)
+                self.assertEqual(self.client.get(reverse("auth-me")).data["posts"], scope)

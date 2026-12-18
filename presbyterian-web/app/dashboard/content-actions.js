@@ -97,6 +97,8 @@ export async function saveBranchDetails(branch, previousState, formData) {
     contact_phone: String(formData.get("contact_phone") ?? ""),
     address: String(formData.get("address") ?? ""),
     location_confirmed: formData.get("location_confirmed") === "on",
+    facebook_url: String(formData.get("facebook_url") ?? ""),
+    whatsapp_url: String(formData.get("whatsapp_url") ?? ""),
   };
   if (!isBranchSlug(branch)) return { saved: false, error: "This page is out of date, so nothing was saved. Reload it and try again.", fields: {}, values: typed };
   const { values, errors } = detailsFromForm(formData);

@@ -3,6 +3,7 @@ import FooterClient from "@/components/UniversalComponents/footer-client";
 import { getBranches, getPageContent } from "@/Services/api";
 import { BranchPicker } from "@/components/UniversalComponents/my-branch";
 import { pageFields } from "@/Utilities/pageContent.mjs";
+import { socialLinks } from "@/Utilities/socialLinks.mjs";
 
 export default async function NationalLayout({ children }) {
   const [content, branchData] = await Promise.all([getPageContent("national"), getBranches()]);
@@ -21,13 +22,14 @@ export default async function NationalLayout({ children }) {
     { label: "Contact", href: "/contact" },
   ];
   const contact = { email: f.email };
+  const social = socialLinks({ facebook: f.facebook_url, whatsapp: f.whatsapp_url, youtube: f.youtube_url });
 
   return (
     <>
       <NavClient brand={brand} links={links} />
       {children}
       <BranchPicker branches={branches} />
-      <FooterClient brand={brand} links={links} contact={contact} />
+      <FooterClient brand={brand} links={links} contact={contact} social={social} />
     </>
   );
 }

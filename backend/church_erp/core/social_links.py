@@ -11,12 +11,9 @@ FACEBOOK_HOSTS = {"facebook.com", "www.facebook.com", "m.facebook.com", "web.fac
 WHATSAPP_HOSTS = {"whatsapp.com", "www.whatsapp.com"}
 YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com"}
 
-FACEBOOK_ERROR = "Please paste the address of the Facebook page, starting https://www.facebook.com/"
-WHATSAPP_ERROR = (
-    "Please paste the WhatsApp channel's link (https://whatsapp.com/channel/...) "
-    "or a group's invite link (https://chat.whatsapp.com/...)."
-)
-YOUTUBE_ERROR = "Please paste the address of the YouTube channel, starting https://www.youtube.com/"
+FACEBOOK_ERROR = "Please paste the whole address of the Facebook page, as it shows in the browser on facebook.com."
+WHATSAPP_ERROR = "Please paste the WhatsApp channel's link, or a group's invite link."
+YOUTUBE_ERROR = "Please paste the whole address of the YouTube channel, as it shows in the browser on youtube.com."
 
 
 def _parts(value, error):

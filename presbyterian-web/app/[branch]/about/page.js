@@ -6,6 +6,7 @@ import { listLines, pageFields } from "@/Utilities/pageContent.mjs";
 import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import { branchMapView, directionsUrl } from "@/Utilities/churchLocator";
 import { formatTime } from "@/Utilities/timeFormat";
+import { branchSocialLinks } from "@/Utilities/socialLinks.mjs";
 
 export const revalidate = 3600;
 
@@ -23,6 +24,7 @@ export default async function About({ params }) {
   const services = branch?.service_times || [];
   const mapView = branchMapView(branch);
   const mapUrl = branch && (mapView || branch.address) ? directionsUrl(branch) : null;
+  const social = branchSocialLinks(branch);
   return (
     <div className="container mx-auto max-w-full overflow-hidden min-w-full min-h-screen w-full">
       {/* Page Banner */}
@@ -160,6 +162,19 @@ export default async function About({ params }) {
                           )}
                           {branch.contact_phone && branch.contact_email && <br />}
                           {branch.contact_email && <a href={`mailto:${branch.contact_email}`}>{branch.contact_email}</a>}
+                        </p>
+                      </div>
+                    )}
+                    {social.length > 0 && (
+                      <div className="contact-info-card">
+                        <p className="contact-info-label">💬 Follow us</p>
+                        <p className="contact-info-value">
+                          {social.map(({ kind, label, href }, index) => (
+                            <span key={kind}>
+                              {index > 0 && <br />}
+                              <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+                            </span>
+                          ))}
                         </p>
                       </div>
                     )}

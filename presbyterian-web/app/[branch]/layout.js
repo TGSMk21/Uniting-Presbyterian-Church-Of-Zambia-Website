@@ -4,6 +4,7 @@ import FooterClient from "@/components/UniversalComponents/footer-client";
 import { MyBranchBar, MyBranchPrompt } from "@/components/UniversalComponents/my-branch";
 import { getBranch, getPageContent } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
+import { branchSocialLinks } from "@/Utilities/socialLinks.mjs";
 
 export async function generateMetadata({ params }) {
   const { branch } = await params;
@@ -51,7 +52,7 @@ export default async function BranchLayout({ children, params }) {
       {children}
       <MyBranchBar slug={branch} name={data.name} />
       <MyBranchPrompt slug={branch} name={data.name} />
-      <FooterClient brand={brand} links={links} contact={contact} />
+      <FooterClient brand={brand} links={links} contact={contact} social={branchSocialLinks(data)} />
     </>
   );
 }

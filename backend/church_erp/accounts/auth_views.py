@@ -122,6 +122,9 @@ class MeView(APIView):
     permission_classes = [IsStaff]
 
     def get(self, request):
+        # Here, not at the top: the posts code uses this module's IsStaff.
+        from church_erp.content.social_posts import posts_scope
+
         user = request.user
         branch = user.branch
         return Response({
@@ -136,6 +139,8 @@ class MeView(APIView):
             "must_set_up_two_factor": two_factor.must_set_up_two_factor(user),
             # Whether to offer the shared workspace (Task 8.1).
             "workspace_member": is_member(user),
+            # Whose Facebook and WhatsApp posts they look after (docs/design/SOCIAL.md, T32).
+            "posts": posts_scope(user),
         })
 
 
