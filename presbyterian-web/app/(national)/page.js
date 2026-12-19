@@ -7,6 +7,12 @@ import { pageFields } from "@/Utilities/pageContent.mjs";
 import { nationalSlides } from "@/Utilities/heroSlides.mjs";
 import { imgSizeProps } from "@/Utilities/imageSizes.mjs";
 import HeroCarousel from "@/components/UniversalComponents/hero-carousel";
+import JsonLd from "@/components/UniversalComponents/json-ld";
+import { organizationLd, profileLinks, websiteLd } from "@/Utilities/seo.mjs";
+import { socialLinks } from "@/Utilities/socialLinks.mjs";
+
+// The home page keeps the church's name alone as its title.
+export const metadata = { alternates: { canonical: "/" } };
 
 const EVENTS_SHOWN = 6;
 
@@ -26,6 +32,9 @@ export default async function NationalLanding() {
   await connection();
   const [activities, content] = await Promise.all([getUpcomingActivities(), getPageContent("national")]);
   const f = pageFields("national", "home", content?.pages?.home);
+  // The church as an organisation, for search engines, with its contacts and social pages.
+  const c = pageFields("national", "contact", content?.pages?.contact);
+  const sameAs = profileLinks(socialLinks({ facebook: c.facebook_url, youtube: c.youtube_url }));
   const events = (activities?.results || []).slice(0, EVENTS_SHOWN).map((a) => ({
     id: a.id,
     title: a.title,
@@ -35,6 +44,7 @@ export default async function NationalLanding() {
 
   return (
     <main>
+      <JsonLd data={[organizationLd({ email: c.email, phone: c.phone, sameAs }), websiteLd()]} />
       {/* ===== BANNER SLIDES (edited under Pages in the dashboard) ===== */}
       <HeroCarousel slides={nationalSlides(f)} label="Uniting Presbyterian Church In Zambia" />
 

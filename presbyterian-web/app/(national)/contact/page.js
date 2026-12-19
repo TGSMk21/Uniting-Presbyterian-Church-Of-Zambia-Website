@@ -6,6 +6,13 @@ import { getPageContent } from "@/Services/api";
 import { pageFields, phoneHref } from "@/Utilities/pageContent.mjs";
 import { socialLinks } from "@/Utilities/socialLinks.mjs";
 
+export const metadata = {
+  title: "Contact us",
+  description:
+    "How to reach the Uniting Presbyterian Church In Zambia: email, phone, a message form and the church's Facebook, WhatsApp and YouTube.",
+  alternates: { canonical: "/contact" },
+};
+
 export default async function ContactPage() {
   await connection();
   const content = await getPageContent("national");

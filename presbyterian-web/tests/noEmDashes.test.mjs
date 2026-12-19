@@ -22,9 +22,13 @@ test("the written wording has none, and typed wording is cleaned as it shows", (
     for (const field of section.fields) assert.ok(!/—/.test(field.default), `${field.key} still has an em dash`);
   }
   assert.equal(pageFields("national", "home", { hero_text: "A — B" }).hero_text, "A, B");
-  for (const path of ["app/not-found.js", "app/layout.js", "app/[branch]/layout.js", "app/[branch]/page.js", "app/(national)/privacy/page.js"]) {
-    assert.doesNotMatch(read(path).replace(/title:.*\n/g, ""), /—/, path);
-  }
+  // Page titles too, since T41 (they show in search results and link previews).
+  const pages = [
+    "app/not-found.js", "app/layout.js", "app/[branch]/layout.js", "app/[branch]/page.js", "app/(national)/privacy/page.js",
+    "app/(national)/find-a-branch/page.js", "app/(national)/contact/page.js", "app/(national)/facebook-data-deletion/page.js",
+    "app/dashboard/layout.js", "Utilities/seo.mjs",
+  ];
+  for (const path of pages) assert.doesNotMatch(read(path), /—/, path);
 });
 
 test("text staff or the daily message writer type is cleaned on the way to the page", () => {

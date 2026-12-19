@@ -484,6 +484,8 @@ Components (`presbyterian-web/components/`):
 | `BranchMap` | `AboutComponents/branch-map.js` | The map on a branch's about page |
 | `ItemBoard` | `ProjectsComponents/item-board.js` | Projects and events with the photo dialog (`pa-*`) |
 | Sermon player | `SermonsComponents/VideoPlayerComponents/` | The sermon page's video and details |
+| `JsonLd` | `UniversalComponents/json-ld.js` | Structured data for search engines (T41); shows nothing on the page |
+| Social card | `UniversalComponents/social-card.js` | The 1200 by 630 picture a shared link shows (T41): the page banner's navy to red sweep, the crest on a cream tile, the church's name in small capitals, the title in Cormorant Garamond 700 and one line under it |
 
 Maps use `const NAVY = "#182868";` (tested).
 
@@ -497,6 +499,12 @@ Maps use `const NAVY = "#182868";` (tested).
 4. Styles go in `globals.css` above the polish layer, with dark-mode-safe tokens.
 5. Add `reveal` to blocks that should rise in.
 6. Check at 360 px, 768 px and 1440 px, light and dark, and with reduced motion.
+7. Give it a title, a description and its canonical address (T41): `export const metadata` or
+   `generateMetadata`, with `alternates: { canonical: "/the/address" }`. Write the title alone
+   ("Contact us"): the layout adds " | Uniting Presbyterian Church In Zambia". A branch page uses
+   `branchPageMeta()` from `Utilities/seo.mjs`. Don't set `openGraph` on a page unless it has its
+   own picture (it would replace the shared one), and add the page to `sitemapEntries()` if it is
+   public. Titles and descriptions follow the wording rules: sentence case, no dashes.
 
 ---
 

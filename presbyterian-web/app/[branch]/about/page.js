@@ -8,7 +8,16 @@ import { branchMapView, directionsUrl } from "@/Utilities/churchLocator";
 import { formatTime } from "@/Utilities/timeFormat";
 import { branchSocialLinks } from "@/Utilities/socialLinks.mjs";
 
+import JsonLd from "@/components/UniversalComponents/json-ld";
+import { branchPageMeta, branchTrail } from "@/Utilities/seo.mjs";
+
 export const revalidate = 3600;
+
+export async function generateMetadata({ params }) {
+  const { branch: slug } = await params;
+  const branch = await getBranch(slug);
+  return branch ? branchPageMeta(branch, { page: "about" }) : {};
+}
 
 export default async function About({ params }) {
   const { branch: branchSlug } = await params;
@@ -27,6 +36,7 @@ export default async function About({ params }) {
   const social = branchSocialLinks(branch);
   return (
     <div className="container mx-auto max-w-full overflow-hidden min-w-full min-h-screen w-full">
+      <JsonLd data={branch && branchTrail(branch, [{ name: "About", path: `/${branch.slug}/about` }])} />
       {/* Page Banner */}
       <section className="page-banner">
         <div className="page-banner-inner">

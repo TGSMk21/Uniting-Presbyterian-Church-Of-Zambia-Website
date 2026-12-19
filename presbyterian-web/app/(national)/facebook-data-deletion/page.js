@@ -4,7 +4,7 @@ import { getFacebookDeletion } from "@/Services/api";
 import { isDeletionCode } from "@/Utilities/facebookConnect.mjs";
 
 export const metadata = {
-  title: "Facebook data deletion | Uniting Presbyterian Church in Zambia",
+  title: "Facebook data deletion",
   description: "How to remove what UPCZ keeps when a branch's Facebook page is connected, and the state of a deletion request.",
   robots: { index: false },
 };

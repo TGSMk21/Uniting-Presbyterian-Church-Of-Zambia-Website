@@ -5,17 +5,17 @@ import { MyBranchBar, MyBranchPrompt } from "@/components/UniversalComponents/my
 import { getBranch, getPageContent } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
 import { branchSocialLinks } from "@/Utilities/socialLinks.mjs";
+import { CHURCH_NAME, branchPageMeta } from "@/Utilities/seo.mjs";
 
+// The branch's name and a description for any page below that doesn't set its own. Each page
+// adds its canonical address (T41). A layout's own title stops the root's pattern reaching the
+// pages below, so it names the pattern again.
 export async function generateMetadata({ params }) {
   const { branch } = await params;
   const data = await getBranch(branch);
   if (!data) return { title: "Branch not found" };
-  return {
-    title: `${data.name} — Uniting Presbyterian Church In Zambia`,
-    description: data.address
-      ? `${data.name}, ${data.address}. A branch of the Uniting Presbyterian Church In Zambia.`
-      : `${data.name}, a branch of the Uniting Presbyterian Church In Zambia.`,
-  };
+  const { title, description } = branchPageMeta(data);
+  return { title: { default: `${title} | ${CHURCH_NAME}`, template: `%s | ${CHURCH_NAME}` }, description };
 }
 
 export default async function BranchLayout({ children, params }) {

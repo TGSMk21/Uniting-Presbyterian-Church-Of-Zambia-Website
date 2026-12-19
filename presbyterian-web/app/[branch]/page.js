@@ -11,8 +11,17 @@ import ContactForm from "@/components/UniversalComponents/contact-form";
 import { dateFormat } from "@/Utilities/DateFormatter";
 import { formatTime } from "@/Utilities/timeFormat";
 import { plainDashes } from "@/Utilities/plainText.mjs";
+import JsonLd from "@/components/UniversalComponents/json-ld";
+import { branchLd, branchPageMeta, profileLinks } from "@/Utilities/seo.mjs";
+import { branchSocialLinks } from "@/Utilities/socialLinks.mjs";
 
 export const revalidate = 3600;
+
+export async function generateMetadata({ params }) {
+  const { branch: slug } = await params;
+  const branch = await getBranch(slug);
+  return branch ? branchPageMeta(branch, { page: "home" }) : {};
+}
 
 function announceDate(iso) {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
@@ -57,7 +66,7 @@ export default async function BranchHome({ params }) {
 
   return (
     <>
-
+      <JsonLd data={branch && branchLd(branch, { sameAs: profileLinks(branchSocialLinks(branch)) })} />
       <HeroCarousel slides={branchSlides(f, { hasServices: services.length > 0 })} label={branch?.name} />
 
       {f.year_theme_title && (

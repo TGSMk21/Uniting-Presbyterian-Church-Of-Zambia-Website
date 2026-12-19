@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T40.**
+to be made at the end. **Last updated 19 December 2026, after T41.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -18,7 +18,7 @@ of "Still to be made", and change the date above. How things look is described s
 check or release step), **Planned** (designed, with a task number), **Idea** (mentioned, not yet
 designed), **On hold** (paused by the owner).
 
-The "Task" column names where it was built: `T01` to `T34` are in `docs/tasks/` (T12 to T18
+The "Task" column names where it was built: `T01` to `T41` are in `docs/tasks/` (T12 to T18
 were never used); "Phase n" and "Task n.n" are in `AGENT_EXECUTION_PLAN.md` (the website and
 dashboard, built before the task files).
 
@@ -182,6 +182,18 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Projects and events: photos, a gallery and a slideshow, with progress for projects (the old "Projects & Activities" address redirects) | Live | Phase 5 |
 | Contact form that goes to the branch's own email | Live | Task 1.1 |
 | The branch's Facebook, WhatsApp and YouTube links in the footer | Live | T32 |
+
+### Search engines and link previews
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| Every public page has its own title ("Sermons at Kabwata Presbyterian Church \| Uniting Presbyterian Church In Zambia"), a description of up to 160 characters and its canonical address | Built, on the working branch | T41 |
+| `/sitemap.xml`: the national pages, each active branch's four pages and up to 100 sermons per branch, rebuilt at most once an hour; `/robots.txt` keeps search engines out of the dashboard and the private calendar files | Built, on the working branch | T41 |
+| Structured data Google reads: the church (Organization) and the website on the home page; each branch as a Church with its address, map point, contacts, service times and Facebook and YouTube pages; each sermon as a video; upcoming events with their times and place; the trail Home, branch, page | Built, on the working branch | T41 |
+| Link previews on WhatsApp, Facebook and in messages: a picture for the church and one for each branch with its name and address; a sermon shows its YouTube picture | Built, on the working branch | T41 |
+| A web app manifest (name, short name UPCZ, icons, colours) for adding the site to a phone's home screen | Built, on the working branch | T41 |
+| The Google Search Console check tag, from `GOOGLE_SITE_VERIFICATION` in Vercel; the site's address from `NEXT_PUBLIC_SITE_URL` when the church has its own domain | Built; waiting on the owner | T41 |
+| Staff dashboard pages say "... \| UPCZ" and stay out of search results | Built, on the working branch | T41 |
 
 ### Look and feel
 
@@ -370,7 +382,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 418 website, 281 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 433 website, 281 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -387,6 +399,7 @@ person must bring, and share documents only with the people who should see them.
 | Email for sign-in codes: verify a domain in Resend, then put `RESEND_API_KEY` and `EMAIL_FROM` in Render, and give every minister, branch admin and finance admin an email address (`docs/tasks/T37-two-step-choices.md`, "For the owner") | Turns on T37's codes by email |
 | The Bible: English, Chichewa and Chitumbuka texts (USFM files from the Bible society, or a spreadsheet with one verse per row), with written permission to publish each in the app, and which English translation to use (`docs/tasks/T39-bible-and-events.md`, "For the owner") | Fills the Bible tab, which says "The Bible is on its way" until then |
 | Translations: a native speaker reads the Tumbuka, Chewa and Nyanja drafts, and translators fill Bemba, Tonga, Lozi, Kaonde, Lunda and Luvale, all in the sheet `docs/translations/app-words.csv` (`docs/tasks/T38-app-languages.md`, "For the owner") | Members read words that sound right; the other six languages fill in |
+| Search engines: add the site to Google Search Console, put the check code in Vercel as `GOOGLE_SITE_VERIFICATION`, redeploy, verify and submit `sitemap.xml`; then import it into Bing Webmaster Tools. If the church gets its own domain, set `NEXT_PUBLIC_SITE_URL` in Vercel. Give every branch its address, map point and service times on the dashboard, and claim a free Google Business Profile for each branch (`docs/tasks/T41-seo.md`, "For the owner") | People searching "Presbyterian church near me" or a branch's name find it, with its times and directions |
 | Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
 
 ---

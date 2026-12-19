@@ -1,18 +1,32 @@
 import { ScrollReveal } from "@/components/UniversalComponents/scroll-reveal";
 import RichText from "@/components/UniversalComponents/rich-text";
-import { getPageContent, getSermons } from "@/Services/api";
+import { getBranch, getPageContent, getSermons } from "@/Services/api";
 import { pageFields } from "@/Utilities/pageContent.mjs";
+import { branchPageMeta, branchTrail } from "@/Utilities/seo.mjs";
+import JsonLd from "@/components/UniversalComponents/json-ld";
 
 export const revalidate = 3600;
+
+// Later pages of the list are their own pages for search engines, so each names itself.
+export async function generateMetadata({ params, searchParams }) {
+  const { branch: slug } = await params;
+  const page = Math.max(1, parseInt((await searchParams)?.page, 10) || 1);
+  const branch = await getBranch(slug);
+  if (!branch) return {};
+  const meta = branchPageMeta(branch, { page: "sermons" });
+  if (page === 1) return meta;
+  return { ...meta, title: `${meta.title}, page ${page}`, alternates: { canonical: `/${branch.slug}/sermons?page=${page}` } };
+}
 
 export default async function Sermons({ params, searchParams }) {
   const { branch } = await params;
   const page = Math.max(1, parseInt((await searchParams)?.page, 10) || 1);
-  const [data, content] = await Promise.all([getSermons(branch, page), getPageContent(branch)]);
+  const [data, content, branchData] = await Promise.all([getSermons(branch, page), getPageContent(branch), getBranch(branch)]);
   const f = pageFields("branch", "sermons", content?.pages?.sermons);
   const archives = data?.results || [];
   return (
     <div className="container mx-auto max-w-full overflow-hidden min-w-full min-h-screen w-full">
+      <JsonLd data={branchData && branchTrail(branchData, [{ name: "Sermons", path: `/${branchData.slug}/sermons` }])} />
       <section className="page-banner">
         <div className="page-banner-inner">
           <span className="page-banner-label">{f.banner_label}</span>

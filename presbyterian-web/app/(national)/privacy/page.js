@@ -1,9 +1,10 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Privacy Policy — UPCZ App — Uniting Presbyterian Church In Zambia",
+  title: "Privacy policy for the UPCZ app",
   description:
     "What the UPCZ app does with your information: your details stay on your phone, and only a gift you choose to give is sent to the church and its payment service.",
+  alternates: { canonical: "/privacy" },
 };
 
 // The privacy policy Google Play requires, published on the church’s own website.
