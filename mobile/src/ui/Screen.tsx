@@ -13,6 +13,7 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useT } from "../state/language";
 import { CaretLeft } from "./icons";
 import { BAR } from "./layout";
 import { Press } from "./Press";
@@ -34,6 +35,7 @@ type Props = {
 
 export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, children, contentStyle, titleLines = 2 }: Props) {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const { c } = useTheme();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const y = useSharedValue(0);
@@ -110,7 +112,7 @@ export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, c
             {back ? (
               <Press
                 onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
-                accessibilityLabel="Back"
+                accessibilityLabel={t("Back")}
                 style={[styles.round, { backgroundColor: c.sunken }]}
                 hitSlop={8}
               >

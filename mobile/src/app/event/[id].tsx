@@ -21,6 +21,7 @@ import { CalendarCheck, CalendarPlus, Clock, MapPin, ShareNetwork, X } from "../
 import { Press } from "../../ui/Press";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
+import { useT } from "../../state/language";
 
 type CalResult = "added" | "denied" | "failed" | "unavailable" | null;
 
@@ -29,6 +30,7 @@ export default function EventSheet() {
   const { event, loading } = useChurchEvent(id);
   const { added, toggleAdded, profile } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
   const [cal, setCal] = useState<CalResult>(null);
@@ -45,7 +47,7 @@ export default function EventSheet() {
     return (
       <View style={[styles.fill, { backgroundColor: c.surface }]}>
         <CloseButton onPress={close} />
-        {loading ? null : <Empty title="This event isn't on this phone" text="Connect to the internet and open Events again." />}
+        {loading ? null : <Empty title={t("This event isn't on this phone")} text={t("Connect to the internet and open Events again.")} />}
       </View>
     );
   }
@@ -76,21 +78,21 @@ export default function EventSheet() {
   };
 
   const note = past
-    ? "This event has passed."
+    ? t("This event has passed.")
     : isAdded
       ? [
-          cal === "added" ? "In your phone's calendar." : null,
-          cal === "denied" ? "Not put in your phone's calendar, because calendar access is off. You can allow it in your phone's settings." : null,
-          cal === "failed" ? "Your phone's calendar couldn't be updated. The event is still saved in this app." : null,
+          cal === "added" ? t("In your phone's calendar.") : null,
+          cal === "denied" ? t("Not put in your phone's calendar, because calendar access is off. You can allow it in your phone's settings.") : null,
+          cal === "failed" ? t("Your phone's calendar couldn't be updated. The event is still saved in this app.") : null,
           Platform.OS === "web"
-            ? "Reminders work in the app on your phone."
+            ? t("Reminders work in the app on your phone.")
             : remindersOn
-              ? "You'll get a reminder the evening before and the morning of."
-              : "Reminders are off. Allow notifications for UPCZ to get them.",
+              ? t("You'll get a reminder the evening before and the morning of.")
+              : t("Reminders are off. Allow notifications for UPCZ to get them."),
         ].filter(Boolean).join(" ")
       : Platform.OS === "web"
-        ? "Saved in the app. Your phone's calendar and reminders work in the app on your phone."
-        : "Adds it to your phone's calendar and reminds you the evening before and the morning of. Your phone asks first.";
+        ? t("Saved in the app. Your phone's calendar and reminders work in the app on your phone.")
+        : t("Adds it to your phone's calendar and reminds you the evening before and the morning of. Your phone asks first.");
 
   return (
     <View style={[styles.fill, { backgroundColor: c.surface }]}>
@@ -105,7 +107,7 @@ export default function EventSheet() {
                   text: [event.title, `${eventLabel(event, today)}${start ? `, ${start}` : ""}`, event.location].filter(Boolean).join("\n"),
                 })
               }
-              accessibilityLabel="Share this event"
+              accessibilityLabel={t("Share this event")}
               hitSlop={8}
               style={[styles.round, { backgroundColor: c.sunken }]}
             >
@@ -121,7 +123,7 @@ export default function EventSheet() {
             <Clock size={18} color={c.ink2} />
             <T v="callout" style={styles.grow}>
               {eventLabel(event, today)}
-              {start ? `, ${start}${end ? ` to ${end}` : ""}` : ""}
+              {start ? `, ${end ? t("{start} to {end}", { start, end }) : start}` : ""}
             </T>
           </View>
           {event.location ? (
@@ -145,7 +147,7 @@ export default function EventSheet() {
                 style={[styles.photo, { backgroundColor: c.sunken }]}
                 contentFit="cover"
                 transition={200}
-                accessibilityLabel="Photo from the event"
+                accessibilityLabel={t("Photo from the event")}
               />
             ))}
           </ScrollView>
@@ -154,14 +156,14 @@ export default function EventSheet() {
         <View style={styles.action}>
           {!past || isAdded ? (
             <Button
-              label={isAdded ? (past ? "Remove from my events" : "Added to your calendar") : "Add to calendar"}
+              label={isAdded ? (past ? t("Remove from my events") : t("Added to your calendar")) : t("Add to calendar")}
               kind={isAdded ? "secondary" : "primary"}
               busy={busy}
               icon={
                 isAdded ? <CalendarCheck size={19} color={c.tint} weight="duotone" /> : <CalendarPlus size={19} color={c.onPrimary} />
               }
               onPress={toggle}
-              accessibilityHint={isAdded ? "Removes it from your calendar and cancels its reminders" : undefined}
+              accessibilityHint={isAdded ? t("Removes it from your calendar and cancels its reminders") : undefined}
             />
           ) : null}
           <Animated.View key={note} entering={FadeIn.duration(220)}>
@@ -176,8 +178,9 @@ export default function EventSheet() {
 
 function CloseButton({ onPress }: { onPress: () => void }) {
   const { c } = useTheme();
+  const t = useT();
   return (
-    <Press onPress={onPress} accessibilityLabel="Close" hitSlop={10} style={[styles.close, { backgroundColor: c.sunken }]}>
+    <Press onPress={onPress} accessibilityLabel={t("Close")} hitSlop={10} style={[styles.close, { backgroundColor: c.sunken }]}>
       <X size={17} color={c.ink2} weight="bold" />
     </Press>
   );

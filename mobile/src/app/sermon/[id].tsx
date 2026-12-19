@@ -15,29 +15,32 @@ import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
+import { useT } from "../../state/language";
+import { formatDate } from "../../lib/i18n/index.js";
 
 const longDate = (iso: string) =>
-  new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  formatDate(String(iso).slice(0, 10), "full");
 
 export default function SermonPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { sermon, loading } = useSermon(id);
   const { favs, toggleFav, profile } = useApp();
   const { c } = useTheme();
+  const t = useT();
 
   if (!sermon) {
     return (
-      <Screen title="Sermon" back>
-        {loading ? null : <Empty title="This sermon isn't on this phone" text="Connect to the internet and open Sermons again." />}
+      <Screen title={t("Sermon")} back>
+        {loading ? null : <Empty title={t("This sermon isn't on this phone")} text={t("Connect to the internet and open Sermons again.")} />}
       </Screen>
     );
   }
 
   const facts = [
-    sermon.minister_name ? ["Preacher", sermon.minister_name] : null,
-    ["Preached", longDate(sermon.preached_at)],
-    sermon.reference_verse ? ["Reading", sermon.reference_verse] : null,
-    formatDuration(sermon.duration) ? ["Length", formatDuration(sermon.duration)] : null,
+    sermon.minister_name ? [t("Preacher"), sermon.minister_name] : null,
+    [t("Preached"), longDate(sermon.preached_at)],
+    sermon.reference_verse ? [t("Reading"), sermon.reference_verse] : null,
+    formatDuration(sermon.duration) ? [t("Length"), formatDuration(sermon.duration)] : null,
   ].filter(Boolean) as [string, string][];
 
   const share = () =>
@@ -49,20 +52,20 @@ export default function SermonPage() {
   return (
     <Screen
       title={sermon.title}
-      eyebrow={sermon.is_live ? "Live now" : "Sermon"}
+      eyebrow={sermon.is_live ? t("Live now") : t("Sermon")}
       titleLines={4}
       back
       right={
         <HeartButton
           on={isFaved(favs, "sermons", sermon.id)}
           onToggle={() => toggleFav("sermons", sermonFavItem(sermon, profile.branchSlug))}
-          label="Keep this sermon in favourites"
+          label={t("Keep this sermon in favourites")}
         />
       }
     >
       <Rise i={0} style={styles.pad}>
         {sermon.video_id ? (
-          <Press onPress={() => openVideo(sermon.video_id)} scaleTo={0.98} accessibilityLabel="Watch the sermon on YouTube">
+          <Press onPress={() => openVideo(sermon.video_id)} scaleTo={0.98} accessibilityLabel={t("Watch the sermon on YouTube")}>
             <VideoPicture videoId={sermon.video_id} duration={sermon.duration} live={sermon.is_live} big radius={22} />
           </Press>
         ) : null}
@@ -80,11 +83,11 @@ export default function SermonPage() {
       <Rise i={2} style={styles.actions}>
         {sermon.video_id ? (
           <>
-            <Button label="Watch on YouTube" icon={<Play size={18} color={c.onPrimary} weight="fill" />} onPress={() => openVideo(sermon.video_id)} />
-            <Button label="Share the video" kind="quiet" icon={<ShareNetwork size={18} color={c.tint} />} onPress={share} />
+            <Button label={t("Watch on YouTube")} icon={<Play size={18} color={c.onPrimary} weight="fill" />} onPress={() => openVideo(sermon.video_id)} />
+            <Button label={t("Share the video")} kind="quiet" icon={<ShareNetwork size={18} color={c.tint} />} onPress={share} />
           </>
         ) : (
-          <T v="callout" color="ink2" center>No video is linked to this sermon yet.</T>
+          <T v="callout" color="ink2" center>{t("No video is linked to this sermon yet.")}</T>
         )}
       </Rise>
     </Screen>

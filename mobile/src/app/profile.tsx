@@ -5,6 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { profileErrors } from "../lib/profile.js";
 import { haptic } from "../platform/haptics";
 import { useApp } from "../state/app";
+import { useT } from "../state/language";
 import { BranchList } from "../ui/BranchList";
 import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
@@ -13,6 +14,7 @@ import { T } from "../ui/Text";
 
 export default function ProfilePage() {
   const { profile, branches, saveProfile } = useApp();
+  const t = useT();
   const [name, setName] = useState(profile.name);
   const [email, setEmail] = useState(profile.email);
   const [branch, setBranch] = useState(profile.branchSlug);
@@ -32,28 +34,28 @@ export default function ProfilePage() {
   };
 
   return (
-    <Screen title="Your details" back>
+    <Screen title={t("Your details")} back>
       <View style={styles.pad}>
-        <Field label="Your name" value={name} onChangeText={setName} placeholder="Your first name" autoCapitalize="words" maxLength={40} returnKeyType="next" />
+        <Field label={t("Your name")} value={name} onChangeText={setName} placeholder={t("Your first name")} autoCapitalize="words" maxLength={40} returnKeyType="next" />
         <Field
-          label="Email (optional)"
+          label={t("Email (optional)")}
           value={email}
           onChangeText={setEmail}
           placeholder="you@example.com"
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
-          hint="Kept on this phone only."
+          hint={t("Kept on this phone only.")}
           error={tried ? errors.email : null}
         />
       </View>
       <View style={styles.pad}>
-        <T v="subhead" color="ink2" style={styles.label}>Your branch</T>
+        <T v="subhead" color="ink2" style={styles.label}>{t("Your branch")}</T>
         <BranchList branches={branches} value={branch} onChange={setBranch} />
-        {tried && !branch ? <T v="footnote" color="red" style={styles.label}>Choose your branch to carry on.</T> : null}
+        {tried && !branch ? <T v="footnote" color="red" style={styles.label}>{t("Choose your branch to carry on.")}</T> : null}
       </View>
       <View style={styles.pad}>
-        <Button label="Save" onPress={() => void save()} disabled={!changed} />
+        <Button label={t("Save")} onPress={() => void save()} disabled={!changed} />
       </View>
     </Screen>
   );

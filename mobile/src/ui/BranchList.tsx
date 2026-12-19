@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { haptic } from "../platform/haptics";
+import { useT } from "../state/language";
 import type { Branch } from "../state/app";
 import { useCardStyle } from "./Card";
 import { Field } from "./Field";
@@ -16,6 +17,7 @@ export function shortName(name: string) {
 
 export function BranchList({ branches, value, onChange }: { branches: Branch[]; value: string; onChange: (slug: string) => void }) {
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
@@ -27,15 +29,15 @@ export function BranchList({ branches, value, onChange }: { branches: Branch[]; 
       <Field
         value={q}
         onChangeText={setQ}
-        placeholder="Search branches"
-        accessibilityLabel="Search branches"
+        placeholder={t("Search branches")}
+        accessibilityLabel={t("Search branches")}
         autoCorrect={false}
         returnKeyType="search"
         icon={<MagnifyingGlass size={18} color={c.ink3} />}
       />
       <View style={[card, styles.list]} accessibilityRole="radiogroup">
         {shown.length === 0 ? (
-          <T v="callout" color="ink2" style={styles.none}>No branch matches "{q.trim()}". Check the spelling, or ask the church office.</T>
+          <T v="callout" color="ink2" style={styles.none}>{t("No branch matches \"{search}\". Check the spelling, or ask the church office.", { search: q.trim() })}</T>
         ) : (
           shown.map((b, i) => {
             const on = b.slug === value;

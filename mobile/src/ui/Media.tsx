@@ -3,6 +3,7 @@
 import { Image } from "expo-image";
 import { StyleSheet, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
 import { formatDuration } from "../lib/events.js";
+import { useT } from "../state/language";
 import { Play } from "./icons";
 import { T } from "./Text";
 import { useTheme } from "./theme";
@@ -29,6 +30,7 @@ export function VideoPicture({
   videoId, duration, radius = 16, big, live, style,
 }: { videoId?: string; duration?: string; radius?: number; big?: boolean; live?: boolean; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
+  const t = useT();
   const uri = thumbUrl(videoId);
   const length = formatDuration(duration);
   return (
@@ -40,7 +42,7 @@ export function VideoPicture({
       </View>
       {live ? (
         <View style={[styles.chip, { backgroundColor: c.red }]}>
-          <T v="label" style={styles.chipText}>Live</T>
+          <T v="label" style={styles.chipText}>{t("Live")}</T>
         </View>
       ) : length ? (
         <View style={[styles.chip, styles.chipDark]}>

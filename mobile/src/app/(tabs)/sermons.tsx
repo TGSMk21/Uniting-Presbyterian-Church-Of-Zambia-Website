@@ -7,8 +7,10 @@ import { StyleSheet, View } from "react-native";
 import { filterMessages } from "../../lib/content.js";
 import { formatDuration } from "../../lib/events.js";
 import { dateLabel, isFaved, sermonFavItem } from "../../lib/favourites.js";
+import { formatDate } from "../../lib/i18n/index.js";
 import { hymnCollectionsResource, messagesResource, sermonsResource } from "../../lib/resources.js";
 import { useApp } from "../../state/app";
+import { useLanguage, useT } from "../../state/language";
 import type { HymnCollection, Message, Sermon } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { Empty, HeartButton, Rise, SavedNote } from "../../ui/Bits";
@@ -25,11 +27,11 @@ import { useTheme } from "../../ui/theme";
 
 type View_ = "sermons" | "messages" | "hymns";
 
-const shortDate = (iso: string) =>
-  new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const shortDate = (iso: string) => formatDate(String(iso).slice(0, 10), "short");
 
 export default function Sermons() {
   const { profile } = useApp();
+  const { t } = useLanguage();
   const slug = profile.branchSlug;
   const [view, setView] = useState<View_>("sermons");
   const sermons = useResource<{ sermons: Sermon[] }>(slug ? sermonsResource(slug) : null);
@@ -38,13 +40,13 @@ export default function Sermons() {
   const refresh = { sermons: sermons.refresh, messages: messages.refresh, hymns: collections.refresh }[view];
 
   return (
-    <Screen title="Sermons and hymns" tabbed onRefresh={() => refresh()}>
+    <Screen title={t("Sermons and hymns")} tabbed onRefresh={() => refresh()}>
       <View style={styles.switch}>
         <Segmented
           options={[
-            { key: "sermons", label: "Sermons" },
-            { key: "messages", label: "Messages" },
-            { key: "hymns", label: "Hymns" },
+            { key: "sermons", label: t("Sermons") },
+            { key: "messages", label: t("Messages") },
+            { key: "hymns", label: t("Hymns") },
           ]}
           value={view}
           onChange={setView}
@@ -60,6 +62,7 @@ export default function Sermons() {
 function SermonList({ entry }: { entry: ReturnType<typeof useResource<{ sermons: Sermon[] }>> }) {
   const { favs, toggleFav, profile } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const list = entry.data?.sermons ?? [];
   if (!list.length) {
@@ -67,7 +70,7 @@ function SermonList({ entry }: { entry: ReturnType<typeof useResource<{ sermons:
     return (
       <>
         <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
-        <Empty title="No sermons yet" text="When your branch puts a sermon on YouTube, it appears here." />
+        <Empty title={t("No sermons yet")} text={t("When your branch puts a sermon on YouTube, it appears here.")} />
       </>
     );
   }
@@ -77,15 +80,15 @@ function SermonList({ entry }: { entry: ReturnType<typeof useResource<{ sermons:
     <>
       <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
       <Rise i={0} style={styles.pad}>
-        <Press onPress={() => open(lead)} scaleTo={0.98} style={[card, styles.lead]} accessibilityLabel={`Latest sermon: ${lead.title}`}>
+        <Press onPress={() => open(lead)} scaleTo={0.98} style={[card, styles.lead]} accessibilityLabel={t("Latest sermon: {title}", { title: lead.title })}>
           <VideoPicture videoId={lead.video_id} duration={lead.duration} live={lead.is_live} radius={0} big />
           <View style={styles.leadBody}>
             <View style={styles.leadHead}>
-              <T v="label" color={lead.is_live ? "red" : "ink2"}>{lead.is_live ? "Live now" : "Latest"}</T>
+              <T v="label" color={lead.is_live ? "red" : "ink2"}>{lead.is_live ? t("Live now") : t("Latest")}</T>
               <HeartButton
                 on={isFaved(favs, "sermons", lead.id)}
                 onToggle={() => toggleFav("sermons", sermonFavItem(lead, profile.branchSlug))}
-                label="Keep this sermon in favourites"
+                label={t("Keep this sermon in favourites")}
               />
             </View>
             <T v="title">{lead.title}</T>
@@ -96,7 +99,7 @@ function SermonList({ entry }: { entry: ReturnType<typeof useResource<{ sermons:
       </Rise>
       {rest.length ? (
         <Rise i={1} style={styles.pad}>
-          <T v="label" color="ink2" style={styles.groupTitle}>Earlier</T>
+          <T v="label" color="ink2" style={styles.groupTitle}>{t("Earlier")}</T>
           <View style={[card, styles.rows]}>
             {rest.map((s, k) => (
               <Press
@@ -124,6 +127,7 @@ function SermonList({ entry }: { entry: ReturnType<typeof useResource<{ sermons:
 
 function MessageList({ entry }: { entry: ReturnType<typeof useResource<{ messages: Message[] }>> }) {
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const [q, setQ] = useState("");
   const all = useMemo(() => entry.data?.messages ?? [], [entry.data]);
@@ -133,7 +137,7 @@ function MessageList({ entry }: { entry: ReturnType<typeof useResource<{ message
     return (
       <>
         <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
-        <Empty title="No daily messages yet" text="Your minister's daily messages appear here, one for each day." />
+        <Empty title={t("No daily messages yet")} text={t("Your minister's daily messages appear here, one for each day.")} />
       </>
     );
   }
@@ -144,11 +148,11 @@ function MessageList({ entry }: { entry: ReturnType<typeof useResource<{ message
         <Field
           value={q}
           onChangeText={setQ}
-          placeholder="Search by title or verse"
+          placeholder={t("Search by title or verse")}
           icon={<MagnifyingGlass size={18} color={c.ink3} />}
           returnKeyType="search"
           autoCorrect={false}
-          accessibilityLabel="Search daily messages"
+          accessibilityLabel={t("Search daily messages")}
         />
       </View>
       {shown.length ? (
@@ -175,7 +179,7 @@ function MessageList({ entry }: { entry: ReturnType<typeof useResource<{ message
           </View>
         </Rise>
       ) : (
-        <T v="callout" color="ink2" center style={styles.noMatch}>No messages match "{q.trim()}".</T>
+        <T v="callout" color="ink2" center style={styles.noMatch}>{t("No messages match \"{search}\".", { search: q.trim() })}</T>
       )}
     </>
   );
@@ -183,8 +187,9 @@ function MessageList({ entry }: { entry: ReturnType<typeof useResource<{ message
 
 function Skeleton() {
   const { c } = useTheme();
+  const t = useT();
   return (
-    <View style={styles.pad} accessibilityLabel="Loading">
+    <View style={styles.pad} accessibilityLabel={t("Loading")}>
       <View style={[styles.skelLead, { backgroundColor: c.sunken }]} />
       <View style={[styles.skelLine, { backgroundColor: c.sunken, width: "70%" }]} />
       <View style={[styles.skelLine, { backgroundColor: c.sunken, width: "45%" }]} />

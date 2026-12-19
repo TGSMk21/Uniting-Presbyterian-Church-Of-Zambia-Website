@@ -6,10 +6,12 @@ import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { dayAria, dotsFor, eventsOnDate, formatTime, monthGrid, pastEvents, todayIso, upcoming } from "../../lib/events.js";
 import { dateLabel } from "../../lib/favourites.js";
+import { formatDate, weekdayShort } from "../../lib/i18n/index.js";
 import { eventsResource, sermonsResource } from "../../lib/resources.js";
 import { haptic } from "../../platform/haptics";
 import { syncReminders } from "../../platform/reminders";
 import { useApp } from "../../state/app";
+import { useLanguage } from "../../state/language";
 import type { ChurchEvent, Sermon } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { DateStamp, Empty, Rise, SavedNote } from "../../ui/Bits";
@@ -23,13 +25,13 @@ import { useTheme } from "../../ui/theme";
 
 type Mode = "list" | "calendar";
 
-const monthOf = (iso: string) =>
-  new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+const monthOf = (iso: string) => formatDate(iso.slice(0, 10), "monthYear");
 
 const openEvent = (e: ChurchEvent) => router.push({ pathname: "/event/[id]", params: { id: String(e.id) } });
 
 export default function Events() {
   const { profile, added } = useApp();
+  const { t } = useLanguage();
   const slug = profile.branchSlug;
   const [mode, setMode] = useState<Mode>("list");
   const events = useResource<{ events: ChurchEvent[] }>(slug ? eventsResource(slug) : null);
@@ -42,12 +44,12 @@ export default function Events() {
   }, [events.source, list, slug, added]);
 
   return (
-    <Screen title="Events" tabbed onRefresh={() => Promise.all([events.refresh(), sermons.refresh()])}>
+    <Screen title={t("Events")} tabbed onRefresh={() => Promise.all([events.refresh(), sermons.refresh()])}>
       <View style={styles.switch}>
         <Segmented
           options={[
-            { key: "list", label: "Coming up" },
-            { key: "calendar", label: "Calendar" },
+            { key: "list", label: t("Coming up") },
+            { key: "calendar", label: t("Calendar") },
           ]}
           value={mode}
           onChange={setMode}
@@ -64,6 +66,7 @@ export default function Events() {
 }
 
 function EventList({ events, loading }: { events: ChurchEvent[]; loading: boolean }) {
+  const { t, lang } = useLanguage();
   const today = todayIso();
   const ahead = upcoming(events, today) as ChurchEvent[];
   const past = (pastEvents(events, today) as ChurchEvent[]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
@@ -76,11 +79,12 @@ function EventList({ events, loading }: { events: ChurchEvent[]; loading: boolea
       else groups.push({ month: m, items: [e] });
     }
     return groups;
-  }, [ahead]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ahead, lang]);
 
   if (loading) return null;
   if (!ahead.length && !past.length) {
-    return <Empty title="Nothing planned yet" text="Services, meetings and gatherings at your branch appear here when they are announced." />;
+    return <Empty title={t("Nothing planned yet")} text={t("Services, meetings and gatherings at your branch appear here when they are announced.")} />;
   }
   let i = 0;
   return (
@@ -94,12 +98,12 @@ function EventList({ events, loading }: { events: ChurchEvent[]; loading: boolea
         ))
       ) : (
         <Rise i={0} style={styles.pad}>
-          <T v="callout" color="ink2" style={styles.quiet}>Nothing coming up at your branch just now.</T>
+          <T v="callout" color="ink2" style={styles.quiet}>{t("Nothing coming up at your branch just now.")}</T>
         </Rise>
       )}
       {past.length ? (
         <Rise i={i++} style={styles.pad}>
-          <T v="label" color="ink3" style={styles.month}>Recently</T>
+          <T v="label" color="ink3" style={styles.month}>{t("Recently")}</T>
           <EventCard events={past} today={today} past />
         </Rise>
       ) : null}
@@ -109,6 +113,7 @@ function EventList({ events, loading }: { events: ChurchEvent[]; loading: boolea
 
 function EventCard({ events, today, past }: { events: ChurchEvent[]; today: string; past?: boolean }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   const { added } = useApp();
   const card = useCardStyle();
   return (
@@ -121,13 +126,13 @@ function EventCard({ events, today, past }: { events: ChurchEvent[]; today: stri
             onPress={() => openEvent(e)}
             scaleTo={0.985}
             style={[styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
-            accessibilityLabel={`${e.title}, ${dateLabel(e.date)}${isAdded ? ", added to your calendar" : ""}`}
+            accessibilityLabel={isAdded ? t("{title}, {date}, added to your calendar", { title: e.title, date: dateLabel(e.date) }) : `${e.title}, ${dateLabel(e.date)}`}
           >
             <DateStamp iso={e.date} size={46} tone={past ? "past" : e.date === today ? "today" : "plain"} />
             <View style={styles.grow}>
               <T v="headline" numberOfLines={2} color={past ? "ink2" : "ink"}>{e.title}</T>
               <T v="footnote" color="ink2" numberOfLines={1}>
-                {[e.date === today ? "Today" : weekday(e.date), formatTime(e.start_time), e.location].filter(Boolean).join(" · ")}
+                {[e.date === today ? t("Today") : formatDate(e.date, "weekday"), formatTime(e.start_time), e.location].filter(Boolean).join(" · ")}
               </T>
             </View>
             {isAdded ? <CalendarCheck size={20} color={c.tint} weight="duotone" /> : null}
@@ -138,12 +143,12 @@ function EventCard({ events, today, past }: { events: ChurchEvent[]; today: stri
   );
 }
 
-const weekday = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long" });
-
-const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
+// Monday first, as Zambian calendars are.
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 function CalendarView({ events, sermons }: { events: ChurchEvent[]; sermons: Sermon[] }) {
   const { c } = useTheme();
+  const { t, lang } = useLanguage();
   const { added } = useApp();
   const card = useCardStyle();
   const today = todayIso();
@@ -152,7 +157,7 @@ function CalendarView({ events, sermons }: { events: ChurchEvent[]; sermons: Ser
   const [day, setDay] = useState(today);
   const weeks = monthGrid(cursor.y, cursor.m) as { iso: string; inMonth: boolean; day: number }[][];
   const dots = dotsFor({ events: events as never[], sermons: sermons as never[], added: added as never[] }) as Record<string, { event?: boolean; added?: boolean; sermon?: boolean }>;
-  const monthName = new Date(cursor.y, cursor.m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+  const monthName = formatDate(new Date(cursor.y, cursor.m, 1, 12), "monthYear", lang);
   const dayEvents = eventsOnDate(events, day) as ChurchEvent[];
   const daySermons = sermons.filter((s) => String(s.preached_at ?? "").slice(0, 10) === day);
   // Trim a sixth week that belongs wholly to the next month.
@@ -173,17 +178,17 @@ function CalendarView({ events, sermons }: { events: ChurchEvent[]; sermons: Ser
           <View style={styles.calHead}>
             <T v="title2" accessibilityRole="header">{monthName}</T>
             <View style={styles.calNav}>
-              <Press onPress={() => step(-1)} accessibilityLabel="Previous month" hitSlop={8} style={[styles.navBtn, { backgroundColor: c.sunken }]}>
+              <Press onPress={() => step(-1)} accessibilityLabel={t("Previous month")} hitSlop={8} style={[styles.navBtn, { backgroundColor: c.sunken }]}>
                 <CaretLeft size={18} color={c.ink} weight="bold" />
               </Press>
-              <Press onPress={() => step(1)} accessibilityLabel="Next month" hitSlop={8} style={[styles.navBtn, { backgroundColor: c.sunken }]}>
+              <Press onPress={() => step(1)} accessibilityLabel={t("Next month")} hitSlop={8} style={[styles.navBtn, { backgroundColor: c.sunken }]}>
                 <CaretRight size={18} color={c.ink} weight="bold" />
               </Press>
             </View>
           </View>
           <View style={styles.week}>
-            {WEEKDAYS.map((d, k) => (
-              <T key={k} v="caption" color="ink3" center style={styles.cell}>{d}</T>
+            {WEEK_ORDER.map((d) => (
+              <T key={d} v="caption" color="ink3" center numberOfLines={1} style={styles.cell}>{weekdayShort(d, lang)}</T>
             ))}
           </View>
           {shown.map((week, w) => (
@@ -225,16 +230,16 @@ function CalendarView({ events, sermons }: { events: ChurchEvent[]; sermons: Ser
             </View>
           ))}
           <View style={styles.legend}>
-            <Legend color={c.red} label="Event" />
-            <Legend color={c.tint} label="Added" />
-            <Legend color={c.ink3} label="Sermon" />
+            <Legend color={c.red} label={t("Event")} />
+            <Legend color={c.tint} label={t("Added")} />
+            <Legend color={c.ink3} label={t("Sermon")} />
           </View>
         </View>
       </View>
 
       <Animated.View key={day} entering={FadeIn.duration(200)} style={styles.pad}>
         <T v="label" color="ink2" style={styles.month}>
-          {day === today ? "Today" : new Date(`${day}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
+          {day === today ? t("Today") : formatDate(day, "dayMonth", lang)}
         </T>
         {dayEvents.length || daySermons.length ? (
           <View style={[card, styles.rows]}>
@@ -260,19 +265,19 @@ function CalendarView({ events, sermons }: { events: ChurchEvent[]; sermons: Ser
                 onPress={() => router.push({ pathname: "/sermon/[id]", params: { id: String(s.id) } })}
                 scaleTo={0.985}
                 style={[styles.row, (k > 0 || dayEvents.length > 0) && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
-                accessibilityLabel={`Sermon: ${s.title}`}
+                accessibilityLabel={t("Sermon: {title}", { title: s.title })}
               >
                 <View style={[styles.bar, { backgroundColor: c.ink3 }]} />
                 <View style={styles.grow}>
                   <T v="headline">{s.title}</T>
-                  <T v="footnote" color="ink2">Sermon{s.reference_verse ? ` · ${s.reference_verse}` : ""}</T>
+                  <T v="footnote" color="ink2">{[t("Sermon"), s.reference_verse].filter(Boolean).join(" · ")}</T>
                 </View>
                 <Play size={15} color={c.ink3} weight="fill" />
               </Press>
             ))}
           </View>
         ) : (
-          <T v="callout" color="ink3" style={styles.quiet}>Nothing on this day.</T>
+          <T v="callout" color="ink3" style={styles.quiet}>{t("Nothing on this day.")}</T>
         )}
       </Animated.View>
     </>

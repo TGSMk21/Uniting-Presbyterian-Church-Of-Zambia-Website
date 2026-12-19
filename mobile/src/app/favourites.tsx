@@ -2,6 +2,7 @@
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { KINDS, sectionLabel } from "../lib/favourites.js";
+import { msg } from "../lib/i18n/index.js";
 import { useApp } from "../state/app";
 import type { Hymn, Verse } from "../state/types";
 import { HeartButton, Rise } from "../ui/Bits";
@@ -10,15 +11,16 @@ import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { T } from "../ui/Text";
 import { useTheme } from "../ui/theme";
+import { useT } from "../state/language";
 
 type Kind = "messages" | "verses" | "sermons" | "hymns";
 type Fav = { id: number | string; title: string; sub: string; branchSlug: string; snapshot?: unknown; stale?: boolean };
 
 const HINTS: Record<Kind, string> = {
-  messages: "Tap the heart on today's message to keep it here.",
-  verses: "Tap the heart on the daily verse to keep it here.",
-  sermons: "Tap the heart on any sermon to keep it here.",
-  hymns: "Tap the heart on any hymn to keep it here.",
+  messages: msg("Tap the heart on today's message to keep it here."),
+  verses: msg("Tap the heart on the daily verse to keep it here."),
+  sermons: msg("Tap the heart on any sermon to keep it here."),
+  hymns: msg("Tap the heart on any hymn to keep it here."),
 };
 
 function openFav(kind: Kind, f: Fav) {
@@ -31,16 +33,17 @@ function openFav(kind: Kind, f: Fav) {
 export default function Favourites() {
   const { favs, toggleFav } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
 
   return (
-    <Screen title="Favourites" back>
-      <T v="callout" color="ink2" style={styles.lede}>What you've kept. Saved on this phone only, so it all works offline.</T>
+    <Screen title={t("Favourites")} back>
+      <T v="callout" color="ink2" style={styles.lede}>{t("What you've kept. Saved on this phone only, so it all works offline.")}</T>
       {(KINDS as Kind[]).map((kind, i) => {
         const list = (favs[kind] ?? []) as Fav[];
         return (
           <Rise key={kind} i={i} style={styles.pad}>
-            <T v="label" color="ink2" style={styles.groupTitle}>{sectionLabel(kind)}</T>
+            <T v="label" color="ink2" style={styles.groupTitle}>{t(sectionLabel(kind))}</T>
             {list.length ? (
               <View style={[card, styles.rows]}>
                 {list.map((f, k) => {
@@ -55,7 +58,7 @@ export default function Favourites() {
                         )}
                         <T v="footnote" color="ink2" numberOfLines={1}>{verse?.text ? [f.title, f.sub].filter(Boolean).join(" · ") : f.sub}</T>
                       </View>
-                      <HeartButton on onToggle={() => void toggleFav(kind, f)} label={`Remove ${f.title} from favourites`} />
+                      <HeartButton on onToggle={() => void toggleFav(kind, f)} label={t("Remove {title} from favourites", { title: f.title })} />
                     </>
                   );
                   const rowStyle = [styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }];
@@ -70,7 +73,7 @@ export default function Favourites() {
               </View>
             ) : (
               <View style={[styles.hint, { borderColor: c.hairline }]}>
-                <T v="footnote" color="ink3">{HINTS[kind]}</T>
+                <T v="footnote" color="ink3">{t(HINTS[kind])}</T>
               </View>
             )}
           </Rise>

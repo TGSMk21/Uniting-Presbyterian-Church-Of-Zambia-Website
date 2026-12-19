@@ -1,6 +1,7 @@
 // Home's greeting, in two parts: a plain salutation ("Good morning, Mary.") set large, and a
 // short blessing under it that changes with the time of day, Sundays and the church year.
 // Everything is chosen at once from the phone's clock, so it never flickers.
+import { CATALOGS, DEFAULT_LANGUAGE, getLanguage, msg, translate } from "./i18n/index.js";
 import { churchSeason } from "./season.js";
 
 export const PARTS = ["early-morning", "morning", "afternoon", "evening", "night"];
@@ -15,11 +16,11 @@ export function partOfDay(date) {
 }
 
 export const SALUTATIONS = {
-  "early-morning": "Good morning, {name}.",
-  morning: "Good morning, {name}.",
-  afternoon: "Good afternoon, {name}.",
-  evening: "Good evening, {name}.",
-  night: "Peace to you tonight, {name}.",
+  "early-morning": msg("Good morning, {name}."),
+  morning: msg("Good morning, {name}."),
+  afternoon: msg("Good afternoon, {name}."),
+  evening: msg("Good evening, {name}."),
+  night: msg("Peace to you tonight, {name}."),
 };
 
 // Greetings in the church's languages, shown now and then in place of the English one, with
@@ -44,12 +45,12 @@ export const LOCAL_SALUTATIONS = {
 
 // Days with their own salutation. Keys are churchSeason()'s `day` names.
 export const DAY_SALUTATIONS = {
-  "Christmas Day": { text: "Happy Christmas, {name}.", blessing: "Unto us a child is born, unto us a son is given." },
-  "Easter Day": { text: "Christ is risen, {name}.", blessing: "He is risen indeed." },
-  "New Year's Day": { text: "Happy New Year, {name}.", blessing: "The Lord who kept you last year goes with you into this one." },
-  "Good Friday": { text: "Good Friday, {name}.", blessing: "He was pierced for our transgressions. By His wounds we are healed." },
-  "Pentecost": { text: "A blessed Pentecost, {name}.", blessing: "Come, Holy Spirit." },
-  "Palm Sunday": { text: "Hosanna, {name}.", blessing: "Blessed is He who comes in the name of the Lord." },
+  "Christmas Day": { text: msg("Happy Christmas, {name}."), blessing: msg("Unto us a child is born, unto us a son is given.") },
+  "Easter Day": { text: msg("Christ is risen, {name}."), blessing: msg("He is risen indeed.") },
+  "New Year's Day": { text: msg("Happy New Year, {name}."), blessing: msg("The Lord who kept you last year goes with you into this one.") },
+  "Good Friday": { text: msg("Good Friday, {name}."), blessing: msg("He was pierced for our transgressions. By His wounds we are healed.") },
+  "Pentecost": { text: msg("A blessed Pentecost, {name}."), blessing: msg("Come, Holy Spirit.") },
+  "Palm Sunday": { text: msg("Hosanna, {name}."), blessing: msg("Blessed is He who comes in the name of the Lord.") },
 };
 
 export const BLESSINGS = {
@@ -207,11 +208,20 @@ function pickFrom(pool, key, memory, rng) {
   return pool[index];
 }
 
+// A language's own blessings (T38), from its catalog; none means the English ones, translated
+// where the catalog has them.
+function ownBlessings(lang, key) {
+  const list = CATALOGS[lang]?.blessings?.[key];
+  return Array.isArray(list) && list.length ? list : null;
+}
+
 /**
  * The greeting for a moment: { salutation, gloss, blessing }, with the name filled in.
  * `gloss` explains a greeting in a local language, and is "" otherwise.
+ * In a language other than English the whole greeting is in that language (T38).
  */
-export function pickGreetingSync(now, name, storage = globalThis.localStorage, rng = Math.random) {
+export function pickGreetingSync(now, name, storage = globalThis.localStorage, rng = Math.random, lang = getLanguage()) {
+  if (lang !== DEFAULT_LANGUAGE) return pickInLanguage(now, name, storage, rng, lang);
   const part = partOfDay(now);
   const { season, day } = churchSeason(now);
   const memory = readMemory(storage);
@@ -239,4 +249,27 @@ export function pickGreetingSync(now, name, storage = globalThis.localStorage, r
 
   writeMemory(storage, memory);
   return { salutation: fillName(salutation, name), gloss, blessing };
+}
+
+function pickInLanguage(now, name, storage, rng, lang) {
+  const part = partOfDay(now);
+  const { day } = churchSeason(now);
+  const memory = readMemory(storage);
+  const tr = (text) => translate(lang, text);
+  let salutation = tr(SALUTATIONS[part]);
+  let blessing;
+  const special = DAY_SALUTATIONS[day];
+  if (special && part !== "night") {
+    salutation = tr(special.text);
+    blessing = tr(special.blessing);
+  } else {
+    const sunday = now.getDay() === 0 && (part === "morning" || part === "early-morning" || part === "afternoon");
+    const sundayOwn = ownBlessings(lang, "sunday");
+    const own = ownBlessings(lang, part);
+    if (sunday && sundayOwn && rng() < 0.6) blessing = pickFrom(sundayOwn, `${lang}:sunday`, memory, rng);
+    else if (own) blessing = pickFrom(own, `${lang}:${part}`, memory, rng);
+    else blessing = tr(pickFrom(BLESSINGS[part], part, memory, rng));
+  }
+  writeMemory(storage, memory);
+  return { salutation: fillName(salutation, name), gloss: "", blessing };
 }

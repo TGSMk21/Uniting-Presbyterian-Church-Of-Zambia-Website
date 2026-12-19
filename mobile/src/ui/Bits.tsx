@@ -3,8 +3,10 @@
 import { useEffect, type ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
+import { shortMonth } from "../lib/i18n/index.js";
 import { savedNoteText } from "../lib/notes.js";
 import { haptic } from "../platform/haptics";
+import { useLanguage } from "../state/language";
 import { Button } from "./Button";
 import { CrestMark } from "./Crest";
 import { Heart } from "./icons";
@@ -46,11 +48,10 @@ export function HeartButton({ on, onToggle, label, light }: { on: boolean; onTog
   );
 }
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
 // A date set like a tear-off calendar leaf: the month in red capitals, the day in the serif.
 export function DateStamp({ iso, tone = "plain", size = 52 }: { iso: string; tone?: "plain" | "today" | "past"; size?: number }) {
   const { c } = useTheme();
+  const { lang } = useLanguage();
   const [, m, d] = iso.split("-").map(Number);
   const today = tone === "today";
   return (
@@ -61,7 +62,7 @@ export function DateStamp({ iso, tone = "plain", size = 52 }: { iso: string; ton
       ]}
       accessible={false}
     >
-      <T v="label" style={{ color: today ? "#FFFFFF" : c.red, fontSize: 10, letterSpacing: 1.2 }}>{MONTHS[(m || 1) - 1]}</T>
+      <T v="label" style={{ color: today ? "#FFFFFF" : c.red, fontSize: 10, letterSpacing: 1.2 }}>{shortMonth((m || 1) - 1, lang)}</T>
       <T v="title" style={{ color: today ? "#FFFFFF" : c.ink, fontSize: size * 0.5, lineHeight: size * 0.56 }}>{d}</T>
     </View>
   );
@@ -83,12 +84,13 @@ type Entry = { status: string; error: string | null; source: string } | null | u
 // "Saved on this phone", "waking up" or "couldn't reach": one calm line, only when it matters.
 export function SavedNote({ entry, onRetry, style }: { entry: Entry; onRetry?: () => void; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   const text = savedNoteText(entry);
   if (!text) return null;
   return (
     <Animated.View entering={FadeIn.duration(220)} style={[styles.note, { backgroundColor: c.sunken }, style]}>
       <T v="footnote" color="ink2" style={styles.noteText}>{text}</T>
-      {entry?.source === "offline" && onRetry ? <Button label="Try again" kind="quiet" small onPress={onRetry} /> : null}
+      {entry?.source === "offline" && onRetry ? <Button label={t("Try again")} kind="quiet" small onPress={onRetry} /> : null}
     </Animated.View>
   );
 }
@@ -108,6 +110,7 @@ export function Rise({ i = 0, children, style }: { i?: number; children: ReactNo
 
 export function Initial({ name, onPress, size = 38 }: { name: string; onPress?: () => void; size?: number }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   const letter = (name.trim()[0] ?? "").toUpperCase();
   const body = (
     <View style={[styles.initial, { width: size, height: size, borderRadius: size / 2, backgroundColor: c.navy }]}>
@@ -116,7 +119,7 @@ export function Initial({ name, onPress, size = 38 }: { name: string; onPress?: 
   );
   if (!onPress) return body;
   return (
-    <Press onPress={onPress} accessibilityLabel="You: profile, favourites, giving and settings" hitSlop={8} feedback="tap">
+    <Press onPress={onPress} accessibilityLabel={t("You: profile, favourites, giving and settings")} hitSlop={8} feedback="tap">
       {body}
     </Press>
   );

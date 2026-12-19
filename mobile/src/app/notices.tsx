@@ -17,11 +17,13 @@ import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { T } from "../ui/Text";
 import { useTheme } from "../ui/theme";
+import { useT } from "../state/language";
 
 export default function Notices() {
   const { open: first } = useLocalSearchParams<{ open?: string }>();
   const { profile, marks, markRead } = useApp();
   const { c, reduceMotion } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const entry = useResource<{ announcements: Notice[] }>(profile.branchSlug ? announcementsResource(profile.branchSlug) : null);
   const rows = sortAnnouncements(entry.data?.announcements ?? []) as Notice[];
@@ -38,7 +40,7 @@ export default function Notices() {
   };
 
   return (
-    <Screen title="Notices" eyebrow="From your branch" back onRefresh={entry.refresh}>
+    <Screen title={t("Notices")} eyebrow={t("From your branch")} back onRefresh={entry.refresh}>
       <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
       {rows.length ? (
         <View style={styles.pad}>
@@ -52,7 +54,7 @@ export default function Notices() {
                   onPress={() => toggle(id)}
                   scaleTo={0.99}
                   style={styles.head}
-                  accessibilityLabel={`${unread.has(id) ? "New notice: " : ""}${n.title}`}
+                  accessibilityLabel={unread.has(id) ? t("New notice: {title}", { title: n.title }) : n.title}
                   accessibilityState={{ expanded: isOpen }}
                 >
                   <View style={styles.grow}>
@@ -61,7 +63,7 @@ export default function Notices() {
                       {n.is_pinned ? (
                         <View style={styles.pin}>
                           <PushPin size={12} color={c.red} weight="fill" />
-                          <T v="caption" color="red">Pinned</T>
+                          <T v="caption" color="red">{t("Pinned")}</T>
                         </View>
                       ) : null}
                       <T v="caption" color="ink2">{dateLabel(n.starts_on)}</T>
@@ -88,8 +90,8 @@ export default function Notices() {
         </View>
       ) : entry.status === "loading" ? null : (
         <Empty
-          title="No notices right now"
-          text={entry.source === "offline" ? "No notices are saved on this phone yet." : "News from your branch appears here when it's posted."}
+          title={t("No notices right now")}
+          text={entry.source === "offline" ? t("No notices are saved on this phone yet.") : t("News from your branch appears here when it's posted.")}
         />
       )}
     </Screen>

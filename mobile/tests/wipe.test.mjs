@@ -43,6 +43,7 @@ test("wipeLocalData clears personal prefs (greeting memory too), blobs, store an
     "upcz.reduceMotion": "true",
     "upcz.textSize": "2",
     "upcz.opening": "true",
+    "upcz.language": "chewa",
     "unrelated": "keep",
   });
   let blobClearCalls = 0;

@@ -1,6 +1,7 @@
 // Messages from the church's server to this phone (docs/tasks/T35-push-notifications.md): what
 // the member turned on, when to tell the server again, and where tapping a message goes. The
 // phone's side is in src/platform/push.ts, the state in src/state/push.tsx.
+import { t } from "./i18n/index.js";
 import { isPostScope } from "./socialPosts.js";
 
 export const PUSH_KEY = "upcz.push";
@@ -92,11 +93,11 @@ export function routeForPush(data, { cold = false, site = "" } = {}) {
 // The words under the notifications group in You.
 export function pushNote({ available, permission, failed }) {
   if (!available) {
-    return "This version of the app can't receive messages from your branch yet. They come with an update of the app.";
+    return t("This version of the app can't receive messages from your branch yet. They come with an update of the app.");
   }
   if (permission === "denied") {
-    return "Notifications are turned off for UPCZ in your phone's settings. Allow them there to get these messages.";
+    return t("Notifications are turned off for UPCZ in your phone's settings. Allow them there to get these messages.");
   }
-  if (failed) return "We couldn't reach the church's server. Your choices are saved here and are sent next time.";
-  return "Only this phone's notification address, your branch and these choices are sent to the church's server.";
+  if (failed) return t("We couldn't reach the church's server. Your choices are saved here and are sent next time.");
+  return t("Only this phone's notification address, your branch and these choices are sent to the church's server.");
 }

@@ -5,7 +5,8 @@ import { useCallback, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { sortAnnouncements } from "../lib/announcements.js";
 import { unreadCount } from "../lib/marks.js";
-import { BATTERY_GUIDE, needsBatteryGuide } from "../lib/phoneMake.js";
+import { languageInfo, msg } from "../lib/i18n/index.js";
+import { batteryGuide, needsBatteryGuide } from "../lib/phoneMake.js";
 import { announcementsResource } from "../lib/resources.js";
 import { haptic } from "../platform/haptics";
 import { SITE_URL } from "../lib/staff.js";
@@ -13,6 +14,7 @@ import { openPage, PRIVACY_URL } from "../platform/links";
 import { askForReminders, reminderStatus, type ReminderStatus } from "../platform/reminders";
 import { pushNote } from "../lib/push.js";
 import { useApp } from "../state/app";
+import { useLanguage } from "../state/language";
 import { usePush } from "../state/push";
 import { useStaff } from "../state/staff";
 import type { Notice } from "../state/types";
@@ -22,7 +24,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Broadcast, Browser, CalendarDots, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Broadcast, Browser, CalendarDots, Translate, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -30,10 +32,10 @@ import { T } from "../ui/Text";
 import { useTheme } from "../ui/theme";
 
 const REMINDER_TEXT: Record<ReminderStatus, string> = {
-  granted: "On. You'll get a reminder the evening before and the morning of an event you add.",
-  prompt: "Not asked yet. Tap to allow: you'll get a reminder the evening before and the morning of an event you add.",
-  denied: "Turned off. To get reminders, allow notifications for UPCZ in your phone's settings.",
-  unavailable: "Reminders work in the app on your phone.",
+  granted: msg("On. You'll get a reminder the evening before and the morning of an event you add."),
+  prompt: msg("Not asked yet. Tap to allow: you'll get a reminder the evening before and the morning of an event you add."),
+  denied: msg("Turned off. To get reminders, allow notifications for UPCZ in your phone's settings."),
+  unavailable: msg("Reminders work in the app on your phone."),
 };
 
 export default function You() {
@@ -41,6 +43,7 @@ export default function You() {
   const staff = useStaff();
   const push = usePush();
   const { c, pref, setPref, appReduceMotion, setAppReduceMotion } = useTheme();
+  const { lang, t } = useLanguage();
   const card = useCardStyle();
   const notices = useResource<{ announcements: Notice[] }>(profile.branchSlug ? announcementsResource(profile.branchSlug) : null);
   const unread = unreadCount(sortAnnouncements(notices.data?.announcements ?? []), marks);
@@ -54,7 +57,7 @@ export default function You() {
     useCallback(() => {
       void reminderStatus().then(setReminders);
       setConfirming(false);
-    }, []),
+    }, [setReminders, setConfirming]),
   );
 
   const erase = async () => {
@@ -69,13 +72,13 @@ export default function You() {
   };
 
   return (
-    <Screen title="You" back>
+    <Screen title={t("You")} back>
       <Rise i={0} style={styles.pad}>
-        <Press onPress={() => router.push("/profile")} scaleTo={0.98} style={[card, styles.me]} accessibilityLabel="Edit your name, branch and email">
+        <Press onPress={() => router.push("/profile")} scaleTo={0.98} style={[card, styles.me]} accessibilityLabel={t("Edit your name, branch and email")}>
           <Initial name={profile.name} size={58} />
           <View style={styles.grow}>
-            <T v="title2" numberOfLines={1}>{profile.name || "Add your name"}</T>
-            <T v="footnote" color="ink2" numberOfLines={1}>{branchName ? shortName(branchName) : "Choose your branch"}</T>
+            <T v="title2" numberOfLines={1}>{profile.name || t("Add your name")}</T>
+            <T v="footnote" color="ink2" numberOfLines={1}>{branchName ? shortName(branchName) : t("Choose your branch")}</T>
             {profile.email ? <T v="footnote" color="ink3" numberOfLines={1}>{profile.email}</T> : null}
           </View>
           <View style={[styles.edit, { backgroundColor: c.sunken }]}>
@@ -88,48 +91,56 @@ export default function You() {
         <Group>
           <Row
             icon={<HandHeart size={22} color={c.tint} weight="duotone" />}
-            title="Give"
-            detail="Your tithe, offering or a project, with Mobile Money"
+            title={t("Give")}
+            detail={t("Your tithe, offering or a project, with Mobile Money")}
             onPress={() => router.navigate("/give")}
           />
-          <Row icon={<Heart size={22} color={c.red} weight="duotone" />} title="Favourites" value={kept ? String(kept) : ""} onPress={() => router.push("/favourites")} />
+          <Row icon={<Heart size={22} color={c.red} weight="duotone" />} title={t("Favourites")} value={kept ? String(kept) : ""} onPress={() => router.push("/favourites")} />
           <Row
             icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}
-            title="Notices"
-            value={unread ? `${unread} new` : ""}
+            title={t("Notices")}
+            value={unread ? t("{count} new", { count: unread }) : ""}
             onPress={() => router.push("/notices")}
           />
         </Group>
       </Rise>
 
       <Rise i={2} style={styles.pad}>
-        <T v="label" color="ink2" style={styles.groupTitle}>Appearance</T>
+        <Group>
+          <Row
+            icon={<Translate size={22} color={c.ink2} weight="duotone" />}
+            title={t("Language")}
+            value={languageInfo(lang).native}
+            onPress={() => router.push("/language")}
+          />
+        </Group>
+        <T v="label" color="ink2" style={styles.groupTitle}>{t("Appearance")}</T>
         <View style={[card, styles.appearance]}>
           <Segmented
             options={[
-              { key: "system", label: "Phone" },
-              { key: "light", label: "Light" },
-              { key: "dark", label: "Dark" },
+              { key: "system", label: t("Phone") },
+              { key: "light", label: t("Light") },
+              { key: "dark", label: t("Dark") },
             ]}
             value={pref}
             onChange={setPref}
           />
           <T v="footnote" color="ink2" style={styles.appearanceNote}>
-            {pref === "system" ? "Follows your phone's light or dark setting." : `Always ${pref}.`}
+            {pref === "system" ? t("Follows your phone's light or dark setting.") : pref === "light" ? t("Always light.") : t("Always dark.")}
           </T>
         </View>
         <View style={styles.gap} />
         <Group>
-          <ToggleRow title="Reduce motion" detail="Gentle fades instead of movement" value={appReduceMotion} onChange={setAppReduceMotion} />
+          <ToggleRow title={t("Reduce motion")} detail={t("Gentle fades instead of movement")} value={appReduceMotion} onChange={setAppReduceMotion} />
         </Group>
       </Rise>
 
       <Rise i={3} style={styles.pad}>
-        <Group title="Reminders" footer={Platform.OS === "android" && needsBatteryGuide(brand) ? BATTERY_GUIDE : undefined}>
+        <Group title={t("Reminders")} footer={Platform.OS === "android" && needsBatteryGuide(brand) ? batteryGuide() : undefined}>
           <Row
             icon={<BellRinging size={22} color={c.ink2} weight="duotone" />}
-            title="Event reminders"
-            detail={REMINDER_TEXT[reminders]}
+            title={t("Event reminders")}
+            detail={t(REMINDER_TEXT[reminders])}
             onPress={reminders === "prompt" ? () => void askForReminders().then(setReminders) : undefined}
           />
         </Group>
@@ -137,37 +148,37 @@ export default function You() {
 
       <Rise i={4} style={styles.pad}>
         <Group
-          title="From your branch"
+          title={t("From your branch")}
           footer={pushNote({ available: push.available !== false, permission: push.permission, failed: push.failed })}
         >
           <ToggleRow
             icon={<Broadcast size={22} color={c.ink2} weight="duotone" />}
-            title="When a service is live"
-            detail={branchName ? `When ${shortName(branchName)} starts a live service` : undefined}
+            title={t("When a service is live")}
+            detail={branchName ? t("When {branch} starts a live service", { branch: shortName(branchName) }) : undefined}
             value={push.choice.live}
             onChange={(on) => void push.setSwitch("live", on)}
             disabled={!push.available || !profile.branchSlug}
           />
           <ToggleRow
             icon={<SunHorizon size={22} color={c.ink2} weight="duotone" />}
-            title="Daily message and verse"
-            detail="Each morning, when your minister has written one"
+            title={t("Daily message and verse")}
+            detail={t("Each morning, when your minister has written one")}
             value={push.choice.daily}
             onChange={(on) => void push.setSwitch("daily", on)}
             disabled={!push.available || !profile.branchSlug}
           />
           <ToggleRow
             icon={<CalendarDots size={22} color={c.ink2} weight="duotone" />}
-            title="New events"
-            detail="When your branch adds an event"
+            title={t("New events")}
+            detail={t("When your branch adds an event")}
             value={push.choice.events}
             onChange={(on) => void push.setSwitch("events", on)}
             disabled={!push.available || !profile.branchSlug}
           />
           <ToggleRow
             icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}
-            title="New notices"
-            detail="When your branch sends a notice to members' phones"
+            title={t("New notices")}
+            detail={t("When your branch sends a notice to members' phones")}
             value={push.choice.notices}
             onChange={(on) => void push.setSwitch("notices", on)}
             disabled={!push.available || !profile.branchSlug}
@@ -180,17 +191,17 @@ export default function You() {
       </Rise>
 
       <Rise i={6} style={styles.pad}>
-        <Group title="About" footer="Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.">
+        <Group title={t("About")} footer={t("Your name and email stay on this phone. The app uses your branch to fetch its news. When you give, it sends only what the Give page lists.")}>
           {PRIVACY_URL ? (
-            <Row icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />} title="Privacy policy" onPress={() => void openPage(PRIVACY_URL)} />
+            <Row icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />} title={t("Privacy policy")} onPress={() => void openPage(PRIVACY_URL)} />
           ) : (
             <Row
               icon={<ShieldCheck size={22} color={c.ink2} weight="duotone" />}
-              title="Privacy policy"
-              detail="Published on the church's website with the app's release"
+              title={t("Privacy policy")}
+              detail={t("Published on the church's website with the app's release")}
             />
           )}
-          <Row icon={<Info size={22} color={c.ink2} weight="duotone" />} title="Version" value={version} />
+          <Row icon={<Info size={22} color={c.ink2} weight="duotone" />} title={t("Version")} value={version} />
         </Group>
       </Rise>
 
@@ -198,8 +209,8 @@ export default function You() {
         <Group>
           <Row
             icon={<Trash size={22} color={c.red} weight="duotone" />}
-            title={confirming ? "Tap again to erase everything on this phone" : "Delete my information from this phone"}
-            detail="Your name, branch, email, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there."
+            title={confirming ? t("Tap again to erase everything on this phone") : t("Delete my information from this phone")}
+            detail={t("Your name, branch, email, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there.")}
             danger
             chevron={false}
             onPress={() => void erase()}
@@ -219,6 +230,7 @@ export default function You() {
 // (docs/design/STAFF-APP.md). The staff tools arrive here task by task.
 function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   const [confirming, setConfirming] = useState(false);
   const { status, me, offline, error } = staff;
 
@@ -318,8 +330,8 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
     <Group footer={error ?? undefined}>
       <Row
         icon={<IdentificationBadge size={22} color={c.ink2} weight="duotone" />}
-        title={status === "signing-in" ? "Signing in on the church's website" : "Sign in as staff"}
-        detail="For ministers and branch staff. You sign in on the church's website, then come back here."
+        title={status === "signing-in" ? t("Signing in on the church's website") : t("Sign in as staff")}
+        detail={t("For ministers and branch staff. You sign in on the church's website, then come back here.")}
         onPress={busy ? undefined : () => void staff.signIn()}
       />
     </Group>

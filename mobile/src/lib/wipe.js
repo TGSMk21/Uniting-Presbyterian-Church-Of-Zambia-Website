@@ -1,6 +1,6 @@
 // "Delete everything on this phone": the person's name, branch, favourites, gifts waiting,
-// saved pages and reminders go; plain preferences (theme, reduce motion) stay.
-export const KEEP_KEYS = ["upcz.theme", "upcz.reduceMotion", "upcz.textSize", "upcz.opening"];
+// saved pages and reminders go; plain preferences (theme, reduce motion, language) stay.
+export const KEEP_KEYS = ["upcz.theme", "upcz.reduceMotion", "upcz.textSize", "upcz.opening", "upcz.language"];
 
 export function keysToRemove(allKeys) {
   return (allKeys ?? []).filter(

@@ -3,10 +3,11 @@
 import { reloadAppAsync } from "expo";
 import { Component, type ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { msg, t } from "../lib/i18n/index.js";
 
-export const CRASH_TITLE = "Something in the app stopped working";
+export const CRASH_TITLE = msg("Something in the app stopped working");
 export const CRASH_TEXT =
-  "Nothing saved on this phone has been lost. Restart the app to carry on. If it keeps happening, tell the church office which page you were on.";
+  msg("Nothing saved on this phone has been lost. Restart the app to carry on. If it keeps happening, tell the church office which page you were on.");
 
 export class CrashScreen extends Component<{ children: ReactNode }, { crashed: boolean }> {
   state = { crashed: false };
@@ -25,14 +26,14 @@ export class CrashScreen extends Component<{ children: ReactNode }, { crashed: b
     // Plain views only: the theme or fonts may be what broke.
     return (
       <View style={styles.page} accessibilityRole="alert">
-        <Text style={styles.title}>{CRASH_TITLE}</Text>
-        <Text style={styles.text}>{CRASH_TEXT}</Text>
+        <Text style={styles.title}>{t(CRASH_TITLE)}</Text>
+        <Text style={styles.text}>{t(CRASH_TEXT)}</Text>
         <Text
           accessibilityRole="button"
           onPress={() => void reloadAppAsync("crash screen").catch(() => this.setState({ crashed: false }))}
           style={styles.button}
         >
-          Restart the app
+          {t("Restart the app")}
         </Text>
       </View>
     );

@@ -6,7 +6,9 @@ import { forwardRef, type ComponentRef, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, { useAnimatedStyle, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { msg } from "../lib/i18n/index.js";
 import { haptic } from "../platform/haptics";
+import { useT } from "../state/language";
 import { HymnBook } from "./HymnBookIcon";
 import { CalendarDots, HandHeart, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
@@ -16,10 +18,10 @@ import { springs, type as typeRamp } from "./tokens";
 type ViewType = ComponentRef<typeof View>;
 
 export const TABS = [
-  { name: "index", href: "/", label: "Today", Icon: SunHorizon },
-  { name: "sermons", href: "/sermons", label: "Sermons and hymns", Icon: HymnBook },
-  { name: "events", href: "/events", label: "Events", Icon: CalendarDots },
-  { name: "give", href: "/give", label: "Give", Icon: HandHeart },
+  { name: "index", href: "/", label: msg("Today"), Icon: SunHorizon },
+  { name: "sermons", href: "/sermons", label: msg("Sermons and hymns"), Icon: HymnBook },
+  { name: "events", href: "/events", label: msg("Events"), Icon: CalendarDots },
+  { name: "give", href: "/give", label: msg("Give"), Icon: HandHeart },
 ] as const;
 
 type BarProps = { children?: ReactNode };
@@ -42,8 +44,9 @@ export const TabBar = forwardRef<ViewType, BarProps>(function TabBar({ children,
 
 type ButtonProps = TabTriggerSlotProps & { label: string; Icon: (typeof TABS)[number]["Icon"] };
 
-export const TabButton = forwardRef<ViewType, ButtonProps>(function TabButton({ isFocused, label, Icon, onPress, ...rest }, ref) {
+export const TabButton = forwardRef<ViewType, ButtonProps>(function TabButton({ isFocused, label: english, Icon, onPress, ...rest }, ref) {
   const { c, scheme, reduceMotion } = useTheme();
+  const label = useT()(english);
   const on = !!isFocused;
   const pill = useAnimatedStyle(() => ({
     opacity: reduceMotion ? withTiming(on ? 1 : 0, { duration: 120 }) : withSpring(on ? 1 : 0, springs.default),

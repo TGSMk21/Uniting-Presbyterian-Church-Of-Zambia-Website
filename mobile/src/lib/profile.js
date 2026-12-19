@@ -1,3 +1,4 @@
+import { t } from "./i18n/index.js";
 export const SLUG_RE = /^[a-z0-9-]+$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -16,7 +17,7 @@ export function initialOf(name) {
 
 export function profileErrors({ email }) {
   const trimmed = String(email ?? "").trim();
-  return { email: trimmed && !EMAIL_RE.test(trimmed) ? "That email address doesn't look right." : null };
+  return { email: trimmed && !EMAIL_RE.test(trimmed) ? t("That email address doesn't look right.") : null };
 }
 
 export function profileFromForm({ name, branchSlug, email }) {

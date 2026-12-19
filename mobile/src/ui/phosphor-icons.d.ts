@@ -63,3 +63,4 @@ export declare const FacebookLogoIcon: FC<IconProps>;
 export declare const CopyIcon: FC<IconProps>;
 export declare const PaperPlaneTiltIcon: FC<IconProps>;
 export declare const ArrowUUpLeftIcon: FC<IconProps>;
+export declare const TranslateIcon: FC<IconProps>;

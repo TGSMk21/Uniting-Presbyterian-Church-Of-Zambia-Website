@@ -13,11 +13,13 @@ import { ShareNetwork } from "../../ui/icons";
 import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
+import { useT } from "../../state/language";
 
 export default function MessagePage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { favs, toggleFav, profile } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const slug = profile.branchSlug;
   const entry = useResource<Message>(slug && id ? messageResource(slug, id) : null);
   const list = useResource<{ messages: Message[] }>(slug ? messagesResource(slug) : null);
@@ -29,12 +31,12 @@ export default function MessagePage() {
 
   if (!head) {
     return (
-      <Screen title="Daily message" back>
+      <Screen title={t("Daily message")} back>
         {entry.status === "loading" ? null : (
           <Empty
-            title="This message isn't on this phone yet"
-            text="Connect to the internet to read it."
-            action="Try again"
+            title={t("This message isn't on this phone yet")}
+            text={t("Connect to the internet to read it.")}
+            action={t("Try again")}
             onAction={entry.refresh}
           />
         )}
@@ -46,13 +48,13 @@ export default function MessagePage() {
     <Screen
       title={head.title}
       back
-      eyebrow={["Daily message", dateLabel(head.date)].filter(Boolean).join(" · ")}
+      eyebrow={[t("Daily message"), dateLabel(head.date)].filter(Boolean).join(" · ")}
       right={
         full ? (
           <HeartButton
             on={isFaved(favs, "messages", full.id)}
             onToggle={() => toggleFav("messages", messageFavItem(full, slug))}
-            label="Keep this message in favourites"
+            label={t("Keep this message in favourites")}
           />
         ) : null
       }
@@ -80,7 +82,7 @@ export default function MessagePage() {
             <View style={[styles.endRule, { backgroundColor: c.hairline }]} />
           </View>
           <Button
-            label="Share this message"
+            label={t("Share this message")}
             kind="quiet"
             icon={<ShareNetwork size={18} color={c.tint} />}
             onPress={() =>
@@ -96,7 +98,7 @@ export default function MessagePage() {
         </View>
       ) : (
         <View style={styles.body}>
-          <Empty title="Not saved on this phone yet" text="Connect to the internet to read this message." action="Try again" onAction={entry.refresh} />
+          <Empty title={t("Not saved on this phone yet")} text={t("Connect to the internet to read this message.")} action={t("Try again")} onAction={entry.refresh} />
         </View>
       )}
     </Screen>

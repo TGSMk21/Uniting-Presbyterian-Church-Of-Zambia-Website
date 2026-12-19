@@ -1,13 +1,14 @@
+import { formatDate, msg } from "./i18n/index.js";
 import { readJSON, writeJSON } from "./storage.js";
 
 export const FAV_KEY = "upcz.favs";
 export const KINDS = ["messages", "verses", "sermons", "hymns"];
 
 const LABELS = {
-  messages: "Daily messages",
-  verses: "Daily verses",
-  sermons: "Sermons",
-  hymns: "Hymns",
+  messages: msg("Daily messages"),
+  verses: msg("Daily verses"),
+  sermons: msg("Sermons"),
+  hymns: msg("Hymns"),
 };
 
 export function sectionLabel(kind) {
@@ -50,7 +51,7 @@ export function dateLabel(iso) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return "";
   const d = new Date(`${day}T12:00:00`);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  return formatDate(d, "long");
 }
 
 export async function toggleFav(prefs, kind, item) {

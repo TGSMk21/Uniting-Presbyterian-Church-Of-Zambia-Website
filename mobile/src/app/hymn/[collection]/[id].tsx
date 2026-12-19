@@ -20,6 +20,7 @@ import { T } from "../../../ui/Text";
 import { useTheme } from "../../../ui/theme";
 import { fonts } from "../../../ui/tokens";
 import { hymnbookLabel } from "../../../state/hymnbooks";
+import { useT } from "../../../state/language";
 
 const SCALES = [0.9, 1, 1.15, 1.3];
 const SIZE_KEY = "upcz.textSize";
@@ -30,10 +31,11 @@ export default function HymnPage() {
   const entry = useResource<{ collection: string; hymns: Hymn[] }>(collection ? hymnsResource(collection) : null);
   const { favs, toggleFav } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const [size, setSize] = useState(1);
   const fav = (favs.hymns as { id: number; snapshot?: Hymn }[]).find((f) => String(f.id) === String(id))?.snapshot;
   const hymn = entry.data?.hymns?.find((h) => String(h.id) === String(id)) ?? fav ?? null;
-  const label = hymnbookLabel(collection ?? "");
+  const label = t(hymnbookLabel(collection ?? ""));
 
   useEffect(() => {
     void readJSON(prefs, SIZE_KEY, 1).then((v: unknown) => {
@@ -50,7 +52,7 @@ export default function HymnPage() {
   if (!hymn) {
     return (
       <Screen title={label} back>
-        {entry.status === "loading" ? null : <Empty title="This hymn isn't on this phone" text="Connect to the internet and open the hymnbook again." />}
+        {entry.status === "loading" ? null : <Empty title={t("This hymn isn't on this phone")} text={t("Connect to the internet and open the hymnbook again.")} />}
       </Screen>
     );
   }
@@ -59,7 +61,7 @@ export default function HymnPage() {
   const verseStyle = { fontFamily: fonts.read, fontSize: 20 * scale, lineHeight: 31 * scale };
   const chorus = hymn.chorus ? (
     <View style={[styles.chorus, { borderLeftColor: c.red }]}>
-      <T v="label" color="red" style={styles.chorusLabel}>Chorus</T>
+      <T v="label" color="red" style={styles.chorusLabel}>{t("Chorus")}</T>
       <T selectable style={[verseStyle, { fontFamily: fonts.readItalic, color: c.ink }]}>{hymn.chorus}</T>
     </View>
   ) : null;
@@ -74,20 +76,20 @@ export default function HymnPage() {
         <HeartButton
           on={isFaved(favs, "hymns", hymn.id)}
           onToggle={() => toggleFav("hymns", hymnFavItem(hymn, label))}
-          label="Keep this hymn in favourites"
+          label={t("Keep this hymn in favourites")}
         />
       }
     >
       <View style={styles.tools}>
         <View style={[styles.sizer, { backgroundColor: c.sunken }]}>
-          <Press onPress={() => change(-1)} disabled={size === 0} accessibilityLabel="Smaller text" style={styles.sizeBtn} hitSlop={4}>
+          <Press onPress={() => change(-1)} disabled={size === 0} accessibilityLabel={t("Smaller text")} style={styles.sizeBtn} hitSlop={4}>
             <T v="subhead" color={size === 0 ? "ink3" : "ink"}>A</T>
           </Press>
           <View style={[styles.sizeRule, { backgroundColor: c.hairline }]} />
           <Press
             onPress={() => change(1)}
             disabled={size === SCALES.length - 1}
-            accessibilityLabel="Larger text"
+            accessibilityLabel={t("Larger text")}
             style={styles.sizeBtn}
             hitSlop={4}
           >
@@ -98,12 +100,12 @@ export default function HymnPage() {
           onPress={() =>
             void shareText({
               title: `${hymn.number}. ${hymn.title}`,
-              text: [`${hymn.number}. ${hymn.title}`, ...(hymn.verses ?? []).map((v, i) => `${i + 1}. ${v}`), hymn.chorus ? `Chorus: ${hymn.chorus}` : ""]
+              text: [`${hymn.number}. ${hymn.title}`, ...(hymn.verses ?? []).map((v, i) => `${i + 1}. ${v}`), hymn.chorus ? `${t("Chorus")}: ${hymn.chorus}` : ""]
                 .filter(Boolean)
                 .join("\n\n"),
             })
           }
-          accessibilityLabel="Share this hymn"
+          accessibilityLabel={t("Share this hymn")}
           style={[styles.share, { backgroundColor: c.sunken }]}
         >
           <ShareNetwork size={18} color={c.ink} />

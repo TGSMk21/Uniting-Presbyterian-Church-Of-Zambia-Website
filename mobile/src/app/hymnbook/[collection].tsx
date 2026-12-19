@@ -15,16 +15,18 @@ import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 import { hymnbookLabel } from "../../state/hymnbooks";
+import { useT } from "../../state/language";
 
 export default function Hymnbook() {
   const { collection } = useLocalSearchParams<{ collection: string }>();
   const entry = useResource<{ collection: string; hymns: Hymn[] }>(collection ? hymnsResource(collection) : null);
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const [q, setQ] = useState("");
   const all = useMemo(() => sortHymns(entry.data?.hymns ?? []) as Hymn[], [entry.data]);
   const rows = useMemo(() => filterHymns(all, q) as Hymn[], [all, q]);
-  const label = hymnbookLabel(collection ?? "");
+  const label = t(hymnbookLabel(collection ?? ""));
 
   return (
     <Screen title={label} back onRefresh={entry.refresh}>
@@ -32,11 +34,11 @@ export default function Hymnbook() {
         <Field
           value={q}
           onChangeText={setQ}
-          placeholder="Number or first words"
+          placeholder={t("Number or first words")}
           icon={<MagnifyingGlass size={18} color={c.ink3} />}
           autoCorrect={false}
           returnKeyType="search"
-          accessibilityLabel={`Search ${label}`}
+          accessibilityLabel={t("Search {book}", { book: label })}
         />
       </View>
       <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
@@ -51,7 +53,7 @@ export default function Hymnbook() {
                 }
                 scaleTo={0.985}
                 style={[styles.row, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
-                accessibilityLabel={`Hymn ${h.number}, ${h.title}`}
+                accessibilityLabel={t("Hymn {number}, {title}", { number: h.number, title: h.title })}
               >
                 <T v="title2" color="red" style={styles.num}>{h.number}</T>
                 <View style={styles.grow}>
@@ -69,7 +71,7 @@ export default function Hymnbook() {
       ) : entry.status === "loading" ? null : q.trim() ? (
         <T v="callout" color="ink2" center style={styles.noMatch}>No hymns match "{q.trim()}".</T>
       ) : (
-        <Empty title="No hymns here yet" text="This hymnbook is still being typed in. Check back soon." />
+        <Empty title={t("No hymns here yet")} text={t("This hymnbook is still being typed in. Check back soon.")} />
       )}
     </Screen>
   );

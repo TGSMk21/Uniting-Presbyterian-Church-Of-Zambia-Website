@@ -1,5 +1,6 @@
-// First run, after the opening: the crest and its motto, then two short questions on their own pages
-// (your name, your branch), then the app. Email is optional and lives in You.
+// First run, after the opening: the language the app speaks (T38), the crest and its motto, then two
+// short questions on their own pages (your name, your branch), then the app. Email is optional and
+// lives in You. Choosing a language changes the words at once, so the rest is in that language.
 import { useEffect, useRef, useState } from "react";
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeInDown, FadeInRight, FadeOutLeft } from "react-native-reanimated";
@@ -7,20 +8,23 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { normalizeName } from "../lib/profile.js";
 import { haptic } from "../platform/haptics";
 import { useApp } from "../state/app";
+import { useLanguage } from "../state/language";
 import { BranchList, shortName } from "../ui/BranchList";
 import { Button } from "../ui/Button";
 import { Crest } from "../ui/Crest";
 import { Field, type FieldRef } from "../ui/Field";
+import { LanguageList } from "../ui/LanguageList";
 import { T } from "../ui/Text";
 import { useTheme } from "../ui/theme";
 
-type Step = "hello" | "name" | "branch";
+type Step = "language" | "hello" | "name" | "branch";
 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { c, reduceMotion } = useTheme();
   const { branches, finishFirstRun, profile } = useApp();
-  const [step, setStep] = useState<Step>("hello");
+  const { lang, choose, t } = useLanguage();
+  const [step, setStep] = useState<Step>("language");
   const [name, setName] = useState(profile.name);
   const [branch, setBranch] = useState(profile.branchSlug);
   const [saving, setSaving] = useState(false);
@@ -31,6 +35,7 @@ export default function Welcome() {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
       if (step === "branch") setStep("name");
       else if (step === "name") setStep("hello");
+      else if (step === "hello") setStep("language");
       else return false;
       return true;
     });
@@ -51,8 +56,22 @@ export default function Welcome() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: c.paper }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      {step === "language" && (
+        <Animated.View key="language" entering={FadeIn.duration(reduceMotion ? 200 : 400)} exiting={leave} style={styles.fill}>
+          <ScrollView contentContainerStyle={[styles.page, { paddingTop: insets.top + 28, paddingBottom: 140 + insets.bottom }]}>
+            <Crest height={52} />
+            <T v="largeTitle" style={styles.question} accessibilityRole="header">{t("Choose your language")}</T>
+            <T v="callout" color="ink2" style={styles.explain}>{t("The app will speak to you in this language. You can change it later in You.")}</T>
+            <LanguageList value={lang} onChange={(code) => void choose(code)} />
+          </ScrollView>
+          <View style={[styles.dock, { paddingBottom: insets.bottom + 16, backgroundColor: c.paper, borderTopColor: c.hairline }]}>
+            <Button label={t("Continue")} onPress={() => setStep("hello")} />
+          </View>
+        </Animated.View>
+      )}
+
       {step === "hello" && (
-        <Animated.View key="hello" exiting={leave} style={[styles.fill, styles.hello, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
+        <Animated.View key="hello" entering={enter} exiting={leave} style={[styles.fill, styles.hello, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}>
           <View style={styles.helloMiddle}>
             <Animated.View entering={FadeIn.duration(400)}>
               <Crest height={84} />
@@ -60,13 +79,13 @@ export default function Welcome() {
             <Animated.View entering={FadeInDown.delay(reduceMotion ? 0 : 160).duration(520)} style={styles.helloText}>
               <T v="largeTitle" center>Uniting Presbyterian Church in Zambia</T>
               <T v="callout" color="ink2" center style={styles.helloSub}>
-                Sermons, daily messages, events and hymns from your branch.
+                {t("Sermons, daily messages, events and hymns from your branch.")}
               </T>
             </Animated.View>
           </View>
           <Animated.View entering={FadeIn.delay(reduceMotion ? 0 : 360).duration(400)} style={styles.actions}>
             <Button
-              label="Begin"
+              label={t("Begin")}
               onPress={() => {
                 setStep("name");
                 setTimeout(() => nameRef.current?.focus(), 420);
@@ -79,16 +98,16 @@ export default function Welcome() {
       {step === "name" && (
         <Animated.View key="name" entering={enter} exiting={leave} style={[styles.fill, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 20 }]}>
           <View style={styles.page}>
-            <T v="label" color="red">Step 1 of 2</T>
-            <T v="largeTitle" style={styles.question}>What is your first name?</T>
-            <T v="callout" color="ink2" style={styles.explain}>We use it to greet you each day. It stays on this phone.</T>
+            <T v="label" color="red">{t("Step {step} of {steps}", { step: 1, steps: 2 })}</T>
+            <T v="largeTitle" style={styles.question}>{t("What is your first name?")}</T>
+            <T v="callout" color="ink2" style={styles.explain}>{t("We use it to greet you each day. It stays on this phone.")}</T>
             <Field
               ref={nameRef}
               big
               value={name}
               onChangeText={setName}
-              placeholder="Your first name"
-              accessibilityLabel="Your first name"
+              placeholder={t("Your first name")}
+              accessibilityLabel={t("Your first name")}
               autoCapitalize="words"
               autoComplete="given-name"
               textContentType="givenName"
@@ -98,7 +117,7 @@ export default function Welcome() {
             />
           </View>
           <View style={styles.actions}>
-            <Button label="Continue" disabled={!cleanName} onPress={() => setStep("branch")} />
+            <Button label={t("Continue")} disabled={!cleanName} onPress={() => setStep("branch")} />
           </View>
         </Animated.View>
       )}
@@ -109,10 +128,10 @@ export default function Welcome() {
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[styles.page, { paddingTop: insets.top + 32, paddingBottom: 140 + insets.bottom }]}
           >
-            <T v="label" color="red">Step 2 of 2</T>
-            <T v="largeTitle" style={styles.question}>Which branch do you attend?</T>
+            <T v="label" color="red">{t("Step {step} of {steps}", { step: 2, steps: 2 })}</T>
+            <T v="largeTitle" style={styles.question}>{t("Which branch do you attend?")}</T>
             <T v="callout" color="ink2" style={styles.explain}>
-              The app shows your branch's sermons, messages and events. You can change it later.
+              {t("The app shows your branch's sermons, messages and events. You can change it later.")}
             </T>
             <BranchList branches={branches} value={branch} onChange={setBranch} />
           </ScrollView>
@@ -121,7 +140,7 @@ export default function Welcome() {
             style={[styles.dock, { paddingBottom: insets.bottom + 16, backgroundColor: c.paper, borderTopColor: c.hairline }]}
           >
             <Button
-              label={chosen ? `Start with ${shortName(chosen.name)}` : "Choose your branch"}
+              label={chosen ? t("Start with {branch}", { branch: shortName(chosen.name) }) : t("Choose your branch")}
               disabled={!chosen || !cleanName}
               busy={saving}
               onPress={finish}

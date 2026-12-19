@@ -1,3 +1,5 @@
+import { formatDate, t } from "./i18n/index.js";
+
 export function localIso(date) {
   const pad = (n) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
@@ -19,13 +21,13 @@ export function isToday(event, today) {
 }
 
 export function eventLabel(event, today) {
-  if (event.date === today) return "Today";
+  if (event.date === today) return t("Today");
   const day = new Date(`${event.date}T12:00:00`);
   const todayDate = new Date(`${today}T12:00:00`);
   const diffDays = Math.round((day - todayDate) / 86_400_000);
-  if (diffDays === 1) return "Tomorrow";
-  if (diffDays === -1) return "Yesterday";
-  const base = day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  if (diffDays === 1) return t("Tomorrow");
+  if (diffDays === -1) return t("Yesterday");
+  const base = formatDate(day, "dayMonth");
   return day.getFullYear() === todayDate.getFullYear() ? base : `${base} ${day.getFullYear()}`;
 }
 
@@ -48,12 +50,10 @@ export function splitEvents(events, today) {
 }
 
 export function dayAria(iso, dot) {
-  const label = new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", {
-    weekday: "long", day: "numeric", month: "long",
-  });
-  if (dot?.event && dot?.sermon) return `${label}, events and a sermon`;
-  if (dot?.event) return `${label}, events`;
-  if (dot?.sermon) return `${label}, sermon`;
+  const label = formatDate(iso, "dayMonth");
+  if (dot?.event && dot?.sermon) return t("{day}, events and a sermon", { day: label });
+  if (dot?.event) return t("{day}, events", { day: label });
+  if (dot?.sermon) return t("{day}, sermon", { day: label });
   return label;
 }
 
@@ -112,6 +112,6 @@ export function formatDuration(iso) {
   if (!match || !(match[1] || match[2] || match[3])) return "";
   const hours = Number(match[1] ?? 0);
   const minutes = Number(match[2] ?? 0);
-  if (!hours && !minutes) return "Under 1 min";
-  return [hours ? `${hours} h` : "", minutes ? `${minutes} min` : ""].filter(Boolean).join(" ");
+  if (!hours && !minutes) return t("Under 1 min");
+  return [hours ? t("{count} h", { count: hours }) : "", minutes ? t("{count} min", { count: minutes }) : ""].filter(Boolean).join(" ");
 }

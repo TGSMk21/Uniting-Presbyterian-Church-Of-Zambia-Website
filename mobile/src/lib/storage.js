@@ -10,6 +10,7 @@ export const KEYS = {
   branches: "upcz.branches",
   reduceMotion: "upcz.reduceMotion",
   greeting: "upcz.greeting",
+  language: "upcz.language",
 };
 
 export function memoryPrefs(initial = {}) {

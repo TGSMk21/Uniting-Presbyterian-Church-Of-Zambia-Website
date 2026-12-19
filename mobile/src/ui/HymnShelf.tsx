@@ -12,6 +12,7 @@ import { CrestMark } from "./Crest";
 import { CaretRight } from "./icons";
 import { Press } from "./Press";
 import { T } from "./Text";
+import { useT } from "../state/language";
 import { useTheme } from "./theme";
 
 export type CollectionsEntry = ReturnType<typeof useResource<{ collections: HymnCollection[] }>>;
@@ -20,13 +21,14 @@ export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
   const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
   const { favs } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const kept = favs.hymns as { id: number; title: string; sub: string; snapshot?: Hymn }[];
 
   return (
     <>
       <T v="callout" color="ink2" style={styles.lede}>
-        The church's hymnbooks. Each one downloads once, then opens without the internet.
+        {t("The church's hymnbooks. Each one downloads once, then opens without the internet.")}
       </T>
       <SavedNote entry={collections} onRetry={collections.refresh} style={styles.note} />
       <View style={styles.shelf}>
@@ -38,7 +40,7 @@ export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
                 onPress={() => router.push({ pathname: "/hymnbook/[collection]", params: { collection: book.key } })}
                 scaleTo={0.96}
                 feedback="tap"
-                accessibilityLabel={`${book.label}${count != null ? `, ${count} hymns` : ""}`}
+                accessibilityLabel={count != null ? t("{book}, {count} hymns", { book: t(book.label), count }) : t(book.label)}
                 style={[styles.cover, { backgroundColor: c.deep }]}
               >
                 <View style={styles.inset} pointerEvents="none" />
@@ -51,7 +53,7 @@ export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
                 <View style={styles.coverMid}>
                   <T v="title2" center style={styles.coverName} numberOfLines={1} adjustsFontSizeToFit>{book.name}</T>
                   <View style={styles.coverRule} />
-                  <T v="label" center style={styles.coverKind}>Hymns</T>
+                  <T v="label" center style={styles.coverKind}>{t("Hymns")}</T>
                 </View>
                 <T v="caption" center style={styles.coverCount}>
                   {count != null ? `${count}` : " "}
@@ -65,7 +67,7 @@ export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
 
       {kept.length ? (
         <Rise i={3} style={styles.pad}>
-          <T v="label" color="ink2" style={styles.groupTitle}>Kept in favourites</T>
+          <T v="label" color="ink2" style={styles.groupTitle}>{t("Kept in favourites")}</T>
           <View style={[card, styles.rows]}>
             {kept.map((h, k) => (
               <Press

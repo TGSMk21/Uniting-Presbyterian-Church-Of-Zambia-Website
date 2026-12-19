@@ -6,6 +6,7 @@
 // amount, the payer's number, an optional name and a random key. The key makes a
 // repeated request safe: the server returns the gift that key already started.
 import { API_BASE } from "./api.js";
+import { formatDate, msg, t } from "./i18n/index.js";
 import { readJSON, writeJSON } from "./storage.js";
 
 export const GIVING_KEYS = {
@@ -18,9 +19,9 @@ export const MIN_AMOUNT = 1;
 export const MAX_AMOUNT = 10000;
 
 export const KINDS = [
-  { value: "tithe", label: "Tithe" },
-  { value: "offering", label: "Offering" },
-  { value: "project", label: "A project" },
+  { value: "tithe", label: msg("Tithe") },
+  { value: "offering", label: msg("Offering") },
+  { value: "project", label: msg("A project") },
 ];
 
 // Statuses that won't change again (no_answer can still turn into received).
@@ -73,9 +74,9 @@ export function parseAmount(raw, { min = MIN_AMOUNT, max = MAX_AMOUNT } = {}) {
 
 export function amountProblem(raw, limits = {}) {
   const { min = MIN_AMOUNT, max = MAX_AMOUNT } = limits;
-  if (String(raw ?? "").trim() === "") return "Choose or enter an amount.";
+  if (String(raw ?? "").trim() === "") return t("Choose or enter an amount.");
   if (parseAmount(raw, { min, max })) return "";
-  return `Enter an amount from ${kwacha(min)} to ${kwacha(max)}, such as 100 or 50.50.`;
+  return t("Enter an amount from {min} to {max}, such as 100 or 50.50.", { min: kwacha(min), max: kwacha(max) });
 }
 
 export function kwacha(value) {
@@ -86,8 +87,8 @@ export function kwacha(value) {
 
 // "Gift K100.00 + fee K2.50 = K102.50"; with no fee, just the gift.
 export function totalLine({ amount, fee, total }) {
-  if (!Number(fee)) return `Gift ${kwacha(amount)}, no fee`;
-  return `Gift ${kwacha(amount)} + fee ${kwacha(fee)} = ${kwacha(total)}`;
+  if (!Number(fee)) return t("Gift {amount}, no fee", { amount: kwacha(amount) });
+  return t("Gift {amount} + fee {fee} = {total}", { amount: kwacha(amount), fee: kwacha(fee), total: kwacha(total) });
 }
 
 export function newKey(crypto = globalThis.crypto) {
@@ -97,38 +98,44 @@ export function newKey(crypto = globalThis.crypto) {
 }
 
 export function giftLabel(gift) {
-  if (gift?.giving_type === "project") return gift.project || "Project";
-  return KINDS.find((kind) => kind.value === gift?.giving_type)?.label ?? "Gift";
+  if (gift?.giving_type === "project") return gift.project || t("Project");
+  return t(KINDS.find((kind) => kind.value === gift?.giving_type)?.label ?? msg("Gift"));
 }
 
 // Lipila's own words for a failure are written for developers. These read plainly.
 const REASONS = [
-  [/cancel|declin|reject|abort/i, "The payment was cancelled on your phone. No money was taken."],
-  [/insufficient|not enough|low balance|balance/i, "There isn't enough money in your wallet. No money was taken."],
-  [/pin|authori[sz]/i, "The PIN wasn't accepted. No money was taken."],
-  [/time ?out|timed|expire|no response/i, "The prompt on your phone timed out. No money was taken."],
-  [/limit|exceed/i, "This payment is over your wallet's limit. No money was taken."],
+  [/cancel|declin|reject|abort/i, msg("The payment was cancelled on your phone. No money was taken.")],
+  [/insufficient|not enough|low balance|balance/i, msg("There isn't enough money in your wallet. No money was taken.")],
+  [/pin|authori[sz]/i, msg("The PIN wasn't accepted. No money was taken.")],
+  [/time ?out|timed|expire|no response/i, msg("The prompt on your phone timed out. No money was taken.")],
+  [/limit|exceed/i, msg("This payment is over your wallet's limit. No money was taken.")],
   [/not registered|invalid (msisdn|number|account)|unknown subscriber|not found/i,
-    "This number isn't registered for Mobile Money. No money was taken."],
+    msg("This number isn't registered for Mobile Money. No money was taken.")],
 ];
 
 export function failureReason(reason) {
   const text = String(reason ?? "");
   for (const [pattern, words] of REASONS) {
-    if (pattern.test(text)) return words;
+    if (pattern.test(text)) return t(words);
   }
-  return "The payment didn't go through. No money was taken.";
+  return t("The payment didn't go through. No money was taken.");
 }
 
 export function receiptText(gift) {
   const lines = [
-    `Thank you. ${kwacha(gift.amount)} received for ${gift.branch?.name ?? "your branch"}, ${giftLabel(gift).toLowerCase()}.`,
-    `Reference: ${gift.reference}`,
+    t("Thank you. {amount} received for {branch}, {kind}.", {
+      amount: kwacha(gift.amount),
+      branch: gift.branch?.name ?? t("your branch"),
+      kind: giftLabel(gift).toLowerCase(),
+    }),
+    t("Reference: {reference}", { reference: gift.reference }),
   ];
-  if (gift.transaction_id) lines.push(`${networkName(gift.network) || "Mobile Money"} transaction: ${gift.transaction_id}`);
-  if (Number(gift.fee)) lines.push(`Fee: ${kwacha(gift.fee)}. Total paid: ${kwacha(gift.total)}.`);
+  if (gift.transaction_id) {
+    lines.push(t("{network} transaction: {id}", { network: networkName(gift.network) || "Mobile Money", id: gift.transaction_id }));
+  }
+  if (Number(gift.fee)) lines.push(t("Fee: {fee}. Total paid: {total}.", { fee: kwacha(gift.fee), total: kwacha(gift.total) }));
   const when = gift.received_at || gift.created_at;
-  if (when) lines.push(new Date(when).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }));
+  if (when) lines.push(formatDate(when, "dateTime"));
   lines.push("Uniting Presbyterian Church in Zambia");
   return lines.join("\n");
 }
@@ -169,17 +176,17 @@ async function request(url, { method = "GET", body, fetchImpl = globalThis.fetch
   }
 }
 
-const OFFLINE = "Couldn't reach the church's server. Check your internet connection and try again.";
-const SERVER_TROUBLE = "The church's server is having trouble. Please try again in a few minutes.";
-const TOO_MANY = "Too many tries in a short time. Wait a minute, then try again.";
+const OFFLINE = () => t("Couldn't reach the church's server. Check your internet connection and try again.");
+const SERVER_TROUBLE = () => t("The church's server is having trouble. Please try again in a few minutes.");
+const TOO_MANY = () => t("Too many tries in a short time. Wait a minute, then try again.");
 
 // What to tell the giver when the server answers with an error. The server's
 // own message comes first: it is written for people (T24). A crash reply
 // carries a reference the church office can look up.
 export function serverProblem(status, data, fallback) {
   const said = typeof data?.error === "string" ? data.error : typeof data?.detail === "string" ? data.detail : "";
-  if (status === 429) return said || TOO_MANY;
-  if (status >= 500) return data?.reference && said ? said : SERVER_TROUBLE;
+  if (status === 429) return said || TOO_MANY();
+  if (status >= 500) return data?.reference && said ? said : SERVER_TROUBLE();
   return said || fallback;
 }
 
@@ -190,27 +197,30 @@ export async function loadGivingInfo({ branch, amount, fetchImpl, base = API_BAS
   if (amount) query.set("amount", amount);
   const { status, data } = await request(`${base}/app/giving/?${query}`, { fetchImpl, timeoutMs: 10000 });
   if (status === 200 && data) return { ok: true, data };
-  if (status === 0) return { ok: false, error: OFFLINE };
-  return { ok: false, error: serverProblem(status, data, "Giving couldn't be opened. Please try again in a few minutes.") };
+  if (status === 0) return { ok: false, error: OFFLINE() };
+  return { ok: false, error: serverProblem(status, data, t("Giving couldn't be opened. Please try again in a few minutes.")) };
 }
 
 // Start a gift. Safe to repeat with the same key: the server returns the gift it already started.
 export async function startGift(details, { fetchImpl, base = API_BASE } = {}) {
   const { status, data } = await request(`${base}/app/giving/`, { method: "POST", body: details, fetchImpl });
   if ((status === 200 || status === 201) && data?.token) return { ok: true, gift: data };
-  if (status === 0) return { ok: false, error: OFFLINE, retry: true };
+  if (status === 0) return { ok: false, error: OFFLINE(), retry: true };
   if (status === 409 && data?.repeat) return { ok: false, error: data.error, repeat: true };
-  if (status === 503) return { ok: false, error: "Giving through the app isn't open yet. Please give at church for now." };
+  if (status === 503) return { ok: false, error: t("Giving through the app isn't open yet. Please give at church for now.") };
   // A crash may come after Lipila was asked, so only a refusal can promise no money moved.
   if (status >= 500) {
-    const reference = typeof data?.reference === "string" ? ` If it keeps happening, tell the church office this reference: ${data.reference}.` : "";
+    const reference = typeof data?.reference === "string"
+      ? ` ${t("If it keeps happening, tell the church office this reference: {reference}.", { reference: data.reference })}`
+      : "";
     return {
       ok: false,
-      error: `The church's server is having trouble, so your gift may not have started. If a Mobile Money prompt arrives, approve it. If not, try again in a few minutes.${reference}`,
+      error: `${t("The church's server is having trouble, so your gift may not have started. If a Mobile Money prompt arrives, approve it. If not, try again in a few minutes.")}${reference}`,
     };
   }
-  const said = serverProblem(status, data, "Your gift couldn't be started.");
-  return { ok: false, error: /No money was taken/.test(said) ? said : `${said} No money was taken.` };
+  const said = serverProblem(status, data, t("Your gift couldn't be started."));
+  const none = t("No money was taken.");
+  return { ok: false, error: said.includes(none) || /No money was taken/.test(said) ? said : `${said} ${none}` };
 }
 
 export async function followGift(token, { fetchImpl, base = API_BASE } = {}) {
@@ -219,8 +229,8 @@ export async function followGift(token, { fetchImpl, base = API_BASE } = {}) {
   if (status === 200 && data?.token) return { ok: true, gift: data };
   if (status === 404) return { ok: false, gone: true };
   // Shown while waiting, so it says the app keeps checking rather than "try again".
-  if (status === 0) return { ok: false, offline: true, error: "No internet right now. The app will keep checking." };
-  return { ok: false, error: "The church's server is having trouble. The app will keep checking." };
+  if (status === 0) return { ok: false, offline: true, error: t("No internet right now. The app will keep checking.") };
+  return { ok: false, error: t("The church's server is having trouble. The app will keep checking.") };
 }
 
 // ---- What is kept on the phone ----

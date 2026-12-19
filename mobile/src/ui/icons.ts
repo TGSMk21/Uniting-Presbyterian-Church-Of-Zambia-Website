@@ -61,3 +61,4 @@ export { FacebookLogoIcon as FacebookLogo } from "phosphor-react-native/src/icon
 export { CopyIcon as Copy } from "phosphor-react-native/src/icons/Copy";
 export { PaperPlaneTiltIcon as PaperPlaneTilt } from "phosphor-react-native/src/icons/PaperPlaneTilt";
 export { ArrowUUpLeftIcon as ArrowUUpLeft } from "phosphor-react-native/src/icons/ArrowUUpLeft";
+export { TranslateIcon as Translate } from "phosphor-react-native/src/icons/Translate";

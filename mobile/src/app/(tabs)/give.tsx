@@ -58,6 +58,8 @@ import { Segmented } from "../../ui/Segmented";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 import { fonts } from "../../ui/tokens";
+import { formatDate } from "../../lib/i18n/index.js";
+import { useT } from "../../state/language";
 
 type Gift = {
   token: string;
@@ -85,6 +87,7 @@ const newKey = (): string => makeKey({ getRandomValues: (a: Uint8Array) => Crypt
 const loadInfo = loadGivingInfo as (o: { branch?: string; amount?: string }) => Promise<{ ok: boolean; data?: any; error?: string }>;
 
 export default function Give() {
+  const t = useT();
   const [phase, setPhase] = useState<Phase>("loading");
   const [gift, setGift] = useState<Gift | null>(null);
   const [startedAt, setStartedAt] = useState(0);
@@ -128,7 +131,7 @@ export default function Give() {
 
 
   return (
-    <Screen title="Give" eyebrow={phase === "form" ? "With Mobile Money" : undefined} tabbed>
+    <Screen title={t("Give")} eyebrow={phase === "form" ? t("With Mobile Money") : undefined} tabbed>
       {phase === "form" ? <GiveForm onStarted={started} /> : null}
       {phase === "waiting" && gift ? (
         <Waiting
@@ -179,6 +182,7 @@ type Info =
 function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<void> }) {
   const { profile, branches } = useApp();
   const { c } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const [branch, setBranch] = useState(profile.branchSlug);
   const [pickBranch, setPickBranch] = useState(false);
@@ -244,9 +248,9 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
     kindValue === "project" ? (projects.some((p) => String(p.id) === project) ? project : String(projects[0]?.id ?? "")) : "";
 
   const errors = {
-    branch: branch ? "" : "Choose your branch.",
+    branch: branch ? "" : t("Choose your branch."),
     amount: amountProblem(amount, limits) as string,
-    phone: number ? "" : "Enter your Mobile Money number, such as 0971234567.",
+    phone: number ? "" : t("Enter your Mobile Money number, such as 0971234567."),
   };
   const ready = !errors.branch && !errors.amount && !errors.phone && shownQuote && info.status === "ready" && info.open;
   const branchName = branches.find((b) => b.slug === branch)?.name ?? "";
@@ -292,10 +296,10 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
   if (info.status === "error") {
     return (
       <View style={[styles.pad, styles.centre]}>
-        <T v="title2" center>Giving couldn't open</T>
+        <T v="title2" center>{t("Giving couldn't open")}</T>
         <T v="callout" color="ink2" center>{info.error}</T>
         <Button
-          label="Try again"
+          label={t("Try again")}
           kind="secondary"
           small
           onPress={() => {
@@ -310,8 +314,8 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
     return (
       <View style={[styles.pad, styles.centre]}>
         <Crest height={64} />
-        <T v="title2" center style={styles.closedTitle}>Not open yet</T>
-        <T v="callout" color="ink2" center>Giving through the app isn't open yet. Please give at church for now.</T>
+        <T v="title2" center style={styles.closedTitle}>{t("Not open yet")}</T>
+        <T v="callout" color="ink2" center>{t("Giving through the app isn't open yet. Please give at church for now.")}</T>
       </View>
     );
   }
@@ -319,13 +323,13 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
   return (
     <>
       <T v="callout" color="ink2" style={styles.lede}>
-        Your phone asks for your Mobile Money PIN, and the gift goes straight to your branch.
+        {t("Your phone asks for your Mobile Money PIN, and the gift goes straight to your branch.")}
       </T>
 
       {/* The amount, set large like the figure on an offering envelope. */}
       <Rise i={0} style={styles.pad}>
         <View style={[card, styles.amountCard]}>
-          <T v="label" color="ink2">Amount</T>
+          <T v="label" color="ink2">{t("Amount")}</T>
           <View style={[styles.amountRow, { borderBottomColor: touched && errors.amount ? c.red : c.hairline }]}>
             <T style={[styles.kwacha, { color: amount ? c.ink : c.ink3 }]}>K</T>
             <TextInput
@@ -334,7 +338,7 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
               placeholder="0"
               placeholderTextColor={c.ink3}
               keyboardType="decimal-pad"
-              accessibilityLabel="Amount in kwacha"
+              accessibilityLabel={t("Amount in kwacha")}
               selectionColor={c.tint}
               cursorColor={c.tint}
               maxLength={9}
@@ -355,7 +359,7 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
                   scaleTo={0.94}
                   accessibilityRole="radio"
                   accessibilityState={{ selected: on }}
-                  accessibilityLabel={`${value} kwacha`}
+                  accessibilityLabel={t("{count} kwacha", { count: value })}
                   style={[styles.chip, { backgroundColor: on ? c.navy : c.sunken }]}
                 >
                   <T v="subhead" style={{ color: on ? "#FFFFFF" : c.ink }}>K{value}</T>
@@ -368,11 +372,11 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
       </Rise>
 
       <Rise i={1} style={styles.pad}>
-        <T v="label" color="ink2" style={styles.groupTitle}>What you're giving</T>
+        <T v="label" color="ink2" style={styles.groupTitle}>{t("What you're giving")}</T>
         <Segmented
           options={(KINDS as { value: string; label: string }[])
             .filter((k) => k.value !== "project" || projects.length)
-            .map((k) => ({ key: k.value, label: k.label }))}
+            .map((k) => ({ key: k.value, label: t(k.label) }))}
           value={kindValue}
           onChange={setKind}
         />
@@ -402,16 +406,16 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
       </Rise>
 
       <Rise i={2} style={styles.pad}>
-        <T v="label" color="ink2" style={styles.groupTitle}>To</T>
+        <T v="label" color="ink2" style={styles.groupTitle}>{t("To")}</T>
         <Press
           onPress={() => setPickBranch((v) => !v)}
           scaleTo={0.985}
           style={[card, styles.branchRow]}
-          accessibilityLabel={`Branch: ${branchName || "choose your branch"}. Tap to change`}
+          accessibilityLabel={branchName ? t("Branch: {branch}. Tap to change", { branch: branchName }) : t("Choose your branch")}
           accessibilityState={{ expanded: pickBranch }}
         >
           <View style={styles.grow}>
-            <T v="headline">{branchName ? shortName(branchName) : "Choose your branch"}</T>
+            <T v="headline">{branchName ? shortName(branchName) : t("Choose your branch")}</T>
             {branchName ? <T v="footnote" color="ink2">Uniting Presbyterian Church in Zambia</T> : null}
           </View>
           <View style={{ transform: [{ rotate: pickBranch ? "180deg" : "0deg" }] }}>
@@ -435,28 +439,28 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
 
       <Rise i={3} style={styles.pad}>
         <Field
-          label="Your Mobile Money number"
+          label={t("Your Mobile Money number")}
           value={phone}
           onChangeText={setPhone}
           placeholder="0971234567"
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"
-          hint={network ? `${network}, ${displayPhone(phone)}` : "Airtel Money, MTN MoMo or Zamtel Kwacha"}
+          hint={network ? `${network}, ${displayPhone(phone)}` : t("Airtel Money, MTN MoMo or Zamtel Kwacha")}
           error={touched && errors.phone ? errors.phone : null}
         />
         <View style={styles.gap} />
         <Group>
-          <ToggleRow title="Remember this number" detail="Kept on this phone only" value={remember} onChange={setRemember} />
+          <ToggleRow title={t("Remember this number")} detail={t("Kept on this phone only")} value={remember} onChange={setRemember} />
         </Group>
         <View style={styles.gap} />
         <Field
-          label="Your name (optional)"
+          label={t("Your name (optional)")}
           value={name}
           onChangeText={setName}
           autoComplete="name"
           maxLength={200}
-          hint="Leave it empty to give anonymously."
+          hint={t("Leave it empty to give anonymously.")}
         />
       </Rise>
 
@@ -465,9 +469,9 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
           {parsed && shownQuote ? (
             <T v="callout">{totalLine(shownQuote)}</T>
           ) : parsed ? (
-            <T v="footnote" color="ink2">Working out the fee...</T>
+            <T v="footnote" color="ink2">{t("Working out the fee...")}</T>
           ) : (
-            <T v="footnote" color="ink2">The fee is added to your gift, so your branch receives all of it.</T>
+            <T v="footnote" color="ink2">{t("The fee is added to your gift, so your branch receives all of it.")}</T>
           )}
         </View>
 
@@ -477,24 +481,23 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
             <View style={styles.grow}>
               <T v="callout">{problem.error}</T>
               {problem.repeat ? (
-                <Button label="Give again" kind="quiet" small onPress={() => void give(true)} style={styles.problemAction} />
+                <Button label={t("Give again")} kind="quiet" small onPress={() => void give(true)} style={styles.problemAction} />
               ) : problem.retry ? (
-                <Button label="Try again" kind="quiet" small onPress={() => void give(false)} style={styles.problemAction} />
+                <Button label={t("Try again")} kind="quiet" small onPress={() => void give(false)} style={styles.problemAction} />
               ) : null}
             </View>
           </Animated.View>
         ) : null}
 
         <Button
-          label={shownQuote ? `Give ${kwacha(shownQuote.total)}` : "Give"}
+          label={shownQuote ? t("Give {amount}", { amount: kwacha(shownQuote.total) }) : t("Give")}
           busy={sending}
           disabled={sending || Boolean(touched && !ready)}
           onPress={() => void give(false)}
           style={styles.giveButton}
         />
         <T v="caption" color="ink3" center style={styles.privacy}>
-          Your number, the amount and your name, if you give it, are sent to the church and to Lipila, the payment service, to take the
-          payment.
+          {t("Your number, the amount and your name, if you give it, are sent to the church and to Lipila, the payment service, to take the payment.")}
         </T>
       </Rise>
     </>
@@ -535,6 +538,7 @@ function Waiting({
   onResend: () => Promise<Answer>;
   onStartOver: () => void;
 }) {
+  const t = useT();
   const [now, setNow] = useState(() => Date.now());
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
@@ -580,29 +584,30 @@ function Waiting({
       <Pulse />
       {noAnswer ? (
         <>
-          <T v="title" center>We haven't heard back yet</T>
+          <T v="title" center>{t("We haven't heard back yet")}</T>
           <T v="callout" color="ink2" center>{gift.message}</T>
         </>
       ) : (
         <>
-          <T v="title" center>Check your phone and enter your Mobile Money PIN</T>
+          <T v="title" center>{t("Check your phone and enter your Mobile Money PIN")}</T>
           {gift.amount ? (
             <T v="callout" color="ink2" center>
-              {kwacha(gift.total)} to {gift.branch?.name}
-              {network ? `, with ${network}` : ""}.
+              {network
+                ? t("{amount} to {branch}, with {network}.", { amount: kwacha(gift.total), branch: gift.branch?.name ?? "", network })
+                : t("{amount} to {branch}.", { amount: kwacha(gift.total), branch: gift.branch?.name ?? "" })}
             </T>
           ) : null}
         </>
       )}
       {trouble ? <T v="footnote" color="ink2" center>{trouble}</T> : null}
-      <T v="footnote" color="ink3" center>You can close this page. The result will be here when you come back.</T>
+      <T v="footnote" color="ink3" center>{t("You can close this page. The result will be here when you come back.")}</T>
 
       {late ? (
         <Animated.View entering={FadeIn.duration(240)} style={styles.resend}>
-          <T v="headline" center>Didn't get the prompt?</T>
+          <T v="headline" center>{t("Didn't get the prompt?")}</T>
           {canResend ? (
             <Button
-              label="Try again"
+              label={t("Try again")}
               kind="secondary"
               busy={resending}
               onPress={async () => {
@@ -614,9 +619,9 @@ function Waiting({
               }}
             />
           ) : (
-            <Button label="Start again" kind="secondary" onPress={onStartOver} />
+            <Button label={t("Start again")} kind="secondary" onPress={onStartOver} />
           )}
-          <T v="footnote" color="ink2" center>Only enter your PIN once. If an earlier prompt arrives later, you can ignore it.</T>
+          <T v="footnote" color="ink2" center>{t("Only enter your PIN once. If an earlier prompt arrives later, you can ignore it.")}</T>
           {resendError ? <T v="footnote" center style={{ color: "#C62828" }}>{resendError}</T> : null}
         </Animated.View>
       ) : null}
@@ -626,6 +631,7 @@ function Waiting({
 
 function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () => void; onDone: () => void; onAgain: () => void }) {
   const { c, reduceMotion } = useTheme();
+  const t = useT();
   const card = useCardStyle();
   const receipt = useRef<ComponentRef<typeof View>>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -641,7 +647,7 @@ function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () =>
         <Animated.View entering={reduceMotion ? FadeIn : ZoomIn.springify().damping(16)} style={styles.okIcon}>
           <CheckCircle size={64} color={c.success} weight="fill" />
         </Animated.View>
-        <T v="title" center style={styles.resultTitle}>{held ? "Your payment arrived" : "Thank you"}</T>
+        <T v="title" center style={styles.resultTitle}>{held ? t("Your payment arrived") : t("Thank you")}</T>
         {held ? <T v="callout" color="ink2" center style={styles.resultText}>{gift.message}</T> : null}
 
         {/* The receipt is drawn as a card so it can be saved as a picture. */}
@@ -651,16 +657,16 @@ function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () =>
           </View>
           <T style={[styles.receiptAmount, { color: c.ink }]} center>{kwacha(gift.amount)}</T>
           <T v="callout" color="ink2" center>
-            {giftLabel(gift)} for {gift.branch?.name ?? "your branch"}
+            {t("{kind} for {branch}", { kind: giftLabel(gift), branch: gift.branch?.name ?? t("your branch") })}
           </T>
           <View style={[styles.receiptRule, { borderColor: c.hairline }]} />
-          <ReceiptLine k="Reference" v={gift.reference ?? ""} />
-          {gift.transaction_id ? <ReceiptLine k={`${networkName(gift.network) || "Mobile Money"} transaction`} v={gift.transaction_id} /> : null}
-          {Number(gift.fee) > 0 ? <ReceiptLine k="Total paid" v={`${kwacha(gift.total)} (fee ${kwacha(gift.fee)})`} /> : null}
+          <ReceiptLine k={t("Reference")} v={gift.reference ?? ""} />
+          {gift.transaction_id ? <ReceiptLine k={t("{network} transaction", { network: networkName(gift.network) || "Mobile Money" })} v={gift.transaction_id} /> : null}
+          {Number(gift.fee) > 0 ? <ReceiptLine k={t("Total paid")} v={t("{total} (fee {fee})", { total: kwacha(gift.total), fee: kwacha(gift.fee) })} /> : null}
           {when ? (
             <ReceiptLine
-              k="Date"
-              v={new Date(when).toLocaleString("en-GB", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" })}
+              k={t("Date")}
+              v={formatDate(when, "dateTime")}
             />
           ) : null}
         </View>
@@ -668,29 +674,29 @@ function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () =>
         {!held ? (
           <View style={styles.receiptActions}>
             <Button
-              label="Share"
+              label={t("Share")}
               kind="secondary"
               small
               icon={<ShareNetwork size={17} color={c.tint} />}
-              onPress={() => void shareText({ title: "Gift receipt", text: receiptText(gift) })}
+              onPress={() => void shareText({ title: t("Gift receipt"), text: receiptText(gift) })}
               style={styles.grow}
             />
             <Button
-              label="Save picture"
+              label={t("Save picture")}
               kind="secondary"
               small
               icon={<DownloadSimple size={17} color={c.tint} />}
               onPress={async () => {
-                const result = await sharePicture(receipt, "Gift receipt");
-                if (result === "unavailable") setNote("Saving a picture works in the app on your phone.");
-                else if (result === "failed") setNote("Couldn't make the picture. You can share the receipt as text.");
+                const result = await sharePicture(receipt, t("Gift receipt"));
+                if (result === "unavailable") setNote(t("Saving a picture works in the app on your phone."));
+                else if (result === "failed") setNote(t("Couldn't make the picture. You can share the receipt as text."));
               }}
               style={styles.grow}
             />
           </View>
         ) : null}
         {note ? <T v="footnote" color="ink2" center style={styles.resultText}>{note}</T> : null}
-        <Button label="Done" onPress={onDone} style={styles.giveButton} />
+        <Button label={t("Done")} onPress={onDone} style={styles.giveButton} />
       </View>
     );
   }
@@ -698,11 +704,11 @@ function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () =>
   return (
     <View style={[styles.pad, styles.centre]} accessibilityLiveRegion="polite">
       <WarningCircle size={60} color={c.red} weight="light" />
-      <T v="title" center>{gift.status === "void" ? "This gift was cancelled" : "The payment didn't go through"}</T>
+      <T v="title" center>{gift.status === "void" ? t("This gift was cancelled") : t("The payment didn't go through")}</T>
       <T v="callout" color="ink2" center>{gift.status === "void" ? gift.message : String(failureReason(gift.reason))}</T>
       <View style={styles.failActions}>
-        <Button label="Try again" onPress={onAgain} />
-        <Button label="Close" kind="quiet" onPress={onDone} />
+        <Button label={t("Try again")} onPress={onAgain} />
+        <Button label={t("Close")} kind="quiet" onPress={onDone} />
       </View>
     </View>
   );

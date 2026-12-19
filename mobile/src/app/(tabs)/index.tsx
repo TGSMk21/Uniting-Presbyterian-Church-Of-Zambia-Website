@@ -13,7 +13,9 @@ import { announcementsResource, homeResource } from "../../lib/resources.js";
 import { openLink, openVideo } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
+import { formatDate } from "../../lib/i18n/index.js";
 import { useApp } from "../../state/app";
+import { useLanguage } from "../../state/language";
 import type { ChurchEvent, HomeData, Notice, Verse } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { shortName } from "../../ui/BranchList";
@@ -33,8 +35,8 @@ type Home = HomeData;
 function useNow(everyMs = 60_000) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), everyMs);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setNow(new Date()), everyMs);
+    return () => clearInterval(timer);
   }, [everyMs]);
   return now;
 }
@@ -42,6 +44,7 @@ function useNow(everyMs = 60_000) {
 export default function Today() {
   const { profile, branchName, favs, toggleFav, marks } = useApp();
   const { c } = useTheme();
+  const { t, lang } = useLanguage();
   const now = useNow();
   const slug = profile.branchSlug;
   const home = useResource<Home>(slug ? homeResource(slug) : null);
@@ -50,7 +53,7 @@ export default function Today() {
   const part = partOfDay(now);
   // Chosen once per part of the day, so it never changes under the person's eyes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const greeting = useMemo(() => pickGreetingSync(now, profile.name, syncStorage as unknown as Storage), [part, profile.name]);
+  const greeting = useMemo(() => pickGreetingSync(now, profile.name, syncStorage as unknown as Storage), [part, profile.name, lang]);
   const today = data?.date ?? todayIso(now);
   const name = data?.branch?.name || branchName;
 
@@ -65,7 +68,7 @@ export default function Today() {
   let i = 0;
   return (
     <Screen
-      title="Today"
+      title={t("Today")}
       tabbed
       onRefresh={() => Promise.all([home.refresh(), notices.refresh()])}
       right={<Initial name={profile.name} onPress={() => router.push("/you")} />}
@@ -80,7 +83,7 @@ export default function Today() {
             </T>
             {greeting.gloss ? <T v="footnote" color="ink3" center>{greeting.gloss}</T> : null}
             <T v="footnote" color="ink2" center style={styles.date}>
-              {[now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" }), name ? shortName(name) : null]
+              {[formatDate(now, "dayMonth"), name ? shortName(name) : null]
                 .filter(Boolean)
                 .join(" · ")}
             </T>
@@ -92,10 +95,10 @@ export default function Today() {
 
       {data?.live ? (
         <Rise i={++i} style={styles.block}>
-          <Card onPress={() => openVideo(data.live!.video_id)} style={styles.live} accessibilityLabel={`Live now: ${data.live.title}. Watch on YouTube`}>
+          <Card onPress={() => openVideo(data.live!.video_id)} style={styles.live} accessibilityLabel={t("Live now: {title}. Watch on YouTube", { title: data.live.title })}>
             <View style={[styles.liveDot, { backgroundColor: c.red }]} />
             <View style={styles.grow}>
-              <T v="label" color="red">Live now</T>
+              <T v="label" color="red">{t("Live now")}</T>
               <T v="headline" numberOfLines={2}>{data.live.title}</T>
             </View>
             <Broadcast size={22} color={c.red} />
@@ -118,9 +121,9 @@ export default function Today() {
           <Card onPress={() => router.push({ pathname: "/event/[id]", params: { id: String(todays[0].id) } })} style={styles.todayEvent}>
             <DateStamp iso={todays[0].date} tone="today" />
             <View style={styles.grow}>
-              <T v="label" color="red">Today at your branch</T>
+              <T v="label" color="red">{t("Today at your branch")}</T>
               <T v="title2" numberOfLines={2}>
-                {todays[0].title}{todays.length > 1 ? ` and ${todays.length - 1} more` : ""}
+                {todays.length > 1 ? t("{title} and {count} more", { title: todays[0].title, count: todays.length - 1 }) : todays[0].title}
               </T>
               <T v="footnote" color="ink2">
                 {formatTime(todays[0].start_time)}{todays[0].location ? ` · ${todays[0].location}` : ""}
@@ -136,14 +139,14 @@ export default function Today() {
           <Card
             onPress={() => router.push({ pathname: "/message/[id]", params: { id: String(data.daily_message!.id) } })}
             style={styles.message}
-            accessibilityLabel={`Daily message: ${data.daily_message.title}`}
+            accessibilityLabel={t("Daily message: {title}", { title: data.daily_message.title })}
           >
             <View style={styles.messageHead}>
-              <T v="label" color="red">Daily message</T>
+              <T v="label" color="red">{t("Daily message")}</T>
               <HeartButton
                 on={isFaved(favs, "messages", data.daily_message.id)}
                 onToggle={() => toggleFav("messages", messageFavItem(data.daily_message, slug))}
-                label="Keep this message in favourites"
+                label={t("Keep this message in favourites")}
               />
             </View>
             <T v="title">{data.daily_message.title}</T>
@@ -151,7 +154,7 @@ export default function Today() {
               <T v="readSmall" color="ink2" numberOfLines={3} style={styles.excerpt}>{data.daily_message.message}</T>
             ) : null}
             <View style={styles.readOn}>
-              <T v="subhead" color="tint">Read today's message</T>
+              <T v="subhead" color="tint">{t("Read today's message")}</T>
               <ArrowRight size={16} color={c.tint} />
             </View>
           </Card>
@@ -160,7 +163,7 @@ export default function Today() {
 
       {unread.length ? (
         <Rise i={++i} style={styles.block}>
-          <SectionHead title="From your branch" action="All notices" onAction={() => router.push("/notices")} />
+          <SectionHead title={t("From your branch")} action={t("All notices")} onAction={() => router.push("/notices")} />
           <Card style={styles.notices}>
             {unread.map((n, k) => (
               <Press
@@ -168,7 +171,7 @@ export default function Today() {
                 onPress={() => router.push({ pathname: "/notices", params: { open: String(n.id) } })}
                 scaleTo={0.985}
                 style={[styles.notice, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
-                accessibilityLabel={`New notice: ${n.title}`}
+                accessibilityLabel={t("New notice: {title}", { title: n.title })}
               >
                 <View style={[styles.unread, { backgroundColor: c.red }]} />
                 <View style={styles.grow}>
@@ -185,7 +188,7 @@ export default function Today() {
       {data?.sermons?.length ? (
         <Rise i={++i} style={styles.blockWide}>
           <View style={styles.shelfHead}>
-            <SectionHead title="Latest sermons" action="All sermons" onAction={() => router.navigate("/sermons")} />
+            <SectionHead title={t("Latest sermons")} action={t("All sermons")} onAction={() => router.navigate("/sermons")} />
           </View>
           <FlatList
             horizontal
@@ -200,7 +203,7 @@ export default function Today() {
                 onPress={() => router.push({ pathname: "/sermon/[id]", params: { id: String(item.id) } })}
                 scaleTo={0.97}
                 style={styles.sermon}
-                accessibilityLabel={`Sermon: ${item.title}`}
+                accessibilityLabel={t("Sermon: {title}", { title: item.title })}
               >
                 <VideoPicture videoId={item.video_id} duration={item.duration} />
                 <T v="headline" numberOfLines={2} style={styles.sermonTitle}>{item.title}</T>
@@ -215,7 +218,7 @@ export default function Today() {
 
       {coming.length ? (
         <Rise i={++i} style={styles.block}>
-          <SectionHead title="Coming up" action="All events" onAction={() => router.navigate("/events")} />
+          <SectionHead title={t("Coming up")} action={t("All events")} onAction={() => router.navigate("/events")} />
           <Card style={styles.events}>
             {coming.map((e, k) => (
               <Press
@@ -241,9 +244,9 @@ export default function Today() {
       {nothing ? (
         <Rise i={++i} style={styles.block}>
           <Card style={styles.quiet}>
-            <T v="title2" center>Nothing from {name ? shortName(name) : "your branch"} yet</T>
+            <T v="title2" center>{name ? t("Nothing from {branch} yet", { branch: shortName(name) }) : t("Nothing from your branch yet")}</T>
             <T v="callout" color="ink2" center>
-              Sermons, daily messages and events appear here as soon as your branch posts them.
+              {t("Sermons, daily messages and events appear here as soon as your branch posts them.")}
             </T>
           </Card>
         </Rise>
@@ -257,7 +260,7 @@ export default function Today() {
 
       {home.fetchedAt ? (
         <T v="caption" color="ink3" center style={styles.updated}>
-          {home.source === "cache" ? "Saved on this phone. " : ""}Updated {timeAgo(home.fetchedAt, now.getTime())}
+          {home.source === "cache" ? `${t("Saved on this phone.")} ` : ""}{t("Updated {when}", { when: timeAgo(home.fetchedAt, now.getTime()) })}
         </T>
       ) : null}
     </Screen>
@@ -272,9 +275,10 @@ const FOLLOW_ICONS = { whatsapp: WhatsappLogo, facebook: FacebookLogo, youtube: 
 // own apps when the phone has them.
 function FollowCard({ name, links }: { name: string; links: { key: string; label: string; url: string }[] }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   return (
     <Card style={styles.follow}>
-      <T v="label" color="red" style={styles.followHead}>Follow {name ? shortName(name) : "your branch"}</T>
+      <T v="label" color="red" style={styles.followHead}>{name ? t("Follow {branch}", { branch: shortName(name) }) : t("Follow your branch")}</T>
       {links.map((link, k) => {
         const Icon = FOLLOW_ICONS[link.key as keyof typeof FOLLOW_ICONS];
         return (
@@ -282,11 +286,11 @@ function FollowCard({ name, links }: { name: string; links: { key: string; label
             key={link.key}
             onPress={() => openLink(link.url)}
             accessibilityRole="link"
-            accessibilityLabel={`Open the branch's ${link.label}`}
+            accessibilityLabel={t("Open the branch's {link}", { link: t(link.label) })}
             style={[styles.followRow, k > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.hairline }]}
           >
             <Icon size={22} color={c.ink2} weight="duotone" />
-            <T v="headline" style={styles.grow}>{link.label}</T>
+            <T v="headline" style={styles.grow}>{t(link.label)}</T>
             <ArrowUpRight size={18} color={c.ink3} />
           </Press>
         );
@@ -297,10 +301,11 @@ function FollowCard({ name, links }: { name: string; links: { key: string; label
 
 function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFav: () => void }) {
   const { c } = useTheme();
+  const { t } = useLanguage();
   return (
-    <View style={[styles.verse, { backgroundColor: c.deep }]} accessibilityLabel={`Today's verse, ${verse.ref}`}>
+    <View style={[styles.verse, { backgroundColor: c.deep }]} accessibilityLabel={t("Today's verse, {ref}", { ref: verse.ref })}>
       <Emboss height={150} style={styles.verseEmboss} opacity={0.07} />
-      <T v="label" style={{ color: c.onDeep2 }}>Today's verse</T>
+      <T v="label" style={{ color: c.onDeep2 }}>{t("Today's verse")}</T>
       <T v="verse" style={[styles.verseText, { color: c.onDeep }]} selectable>{verse.text}</T>
       <View style={styles.verseFoot}>
         <T v="label" style={{ color: c.onDeep }}>{verse.ref}</T>
@@ -309,12 +314,12 @@ function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFa
             onPress={() => void shareText({ title: verse.ref, text: `${verse.text}\n${verse.ref}` })}
             hitSlop={10}
             scaleTo={0.85}
-            accessibilityLabel="Share this verse"
+            accessibilityLabel={t("Share this verse")}
             style={styles.verseAction}
           >
             <ShareNetwork size={21} color={c.onDeep2} />
           </Press>
-          <HeartButton on={faved} onToggle={onFav} label="Keep this verse in favourites" light />
+          <HeartButton on={faved} onToggle={onFav} label={t("Keep this verse in favourites")} light />
         </View>
       </View>
     </View>

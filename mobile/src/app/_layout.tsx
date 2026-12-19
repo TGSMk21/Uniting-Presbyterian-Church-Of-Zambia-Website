@@ -16,6 +16,7 @@ import { openPage } from "../platform/links";
 import { onPushOpened } from "../platform/push";
 import { onPostReminderOpened, onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
+import { LanguageProvider } from "../state/language";
 import { PushProvider } from "../state/push";
 import { StaffProvider } from "../state/staff";
 import { CrashScreen } from "../ui/CrashScreen";
@@ -45,15 +46,17 @@ export default function Root() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: THEME_COLORS[scheme] }}>
       {fontsReady && prefsReady ? (
         <CrashScreen>
-          <ThemeProvider>
-            <AppProvider>
-              <StaffProvider>
-                <PushProvider>
-                  <Shell onReady={() => setAppReady(true)} />
-                </PushProvider>
-              </StaffProvider>
-            </AppProvider>
-          </ThemeProvider>
+          <LanguageProvider>
+            <ThemeProvider>
+              <AppProvider>
+                <StaffProvider>
+                  <PushProvider>
+                    <Shell onReady={() => setAppReady(true)} />
+                  </PushProvider>
+                </StaffProvider>
+              </AppProvider>
+            </ThemeProvider>
+          </LanguageProvider>
         </CrashScreen>
       ) : null}
       {opening ? <Opening fontsReady={fontsReady} appReady={appReady} onFirstFrame={hideSplash} onDone={() => setOpening(false)} /> : null}
@@ -105,6 +108,7 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="you" />
           <Stack.Screen name="profile" />
+          <Stack.Screen name="language" />
           <Stack.Screen name="favourites" />
           <Stack.Screen name="notices" />
           <Stack.Screen name="sermon/[id]" />
