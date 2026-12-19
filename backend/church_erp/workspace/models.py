@@ -14,6 +14,8 @@ from django.utils import timezone
 
 from church_erp.core.models import Branch, Presbytery
 
+from . import recurrence
+
 BRANCH, PRESBYTERY, SYNOD = "branch", "presbytery", "synod"
 LEVELS = [(BRANCH, "Branch"), (PRESBYTERY, "Presbytery"), (SYNOD, "Synod")]
 
@@ -128,6 +130,18 @@ class Notification(models.Model):
         return f"{self.person}: {self.text}"
 
 
+class MeetingSeries(models.Model):
+    """Meetings that repeat (T43). Each date is its own Meeting; this only ties them together
+    and says how they repeat, from `first_on`."""
+    rule = models.CharField(max_length=20, choices=recurrence.RULES)
+    first_on = models.DateField(help_text="The date the rule counts from")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return recurrence.words(self.rule, self.first_on)
+
+
 class Meeting(models.Model):
     """A meeting at a branch, a presbytery or the synod (Task 8.3)."""
     SCHEDULED, CANCELLED, HELD = "scheduled", "cancelled", "held"
@@ -144,6 +158,8 @@ class Meeting(models.Model):
     agenda = models.TextField(blank=True, max_length=4000)
     organiser = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
     status = models.CharField(max_length=10, choices=STATUSES, default=SCHEDULED)
+    series = models.ForeignKey(MeetingSeries, on_delete=models.SET_NULL, null=True, blank=True,
+                               related_name="meetings", help_text="Set when the meeting repeats (T43)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

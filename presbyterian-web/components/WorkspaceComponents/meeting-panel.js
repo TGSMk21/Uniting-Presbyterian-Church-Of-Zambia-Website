@@ -26,23 +26,38 @@ function useRun() {
   return { pending, error, run };
 }
 
+// How many scheduled meetings of the series come after this one (T43).
+const laterOnes = (meeting) => meeting.series?.following ?? 0;
+const afterIt = (n) => (n === 1 ? "the one after it" : `the ${n} after it`);
+// "Every month on the first Tuesday" inside a sentence: only the first letter changes.
+const inSentence = (words) => words.charAt(0).toLowerCase() + words.slice(1);
+
 // "Will you be there?" for the signed-in attendee.
 export function MyAnswer({ meeting }) {
   const { pending, error, run } = useRun();
+  const [all, setAll] = useState(false);
+  const later = laterOnes(meeting);
   const answer = meeting.my_response;
+  const scope = all && later ? "following" : "this";
   return (
     <div className="ws-answer" role="group" aria-label="Will you be there?">
       <p className="ws-answer-q">{answer === "pending" ? "Will you be there?" : "Your answer"}</p>
       <div className="ws-answer-buttons">
         <button type="button" aria-pressed={answer === "attending"} disabled={pending}
-          onClick={() => run(() => respondToMeeting(meeting.id, "attending"))}>
+          onClick={() => run(() => respondToMeeting(meeting.id, "attending", scope))}>
           <Check size={16} aria-hidden="true" /> Attending
         </button>
         <button type="button" aria-pressed={answer === "apologies"} disabled={pending}
-          onClick={() => run(() => respondToMeeting(meeting.id, "apologies"))}>
+          onClick={() => run(() => respondToMeeting(meeting.id, "apologies", scope))}>
           <X size={16} aria-hidden="true" /> Sending apologies
         </button>
       </div>
+      {later > 0 && (
+        <label className="dash-check ws-answer-scope">
+          <input type="checkbox" checked={all} onChange={(event) => setAll(event.target.checked)} />
+          <span>Give the same answer for {afterIt(later)}</span>
+        </label>
+      )}
       {error && <p className="dash-error" role="alert">{error}</p>}
     </div>
   );
@@ -55,13 +70,19 @@ export function ManageMeeting({ meeting }) {
   const [copyState, copyAction, copying] = useActionState(copyMeeting.bind(null, meeting.id), {});
   const [planning, setPlanning] = useState(false);
 
+  const later = laterOnes(meeting);
   const cancel = async () => {
     const yes = await confirm({
       title: "Cancel this meeting?",
-      message: "Everyone invited is told it's cancelled. It stays on the calendar, marked cancelled.",
-      confirmLabel: "Cancel the meeting", danger: true,
+      message: later
+        ? `It repeats: ${inSentence(meeting.series.words)}. Everyone invited is told. Cancelled meetings stay on the calendar, marked cancelled.`
+        : "Everyone invited is told it's cancelled. It stays on the calendar, marked cancelled.",
+      confirmLabel: later ? "Cancel only this one" : "Cancel the meeting",
+      alternative: later ? `Cancel this and ${afterIt(later)}` : null,
+      danger: true,
     });
-    if (yes) run(() => cancelMeeting(meeting.id));
+    if (yes === "alternative") run(() => cancelMeeting(meeting.id, "following"));
+    else if (yes) run(() => cancelMeeting(meeting.id));
   };
 
   return (
@@ -105,11 +126,16 @@ export function Attendees({ meeting, place }) {
   const counts = attendeeCounts(meeting.attendees);
   const manage = meeting.can_manage && meeting.status !== "cancelled";
   const recorded = meeting.attendees.some((a) => a.present !== null);
+  const later = laterOnes(meeting);
+  const [allLater, setAllLater] = useState(true);
 
   const remove = async (person) => {
-    if (await confirm({ title: `Remove ${person.name}?`, message: "They won't be told.", confirmLabel: "Remove" })) {
-      run(() => changeAttendees(meeting.id, { remove: [person.id] }));
-    }
+    const yes = await confirm({
+      title: `Remove ${person.name}?`, message: "They won't be told.",
+      confirmLabel: later ? "Only this meeting" : "Remove",
+      alternative: later ? `This and ${afterIt(later)}` : null,
+    });
+    if (yes) run(() => changeAttendees(meeting.id, { remove: [person.id], scope: yes === "alternative" ? "following" : "this" }));
   };
   const toggle = (id) => setPresent((was) => {
     const next = new Set(was);
@@ -177,9 +203,17 @@ export function Attendees({ meeting, place }) {
       {mode === "invite" && (
         <div className="ws-invite-more">
           <AttendeeChooser place={place} chosen={chosen} onChange={setChosen} fixed={meeting.attendees.map((a) => a.id)} />
+          {later > 0 && (
+            <label className="dash-check">
+              <input type="checkbox" checked={allLater} onChange={(event) => setAllLater(event.target.checked)} />
+              <span>Invite them to {afterIt(later)} too</span>
+            </label>
+          )}
           <div className="ws-actions">
             <button type="button" className="btn-primary" disabled={pending || chosen.length === 0}
-              onClick={() => run(() => changeAttendees(meeting.id, { add: chosen.map((p) => p.id) }),
+              onClick={() => run(() => changeAttendees(meeting.id, {
+                add: chosen.map((p) => p.id), scope: later && allLater ? "following" : "this",
+              }),
                 () => { setChosen([]); setMode(null); })}>
               {pending ? "Inviting…" : chosen.length ? `Invite ${chosen.length}` : "Invite"}
             </button>

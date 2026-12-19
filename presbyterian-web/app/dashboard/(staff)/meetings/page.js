@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, Repeat } from "lucide-react";
 import CalendarLink from "@/components/WorkspaceComponents/calendar-link";
 import { RESPONSES, dayKey, groupByDay, meetingWhen, monthGrid, monthKey, monthRange, monthTitle, parseMonth,
   placeOptions, shiftMonth } from "@/Utilities/meetings.mjs";
@@ -21,6 +21,11 @@ function MeetingRow({ meeting }) {
         <span className="dash-row-meta">
           <span>{meetingWhen(meeting)}</span>
           <span>{meeting.place_title}</span>
+          {meeting.repeats && (
+            <span className="ws-row-repeat" title={meeting.repeats}>
+              <Repeat size={14} aria-hidden="true" /> Repeats<span className="sr-only">: {meeting.repeats}</span>
+            </span>
+          )}
           {meeting.status === "cancelled" && <span className="dash-badge dash-badge-neutral">Cancelled</span>}
           {meeting.status !== "cancelled" && upcoming && meeting.my_response === "pending" && (
             <span className="dash-badge dash-badge-warning">Answer needed</span>

@@ -25,6 +25,7 @@ import { NotInWorkspace, Tag, useWorkspaceItem } from "../../ui/WorkspaceParts";
 export type MeetingSummary = {
   id: number; title: string; place_title: string; starts_at: string; ends_at: string | null; venue: string;
   online_link: string; status: string; my_response: string | null; attendee_count: number | null; has_started: boolean;
+  repeats?: string | null;
 };
 type Attention = {
   meetings: MeetingSummary[]; answer_needed: number; deliverables: unknown[]; to_review: number; unread_documents: number;

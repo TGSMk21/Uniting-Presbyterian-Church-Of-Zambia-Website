@@ -4,11 +4,12 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import AttendeeChooser from "./attendee-chooser";
 import { createMeeting, updateMeeting } from "@/app/dashboard/workspace-actions";
-import { formValues, parsePlace } from "@/Utilities/meetings.mjs";
+import { MOST_IN_SERIES, formValues, parsePlace, repeatChoices, seriesDates, seriesPreview } from "@/Utilities/meetings.mjs";
 import { templateFor } from "@/Utilities/deliverables.mjs";
 
 // Planning a meeting, or changing one (Task 8.3). Kept to what a clerk needs: what, who
-// it's for, when, where and who's invited. The agenda is optional.
+// it's for, when, where and who's invited. The agenda is optional. A new meeting can repeat
+// (T43): each date becomes its own meeting, and changes can cover the ones after it.
 export default function MeetingForm({ places, templates = [], meeting = null, defaultDate = "" }) {
   const editing = Boolean(meeting);
   const [state, action, pending] = useActionState(editing ? updateMeeting.bind(null, meeting.id) : createMeeting, {});
@@ -24,6 +25,16 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
     setTemplate(String(templateFor(templates, value)?.id ?? ""));
   };
   const when = editing ? formValues(meeting) : { date: defaultDate, start: "", end: "" };
+  const [date, setDate] = useState(when.date);
+  const [repeat, setRepeat] = useState("");
+  const [ends, setEnds] = useState("count");
+  const [count, setCount] = useState("12");
+  const [until, setUntil] = useState("");
+  const options = repeatChoices(date);
+  const rule = options.some((o) => o.value === repeat) ? repeat : "";
+  const days = rule ? seriesDates(rule, date, ends === "until" ? { until } : { count: Number(count) || 0 }) : [];
+  const following = editing ? meeting.series?.following ?? 0 : 0;
+  const plan = rule && days.length > 1 ? `Plan ${days.length} meetings` : "Plan it";
 
   return (
     <form action={action} className="dash-form ws-meeting-form">
@@ -52,7 +63,7 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
       <div className="ws-when">
         <label className="dash-field">
           <span>Date</span>
-          <input name="date" type="date" required defaultValue={when.date} />
+          <input name="date" type="date" required value={date} onChange={(event) => setDate(event.target.value)} />
         </label>
         <label className="dash-field">
           <span>Starts</span>
@@ -63,6 +74,59 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
           <input name="end" type="time" defaultValue={when.end} />
         </label>
       </div>
+
+      {!editing && (
+        <div className="ws-repeat">
+          <label className="dash-field">
+            <span>Repeats</span>
+            <select name="repeat" value={rule} onChange={(event) => setRepeat(event.target.value)}>
+              <option value="">Does not repeat</option>
+              {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+            {!date && <small>Choose the date first to see how it can repeat.</small>}
+          </label>
+          {rule && (
+            <fieldset className="dash-choice ws-repeat-ends">
+              <legend>Ends</legend>
+              <label className="dash-check">
+                <input type="radio" name="ends" value="count" checked={ends === "count"} onChange={() => setEnds("count")} />
+                <span>After</span>
+                <input name="count" type="number" min={2} max={MOST_IN_SERIES} step={1} value={count} inputMode="numeric"
+                  aria-label="How many meetings" className="ws-repeat-count" disabled={ends !== "count"}
+                  onChange={(event) => setCount(event.target.value)} />
+                <span>meetings</span>
+              </label>
+              <label className="dash-check">
+                <input type="radio" name="ends" value="until" checked={ends === "until"} onChange={() => setEnds("until")} />
+                <span>On</span>
+                <input name="until" type="date" value={until} min={date} aria-label="Date of the last meeting"
+                  disabled={ends !== "until"} onChange={(event) => setUntil(event.target.value)} />
+              </label>
+              <p className="dash-help" aria-live="polite">
+                {seriesPreview(days) || "Choose how many meetings, or the date of the last one."}
+              </p>
+              <p className="dash-help">Each date is its own meeting, with the same people and checklist. A series runs for up to a year.</p>
+            </fieldset>
+          )}
+        </div>
+      )}
+
+      {following > 0 && (
+        <fieldset className="ws-fieldset">
+          <legend>Change which meetings?</legend>
+          <p className="dash-help">{meeting.series.words}.</p>
+          <div className="dash-choice">
+            <label className="dash-check">
+              <input type="radio" name="scope" value="this" defaultChecked /> <span>Only this meeting</span>
+            </label>
+            <label className="dash-check">
+              <input type="radio" name="scope" value="following" />
+              <span>This meeting and the {following === 1 ? "one" : following} after it</span>
+            </label>
+          </div>
+          <p className="dash-help">If you move the day, the meetings after it move too, keeping the same pattern from the new day.</p>
+        </fieldset>
+      )}
 
       <label className="dash-field">
         <span>Where <span className="dash-optional">optional</span></span>
@@ -82,7 +146,9 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
       {!editing && (
         <fieldset className="ws-fieldset">
           <legend>Who should attend?</legend>
-          <p className="dash-help">You&apos;re added automatically. Everyone you invite is told straight away.</p>
+          <p className="dash-help">
+            You&apos;re added automatically. Everyone you invite is told straight away{rule ? ", once for all the meetings" : ""}.
+          </p>
           <AttendeeChooser place={place} chosen={chosen} onChange={setChosen} />
           <input type="hidden" name="attendees" value={JSON.stringify(chosen.map((p) => p.id))} />
         </fieldset>
@@ -115,7 +181,7 @@ export default function MeetingForm({ places, templates = [], meeting = null, de
       {state.error && <p className="dash-error" role="alert">{state.error}</p>}
       <div className="ws-form-actions">
         <button type="submit" className="btn-primary" disabled={pending}>
-          {pending ? "Saving…" : editing ? "Save changes" : chosen.length ? `Plan it and tell ${chosen.length}` : "Plan it"}
+          {pending ? "Saving…" : editing ? "Save changes" : chosen.length ? `${plan} and tell ${chosen.length}` : plan}
         </button>
         <Link href={editing ? `/dashboard/meetings/${meeting.id}` : "/dashboard/meetings"} className="btn-ghost">Cancel</Link>
       </div>

@@ -288,3 +288,21 @@ export function loadingProblem(status, data) {
   if (status >= 500) return "This couldn't be loaded just now. Pull down to try again.";
   return workspaceProblem(status, data);
 }
+
+// --- Meetings that repeat (T43) ---------------------------------------------------------
+
+// "Every month on the first Tuesday. Meeting 2 of 12."
+export function seriesLine(series) {
+  if (!series?.words) return "";
+  return series.total > 1 ? `${series.words}. Meeting ${series.number} of ${series.total}.` : `${series.words}.`;
+}
+
+// "the one after it" or "the 3 after it", for the scheduled meetings after this one.
+export function afterIt(n) {
+  return n === 1 ? "the one after it" : `the ${n} after it`;
+}
+
+// The answer's body: the same answer for the rest of the series only when asked and possible.
+export function answerBody(response, meeting, forTheRest) {
+  return { response, scope: forTheRest && (meeting?.series?.following ?? 0) > 0 ? "following" : "this" };
+}

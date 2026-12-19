@@ -20,21 +20,22 @@ from rest_framework.views import APIView
 
 from church_erp.core.models import Branch, Presbytery
 
-from . import scopes
+from . import recurrence, scopes
 from .models import (BRANCH, LEVELS, PRESBYTERY, SYNOD, Appointment, CalendarFeed, Meeting, MeetingAttendee,
-                     MeetingTemplate, Position)
+                     MeetingSeries, MeetingTemplate, Position)
 from .notify import notify
 from .structure_views import IsWorkspaceMember, members, person_name, place
 
 DEFAULT_LENGTH = timedelta(hours=2)
 CHANGES_TOLD = ("starts_at", "ends_at", "venue", "online_link")
+THIS, FOLLOWING = "this", "following"     # one meeting of a series, or it and the ones after it (T43)
 
 
 # --- Who may see and manage -------------------------------------------------------------
 
-def apply_template(meeting, template, actor):
+def apply_template(meeting, template, actor, *, tell=True):
     from .deliverables import apply_template as apply
-    return apply(meeting, template, actor)
+    return apply(meeting, template, actor, tell=tell)
 
 
 def meeting_deliverables(meeting, user):
@@ -104,6 +105,38 @@ def https_only(value):
     return value
 
 
+class RepeatSerializer(serializers.Serializer):
+    """How a new meeting repeats (T43): a rule, and either how many meetings or the last date."""
+    rule = serializers.ChoiceField(choices=recurrence.RULES,
+                                   error_messages={"invalid_choice": "Choose how often the meeting repeats."})
+    count = serializers.IntegerField(min_value=2, max_value=recurrence.MOST, required=False, error_messages={
+        "min_value": "A repeating meeting needs at least 2 meetings.",
+        "max_value": f"A series can have up to {recurrence.MOST} meetings.",
+        "invalid": "Say how many meetings there will be."})
+    until = serializers.DateField(required=False)
+
+    def validate(self, attrs):
+        if ("count" in attrs) == ("until" in attrs):
+            raise serializers.ValidationError("Say how many meetings there will be, or the date of the last one.")
+        return attrs
+
+
+def scope_of(request):
+    scope = request.data.get("scope", THIS) if hasattr(request.data, "get") else THIS
+    if scope not in (THIS, FOLLOWING):
+        raise serializers.ValidationError({"scope": ["Choose this meeting, or this and the ones after it."]})
+    return scope
+
+
+def local_day(moment):
+    return timezone.localtime(moment).date()
+
+
+def at(day, clock):
+    """`day` at the local time of day `clock` (an aware local datetime)."""
+    return timezone.make_aware(datetime.combine(day, clock.time().replace(tzinfo=None)), timezone.get_current_timezone())
+
+
 class MeetingWriteSerializer(serializers.ModelSerializer):
     branch = serializers.SlugRelatedField(slug_field="slug", queryset=Branch.objects.filter(is_active=True),
                                           required=False, allow_null=True)
@@ -113,18 +146,19 @@ class MeetingWriteSerializer(serializers.ModelSerializer):
     template = serializers.PrimaryKeyRelatedField(queryset=MeetingTemplate.objects.filter(is_active=True),
                                                   required=False, allow_null=True, write_only=True)
     online_link = serializers.URLField(required=False, allow_blank=True, validators=[https_only])
+    repeat = RepeatSerializer(required=False, allow_null=True, write_only=True)
 
     class Meta:
         model = Meeting
         fields = ["title", "level", "branch", "presbytery", "starts_at", "ends_at", "venue", "online_link", "agenda",
-                  "attendees", "template"]
+                  "attendees", "template", "repeat"]
         extra_kwargs = {"title": {"allow_blank": False}}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.instance is not None:
             # A meeting's level and place are set once.
-            for name in ("level", "branch", "presbytery", "attendees", "template"):
+            for name in ("level", "branch", "presbytery", "attendees", "template", "repeat"):
                 self.fields.pop(name)
 
     def validate(self, attrs):
@@ -143,12 +177,59 @@ class MeetingWriteSerializer(serializers.ModelSerializer):
         ends = attrs.get("ends_at", getattr(self.instance, "ends_at", None))
         if starts and ends and ends <= starts:
             raise serializers.ValidationError({"ends_at": ["The meeting must end after it starts."]})
+        repeat = attrs.get("repeat")
+        if repeat:
+            first = local_day(starts)
+            problem = recurrence.fits(repeat["rule"], first)
+            if problem:
+                raise serializers.ValidationError({"repeat": [problem]})
+            until = repeat.get("until")
+            if until is not None and until <= first:
+                raise serializers.ValidationError({"repeat": ["The last meeting must be after the first."]})
+            if until is not None and until > first + recurrence.LONGEST:
+                raise serializers.ValidationError({"repeat": ["A series can run for up to a year. Plan the next one when it ends."]})
+            days = recurrence.dates(repeat["rule"], first, count=repeat.get("count"), until=until)
+            if len(days) < 2:
+                raise serializers.ValidationError({"repeat": ["There's only one meeting before that date. Choose a later last date."]})
+            attrs["repeat"] = {**repeat, "days": days}
         return attrs
 
 
 def attendee_row(row):
     return {"id": row.person_id, "name": person_name(row.person), "branch": place(row.person.branch),
             "response": row.response, "present": row.present}
+
+
+def repeat_words(meeting):
+    series = meeting.series
+    return recurrence.words(series.rule, series.first_on) if series else None
+
+
+def series_answer(meeting, user):
+    """Where this meeting sits in its series, or None (T43)."""
+    if meeting.series_id is None:
+        return None
+    rows = list(Meeting.objects.filter(series_id=meeting.series_id).order_by("starts_at", "pk")
+                .values_list("pk", "starts_at", "status", "ends_at"))
+    ids = [row[0] for row in rows]
+    after = [row for row in rows if row[1] > meeting.starts_at and row[2] == Meeting.SCHEDULED]
+    seen = set(visible_meetings(user).filter(pk__in=[row[0] for row in after]).values_list("pk", flat=True))
+    upcoming = next((row for row in after if row[0] in seen), None)
+    return {
+        "id": meeting.series_id, "words": repeat_words(meeting),
+        "number": ids.index(meeting.pk) + 1, "total": len(ids), "following": len(after),
+        "next": {"id": upcoming[0], "starts_at": upcoming[1], "ends_at": upcoming[3]} if upcoming else None,
+    }
+
+
+def from_here(meeting):
+    """This meeting and the series' scheduled meetings after it, in order (T43)."""
+    if meeting.series_id is None:
+        return [meeting]
+    later = list(Meeting.objects.filter(series_id=meeting.series_id, status=Meeting.SCHEDULED,
+                                        starts_at__gt=meeting.starts_at).select_related("branch", "presbytery")
+                 .order_by("starts_at", "pk"))
+    return [meeting, *later]
 
 
 def meeting_summary(meeting, user, *, attendee=None):
@@ -161,6 +242,7 @@ def meeting_summary(meeting, user, *, attendee=None):
         "my_response": attendee.response if attendee else None,
         "attendee_count": getattr(meeting, "attendee_count", None),
         "has_started": meeting.starts_at <= timezone.now(),
+        "repeats": repeat_words(meeting),
     }
 
 
@@ -183,7 +265,8 @@ class MeetingViewSet(viewsets.ModelViewSet):
     http_method_names = ["get", "post", "patch", "head", "options"]
 
     def get_queryset(self):
-        rows = visible_meetings(self.request.user).select_related("branch", "presbytery", "organiser").order_by("starts_at", "pk")
+        rows = visible_meetings(self.request.user).select_related("branch", "presbytery", "organiser", "series") \
+            .order_by("starts_at", "pk")
         if self.action != "list":
             return rows
         params, now = self.request.query_params, timezone.now()
@@ -230,6 +313,7 @@ class MeetingViewSet(viewsets.ModelViewSet):
             "is_organiser": meeting.organiser_id == user.pk,
             "deliverables": meeting_deliverables(meeting, user),
             "documents": meeting_documents(meeting, user),
+            "series": series_answer(meeting, user),
         }
 
     def retrieve(self, request, *args, **kwargs):
@@ -244,6 +328,10 @@ class MeetingViewSet(viewsets.ModelViewSet):
             raise PermissionDenied("You can't plan meetings there.")
         people = values.pop("attendees", [])
         template = values.pop("template", None)
+        repeat = values.pop("repeat", None)
+        if repeat:
+            meeting = plan_series(values, people, template, repeat, request.user)
+            return Response(self.detail_answer(meeting), status=status.HTTP_201_CREATED)
         with transaction.atomic():
             meeting = Meeting.objects.create(organiser=request.user, **values)
             MeetingAttendee.objects.create(meeting=meeting, person=request.user, response=MeetingAttendee.ATTENDING)
@@ -255,9 +343,14 @@ class MeetingViewSet(viewsets.ModelViewSet):
 
     def partial_update(self, request, *args, **kwargs):
         meeting = self.managed()
+        scope = scope_of(request)
         before = {name: getattr(meeting, name) for name in CHANGES_TOLD}
         serializer = self.get_serializer(meeting, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
+        if scope == FOLLOWING and meeting.series_id is not None:
+            change_following(meeting, dict(serializer.validated_data), request.user)
+            meeting.refresh_from_db()
+            return Response(self.detail_answer(meeting))
         serializer.save()
         if meeting.status == Meeting.SCHEDULED and any(getattr(meeting, n) != before[n] for n in CHANGES_TOLD):
             notify(attendee_people(meeting), "meeting_changed",
@@ -268,6 +361,10 @@ class MeetingViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def cancel(self, request, *args, **kwargs):
         meeting = self.managed()
+        if scope_of(request) == FOLLOWING and meeting.series_id is not None:
+            cancel_following(meeting, request.user)
+            meeting.refresh_from_db()
+            return Response(self.detail_answer(meeting))
         if meeting.status != Meeting.CANCELLED:
             meeting.status = Meeting.CANCELLED
             meeting.save(update_fields=["status", "updated_at"])
@@ -281,14 +378,22 @@ class MeetingViewSet(viewsets.ModelViewSet):
         field = PeopleIdsField(required=False)
         add = field.run_validation(request.data.get("add", [])) if request.data.get("add") else []
         remove_ids = {int(i) for i in request.data.get("remove", []) if str(i).isdigit()}
+        meetings = from_here(meeting) if scope_of(request) == FOLLOWING else [meeting]
+        invited = {}
         with transaction.atomic():
-            invited = add_attendees(meeting, add)
-            removed = list(meeting.attendees.filter(person_id__in=remove_ids).exclude(person_id=meeting.organiser_id)
-                           .values_list("person_id", flat=True))
-            meeting.attendees.filter(person_id__in=removed).delete()
-            # Their unfinished work waits for someone else; what they handed in stays theirs.
-            meeting.deliverables.filter(assignee_id__in=removed, status__in=("todo", "changes")).update(assignee=None)
-        tell_invited(meeting, invited, request.user)
+            for one in meetings:
+                for person in add_attendees(one, add):
+                    invited.setdefault(person.pk, (person, []))[1].append(one)
+                removed = list(one.attendees.filter(person_id__in=remove_ids).exclude(person_id=one.organiser_id)
+                               .values_list("person_id", flat=True))
+                one.attendees.filter(person_id__in=removed).delete()
+                # Their unfinished work waits for someone else; what they handed in stays theirs.
+                one.deliverables.filter(assignee_id__in=removed, status__in=("todo", "changes")).update(assignee=None)
+        for person, theirs in invited.values():
+            if len(theirs) == 1:
+                tell_invited(theirs[0], [person], request.user)
+            else:
+                tell_invited_series(theirs, [person], request.user)
         return Response(self.detail_answer(meeting))
 
     @action(detail=True, methods=["post"])
@@ -302,6 +407,11 @@ class MeetingViewSet(viewsets.ModelViewSet):
             raise Http404
         row.response = answer
         row.save(update_fields=["response"])
+        if scope_of(request) == FOLLOWING and meeting.series_id is not None:
+            # The same answer for the rest of the series they're invited to, not yet started.
+            MeetingAttendee.objects.filter(
+                person=request.user, meeting__in=[m.pk for m in from_here(meeting)[1:]],
+                meeting__starts_at__gt=timezone.now()).update(response=answer)
         return Response(self.detail_answer(meeting))
 
     @action(detail=True, methods=["post"])
@@ -382,6 +492,109 @@ def tell_invited(meeting, people, actor):
     if people and meeting.status == Meeting.SCHEDULED:
         notify(people, "meeting_invited", f"You're invited to {meeting.title} ({place_title(meeting)}) on {when(meeting)}",
                link_to(meeting), actor=actor)
+
+
+# --- Meetings that repeat (T43) ---------------------------------------------------------
+
+def lower_first(text):
+    return text[:1].lower() + text[1:]
+
+
+def tell_invited_series(meetings, people, actor):
+    """One message for several meetings of a series: "You're invited to Session meeting (A1),
+    every month on the first Tuesday: 12 meetings from Tue 05 Jan, 18:00"."""
+    first = meetings[0]
+    if people:
+        notify(people, "meeting_invited",
+               f"You're invited to {first.title} ({place_title(first)}), {lower_first(repeat_words(first))}: "
+               f"{len(meetings)} meetings from {when(first)}", link_to(first), actor=actor)
+
+
+def plan_series(values, people, template, repeat, actor):
+    """Make one meeting for each date, each with the same people and checklist. Everyone is told
+    once. Returns the first meeting."""
+    starts, ends = values["starts_at"], values.get("ends_at")
+    length = ends - starts if ends else None
+    clock = timezone.localtime(starts)
+    from .deliverables import tell_assigned_series
+    with transaction.atomic():
+        series = MeetingSeries.objects.create(rule=repeat["rule"], first_on=repeat["days"][0], created_by=actor)
+        meetings = []
+        for day in repeat["days"]:
+            begins = at(day, clock)
+            meeting = Meeting.objects.create(organiser=actor, series=series, **{
+                **values, "starts_at": begins, "ends_at": begins + length if length else None})
+            MeetingAttendee.objects.create(meeting=meeting, person=actor, response=MeetingAttendee.ATTENDING)
+            add_attendees(meeting, people)
+            meetings.append(meeting)
+        work = []
+        if template is not None:
+            for meeting in meetings:
+                work += apply_template(meeting, template, actor, tell=False)
+    tell_invited_series(meetings, people, actor)
+    tell_assigned_series(work, actor)
+    return meetings[0]
+
+
+def change_following(meeting, values, actor):
+    """Change this meeting and the series' meetings after it. A new time of day applies to each;
+    a new day moves them all, by the series' rule from the new day."""
+    meetings = from_here(meeting)
+    before = [{name: getattr(m, name) for name in CHANGES_TOLD} for m in meetings]
+    old_start = timezone.localtime(meeting.starts_at)
+    new_start = timezone.localtime(values.get("starts_at", meeting.starts_at))
+    ends = values["ends_at"] if "ends_at" in values else meeting.ends_at
+    length = ends - values.get("starts_at", meeting.starts_at) if ends else None
+    moved = new_start.date() != old_start.date()
+    series = meeting.series
+    if moved:
+        problem = recurrence.fits(series.rule, new_start.date())
+        if problem:
+            raise serializers.ValidationError({"starts_at": [problem]})
+        days = recurrence.dates(series.rule, new_start.date(), count=len(meetings))
+        if len(days) < len(meetings):
+            raise serializers.ValidationError({"starts_at": ["The meetings would run for more than a year from this date."]})
+    else:
+        days = [local_day(m.starts_at) for m in meetings]
+    with transaction.atomic():
+        if moved:
+            earlier = Meeting.objects.filter(series=series, starts_at__lt=meeting.starts_at).exists()
+            if earlier:
+                # The meetings from here on follow the rule from their new day.
+                series = MeetingSeries.objects.create(rule=series.rule, first_on=days[0], created_by=actor)
+            else:
+                series.first_on = days[0]
+                series.save(update_fields=["first_on"])
+        timed = "starts_at" in values or "ends_at" in values
+        for m, day in zip(meetings, days):
+            for name in ("title", "venue", "online_link", "agenda"):
+                if name in values:
+                    setattr(m, name, values[name])
+            if timed:
+                m.starts_at = at(day, new_start)
+                m.ends_at = m.starts_at + length if length else None
+            m.series = series
+            m.save()
+    changed = [m for m, old in zip(meetings, before) if any(getattr(m, n) != old[n] for n in CHANGES_TOLD)]
+    if changed:
+        people = {p.pk: p for m in changed for p in attendee_people(m)}.values()
+        first = changed[0]
+        text = (f"{first.title} ({place_title(first)}) has changed: {when(first)}" if len(changed) == 1 else
+                f"{first.title} ({place_title(first)}) has changed for {len(changed)} meetings, the first now {when(first)}")
+        notify(people, "meeting_changed", text, link_to(first), actor=actor)
+
+
+def cancel_following(meeting, actor):
+    meetings = [m for m in from_here(meeting) if m.status == Meeting.SCHEDULED]
+    if not meetings:
+        return
+    with transaction.atomic():
+        Meeting.objects.filter(pk__in=[m.pk for m in meetings]).update(status=Meeting.CANCELLED, updated_at=timezone.now())
+    people = {p.pk: p for m in meetings for p in attendee_people(m)}.values()
+    first = meetings[0]
+    text = (f"{first.title} on {when(first)} has been cancelled" if len(meetings) == 1 else
+            f"{first.title} ({place_title(first)}) has been cancelled from {when(first)} on: {len(meetings)} meetings")
+    notify(people, "meeting_cancelled", text, link_to(first), actor=actor)
 
 
 def brief(person):

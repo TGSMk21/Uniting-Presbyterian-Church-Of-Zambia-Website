@@ -99,12 +99,15 @@ export function meetingFromForm(formData, { editing = false } = {}) {
     title, starts_at: startsAt, ends_at: endsAt, venue: text("venue", 200), online_link: onlineLink,
     agenda: text("agenda", 4000),
   };
-  if (editing) return { body };
+  if (editing) return { body: { ...body, scope: formData.get("scope") === "following" ? "following" : "this" } };
+  const { repeat, error: repeatError } = repeatFromForm(formData, date);
+  if (repeatError) return { error: repeatError };
   const template = String(formData.get("template") ?? "");
   return {
     body: {
       title, ...where, ...body, attendees: ids(formData.get("attendees")),
       ...(/^[1-9][0-9]{0,9}$/.test(template) && { template: Number(template) }),
+      ...(repeat && { repeat }),
     },
   };
 }
@@ -170,4 +173,126 @@ export function attendeeCounts(attendees) {
   const counts = { attending: 0, apologies: 0, pending: 0 };
   for (const row of attendees || []) if (row.response in counts) counts[row.response] += 1;
   return counts;
+}
+
+// --- Meetings that repeat (T43) ---------------------------------------------------------
+// The same rules as the server's workspace/recurrence.py, so the form offers only what the
+// server accepts and can show the dates before saving. Days are "YYYY-MM-DD" strings.
+
+export const MOST_IN_SERIES = 52;
+const LONGEST_DAYS = 366;
+const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const ORDINALS = { 1: "first", 2: "second", 3: "third", 4: "fourth" };
+const RULE_ORDER = ["weekly", "fortnightly", "monthly_nth", "monthly_last", "monthly_day", "quarterly_nth", "quarterly_last"];
+
+function toDay(text) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text ?? ""));
+  if (!match) return null;
+  const day = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+  return day.getUTCDate() === Number(match[3]) ? day : null;
+}
+
+const weekdayOf = (day) => (day.getUTCDay() + 6) % 7;     // Monday 0
+const daysIn = (year, month) => new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+const nthOf = (day) => Math.floor((day.getUTCDate() - 1) / 7) + 1;
+const isLast = (day) => day.getUTCDate() + 7 > daysIn(day.getUTCFullYear(), day.getUTCMonth());
+
+function ordinalDay(n) {
+  const suffix = n % 100 >= 10 && n % 100 <= 20 ? "th" : { 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th";
+  return `${n}${suffix}`;
+}
+
+function fits(rule, day) {
+  if (!RULE_ORDER.includes(rule)) return false;
+  if ((rule === "monthly_nth" || rule === "quarterly_nth") && nthOf(day) > 4) return false;
+  if ((rule === "monthly_last" || rule === "quarterly_last") && !isLast(day)) return false;
+  if (rule === "monthly_day" && day.getUTCDate() > 28) return false;
+  return true;
+}
+
+export function repeatWords(rule, firstDay) {
+  const day = toDay(firstDay);
+  if (!day) return "";
+  const weekday = WEEKDAYS[weekdayOf(day)];
+  if (rule === "weekly") return `Every ${weekday}`;
+  if (rule === "fortnightly") return `Every two weeks on ${weekday}`;
+  if (rule === "monthly_day") return `Every month on the ${ordinalDay(day.getUTCDate())}`;
+  const every = rule.startsWith("quarterly") ? "Every three months" : "Every month";
+  const which = rule.endsWith("_last") ? "last" : ORDINALS[nthOf(day)];
+  return `${every} on the ${which} ${weekday}`;
+}
+
+// The ways a meeting on this date can repeat, for the form's list.
+export function repeatChoices(firstDay) {
+  const day = toDay(firstDay);
+  if (!day) return [];
+  return RULE_ORDER.filter((rule) => fits(rule, day)).map((rule) => ({ value: rule, label: repeatWords(rule, firstDay) }));
+}
+
+function nthWeekday(year, month, weekday, nth) {
+  const days = [];
+  for (let d = 1; d <= daysIn(year, month); d += 1) {
+    if (weekdayOf(new Date(Date.UTC(year, month, d))) === weekday) days.push(d);
+  }
+  return new Date(Date.UTC(year, month, nth === -1 ? days.at(-1) : days[nth - 1]));
+}
+
+// The meeting dates, the first included, as "YYYY-MM-DD".
+export function seriesDates(rule, firstDay, { count = null, until = null } = {}) {
+  const first = toDay(firstDay);
+  if (!first || !fits(rule, first)) return [];
+  let last = new Date(first.getTime() + LONGEST_DAYS * 86400000);
+  const untilDay = until ? toDay(until) : null;
+  if (untilDay && untilDay < last) last = untilDay;
+  const wanted = Math.min(count || MOST_IN_SERIES, MOST_IN_SERIES);
+  const found = [];
+  for (let step = 0; found.length < wanted; step += 1) {
+    let day;
+    if (rule === "weekly" || rule === "fortnightly") {
+      day = new Date(first.getTime() + step * (rule === "weekly" ? 7 : 14) * 86400000);
+    } else {
+      const index = first.getUTCFullYear() * 12 + first.getUTCMonth() + step * (rule.startsWith("quarterly") ? 3 : 1);
+      const year = Math.floor(index / 12);
+      const month = index % 12;
+      day = rule === "monthly_day" ? new Date(Date.UTC(year, month, first.getUTCDate()))
+        : nthWeekday(year, month, weekdayOf(first), rule.endsWith("_last") ? -1 : nthOf(first));
+    }
+    if (day > last) break;
+    found.push(iso(day));
+  }
+  return found;
+}
+
+// "4 meetings: Tue 5 Jan, Tue 2 Feb, Tue 2 Mar and Tue 6 Apr 2027", shortened in the middle.
+export function seriesPreview(days) {
+  if (days.length < 2) return "";
+  const label = (key, year) => new Intl.DateTimeFormat("en-GB", {
+    weekday: "short", day: "numeric", month: "short", ...(year && { year: "numeric" }), timeZone: "UTC",
+  }).format(new Date(`${key}T12:00:00Z`)).replace(",", "");
+  const shown = days.length <= 4 ? days : [days[0], days[1], "…", days.at(-1)];
+  const parts = shown.map((key, i) => (key === "…" ? key : label(key, i === shown.length - 1)));
+  const list = parts.length === 2 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  return `${days.length} meetings: ${list}`;
+}
+
+// The form's repeat fields, as the API's "repeat", or an error. null when it doesn't repeat.
+export function repeatFromForm(formData, firstDay) {
+  const rule = String(formData.get("repeat") ?? "");
+  if (!rule) return { repeat: null };
+  const day = toDay(firstDay);
+  if (!day || !fits(rule, day)) return { error: "Please choose how often the meeting repeats." };
+  if (String(formData.get("ends") ?? "count") === "until") {
+    const until = String(formData.get("until") ?? "");
+    if (!toDay(until)) return { error: "Please choose the date of the last meeting." };
+    if (until <= firstDay) return { error: "The last meeting must be after the first." };
+    if (seriesDates(rule, firstDay, { until }).length < 2) {
+      return { error: "There's only one meeting before that date. Choose a later last date." };
+    }
+    return { repeat: { rule, until } };
+  }
+  const count = Number(String(formData.get("count") ?? "").trim());
+  if (!Number.isInteger(count) || count < 2 || count > MOST_IN_SERIES) {
+    return { error: `Choose between 2 and ${MOST_IN_SERIES} meetings.` };
+  }
+  return { repeat: { rule, count } };
 }

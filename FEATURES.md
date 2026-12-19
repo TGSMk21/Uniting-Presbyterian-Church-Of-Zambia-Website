@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T42.**
+to be made at the end. **Last updated 19 December 2026, after T43.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -18,7 +18,7 @@ of "Still to be made", and change the date above. How things look is described s
 check or release step), **Planned** (designed, with a task number), **Idea** (mentioned, not yet
 designed), **On hold** (paused by the owner).
 
-The "Task" column names where it was built: `T01` to `T42` are in `docs/tasks/` (T12 to T18
+The "Task" column names where it was built: `T01` to `T43` are in `docs/tasks/` (T12 to T18
 were never used); "Phase n" and "Task n.n" are in `AGENT_EXECUTION_PLAN.md` (the website and
 dashboard, built before the task files).
 
@@ -35,7 +35,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | Opening animation: the crest draws itself in on every start (a simple fade with reduce motion) | Live | T25, T26 |
 | Choose your language first: English, Chitumbuka, Chichewa, Chinyanja, then Ichibemba, Chitonga, Silozi, Kikaonde, Chilunda and Luvale. Choosing one changes the page at once; members who started before T38 are not asked | Live | T38 |
 | Welcome: choose your branch and give your name, in a few taps | Live | T25 |
-| "Find the nearest branch to me" on the branch step and in You: asks for the phone's location only on that tap and only while the app is open, chooses the nearest branch, and sorts the list nearest first with "About 3 km away". The location is never sent or saved; with location refused or off, a plain note and the list | Built, on the working branch | T42 |
+| "Find the nearest branch to me" on the branch step and in You: asks for the phone's location only on that tap and only while the app is open, chooses the nearest branch, and sorts the list nearest first with "About 3 km away". The location is never sent or saved; with location refused or off, a plain note and the list | Live | T42 |
 | Change branch at any time from You | Live | T25 |
 
 ### Today (tab 1)
@@ -150,6 +150,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Told on the phone about everything else under the dashboard's bell: meetings, things to prepare or review, shared documents, giving. Meetings, work and documents open in the app (T40); the rest opens that dashboard page. Staff messages wait until 06:00 at night | Staff signed in on the app | Built; on once Firebase is set up | T35, T40 |
 | **Workspace**: what needs you now (meetings to answer, work open, work to check, documents not yet opened), this week's meetings, and your notifications; opening a notification marks it read and opens its page | Ministers, elders, office bearers | Live | T40 |
 | **Meetings**: Coming up and Past; the meeting page with when and where, the video call, the agenda, what people are bringing, its documents and who's invited; answer Attending or Sending apologies until it starts | Ministers, elders, office bearers | Live | T40 |
+| Repeating meetings: lists show "Repeats" and how; the meeting page shows "Meeting 2 of 12" and the next meeting, which opens it; a switch gives the same answer for the rest of the series | Ministers, elders, office bearers | Built, on the working branch | T43 |
 | **Work to prepare**: hand it in with a note and, if you like, one of your documents (which is then shared with the meeting); **To check**: accept work handed in to you, or send it back with a note | Ministers, elders, office bearers | Live | T40 |
 | **Documents**: Shared with you (new ones marked) and Yours, with search; written documents, Word and text files read in the app, which tells the owner you opened it; PDFs, pictures, Excel and PowerPoint open on the dashboard | Ministers, elders, office bearers | Live | T40 |
 | Reminders on the phone: "Tomorrow: <meeting>" the evening before (17:00 to 21:00, not if you sent apologies), and one message each morning when work is due within a week or overdue. Each is sent once, only to people signed in on the app | Ministers, elders, office bearers | Built; on once Firebase is set up | T40 |
@@ -220,7 +221,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Temporary passwords changed at first sign-in; changing your password ends your other sessions | Live | Task 5.1 |
 | Ask for access; the minister or a superuser approves, chooses the role, and the person sets a password from a one-time link | Live | Task 7.2 |
 | Hand over to the app (`/dashboard/app-link`) and see your signed-in phones (`/dashboard/phones`) | Live | T27 |
-| The sign-in cards (sign in, ask for access, set a password, the app hand-over) show the crest with the motto on two short lines under it, no wider than the crest | Built, on the working branch | T42 |
+| The sign-in cards (sign in, ask for access, set a password, the app hand-over) show the crest with the motto on two short lines under it, no wider than the crest | Live | T42 |
 
 ### Roles
 
@@ -333,6 +334,15 @@ person must bring, and share documents only with the people who should see them.
 - Organiser tools: change details (everyone is told of a new time or place), cancel, invite or
   remove people, record who came, plan the next one with the same people and agenda.
 - A private link adds your meetings to your phone's own calendar; a new link stops the old one.
+- Repeating meetings (T43): every week, every two weeks, every month (on a date, or the first,
+  second, third, fourth or last weekday), or every three months; ending after a number of meetings
+  or on a date, up to 52 meetings or a year. A preview lists the dates before planning. Each date
+  is its own meeting with the same people, agenda and checklist; everyone invited gets one message
+  for the whole series.
+- In a series, changes, cancelling, inviting and removing people can be for "only this meeting" or
+  "this meeting and the ones after it"; moving the day moves the later ones too, keeping the
+  pattern. People can give the same answer for the rest. Meeting pages show "Meeting 2 of 12"
+  with a link to the next one, and lists mark repeating meetings.
 
 ### Deliverables
 
@@ -368,6 +378,8 @@ person must bring, and share documents only with the people who should see them.
 ### In the app (T40)
 
 - Everything above except planning, uploading and sharing is on the phone too: see section 2.
+- Repeating meetings show how they repeat, "Meeting 2 of 12" and the next meeting, with a switch
+  to give the same answer for the rest (T43).
 
 ---
 
@@ -384,7 +396,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 434 website, 288 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,410 backend (including an access matrix that tries every staff address as every role), 441 website, 291 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---

@@ -1410,3 +1410,18 @@ div.dash-savebar {
   .ws-chip.so-chip-missed { background: var(--d-danger); }
   .ws-chip.so-chip-waiting, .ws-chip.so-chip-draft, .ws-chip.so-chip-sent_back { background: var(--d-warning); }
 }
+
+/* Meetings that repeat (T43). */
+.ws-repeat { display: grid; gap: 0.25rem; margin-bottom: 1rem; }
+.ws-repeat-ends { padding-left: 0.125rem; }
+.ws-repeat-ends .dash-check { flex-wrap: wrap; }
+.ws-repeat-ends input[type="number"], .ws-repeat-ends input[type="date"] {
+  width: auto; height: 2.5rem; padding: 0 0.625rem; border: 1px solid var(--d-border-strong); border-radius: var(--d-radius);
+  background: var(--d-surface); color: var(--d-text); font: inherit; font-size: 0.9375rem;
+}
+.ws-repeat-ends input:disabled { opacity: 0.55; }
+.ws-repeat-ends input.ws-repeat-count { width: 4.5rem; }
+.ws-repeat-ends > .dash-help { margin: 0.25rem 0 0; }
+.ws-series-nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; margin: 0 0 0.5rem; font-size: 0.875rem; color: var(--d-text-2); }
+.ws-answer-scope { flex-basis: 100%; margin: 0; min-height: 2rem; font-size: 0.875rem; color: var(--d-text-2); }
+.ws-row-repeat { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--d-text-3); }

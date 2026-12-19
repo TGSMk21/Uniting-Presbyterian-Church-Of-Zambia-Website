@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 // A question before something that can't easily be undone (Task 7.3), in place of the
 // browser's own pop-up. The browser's <dialog> handles focus, Escape and screen readers.
-function ConfirmDialog({ title, message, confirmLabel, danger, onAnswer }) {
+function ConfirmDialog({ title, message, confirmLabel, alternative, danger, onAnswer }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -19,6 +19,11 @@ function ConfirmDialog({ title, message, confirmLabel, danger, onAnswer }) {
       <p className="dash-text">{message}</p>
       <div className="dash-dialog-actions">
         <button type="button" className="btn-ghost" autoFocus onClick={() => onAnswer(false)}>Cancel</button>
+        {alternative && (
+          <button type="button" className={danger ? "dash-danger-button" : "btn-ghost"} onClick={() => onAnswer("alternative")}>
+            {alternative}
+          </button>
+        )}
         <button type="button" className={danger ? "dash-danger-button dash-danger-solid" : "btn-primary"} onClick={() => onAnswer(true)}>
           {confirmLabel}
         </button>
@@ -28,11 +33,12 @@ function ConfirmDialog({ title, message, confirmLabel, danger, onAnswer }) {
 }
 
 // const [confirm, dialog] = useConfirm(); ... if (!(await confirm({...}))) return; ... render {dialog}
+// With `alternative` (a second button's label), the answer is true, "alternative" or false.
 export function useConfirm() {
   const [question, setQuestion] = useState(null);
   const confirm = useCallback(
-    ({ title, message, confirmLabel = "Continue", danger = false }) =>
-      new Promise((resolve) => setQuestion({ title, message, confirmLabel, danger, resolve })),
+    ({ title, message, confirmLabel = "Continue", alternative = null, danger = false }) =>
+      new Promise((resolve) => setQuestion({ title, message, confirmLabel, alternative, danger, resolve })),
     [],
   );
   const answer = (value) => {

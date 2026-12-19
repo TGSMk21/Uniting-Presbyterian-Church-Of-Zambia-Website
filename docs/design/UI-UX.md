@@ -291,6 +291,9 @@ Springs are described by response (seconds) and damping ratio, as Apple does
   dot for unread, "Mark all as read" as the `SectionHead` action). Lists with a `Segmented` on
   top: `meetings` (Coming up, Past), `work` (Yours to prepare, To check), `documents` (Shared
   with you, Yours, with a search `Field`). One-item pages: `meeting`, `work-item`, `document`.
+  A meeting in a series (T43) shows its pattern with the Repeat icon in the card, a "Next
+  meeting" `Group` row that opens it, and a `ToggleRow` "Same answer for the 3 after it" above
+  the answer buttons; meeting lists add a Repeat line in `ink3`.
   Answers and decisions are full-width `Button`s stacked one above the other (the chosen answer
   is primary with a check), never side by side, so "Sending apologies" never wraps. Anything the
   app doesn't do (planning, uploading, sharing, PDFs and pictures) is a quiet "Open on the
@@ -618,7 +621,7 @@ Components (`presbyterian-web/components/DashboardComponents/`):
 | Component | File | Use |
 | --- | --- | --- |
 | `DashboardShell` | `dashboard-shell.js` | The frame of every staff page |
-| `ConfirmDialog` | `confirm-dialog.js` | A native `<dialog>` question before anything hard to undo: `title`, `message`, `confirmLabel`, `danger`, `onAnswer`. Cancel has focus first. Never use `window.confirm`. |
+| `ConfirmDialog` | `confirm-dialog.js` | A native `<dialog>` question before anything hard to undo: `title`, `message`, `confirmLabel`, `danger`, `onAnswer`. Cancel has focus first. Never use `window.confirm`. With `alternative` (a label) it has a second answer button that resolves `"alternative"`, for "Cancel only this one" or "Cancel this and the 3 after it" (T43). |
 | `UnsavedChanges` | `unsaved-changes.js` | Warns before leaving a form with changes |
 | `ContentForm` | `content-form.js` | Notices, events, sermons and messages |
 | `PageEditor` | `page-editor.js` | Editing a branch's pages (schema in `Utilities/pageSchema.json`) |
@@ -633,6 +636,17 @@ Components (`presbyterian-web/components/DashboardComponents/`):
 Workspace components (`components/WorkspaceComponents/`): meetings, attendees, documents and their
 viewer, checklists, deliverables, the notification bell, the person picker, the written editor
 and the calendar link.
+
+Repeating meetings (T43) reuse these with a few small classes in `dashboard.css`: `.ws-repeat`
+(the Repeats select and its preview line), `.ws-repeat-ends` (a `dash-choice` fieldset whose
+radios hold "After [12] meetings" and "On [date]", inputs at their natural width,
+`.ws-repeat-count` 4.5rem), `.ws-series-nav` ("Meeting 2 of 12" and the next meeting link, on one
+baseline), `.ws-answer-scope` (the "Give the same answer for the 3 after it" checkbox under the
+answers) and `.ws-row-repeat` (a quiet Repeat icon and "Repeats" on list rows, with the pattern
+for screen readers). The Repeat icon marks a series everywhere. When a choice affects one meeting
+or the ones after it, ask it in the form as two radios ("Only this meeting" first) or as the two
+answers of the `ConfirmDialog`; never assume. Pattern words in a sentence lowercase only the first
+letter (`inSentence`), so weekdays keep their capitals.
 
 ### 5.6 Dashboard patterns
 

@@ -3,6 +3,8 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { MEETING_TABS, meetingTag, meetingWhen, meetingWhere, meetingsListPath, oneOf } from "../../lib/workspace.js";
+import { useTheme } from "../../ui/theme";
+import { Repeat } from "../../ui/icons";
 import { useStaff } from "../../state/staff";
 import { useStaffList } from "../../state/staffContent";
 import { Empty } from "../../ui/Bits";
@@ -23,6 +25,7 @@ export default function StaffMeetings() {
   const tab = oneOf(params.tab, MEETING_TABS) as Tab;
   const member = staff.status === "signed-in" && staff.me?.workspace !== false;
   const list = useStaffList<MeetingSummary>(member ? meetingsListPath(tab) : null);
+  const { c } = useTheme();
 
   if (staff.status !== "signed-in") return <Screen title="Meetings" back><NotSignedIn /></Screen>;
   if (!member) return <Screen title="Meetings" back><NotInWorkspace /></Screen>;
@@ -47,11 +50,17 @@ export default function StaffMeetings() {
                 key={m.id}
                 style={styles.item}
                 onPress={() => router.push({ pathname: "/staff/meeting", params: { id: String(m.id) } })}
-                accessibilityLabel={`${m.title}, ${when}${tag ? `, ${tag.text}` : ""}. Open`}
+                accessibilityLabel={`${m.title}, ${when}${m.repeats ? `, ${m.repeats}` : ""}${tag ? `, ${tag.text}` : ""}. Open`}
               >
                 {tag ? <Tag text={tag.text} tone={tag.tone} /> : null}
                 <T v="title2">{m.title}</T>
                 <T v="footnote" color="ink2">{[when, meetingWhere(m)].filter(Boolean).join(". ")}</T>
+                {m.repeats ? (
+                  <View style={styles.repeats}>
+                    <Repeat size={14} color={c.ink3} weight="bold" />
+                    <T v="footnote" color="ink3">{m.repeats}</T>
+                  </View>
+                ) : null}
               </Card>
             );
           })}
@@ -71,4 +80,5 @@ const styles = StyleSheet.create({
   pad: { paddingHorizontal: 16, marginBottom: 16 },
   list: { paddingHorizontal: 16, gap: 12 },
   item: { padding: 18, gap: 6 },
+  repeats: { flexDirection: "row", alignItems: "center", gap: 6 },
 });

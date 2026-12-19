@@ -70,3 +70,4 @@ export declare const ListChecksIcon: FC<IconProps>;
 export declare const VideoCameraIcon: FC<IconProps>;
 export declare const ChecksIcon: FC<IconProps>;
 export declare const NavigationArrowIcon: FC<IconProps>;
+export declare const RepeatIcon: FC<IconProps>;

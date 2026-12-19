@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Clock, FileText, MapPin, Video } from "lucide-react";
+import { Clock, FileText, MapPin, Repeat, Video } from "lucide-react";
 import { Attendees, ManageMeeting, MyAnswer } from "@/components/WorkspaceComponents/meeting-panel";
 import DeliverablePanel from "@/components/WorkspaceComponents/deliverable-panel";
 import { meetingWhen } from "@/Utilities/meetings.mjs";
@@ -15,6 +15,7 @@ function placeValue(meeting) {
 
 const NOTICES = {
   planned: "Meeting planned. Everyone invited has been told.",
+  series: "Meetings planned. Everyone invited has been told once, for all of them.",
   saved: "Changes saved.",
   shared: "The document is shared with everyone at this meeting.",
 };
@@ -47,6 +48,7 @@ export default async function MeetingPage({ params, searchParams }) {
         {meeting.status === "cancelled" && <p className="dash-notice dash-notice-warning">This meeting was cancelled.</p>}
         <ul className="ws-facts">
           <li><Clock size={16} aria-hidden="true" /> {meetingWhen(meeting)}</li>
+          {meeting.series && <li><Repeat size={16} aria-hidden="true" /> {meeting.series.words}</li>}
           {meeting.venue && <li><MapPin size={16} aria-hidden="true" /> {meeting.venue}</li>}
           {meeting.online_link && (
             <li>
@@ -55,6 +57,16 @@ export default async function MeetingPage({ params, searchParams }) {
             </li>
           )}
         </ul>
+        {meeting.series && (
+          <p className="ws-series-nav">
+            <span>Meeting {meeting.series.number} of {meeting.series.total}</span>
+            {meeting.series.next && (
+              <Link href={`/dashboard/meetings/${meeting.series.next.id}`} className="dash-link">
+                Next: {meetingWhen(meeting.series.next)}
+              </Link>
+            )}
+          </p>
+        )}
         {meeting.organiser && <p className="dash-help">Planned by {meeting.organiser.name}</p>}
       </header>
 

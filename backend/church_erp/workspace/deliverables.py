@@ -56,12 +56,28 @@ def tell_assigned(rows, actor):
                    link_to(row.meeting), actor=actor)
 
 
+def tell_assigned_series(rows, actor):
+    """For meetings that repeat (T43): one message each, not one per meeting."""
+    mine = {}
+    for row in rows:
+        if row.assignee is not None:
+            mine.setdefault(row.assignee, []).append(row)
+    for person, theirs in mine.items():
+        first = min(theirs, key=lambda row: (row.due_on, row.meeting.starts_at))
+        titles = list(dict.fromkeys(row.title for row in theirs))
+        what = titles[0] if len(titles) == 1 else ", ".join(titles[:-1]) + " and " + titles[-1]
+        count = len({row.meeting_id for row in theirs})
+        notify([person], "deliverable_assigned",
+               f"Please prepare {what} for each {first.meeting.title} ({count} meetings), the first by {due_text(first)}",
+               link_to(first.meeting), actor=actor)
+
+
 def take_part(meeting, people):
     """Whoever must deliver for a meeting can open it."""
     add_attendees(meeting, [person for person in people if person is not None])
 
 
-def apply_template(meeting, template, actor):
+def apply_template(meeting, template, actor, *, tell=True):
     if template.level != meeting.level:
         raise serializers.ValidationError({"template": ["This checklist is for a different kind of meeting."]})
     meeting_day = timezone.localtime(meeting.starts_at).date()
@@ -76,7 +92,8 @@ def apply_template(meeting, template, actor):
     with transaction.atomic():
         Deliverable.objects.bulk_create(rows)
         take_part(meeting, {row.assignee for row in rows})
-    tell_assigned(rows, actor)
+    if tell:
+        tell_assigned(rows, actor)
     return rows
 
 

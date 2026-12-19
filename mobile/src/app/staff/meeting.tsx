@@ -1,21 +1,22 @@
 // Staff: one meeting (T40). When and where, answering Attending or Sending apologies, the agenda,
 // what people are bringing, its documents and who's invited. Organisers change it on the
-// website's dashboard.
+// website's dashboard. A meeting that repeats (T43) says how, links to the next one and can take
+// the same answer for the rest.
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
 import { SITE_URL } from "../../lib/staff.js";
 import {
-  APOLOGIES, ATTENDING, attendeeCounts, documentKind, joinLink, mayRespond, meetingTag, meetingWhen, meetingWhere, meetingsPath,
-  responseLabel, workTag, workspaceProblem,
+  APOLOGIES, ATTENDING, afterIt, answerBody, attendeeCounts, documentKind, joinLink, mayRespond, meetingTag, meetingWhen,
+  meetingWhere, meetingsPath, responseLabel, seriesLine, workTag, workspaceProblem,
 } from "../../lib/workspace.js";
 import { haptic } from "../../platform/haptics";
 import { openPage } from "../../platform/links";
 import { useStaff } from "../../state/staff";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
-import { Group, Row } from "../../ui/Group";
-import { Check, FileText, VideoCamera } from "../../ui/icons";
+import { Group, Row, ToggleRow } from "../../ui/Group";
+import { Check, FileText, Repeat, VideoCamera } from "../../ui/icons";
 import { Screen } from "../../ui/Screen";
 import { NotSignedIn, Problem } from "../../ui/StaffParts";
 import { T } from "../../ui/Text";
@@ -32,6 +33,8 @@ export type Work = {
 type Meeting = MeetingSummary & {
   agenda: string; organiser: { id: number; name: string } | null; attendees: Person[]; can_manage: boolean;
   deliverables: Work[]; documents: { id: number; title: string; owner: string; file_type: string }[];
+  series: { id: number; words: string; number: number; total: number; following: number;
+    next: { id: number; starts_at: string; ends_at: string | null } | null } | null;
 };
 
 export default function StaffMeeting() {
@@ -42,11 +45,14 @@ export default function StaffMeeting() {
   const member = staff.status === "signed-in" && staff.me?.workspace !== false;
   const { item: meeting, problem, load, replace, setProblem } = useWorkspaceItem<Meeting>(member && id ? meetingsPath(id) : null);
   const [busy, setBusy] = useState<string>("");
+  const [forTheRest, setForTheRest] = useState(false);
 
   const respond = async (response: string) => {
     if (!meeting || busy) return;
     setBusy(response);
-    const { status, data } = await staff.request(meetingsPath(meeting.id, "respond"), { method: "POST", body: { response } });
+    const { status, data } = await staff.request(meetingsPath(meeting.id, "respond"), {
+      method: "POST", body: answerBody(response, meeting, forTheRest),
+    });
     setBusy("");
     if (status === 200) {
       haptic.success();
@@ -79,8 +85,23 @@ export default function StaffMeeting() {
           {tag ? <Tag text={tag.text} tone={tag.tone} /> : null}
           <T v="headline">{meetingWhen(meeting)}</T>
           {meetingWhere(meeting) ? <T v="callout" color="ink2">{meetingWhere(meeting)}</T> : null}
+          {meeting.series ? (
+            <View style={styles.repeats}>
+              <Repeat size={16} color={c.ink2} weight="bold" />
+              <T v="footnote" color="ink2" style={styles.flex}>{seriesLine(meeting.series)}</T>
+            </View>
+          ) : null}
           {meeting.organiser ? <T v="footnote" color="ink2">Called by {meeting.organiser.name}.</T> : null}
         </Card>
+        {meeting.series?.next ? (
+          <Group>
+            <Row
+              title="Next meeting"
+              detail={meetingWhen(meeting.series.next)}
+              onPress={() => router.push({ pathname: "/staff/meeting", params: { id: String(meeting.series?.next?.id) } })}
+            />
+          </Group>
+        ) : null}
         {call ? (
           <Button
             label="Join the video call"
@@ -94,6 +115,15 @@ export default function StaffMeeting() {
       {mayRespond(meeting) ? (
         <View style={styles.pad}>
           <T v="subhead" color="ink2" style={styles.label}>{meeting.my_response === "pending" ? "Will you be there?" : "Your answer"}</T>
+          {meeting.series && meeting.series.following > 0 ? (
+            <Group>
+              <ToggleRow
+                title={`Same answer for ${afterIt(meeting.series.following)}`}
+                value={forTheRest}
+                onChange={setForTheRest}
+              />
+            </Group>
+          ) : null}
           <View style={styles.answers}>
             {[ATTENDING, APOLOGIES].map((answer) => {
               const chosen = meeting.my_response === answer;
@@ -183,4 +213,6 @@ const styles = StyleSheet.create({
   card: { padding: 18, gap: 6 },
   label: { marginLeft: 4 },
   answers: { gap: 10 },
+  repeats: { flexDirection: "row", alignItems: "center", gap: 6 },
+  flex: { flex: 1 },
 });

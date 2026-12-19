@@ -73,7 +73,7 @@ export async function createMeeting(previousState, formData) {
   const { body, error } = meetingFromForm(formData);
   if (error) return { error };
   const { status, data } = await staffRequest("/workspace/meetings/", { method: "POST", body });
-  if (status === 201) redirect(`/dashboard/meetings/${data.id}?planned=1`);
+  if (status === 201) redirect(`/dashboard/meetings/${data.id}?${data.series ? "series" : "planned"}=1`);
   return problem(status, data, "The meeting couldn't be saved. Please try again in a moment.");
 }
 
@@ -93,18 +93,23 @@ async function meetingAction(id, name, body, fallback) {
   return problem(status, data, fallback);
 }
 
-export async function cancelMeeting(id) {
-  return meetingAction(id, "cancel", {}, "The meeting couldn't be cancelled. Please try again in a moment.");
+// "following": this meeting and the ones after it in its series (T43).
+const scopeOf = (scope) => (scope === "following" ? "following" : "this");
+
+export async function cancelMeeting(id, scope = "this") {
+  return meetingAction(id, "cancel", { scope: scopeOf(scope) },
+    "The meeting couldn't be cancelled. Please try again in a moment.");
 }
 
-export async function respondToMeeting(id, response) {
+export async function respondToMeeting(id, response, scope = "this") {
   if (!["attending", "apologies"].includes(response)) return { error: "Choose Attending or Sending apologies." };
-  return meetingAction(id, "respond", { response }, "Your answer couldn't be saved. Please try again in a moment.");
+  return meetingAction(id, "respond", { response, scope: scopeOf(scope) },
+    "Your answer couldn't be saved. Please try again in a moment.");
 }
 
-export async function changeAttendees(id, { add = [], remove = [] }) {
+export async function changeAttendees(id, { add = [], remove = [], scope = "this" }) {
   const clean = (list) => (Array.isArray(list) ? list.filter(isRowId).map(Number).slice(0, 200) : []);
-  return meetingAction(id, "attendees", { add: clean(add), remove: clean(remove) },
+  return meetingAction(id, "attendees", { add: clean(add), remove: clean(remove), scope: scopeOf(scope) },
     "The list couldn't be changed. Please try again in a moment.");
 }
 
