@@ -1,9 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  FINAL, GIVING_KEYS, amountProblem, clearPending, displayPhone, failureReason, followGift, giftLabel, kwacha,
-  loadGivingInfo, networkFor, networkName, newKey, nextCheckIn, normalisePhone, parseAmount, readNumber, readPending,
-  receiptText, rememberNumber, startGift, totalLine, writePending,
+  FINAL, GIVING_KEYS, HISTORY_LIMIT, amountProblem, cancelGift, clearPending, displayPhone, failureReason, followGift,
+  giftLabel, giftSnapshot, giftStatusMeta, historySummary, kwacha, loadGivingInfo, mergeGift, needsRefresh, networkFor,
+  networkName, newKey, nextCheckIn, normalisePhone, parseAmount, readHistory, readNumber, readPending, receiptText,
+  refreshHistory, rememberNumber, saveGiftToHistory, startGift, totalLine, writePending,
 } from "../src/lib/giving.js";
 import { memoryPrefs } from "../src/lib/storage.js";
 import { keysToRemove } from "../src/lib/wipe.js";
@@ -196,6 +197,130 @@ test("the number is remembered only when asked, and forgotten when not", async (
 });
 
 test("Delete my information removes the giving keys too", () => {
-  assert.deepEqual(keysToRemove([GIVING_KEYS.number, GIVING_KEYS.pending, "upcz.theme"]), [GIVING_KEYS.number, GIVING_KEYS.pending]);
+  assert.deepEqual(
+    keysToRemove([GIVING_KEYS.number, GIVING_KEYS.pending, GIVING_KEYS.history, "upcz.theme"]),
+    [GIVING_KEYS.number, GIVING_KEYS.pending, GIVING_KEYS.history],
+  );
 });
+
+test("cancelling a gift posts to cancel and handles every answer", async () => {
+  const { impl, calls } = fakeFetch([
+    { status: 200, body: { ...GIFT, status: "void", message: "This gift was cancelled." } },
+    { status: 200, body: { ...GIFT, status: "received" } },
+    { status: 404, body: { error: "Not found" } },
+    new Error("offline"),
+    { status: 500, body: null },
+  ]);
+  const cancelled = await cancelGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.equal(cancelled.ok, true);
+  assert.equal(cancelled.gift.status, "void");
+  assert.equal(calls[0].url, `${BASE}/app/giving/${GIFT.token}/cancel/`);
+  assert.equal(calls[0].method, "POST");
+
+  const alreadyPaid = await cancelGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.equal(alreadyPaid.ok, true);
+  assert.equal(alreadyPaid.gift.status, "received");
+
+  assert.equal((await cancelGift("missing_token_1234", { fetchImpl: impl, base: BASE })).gone, true);
+  assert.equal((await cancelGift("../bad", { fetchImpl: impl, base: BASE })).gone, true, "strange token never sent");
+  assert.equal(calls.length, 3);
+
+  const offline = await cancelGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.equal(offline.ok, false);
+  assert.equal(offline.offline, true);
+  assert.match(offline.error, /internet connection/);
+
+  const trouble = await cancelGift(GIFT.token, { fetchImpl: impl, base: BASE });
+  assert.equal(trouble.ok, false);
+  assert.match(trouble.error, /server is having trouble/);
+});
+
+test("giving history keeps safe snapshots newest first, without phone numbers, and updates in place", async () => {
+  const prefs = memoryPrefs();
+  assert.deepEqual(await readHistory(prefs), []);
+
+  const older = {
+    ...GIFT,
+    token: "tok_older_1111111111",
+    reference: "UPCZ-G-OLDER1",
+    status: "pending",
+    amount: "50.00",
+    total: "51.25",
+    phone: "260971234567",
+    member_phone: "260971234567",
+    created_at: "2026-12-10T09:00:00Z",
+    received_at: null,
+  };
+  const newer = {
+    ...GIFT,
+    token: "tok_newer_2222222222",
+    reference: "UPCZ-G-NEWER2",
+    status: "received",
+    amount: "100.00",
+    created_at: "2026-12-13T09:00:00Z",
+    received_at: "2026-12-13T09:01:00Z",
+  };
+  await saveGiftToHistory(prefs, older);
+  await saveGiftToHistory(prefs, newer);
+
+  let list = await readHistory(prefs);
+  assert.deepEqual(list.map((g) => g.token), ["tok_newer_2222222222", "tok_older_1111111111"]);
+  assert.equal(list[1].phone, undefined);
+  assert.equal(list[1].member_phone, undefined);
+  assert.doesNotMatch(prefs.store[GIVING_KEYS.history], /260971234567/);
+
+  // Updating an existing gift merges in place without duplicating it.
+  await saveGiftToHistory(prefs, { token: "tok_older_1111111111", status: "void", message: "This gift was cancelled." });
+  list = await readHistory(prefs);
+  assert.equal(list.length, 2);
+  assert.equal(list[1].status, "void");
+  assert.equal(list[1].amount, "50.00");
+
+  // Cap at HISTORY_LIMIT.
+  let many = [];
+  for (let i = 0; i < HISTORY_LIMIT + 5; i += 1) {
+    many = mergeGift(many, {
+      ...GIFT,
+      token: `tok_${i}`,
+      reference: `UPCZ-G-${i}`,
+      created_at: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(),
+      received_at: null,
+    });
+  }
+  assert.equal(many.length, HISTORY_LIMIT);
+  assert.equal(many[0].token, `tok_${HISTORY_LIMIT + 4}`);
+  assert.equal(giftSnapshot({ ...GIFT, phone: "260970000000" }).phone, undefined);
+});
+
+test("refreshHistory checks only gifts that may still change, and summary totals received gifts", async () => {
+  const prefs = memoryPrefs();
+  await saveGiftToHistory(prefs, { ...GIFT, token: "tok_done_1", status: "received", amount: "100.00" });
+  await saveGiftToHistory(prefs, { ...GIFT, token: "tok_void_2", status: "void", amount: "50.00", created_at: "2026-12-14T09:00:00Z", received_at: null });
+  await saveGiftToHistory(prefs, { ...GIFT, token: "tok_wait_3", status: "pending", amount: "75.00", created_at: "2026-12-15T09:00:00Z", received_at: null });
+
+  assert.equal(needsRefresh({ token: "tok_wait_3", status: "pending" }), true);
+  assert.equal(needsRefresh({ token: "tok_held", status: "held" }), true);
+  assert.equal(needsRefresh({ token: "tok_no", status: "no_answer" }), true);
+  assert.equal(needsRefresh({ token: "tok_done_1", status: "received" }), false);
+  assert.equal(needsRefresh({ token: "tok_void_2", status: "void" }), false);
+  assert.equal(needsRefresh({ token: "tok_fail", status: "failed" }), false);
+
+  const { impl, calls } = fakeFetch([
+    { status: 200, body: { ...GIFT, token: "tok_wait_3", status: "received", amount: "75.00", received_at: "2026-12-15T09:02:00Z" } },
+  ]);
+  const res = await refreshHistory(prefs, { fetchImpl: impl, base: BASE });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, `${BASE}/app/giving/tok_wait_3/`);
+  assert.equal(res.offline, false);
+  assert.equal(res.list.find((g) => g.token === "tok_wait_3").status, "received");
+
+  const sum = historySummary(res.list);
+  assert.deepEqual(sum, { receivedCount: 2, receivedTotal: 175 });
+
+  assert.equal(giftStatusMeta("received").tone, "success");
+  assert.equal(giftStatusMeta("void").tone, "ink2");
+  assert.equal(giftStatusMeta("failed").tone, "red");
+  assert.equal(giftStatusMeta("pending").tone, "tint");
+});
+
 

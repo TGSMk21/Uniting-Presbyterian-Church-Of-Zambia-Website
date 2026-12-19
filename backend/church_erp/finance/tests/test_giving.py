@@ -355,6 +355,79 @@ class StatusCheckTests(GivingTestCase):
         self.assertEqual(response.json()["checked"], 0)
 
 
+class CancellingAGiftTests(GivingTestCase):
+    def setUp(self):
+        super().setUp()
+        self.response = self.give()[0]
+        self.pending = self.gift(self.response)
+
+    def cancel(self, lipila_answer=None, token=None, **extra):
+        url = reverse("app-gift-cancel", args=[token or self.response.data["token"]])
+        patch = {"side_effect": lipila_answer} if isinstance(lipila_answer, Exception) else {
+            "return_value": lipila_answer if lipila_answer is not None else {"status": "Pending"},
+        }
+        with mock.patch(STATUS, **patch) as asked:
+            response = self.client.post(url, {}, format="json", **extra)
+        return response, asked
+
+    def test_a_pending_gift_can_be_cancelled_and_no_longer_blocks_a_repeat(self):
+        response, asked = self.cancel({"status": "Pending"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "void")
+        asked.assert_called_once_with(self.pending.reference_number)
+        gift = Gift.objects.get(pk=self.pending.pk)
+        self.assertEqual(gift.status, Gift.VOID)
+        self.assertEqual(gift.void_reason, "Cancelled by the giver in the app.")
+        again, _ = self.give()
+        self.assertEqual(again.status_code, 201)
+
+    def test_cancelling_a_gift_that_lipila_already_collected_keeps_it_received(self):
+        response, asked = self.cancel(self.success(self.pending))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "received")
+        asked.assert_called_once()
+        gift = Gift.objects.get(pk=self.pending.pk)
+        self.assertEqual((gift.status, gift.void_reason), (Gift.RECEIVED, ""))
+
+    def test_cancelling_works_even_when_lipila_is_unavailable(self):
+        response, _ = self.cancel(lipila.LipilaUnavailable("down"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["status"], "void")
+        self.assertEqual(Gift.objects.get(pk=self.pending.pk).status, Gift.VOID)
+
+    def test_cancelling_twice_or_cancelling_a_finished_gift_is_safe(self):
+        first, _ = self.cancel({"status": "Pending"})
+        second, asked = self.cancel({"status": "Pending"})
+        self.assertEqual((first.status_code, second.status_code), (200, 200))
+        self.assertEqual(second.data["status"], "void")
+        asked.assert_not_called()
+
+        paid_response = self.give(amount="50")[0]
+        paid = self.gift(paid_response)
+        self.webhook(self.success(paid))
+        after, asked = self.cancel({"status": "Pending"}, token=paid_response.data["token"])
+        self.assertEqual((after.status_code, after.data["status"]), (200, "received"))
+        asked.assert_not_called()
+
+    def test_a_late_success_after_cancelling_holds_the_gift_for_checking(self):
+        self.cancel({"status": "Pending"})
+        self.webhook(self.success(self.pending))
+        gift = Gift.objects.get(pk=self.pending.pk)
+        self.assertEqual(gift.status, Gift.HELD)
+        self.assertIn("voided", gift.hold_reason)
+
+    def test_cancelling_an_unknown_token_returns_404(self):
+        response, asked = self.cancel(token="not-a-token")
+        self.assertEqual(response.status_code, 404)
+        asked.assert_not_called()
+
+    def test_the_app_origin_may_cancel_its_own_gift(self):
+        response, _ = self.cancel({"status": "Pending"}, HTTP_ORIGIN="https://localhost")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), "https://localhost")
+
+
+
 class StaffTests(GivingTestCase):
     def setUp(self):
         super().setUp()

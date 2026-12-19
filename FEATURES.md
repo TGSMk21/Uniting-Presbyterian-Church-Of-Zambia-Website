@@ -93,6 +93,8 @@ The app opens to the member's own branch and works offline from what it last sav
 | Amounts K20, K50, K100, K200 or your own; the giver sees Lipila's fee before paying | Live | T22 |
 | Mobile Money on Airtel, MTN or Zamtel; the network is worked out from the number | Live | T19, T22 |
 | "Check your phone and enter your PIN", with a retry if the prompt does not arrive | Live | T22 |
+| Cancel an unfinished payment from the app (checks Lipila first so a completed payment is never marked cancelled) | Built, on the working branch | Give updates |
+| Giving history saved on this phone (with offline receipts, total received, and live status refresh for pending gifts; cleared by "Delete my information") | Built, on the working branch | Give updates |
 | A receipt to save as a picture or share | Live | T22 |
 | Remember the number on this phone (optional) | Live | T22 |
 | Clear messages that say what happened and whether money was taken | Live | T24 |

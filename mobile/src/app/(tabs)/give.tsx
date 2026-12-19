@@ -1,7 +1,7 @@
 // Give a tithe, an offering or a gift to a project with Mobile Money (docs/design/GIVING.md).
 // Three steps: the form, waiting for the PIN on the phone, and the result with a receipt.
 import * as Crypto from "expo-crypto";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import Animated, {
@@ -15,12 +15,12 @@ import Animated, {
 } from "react-native-reanimated";
 import {
   amountProblem,
+  cancelGift,
   clearPending,
   displayPhone,
   failureReason,
   FINAL,
   followGift,
-  giftLabel,
   KINDS,
   kwacha,
   loadGivingInfo,
@@ -31,55 +31,39 @@ import {
   normalisePhone,
   parseAmount,
   QUICK_AMOUNTS,
+  readHistory,
   readNumber,
   readPending,
-  receiptText,
   rememberNumber,
   RESEND_AFTER_MS,
+  saveGiftToHistory,
   startGift,
   totalLine,
   writePending,
 } from "../../lib/giving.js";
+import { tn } from "../../lib/i18n/index.js";
 import { haptic } from "../../platform/haptics";
 import { prefs } from "../../platform/prefs";
-import { sharePicture, shareText } from "../../platform/share";
 import { useApp } from "../../state/app";
+import { useT } from "../../state/language";
 import { Rise } from "../../ui/Bits";
 import { BranchList, shortName } from "../../ui/BranchList";
 import { Button } from "../../ui/Button";
 import { useCardStyle } from "../../ui/Card";
 import { Crest } from "../../ui/Crest";
 import { Field } from "../../ui/Field";
-import { Group, ToggleRow } from "../../ui/Group";
-import { CaretDown, Check, CheckCircle, DeviceMobile, DownloadSimple, ShareNetwork, WarningCircle } from "../../ui/icons";
+import { CancelConfirmCard, ReceiptActions, ReceiptCard, type Gift } from "../../ui/GivingParts";
+import { Group, Row, ToggleRow } from "../../ui/Group";
+import { CaretDown, Check, CheckCircle, DeviceMobile, Receipt, WarningCircle } from "../../ui/icons";
 import { Press } from "../../ui/Press";
-import { Screen } from "../../ui/Screen";
+import { RoundButton, Screen } from "../../ui/Screen";
 import { Segmented } from "../../ui/Segmented";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 import { fonts } from "../../ui/tokens";
-import { formatDate } from "../../lib/i18n/index.js";
-import { useT } from "../../state/language";
 
-type Gift = {
-  token: string;
-  status: string;
-  reference?: string;
-  message?: string;
-  reason?: string;
-  amount?: string;
-  fee?: string;
-  total?: string;
-  giving_type?: string;
-  project?: string;
-  branch?: { slug: string; name: string };
-  network?: string;
-  transaction_id?: string;
-  created_at?: string;
-  received_at?: string;
-};
 type Details = { branch: string; giving_type: string; project?: number; amount: string; phone: string; name: string };
-type Answer = { ok: boolean; gift?: Gift; error?: string; repeat?: boolean; retry?: boolean; gone?: boolean };
+type Answer = { ok: boolean; gift?: Gift; error?: string; repeat?: boolean; retry?: boolean; gone?: boolean; offline?: boolean };
 type Phase = "loading" | "form" | "waiting" | "result";
 
 const newKey = (): string => makeKey({ getRandomValues: (a: Uint8Array) => Crypto.getRandomValues(a) } as never);
@@ -87,12 +71,24 @@ const newKey = (): string => makeKey({ getRandomValues: (a: Uint8Array) => Crypt
 const loadInfo = loadGivingInfo as (o: { branch?: string; amount?: string }) => Promise<{ ok: boolean; data?: any; error?: string }>;
 
 export default function Give() {
+  const { c } = useTheme();
   const t = useT();
   const [phase, setPhase] = useState<Phase>("loading");
   const [gift, setGift] = useState<Gift | null>(null);
   const [startedAt, setStartedAt] = useState(0);
+  const [historyCount, setHistoryCount] = useState(0);
   // What was sent, in memory only, so "Try again" can send the prompt again.
   const [lastDetails, setLastDetails] = useState<Details | null>(null);
+
+  const loadHistoryCount = useCallback(() => {
+    void readHistory(prefs).then((list) => setHistoryCount(list.length));
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      loadHistoryCount();
+    }, [loadHistoryCount]),
+  );
 
   // A gift still waiting from before (the app was closed) is picked up again.
   useEffect(() => {
@@ -110,14 +106,21 @@ export default function Give() {
     };
   }, []);
 
+  const recordGift = useCallback((next: Gift) => {
+    void saveGiftToHistory(prefs, next)
+      .then((list) => setHistoryCount(list.length))
+      .catch(() => {});
+  }, []);
+
   const started = useCallback(async (next: Gift, details: Details) => {
     const at = Date.now();
     setLastDetails(details);
     await writePending(prefs, next, at).catch(() => {});
+    recordGift(next);
     setGift(next);
     setStartedAt(at);
     setPhase(FINAL.has(next.status) ? "result" : "waiting");
-  }, []);
+  }, [recordGift]);
 
   const finish = useCallback(async () => {
     await clearPending(prefs).catch(() => {});
@@ -129,10 +132,20 @@ export default function Give() {
     setPhase("form");
   }, [finish]);
 
-
   return (
-    <Screen title={t("Give")} eyebrow={phase === "form" ? t("With Mobile Money") : undefined} tabbed>
-      {phase === "form" ? <GiveForm onStarted={started} /> : null}
+    <Screen
+      title={t("Give")}
+      eyebrow={phase === "form" ? t("With Mobile Money") : undefined}
+      right={
+        phase !== "waiting" ? (
+          <RoundButton label={t("Giving history")} onPress={() => router.push("/giving-history")}>
+            <Receipt size={20} color={c.ink} />
+          </RoundButton>
+        ) : undefined
+      }
+      tabbed
+    >
+      {phase === "form" ? <GiveForm onStarted={started} historyCount={historyCount} /> : null}
       {phase === "waiting" && gift ? (
         <Waiting
           gift={gift}
@@ -141,6 +154,7 @@ export default function Give() {
           network={networkName(gift.network) || networkFor(lastDetails?.phone ?? "")}
           onUpdate={(next) => {
             setGift(next);
+            recordGift(next);
             if (FINAL.has(next.status)) {
               if (next.status === "received") haptic.success();
               else haptic.warn();
@@ -153,6 +167,7 @@ export default function Give() {
             if (answer.ok && answer.gift) await started(answer.gift, lastDetails as Details);
             return answer;
           }}
+          onCancel={async () => cancelGift(gift.token)}
           onStartOver={startOver}
         />
       ) : null}
@@ -179,7 +194,7 @@ type Info =
   | { status: "error"; error: string }
   | { status: "ready"; open: boolean; min?: string; max?: string; projects?: { id: number; title: string }[] };
 
-function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<void> }) {
+function GiveForm({ onStarted, historyCount }: { onStarted: (g: Gift, d: Details) => Promise<void>; historyCount: number }) {
   const { profile, branches } = useApp();
   const { c } = useTheme();
   const t = useT();
@@ -316,6 +331,9 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
         <Crest height={64} />
         <T v="title2" center style={styles.closedTitle}>{t("Not open yet")}</T>
         <T v="callout" color="ink2" center>{t("Giving through the app isn't open yet. Please give at church for now.")}</T>
+        {historyCount > 0 ? (
+          <Button label={t("Giving history")} kind="secondary" small onPress={() => router.push("/giving-history")} />
+        ) : null}
       </View>
     );
   }
@@ -500,6 +518,19 @@ function GiveForm({ onStarted }: { onStarted: (g: Gift, d: Details) => Promise<v
           {t("Your number, the amount and your name, if you give it, are sent to the church and to Lipila, the payment service, to take the payment.")}
         </T>
       </Rise>
+
+      {historyCount > 0 ? (
+        <Rise i={5} style={styles.pad}>
+          <Group>
+            <Row
+              icon={<Receipt size={22} color={c.tint} weight="duotone" />}
+              title={t("Giving history")}
+              detail={tn(historyCount, "1 gift saved on this phone", "{count} gifts saved on this phone")}
+              onPress={() => router.push("/giving-history")}
+            />
+          </Group>
+        </Rise>
+      ) : null}
     </>
   );
 }
@@ -528,6 +559,7 @@ function Waiting({
   network,
   onUpdate,
   onResend,
+  onCancel,
   onStartOver,
 }: {
   gift: Gift;
@@ -536,12 +568,17 @@ function Waiting({
   network: string;
   onUpdate: (g: Gift) => void;
   onResend: () => Promise<Answer>;
+  onCancel: () => Promise<Answer>;
   onStartOver: () => void;
 }) {
+  const { c } = useTheme();
   const t = useT();
   const [now, setNow] = useState(() => Date.now());
   const [resending, setResending] = useState(false);
   const [resendError, setResendError] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelError, setCancelError] = useState<string | null>(null);
   const [trouble, setTrouble] = useState<string | null>(null);
   const update = useRef(onUpdate);
   const over = useRef(onStartOver);
@@ -579,6 +616,21 @@ function Waiting({
   const noAnswer = gift.status === "no_answer";
   const late = now - startedAt > RESEND_AFTER_MS || noAnswer;
 
+  const cancelNow = async () => {
+    setCancelling(true);
+    setCancelError(null);
+    const answer = await onCancel();
+    setCancelling(false);
+    if (answer.ok && answer.gift) {
+      update.current(answer.gift);
+    } else if (answer.gone) {
+      over.current();
+    } else {
+      haptic.warn();
+      setCancelError(answer.error ?? t("Couldn't cancel this gift. Please try again."));
+    }
+  };
+
   return (
     <View style={[styles.pad, styles.centre]} accessibilityLiveRegion="polite">
       <Pulse />
@@ -602,6 +654,29 @@ function Waiting({
       {trouble ? <T v="footnote" color="ink2" center>{trouble}</T> : null}
       <T v="footnote" color="ink3" center>{t("You can close this page. The result will be here when you come back.")}</T>
 
+      {confirmCancel ? (
+        <CancelConfirmCard
+          busy={cancelling}
+          error={cancelError}
+          onConfirm={() => void cancelNow()}
+          onKeepWaiting={() => {
+            setConfirmCancel(false);
+            setCancelError(null);
+          }}
+          onLeave={onStartOver}
+        />
+      ) : (
+        <Button
+          label={t("Cancel payment")}
+          kind="quiet"
+          onPress={() => {
+            haptic.warn();
+            setConfirmCancel(true);
+            setCancelError(null);
+          }}
+        />
+      )}
+
       {late ? (
         <Animated.View entering={FadeIn.duration(240)} style={styles.resend}>
           <T v="headline" center>{t("Didn't get the prompt?")}</T>
@@ -622,7 +697,7 @@ function Waiting({
             <Button label={t("Start again")} kind="secondary" onPress={onStartOver} />
           )}
           <T v="footnote" color="ink2" center>{t("Only enter your PIN once. If an earlier prompt arrives later, you can ignore it.")}</T>
-          {resendError ? <T v="footnote" center style={{ color: "#C62828" }}>{resendError}</T> : null}
+          {resendError ? <T v="footnote" center style={{ color: c.red }}>{resendError}</T> : null}
         </Animated.View>
       ) : null}
     </View>
@@ -632,16 +707,13 @@ function Waiting({
 function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () => void; onDone: () => void; onAgain: () => void }) {
   const { c, reduceMotion } = useTheme();
   const t = useT();
-  const card = useCardStyle();
   const receipt = useRef<ComponentRef<typeof View>>(null);
-  const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     onShown();
   }, [onShown]);
 
   if (gift.status === "received" || gift.status === "held") {
     const held = gift.status === "held";
-    const when = gift.received_at || gift.created_at;
     return (
       <View style={styles.pad}>
         <Animated.View entering={reduceMotion ? FadeIn : ZoomIn.springify().damping(16)} style={styles.okIcon}>
@@ -650,75 +722,27 @@ function Result({ gift, onShown, onDone, onAgain }: { gift: Gift; onShown: () =>
         <T v="title" center style={styles.resultTitle}>{held ? t("Your payment arrived") : t("Thank you")}</T>
         {held ? <T v="callout" color="ink2" center style={styles.resultText}>{gift.message}</T> : null}
 
-        {/* The receipt is drawn as a card so it can be saved as a picture. */}
-        <View ref={receipt} collapsable={false} style={[card, styles.receipt]}>
-          <View style={styles.receiptHead}>
-            <Crest height={46} />
-          </View>
-          <T style={[styles.receiptAmount, { color: c.ink }]} center>{kwacha(gift.amount)}</T>
-          <T v="callout" color="ink2" center>
-            {t("{kind} for {branch}", { kind: giftLabel(gift), branch: gift.branch?.name ?? t("your branch") })}
-          </T>
-          <View style={[styles.receiptRule, { borderColor: c.hairline }]} />
-          <ReceiptLine k={t("Reference")} v={gift.reference ?? ""} />
-          {gift.transaction_id ? <ReceiptLine k={t("{network} transaction", { network: networkName(gift.network) || "Mobile Money" })} v={gift.transaction_id} /> : null}
-          {Number(gift.fee) > 0 ? <ReceiptLine k={t("Total paid")} v={t("{total} (fee {fee})", { total: kwacha(gift.total), fee: kwacha(gift.fee) })} /> : null}
-          {when ? (
-            <ReceiptLine
-              k={t("Date")}
-              v={formatDate(when, "dateTime")}
-            />
-          ) : null}
-        </View>
-
-        {!held ? (
-          <View style={styles.receiptActions}>
-            <Button
-              label={t("Share")}
-              kind="secondary"
-              small
-              icon={<ShareNetwork size={17} color={c.tint} />}
-              onPress={() => void shareText({ title: t("Gift receipt"), text: receiptText(gift) })}
-              style={styles.grow}
-            />
-            <Button
-              label={t("Save picture")}
-              kind="secondary"
-              small
-              icon={<DownloadSimple size={17} color={c.tint} />}
-              onPress={async () => {
-                const result = await sharePicture(receipt, t("Gift receipt"));
-                if (result === "unavailable") setNote(t("Saving a picture works in the app on your phone."));
-                else if (result === "failed") setNote(t("Couldn't make the picture. You can share the receipt as text."));
-              }}
-              style={styles.grow}
-            />
-          </View>
-        ) : null}
-        {note ? <T v="footnote" color="ink2" center style={styles.resultText}>{note}</T> : null}
+        <ReceiptCard gift={gift} cardRef={receipt} />
+        {!held ? <ReceiptActions gift={gift} cardRef={receipt} /> : null}
         <Button label={t("Done")} onPress={onDone} style={styles.giveButton} />
       </View>
     );
   }
 
+  const cancelled = gift.status === "void";
   return (
     <View style={[styles.pad, styles.centre]} accessibilityLiveRegion="polite">
-      <WarningCircle size={60} color={c.red} weight="light" />
-      <T v="title" center>{gift.status === "void" ? t("This gift was cancelled") : t("The payment didn't go through")}</T>
-      <T v="callout" color="ink2" center>{gift.status === "void" ? gift.message : String(failureReason(gift.reason))}</T>
+      <WarningCircle size={60} color={cancelled ? c.ink2 : c.red} weight="light" />
+      <T v="title" center>{cancelled ? t("This gift was cancelled") : t("The payment didn't go through")}</T>
+      <T v="callout" color="ink2" center>
+        {cancelled
+          ? t("If a Mobile Money prompt still appears on your phone, tap Cancel or ignore it. No money is taken unless you enter your PIN.")
+          : String(failureReason(gift.reason))}
+      </T>
       <View style={styles.failActions}>
-        <Button label={t("Try again")} onPress={onAgain} />
+        <Button label={cancelled ? t("Give again") : t("Try again")} onPress={onAgain} />
         <Button label={t("Close")} kind="quiet" onPress={onDone} />
       </View>
-    </View>
-  );
-}
-
-function ReceiptLine({ k, v }: { k: string; v: string }) {
-  return (
-    <View style={styles.receiptLine}>
-      <T v="footnote" color="ink2">{k}</T>
-      <T v="subhead" selectable style={styles.receiptValue}>{v}</T>
     </View>
   );
 }
@@ -755,12 +779,5 @@ const styles = StyleSheet.create({
   okIcon: { alignItems: "center", marginTop: 8 },
   resultTitle: { marginTop: 12 },
   resultText: { marginTop: 8 },
-  receipt: { marginTop: 22, padding: 22, gap: 6 },
-  receiptHead: { alignItems: "center", marginBottom: 12 },
-  receiptAmount: { fontVariant: ["lining-nums"], fontFamily: fonts.display, fontSize: 46, lineHeight: 52 },
-  receiptRule: { borderTopWidth: 1, borderStyle: "dashed", marginVertical: 14 },
-  receiptLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12, paddingVertical: 4 },
-  receiptValue: { flexShrink: 1, textAlign: "right" },
-  receiptActions: { flexDirection: "row", gap: 10, marginTop: 16 },
   failActions: { alignSelf: "stretch", gap: 10, marginTop: 14 },
 });

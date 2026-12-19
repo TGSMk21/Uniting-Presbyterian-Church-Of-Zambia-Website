@@ -248,6 +248,7 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `DocumentBlocks` | `WorkspaceParts.tsx` | `blocks` from `previewOf`. A Word file in a card: headings in `title2` or `headline`, paragraphs in `body` (bold, italic, underline kept), list items with a bullet, tables with hairline rules, and "The rest of this document is on the dashboard." when cut short. |
 | `NotInWorkspace` | `WorkspaceParts.tsx` | The full-screen state for staff whose role isn't in the workspace (content editors, finance admins, the media team). |
 | `Emboss`, `VideoPicture`, `thumbUrl` | `Media.tsx` | The faint crest emboss on navy; a sermon's picture with the play mark. |
+| `GiftStatusBadge`, `ReceiptCard`, `ReceiptActions`, `CancelConfirmCard` | `GivingParts.tsx` | Shared giving pieces: status dot with label (`success`, `tint`, `ink2`, `red`), the flat receipt card with crest and dashed rule, Share and Save picture buttons, and the inline confirmation card for cancelling a pending Mobile Money payment. |
 | `HymnShelf`, `HymnBook` | `HymnShelf.tsx`, `HymnBookIcon.tsx` | The hymnbook shelf and the custom book-and-note icon. |
 | `LiveStage` | `LiveStage.tsx` | The Go live camera screen (landscape, navy). Staff only. |
 | `TabBar`, `TabButton`, `TABS` | `TabBar.tsx` | The four tabs: Today, Bible, Sermons and hymns, Give. Do not add a fifth. |
@@ -276,12 +277,13 @@ Springs are described by response (seconds) and damping ratio, as Apple does
   reminders, the "From your branch" group (four `ToggleRow`s:
   live services with `Broadcast`, the daily message and verse with `SunHorizon`, new events with
   `CalendarDots`, notices with `Megaphone`; `pushNote` from `lib/push.js` is the footer),
-  favourites, privacy, deleting your information and, for staff, the Staff rows.
+  giving history, favourites, privacy, deleting your information and, for staff, the Staff rows.
 - **Permission at the start**: Android's own notification question appears once, straight after
   the branch is chosen (`state/push.tsx`, `shouldAsk` in `lib/push.js`). There is no card of our
   own before it and no card on Today; any later change happens under You.
 - **Detail pages** push on top: `sermon/[id]`, `message/[id]`, `hymnbook/[collection]`,
-  `hymn/[collection]/[id]`, `notices`, `favourites`, `profile`, `events`, `bible-books`.
+  `hymn/[collection]/[id]`, `notices`, `favourites`, `giving-history`, `gift/[token]`, `profile`,
+  `events`, `bible-books`.
 - **Event details** open as a form sheet over the list (`event/[id].tsx`).
 - **Staff pages** live under `src/app/staff/` and register in `src/app/_layout.tsx`. Pattern: a
   list page (`notices`, `events`, `sermons`, `messages`, `posts`) and an edit page (`notice`,

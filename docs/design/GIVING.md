@@ -77,6 +77,7 @@ Names stay optional, so members can give anonymously. Records are never deleted;
 |---|---|---|
 | `POST /api/app/giving/` | the app, to start a gift | rate limits by device and by phone number; amount limits (K1 to K10,000 to start) |
 | `GET /api/app/giving/<token>/` | the app, to follow its own gift | an unguessable token returned when the gift starts |
+| `POST /api/app/giving/<token>/cancel/` | the app, to cancel a pending gift | the same unguessable token; checks Lipila first so a completed payment is never marked cancelled |
 | `POST /api/payments/lipila/webhook/` | Lipila | HMAC-SHA256 signature on the raw body (Standard Webhooks), timestamp within 5 minutes, `webhook-id` so a repeat is never counted twice |
 | `POST /api/tasks/giving-check/` and `/api/tasks/giving-payouts/` | cron-job.org | the same task token as the other scheduled jobs |
 
@@ -110,10 +111,10 @@ A **Giving** section for each branch's finance admin (their branch only) and sup
 **The Give page** slides in from the right like Favourites, with Back to close it, and has three steps:
 
 1. **The form:** the branch (their own by default), tithe, offering or a project, the amount (quick choices K20, K50, K100 and K200, or their own figure), their Mobile Money number (the network is worked out from the number) and an optional name. Under it, the total before they confirm: "Gift K100 + fee K2.50 = K102.50", and a "Give K102.50" button.
-2. **Waiting:** "Check your phone and enter your Mobile Money PIN", with the amount and network. After a minute without an answer: "Didn't get the prompt? Try again".
-3. **The result:** a receipt ("Thank you. K100 received for Chilanga, building fund", the reference and the network's transaction ID), which can be shared or saved as a picture; or a clear reason if it failed ("The payment was cancelled on your phone", "Not enough money in your wallet") with "Try again".
+2. **Waiting:** "Check your phone and enter your Mobile Money PIN", with the amount and network, and a "Cancel payment" button (asking once in place to confirm) that checks Lipila first and marks an unfinished gift cancelled. After a minute without an answer: "Didn't get the prompt? Try again".
+3. **The result:** a receipt ("Thank you. K100 received for Chilanga, building fund", the reference and the network's transaction ID), which can be shared or saved as a picture; or a clear reason if it was cancelled or failed ("The payment was cancelled on your phone", "Not enough money in your wallet") with "Give again" or "Try again".
 
-The member's number can be remembered on the phone, if they choose. While a gift is waiting, the app keeps only its token, so closing the app doesn't lose it; "Delete my information" removes both.
+The member's number can be remembered on the phone, if they choose. While a gift is waiting, the app keeps its token so closing the app doesn't lose it. The app also keeps a local **Giving history** on the phone (up to 200 gifts, without storing the payer's number) so past receipts work offline and unfinished gifts can be checked or cancelled later; "Delete my information" removes the remembered number, any waiting gift and the giving history.
 
 **Built in T22:** "Didn't get the prompt? Try again" sends a new prompt as a new gift, and says to enter the PIN only once. Pressing Give twice, or trying again after the answer was lost on the way back, reuses the same key, so the member is never charged twice. Failures read plainly ("There isn't enough money in your wallet. No money was taken."). When giving isn't open yet, the page says so and shows no form.
 

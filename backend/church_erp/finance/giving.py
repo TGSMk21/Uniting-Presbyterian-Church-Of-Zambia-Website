@@ -288,6 +288,28 @@ def check_gift(gift, now=None):
         return locked
 
 
+def cancel_gift(gift, now=None):
+    """Cancel an in-progress app gift when the giver asks to stop waiting.
+
+    Checks Lipila once first so a payment that already went through is never
+    marked cancelled. If Lipila later reports success for a voided gift,
+    apply_result holds it for the treasurer to check."""
+    if gift.status not in (Gift.PENDING, Gift.NO_ANSWER):
+        return gift
+    now = now or timezone.now()
+    if gift.collection_sent_at is not None:
+        gift = check_gift(gift, now) or gift
+        if gift.status not in (Gift.PENDING, Gift.NO_ANSWER):
+            return gift
+    with transaction.atomic():
+        locked = Gift.objects.select_for_update().select_related("branch", "project").get(pk=gift.pk)
+        if locked.status in (Gift.PENDING, Gift.NO_ANSWER):
+            locked.status = Gift.VOID
+            locked.void_reason = "Cancelled by the giver in the app."
+            locked.save(update_fields=["status", "void_reason"])
+        return locked
+
+
 def waiting_gifts(now=None):
     """App gifts whose result we don't know yet, oldest check first."""
     now = now or timezone.now()

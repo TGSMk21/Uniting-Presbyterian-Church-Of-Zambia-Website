@@ -184,6 +184,21 @@ class AppGiftView(APIView):
         return Response(gift_payload(gift))
 
 
+class AppGiftCancelView(APIView):
+    """The app cancels a pending gift using the unguessable token it was given."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [PublicReadThrottle]
+
+    def post(self, request, token):
+        gift = Gift.objects.select_related("branch", "project").filter(source="app", receipt_token=token).first()
+        if gift is None:
+            return Response({"error": "This gift couldn't be found. If money was taken from your phone, show the Mobile Money message to your branch's treasurer."}, status=404)
+        gift = giving.cancel_gift(gift)
+        return Response(gift_payload(gift))
+
+
 @csrf_exempt
 @require_POST
 def lipila_webhook(request):

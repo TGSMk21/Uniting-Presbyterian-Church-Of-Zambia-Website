@@ -12,8 +12,10 @@ import { readJSON, writeJSON } from "./storage.js";
 export const GIVING_KEYS = {
   number: "upcz.givingNumber",
   pending: "upcz.givingPending",
+  history: "upcz.givingHistory",
 };
 
+export const HISTORY_LIMIT = 200;
 export const QUICK_AMOUNTS = [20, 50, 100, 200];
 export const MIN_AMOUNT = 1;
 export const MAX_AMOUNT = 10000;
@@ -26,6 +28,22 @@ export const KINDS = [
 
 // Statuses that won't change again (no_answer can still turn into received).
 export const FINAL = new Set(["received", "failed", "held", "void"]);
+// Statuses that may still change on the church's server (held can be released by a treasurer).
+const REFRESHABLE = new Set(["pending", "no_answer", "held"]);
+
+const STATUS_META = {
+  received: { label: msg("Received"), tone: "success" },
+  pending: { label: msg("Waiting"), tone: "tint" },
+  no_answer: { label: msg("Waiting"), tone: "tint" },
+  held: { label: msg("Being checked"), tone: "tint" },
+  void: { label: msg("Cancelled"), tone: "ink2" },
+  failed: { label: msg("Not completed"), tone: "red" },
+};
+
+export function giftStatusMeta(status) {
+  const meta = STATUS_META[status] ?? { label: msg("Waiting"), tone: "ink2" };
+  return { label: t(meta.label), tone: meta.tone };
+}
 
 // Zambian Mobile Money numbers: 260, then 9, 7 or 5, then the network's digit.
 const NETWORKS = { 7: "Airtel Money", 6: "MTN MoMo", 5: "Zamtel Kwacha" };
@@ -233,6 +251,15 @@ export async function followGift(token, { fetchImpl, base = API_BASE } = {}) {
   return { ok: false, error: t("The church's server is having trouble. The app will keep checking.") };
 }
 
+export async function cancelGift(token, { fetchImpl, base = API_BASE } = {}) {
+  if (!/^[A-Za-z0-9_-]+$/.test(String(token ?? ""))) return { ok: false, gone: true };
+  const { status, data } = await request(`${base}/app/giving/${token}/cancel/`, { method: "POST", fetchImpl, timeoutMs: 15000 });
+  if (status === 200 && data?.token) return { ok: true, gift: data };
+  if (status === 404) return { ok: false, gone: true };
+  if (status === 0) return { ok: false, offline: true, error: OFFLINE() };
+  return { ok: false, error: serverProblem(status, data, t("Couldn't cancel this gift. Please try again.")) };
+}
+
 // ---- What is kept on the phone ----
 
 // A gift still waiting is kept so closing the app doesn't lose it. Only its
@@ -261,4 +288,94 @@ export async function readNumber(prefs) {
 export async function rememberNumber(prefs, phone, remember) {
   if (remember && normalisePhone(phone)) await writeJSON(prefs, GIVING_KEYS.number, normalisePhone(phone));
   else await prefs.remove(GIVING_KEYS.number);
+}
+
+// History of gifts given from this phone: saved locally so receipts work offline
+// and "Delete my information" removes them. Never stores the payer's number.
+const SNAPSHOT_FIELDS = [
+  "token", "reference", "status", "message", "reason", "amount", "fee", "total",
+  "giving_type", "project", "network", "transaction_id", "created_at", "received_at",
+];
+
+export function giftSnapshot(gift) {
+  if (!gift || typeof gift !== "object") return null;
+  const out = {};
+  for (const field of SNAPSHOT_FIELDS) {
+    if (gift[field] !== undefined && gift[field] !== null && gift[field] !== "") out[field] = gift[field];
+  }
+  if (gift.branch && typeof gift.branch === "object" && (gift.branch.slug || gift.branch.name)) {
+    out.branch = { slug: String(gift.branch.slug ?? ""), name: String(gift.branch.name ?? "") };
+  }
+  return out.token || out.reference ? out : null;
+}
+
+function giftTimeMs(gift) {
+  const raw = gift?.received_at || gift?.created_at;
+  if (!raw) return 0;
+  const ms = Date.parse(raw);
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+export function mergeGift(list, gift) {
+  const snap = giftSnapshot(gift);
+  if (!snap) return Array.isArray(list) ? list : [];
+  const items = Array.isArray(list) ? list.filter((item) => item && typeof item === "object") : [];
+  const match = (item) => (snap.token && item.token === snap.token)
+    || (!snap.token && snap.reference && item.reference === snap.reference);
+  const existing = items.find(match);
+  const merged = existing ? { ...existing, ...snap } : snap;
+  const rest = items.filter((item) => !match(item));
+  const next = [merged, ...rest];
+  next.sort((a, b) => giftTimeMs(b) - giftTimeMs(a));
+  return next.slice(0, HISTORY_LIMIT);
+}
+
+export async function readHistory(prefs) {
+  const saved = await readJSON(prefs, GIVING_KEYS.history, []);
+  if (!Array.isArray(saved)) return [];
+  return saved.map(giftSnapshot).filter(Boolean).sort((a, b) => giftTimeMs(b) - giftTimeMs(a));
+}
+
+export async function saveGiftToHistory(prefs, gift) {
+  const current = await readHistory(prefs);
+  const next = mergeGift(current, gift);
+  await writeJSON(prefs, GIVING_KEYS.history, next);
+  return next;
+}
+
+export function needsRefresh(gift) {
+  return Boolean(gift?.token && REFRESHABLE.has(gift.status));
+}
+
+export async function refreshHistory(prefs, { fetchImpl, base = API_BASE, limit = 10 } = {}) {
+  let list = await readHistory(prefs);
+  const targets = list.filter(needsRefresh).slice(0, limit);
+  if (!targets.length) return { list, updated: false, offline: false };
+  let updated = false;
+  let offline = false;
+  for (const item of targets) {
+    const answer = await followGift(item.token, { fetchImpl, base });
+    if (answer.ok && answer.gift) {
+      list = mergeGift(list, answer.gift);
+      updated = true;
+    } else if (answer.offline) {
+      offline = true;
+      break;
+    }
+  }
+  if (updated) await writeJSON(prefs, GIVING_KEYS.history, list);
+  return { list, updated, offline };
+}
+
+export function historySummary(list) {
+  let receivedCount = 0;
+  let totalCents = 0;
+  for (const item of list ?? []) {
+    if (item?.status !== "received") continue;
+    const amount = Number(item.amount);
+    if (!Number.isFinite(amount)) continue;
+    receivedCount += 1;
+    totalCents += Math.round(amount * 100);
+  }
+  return { receivedCount, receivedTotal: totalCents / 100 };
 }

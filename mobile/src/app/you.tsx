@@ -4,6 +4,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { sortAnnouncements } from "../lib/announcements.js";
+import { readHistory } from "../lib/giving.js";
 import { unreadCount } from "../lib/marks.js";
 import { languageInfo, msg } from "../lib/i18n/index.js";
 import { batteryGuide, needsBatteryGuide } from "../lib/phoneMake.js";
@@ -11,6 +12,7 @@ import { announcementsResource } from "../lib/resources.js";
 import { haptic } from "../platform/haptics";
 import { SITE_URL } from "../lib/staff.js";
 import { openPage, PRIVACY_URL } from "../platform/links";
+import { prefs } from "../platform/prefs";
 import { askForReminders, reminderStatus, type ReminderStatus } from "../platform/reminders";
 import { pushNote } from "../lib/push.js";
 import { useApp } from "../state/app";
@@ -24,7 +26,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Briefcase, Broadcast, Browser, CalendarDots, Translate, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Briefcase, Broadcast, Browser, CalendarDots, Translate, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, Receipt, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -49,6 +51,7 @@ export default function You() {
   const unread = unreadCount(sortAnnouncements(notices.data?.announcements ?? []), marks);
   const kept = Object.values(favs).reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0);
   const [reminders, setReminders] = useState<ReminderStatus>("unavailable");
+  const [historyCount, setHistoryCount] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const brand = (Platform.constants as { Brand?: string } | undefined)?.Brand ?? "";
   const version = Constants.expoConfig?.version ?? "";
@@ -56,6 +59,7 @@ export default function You() {
   useFocusEffect(
     useCallback(() => {
       void reminderStatus().then(setReminders);
+      void readHistory(prefs).then((list: unknown[]) => setHistoryCount(list.length));
       setConfirming(false);
     }, [setReminders, setConfirming]),
   );
@@ -94,6 +98,12 @@ export default function You() {
             title={t("Give")}
             detail={t("Your tithe, offering or a project, with Mobile Money")}
             onPress={() => router.navigate("/give")}
+          />
+          <Row
+            icon={<Receipt size={22} color={c.ink2} weight="duotone" />}
+            title={t("Giving history")}
+            value={historyCount ? String(historyCount) : ""}
+            onPress={() => router.push("/giving-history")}
           />
           <Row icon={<Heart size={22} color={c.red} weight="duotone" />} title={t("Favourites")} value={kept ? String(kept) : ""} onPress={() => router.push("/favourites")} />
           <Row
@@ -210,7 +220,7 @@ export default function You() {
           <Row
             icon={<Trash size={22} color={c.red} weight="duotone" />}
             title={confirming ? t("Tap again to erase everything on this phone") : t("Delete my information from this phone")}
-            detail={t("Your name, branch, email, favourites, added events, reminders, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there.")}
+            detail={t("Your name, branch, email, favourites, added events, reminders, giving history, a remembered Mobile Money number and saved content. Events you put in your phone's calendar stay there.")}
             danger
             chevron={false}
             onPress={() => void erase()}
