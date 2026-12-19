@@ -235,7 +235,7 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `Rise` | `Bits.tsx` | `i` (order), `children`. The once-only rise. |
 | `Initial` | `Bits.tsx` | `name`, `onPress?`, `size` (38). The round initial that opens You. |
 | `EventsButton` | `Bits.tsx` | `count`, `onPress`. The round calendar button left of the initial on Today, with a red count badge (`badgeText`: "9+" past nine) ringed in the paper colour. Says "Events, 2 new events" to screen readers. |
-| `BranchList`, `shortName` | `BranchList.tsx` | Choosing a branch. |
+| `BranchList`, `shortName` | `BranchList.tsx` | `value`, `onChange`, `findNearest?`. Choosing a branch. With `findNearest` (the first open and You, not Give or the staff pickers) it starts with a secondary "Find the nearest branch to me" button (NavigationArrow icon). Found: a "Nearest to you" card (tint label, short name, distance), the branch chosen, a success haptic and an announcement, then "Or choose another" and the list nearest first, each row's footnote ending " · About 3 km away". Refused or off: a centred ink2 footnote saying what happened and to use the list, with "Open settings" when Android won't ask again (T42). |
 | `LanguageList` | `LanguageList.tsx` | `value`, `onChange`. The radio list of languages: the native name, then the English name and a note when the language is not fully translated. Used on the first-run language step and the Language page. |
 | `PickField` | `StaffParts.tsx` | `label`, `value`, `placeholder`, `onPress`, `error?`, `icon?`, `onClear?`. A field that opens a picker (date, time, branch). Stack two vertically rather than side by side on phones. |
 | `BranchSwitch` | `StaffParts.tsx` | `branches`, `branch`, `onChange`. Staff who look after more than one branch. |
@@ -598,6 +598,8 @@ grow (`transform: none`).
 
 **Cards and overview:** `.dash-card-grid`, `.dash-card`, `.dash-card-link`, `.dash-card-title`,
 `.dash-card-footer`, `.dash-stat` (`-figure`, `-title`, `-split`), `.dash-shortcuts`.
+**Sign-in cards:** `.dash-card-crest` puts `CrestLogo` at 72 px with the motto (11 px, 0.1em
+tracking) on two lines under it, so it is no wider than the crest (T42).
 
 **Hand-overs and security:** `.dash-handover`, `.dash-codes`, `.dash-qr`, `.dash-secret`,
 `.dash-copy`, `.dash-key`; two-step sign-in (T37): `.dash-other-ways` ("Use another way" under

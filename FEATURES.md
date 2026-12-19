@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T41.**
+to be made at the end. **Last updated 19 December 2026, after T42.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -18,7 +18,7 @@ of "Still to be made", and change the date above. How things look is described s
 check or release step), **Planned** (designed, with a task number), **Idea** (mentioned, not yet
 designed), **On hold** (paused by the owner).
 
-The "Task" column names where it was built: `T01` to `T41` are in `docs/tasks/` (T12 to T18
+The "Task" column names where it was built: `T01` to `T42` are in `docs/tasks/` (T12 to T18
 were never used); "Phase n" and "Task n.n" are in `AGENT_EXECUTION_PLAN.md` (the website and
 dashboard, built before the task files).
 
@@ -35,6 +35,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | Opening animation: the crest draws itself in on every start (a simple fade with reduce motion) | Live | T25, T26 |
 | Choose your language first: English, Chitumbuka, Chichewa, Chinyanja, then Ichibemba, Chitonga, Silozi, Kikaonde, Chilunda and Luvale. Choosing one changes the page at once; members who started before T38 are not asked | Live | T38 |
 | Welcome: choose your branch and give your name, in a few taps | Live | T25 |
+| "Find the nearest branch to me" on the branch step and in You: asks for the phone's location only on that tap and only while the app is open, chooses the nearest branch, and sorts the list nearest first with "About 3 km away". The location is never sent or saved; with location refused or off, a plain note and the list | Built, on the working branch | T42 |
 | Change branch at any time from You | Live | T25 |
 
 ### Today (tab 1)
@@ -219,6 +220,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Temporary passwords changed at first sign-in; changing your password ends your other sessions | Live | Task 5.1 |
 | Ask for access; the minister or a superuser approves, chooses the role, and the person sets a password from a one-time link | Live | Task 7.2 |
 | Hand over to the app (`/dashboard/app-link`) and see your signed-in phones (`/dashboard/phones`) | Live | T27 |
+| The sign-in cards (sign in, ask for access, set a password, the app hand-over) show the crest with the motto on two short lines under it, no wider than the crest | Built, on the working branch | T42 |
 
 ### Roles
 
@@ -382,7 +384,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 433 website, 281 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 434 website, 288 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
