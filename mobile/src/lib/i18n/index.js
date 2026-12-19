@@ -77,7 +77,7 @@ export function t(text, vars) {
   return translate(current, text, vars);
 }
 
-/** One of two English forms by count, e.g. tn(n, "1 new notice", "{count} new notices"). */
+/** One of two English forms by count, as in tn(n, '1 hour ago', '{count} hours ago'). */
 export function tn(count, one, other, vars) {
   return t(count === 1 ? one : other, { count, ...vars });
 }

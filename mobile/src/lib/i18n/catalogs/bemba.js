@@ -1,2 +1,40 @@
-// bemba: words for the app (T38). Draft, to be checked by a speaker.
-export default { months: [], weekdays: [], strings: {} };
+// Ichibemba (Bemba): the app's first words (T38). A short draft of the words seen most, checked
+// by a Bemba speaker at the church before release; the rest shows in English until the church's
+// translators fill it in (docs/translations/app-words.csv).
+export default {
+  months: ["Januari", "Februari", "Machi", "Epreo", "Mei", "Juni", "Julai", "Ogasti", "Septemba", "Oktoba", "Novemba", "Disemba"],
+  weekdays: ["Pa Mulungu", "Palichimo", "Palichibili", "Palichitatu", "Palichine", "Palichisano", "Pachibelushi"],
+  weekdaysShort: ["Mul", "Cim", "Bil", "Tat", "Ine", "San", "Bel"],
+  strings: {
+    "Back": "Bweleleni",
+    "Begin": "Tendekeni",
+    "Calendar": "Kalenda",
+    "Choose your branch": "Saleni icipande cenu",
+    "Choose your language": "Saleni ululimi lwenu",
+    "Close": "Isaleni",
+    "Continue": "Twalilileni",
+    "Daily message": "Ilyashi lya bushiku",
+    "Events": "Ifyakucitika",
+    "Give": "Peeleni",
+    "Good morning, {name}.": "Mwashibukeni, {name}.",
+    "Hymns": "Inyimbo",
+    "Language": "Ululimi",
+    "Live now": "Nomba line",
+    "Not translated yet, shown in English": "Tacilapilibulwa, cili mu Cisungu",
+    "Partly translated, the rest in English": "Capilibulwa panono, ifyashala fili mu Cisungu",
+    "Save": "Sungeni",
+    "Sermon": "Ukushimikila",
+    "Sermons": "Ukushimikila",
+    "Sermons and hymns": "Ukushimikila na nyimbo",
+    "Thank you": "Natotela",
+    "Today": "Lelo",
+    "Today's verse": "Ivesi lya lelo",
+    "Tomorrow": "Mailo",
+    "Try again": "Eseniko na kabili",
+    "What is your first name?": "Ishina lyenu lya kubalilapo ni nani?",
+    "Yesterday": "Mailo",
+    "You": "Imwe",
+    "Your branch": "Icipande cenu",
+    "Your first name": "Ishina lyenu lya kubalilapo",
+  },
+};

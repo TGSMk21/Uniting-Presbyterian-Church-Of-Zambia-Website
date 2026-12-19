@@ -15,8 +15,11 @@ import { useTheme } from "./theme";
 // Below this share of the app's words, a language is marked as partly translated.
 const MOSTLY_DONE = 0.9;
 
-export function isPartlyTranslated(code: string) {
-  return coverage(code, APP_KEYS) < MOSTLY_DONE;
+export function translationNote(code: string, t: (text: string) => string) {
+  const share = coverage(code, APP_KEYS);
+  if (share === 0) return t("Not translated yet, shown in English");
+  if (share < MOSTLY_DONE) return t("Partly translated, the rest in English");
+  return "";
 }
 
 export function LanguageList({ value, onChange }: { value: string; onChange: (code: string) => void }) {
@@ -27,8 +30,7 @@ export function LanguageList({ value, onChange }: { value: string; onChange: (co
     <View style={[card, styles.list]} accessibilityRole="radiogroup">
       {LANGUAGES.map((lang, i) => {
         const on = lang.code === value;
-        const partly = isPartlyTranslated(lang.code);
-        const detail = [lang.native !== lang.name ? lang.name : "", partly ? t("Partly translated, the rest in English") : ""]
+        const detail = [lang.native !== lang.name ? lang.name : "", translationNote(lang.code, t)]
           .filter(Boolean)
           .join(". ");
         return (
