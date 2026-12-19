@@ -132,6 +132,7 @@ export async function verifyCode(previousState, formData) {
     await endChallenge();
     redirect("/dashboard/login");
   }
+  if (status === 429 && data?.wait === true && typeof data.detail === "string") return { error: data.detail };
   return { error: codeFailureMessage(status, way) };
 }
 
@@ -140,7 +141,8 @@ export async function sendEmailCode() {
   const { challenge, info } = await challengeOrStart();
   const result = await emailCode(challenge);
   if (result.sent) await saveTwoStep({ ...info, sent: true });
-  return { ...result, notice: result.sent ? "A new code is on its way." : null };
+  // A refused "send a new code" leaves the earlier code, and its box, in place.
+  return { ...result, sent: result.sent || info.sent, notice: result.sent ? "A new code is on its way." : null };
 }
 
 // What the browser needs to ask for a passkey: { options } or { error }.

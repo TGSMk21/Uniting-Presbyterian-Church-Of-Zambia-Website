@@ -98,6 +98,7 @@ export default function TwoStepSettings({ initial, suggestedName = "Passkey" }) 
       }
       const result = await addPasskey(credential, name);
       if (result.status) setStatus(result.status);
+      if (!result.error) setName(suggestedName);
       if (result.codes) setCodes(result.codes);
       setMessage({ error: result.error || null, notice: result.notice || null });
     } finally {

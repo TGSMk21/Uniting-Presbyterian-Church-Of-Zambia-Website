@@ -127,7 +127,11 @@ class LoginVerifyView(APIView):
         user = challenged_user(request)
         credentials = check_lockout(request, user)
         method = "email" if request.data.get("method") == "email" else ""
-        if not two_factor.verify_code(user, request.data.get("code", ""), method):
+        code = request.data.get("code", "")
+        if two_factor.must_wait(user, code, method):
+            # Right or wrong, a code isn't checked yet; saying it's wrong would mislead.
+            return Response({"detail": two_factor.WAIT_MESSAGE, "wait": True}, status=429)
+        if not two_factor.verify_code(user, code, method):
             count_failure(request, user, credentials)
             raise SecondStepRefused("That code isn't right.", code="code_invalid")
         return signed_in_response(request, user)

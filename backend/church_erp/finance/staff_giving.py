@@ -58,9 +58,15 @@ def masked(number):
     return f"{number[:5]}•••{number[-4:]}" if len(number) >= 10 else number
 
 
+APP_NEEDED = ("Giving changes need a code from the authenticator app. Set it up on the "
+              "Two-step login page, then try again.")
+
+
 def require_code(user, code):
-    if not two_factor.has_two_factor(user):
-        raise PermissionDenied("Turn on two-step sign-in first.")
+    # Money needs a fresh code from the authenticator app; codes by email and passkeys
+    # are for signing in (T37).
+    if not two_factor.has_app(user):
+        raise PermissionDenied(APP_NEEDED)
     if two_factor.must_wait(user, code or ""):
         raise ValidationError({"code": [two_factor.WAIT_MESSAGE]})
     if not two_factor.verify_code(user, code or ""):

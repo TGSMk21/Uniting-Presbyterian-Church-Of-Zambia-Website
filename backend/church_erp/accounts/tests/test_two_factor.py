@@ -191,7 +191,10 @@ class SignInWithTwoFactorTests(TwoFactorTestCase):
         challenge = self.challenge()
         self.verify(challenge, "000000")
         code = str(totp(self.device.bin_key)).zfill(6)
-        self.assertEqual(self.verify(challenge, code).status_code, 401)
+        # Not checked yet, and they're told to wait rather than that it's wrong (T37).
+        response = self.verify(challenge, code)
+        self.assertEqual(response.status_code, 429)
+        self.assertIn("Wait a few seconds", response.data["detail"])
 
 
 class RequiredSetUpTests(TwoFactorTestCase):

@@ -558,7 +558,11 @@ grow (`transform: none`).
 `.dash-card-footer`, `.dash-stat` (`-figure`, `-title`, `-split`), `.dash-shortcuts`.
 
 **Hand-overs and security:** `.dash-handover`, `.dash-codes`, `.dash-qr`, `.dash-secret`,
-`.dash-copy`, `.dash-key`.
+`.dash-copy`, `.dash-key`; two-step sign-in (T37): `.dash-other-ways` ("Use another way" under
+the card), `.dash-resend` (send a new code), and on the two-step page `.dash-two-step-sections`,
+`.dash-two-step-row` (a passkey), `.dash-two-step-remove`, `.dash-two-step-confirm` (the password
+asked before removing or making new codes, in place of a dialog), `.dash-two-step-add`,
+`.dash-two-step-codes`.
 
 **Review:** `.dash-review`, `.dash-review-bar`, `.dash-review-when`, `.dash-review-actions`,
 `.dash-preview` (`-kicker`, `-title`, `-verse`, `-text`, `-sign`).
@@ -580,6 +584,7 @@ Components (`presbyterian-web/components/DashboardComponents/`):
 | `GoLiveSwitch`, `YoutubeCard` | | May go live, and connecting YouTube |
 | `PersonForm`, `PersonActions`, `BranchAdminForm`, `BranchDetailsForm`, `PositionMap` | | People and branches |
 | `LoginForm`, `TwoFactorSetupForm`, `CodeForm`, `PasswordForm`, `SetPasswordForm`, `RequestAccessForm`, `AppLinkForm`, `LinkMessage` | | Signing in, two-step login, the app hand-off |
+| `EmailCodeStep`, `PasskeySignIn`, `TwoStepSettings` | `email-code-step.js`, `passkey-sign-in.js`, `two-step-settings.js` | The email and passkey steps of sign-in, and the two-step login page (T37). Passkey wording comes from `passkeyProblem` in `Utilities/twoStep.mjs` |
 
 Workspace components (`components/WorkspaceComponents/`): meetings, attendees, documents and their
 viewer, checklists, deliverables, the notification bell, the person picker, the written editor

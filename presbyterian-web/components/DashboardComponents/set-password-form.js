@@ -15,8 +15,8 @@ function Choose({ token, username, firstName }) {
       <>
         <p className="dash-notice" role="status">Your password is set.</p>
         <p className="dash-text">
-          Sign in with your username <strong>{state.username}</strong> and your new password. You may be asked to set up
-          two-step login on your phone next.
+          Sign in with your username <strong>{state.username}</strong> and your new password. You may then be asked for a
+          code sent to your email.
         </p>
         <Link href="/dashboard/login" className="btn-primary dash-submit" prefetch={false}>Sign in</Link>
       </>

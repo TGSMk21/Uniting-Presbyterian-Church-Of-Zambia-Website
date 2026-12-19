@@ -75,8 +75,9 @@ class WalletSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         # Checked last, so a mistake elsewhere in the form doesn't use up the code.
         user = self.context["request"].user
-        if not two_factor.has_two_factor(user):
-            raise PermissionDenied("Turn on two-step sign-in before changing branch wallets.")
+        if not two_factor.has_app(user):
+            raise PermissionDenied("Wallet changes need a code from the authenticator app. Set it up on the "
+                                   "Two-step login page, then try again.")
         if two_factor.must_wait(user, attrs.get("code", "")):
             raise serializers.ValidationError({"code": [two_factor.WAIT_MESSAGE]})
         if not two_factor.verify_code(user, attrs.get("code", "")):

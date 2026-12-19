@@ -124,6 +124,20 @@ class EmailIsTheDefaultTests(TwoStepTestCase):
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.data["detail"], "That code isn't right.")
 
+    @override_settings(OTP_EMAIL_THROTTLE_FACTOR=60)
+    def test_straight_after_a_wrong_code_the_right_one_is_told_to_wait(self):
+        challenge = self.challenge()
+        self.email_code(challenge)
+        code = last_code()
+        self.verify(challenge, "000000" if code != "000000" else "111111")
+        response = self.verify(challenge, code)
+        self.assertEqual(response.status_code, 429)
+        self.assertIs(response.data["wait"], True)
+        self.assertEqual(response.data["detail"], "Too many wrong codes. Wait a few seconds, then try again.")
+        # Waiting doesn't use up the code.
+        EmailDevice.objects.filter(user=self.manager).update(throttling_failure_count=0)
+        self.assertEqual(self.verify(challenge, code).status_code, 200)
+
     def test_an_emailed_code_is_not_taken_for_an_app_code(self):
         challenge = self.challenge()
         self.email_code(challenge)
@@ -484,3 +498,16 @@ class QuietLogsTests(TwoStepTestCase):
             self.email_code(challenge)
         code = last_code()
         self.assertFalse(any(code in line for line in logs.output))
+
+
+class MoneyStillNeedsTheAppTests(TwoStepTestCase):
+    def test_codes_by_email_dont_approve_money(self):
+        from rest_framework.exceptions import PermissionDenied
+
+        from church_erp.finance.staff_giving import require_code
+        self.assertEqual(two_factor.methods(self.manager), ["email"])
+        with self.assertRaises(PermissionDenied) as caught:
+            require_code(self.manager, "123456")
+        self.assertIn("authenticator app", str(caught.exception.detail))
+        device = enable_two_factor(self.manager)
+        require_code(self.manager, current_code(device))

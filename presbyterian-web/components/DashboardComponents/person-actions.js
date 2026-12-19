@@ -10,12 +10,12 @@ const QUESTIONS = {
   suspend: { title: "Suspend this account?", message: "They'll be signed out straight away and can't sign in until it's restored.", confirmLabel: "Suspend", danger: true },
   restore: { title: "Restore this account?", message: "They'll be able to sign in again.", confirmLabel: "Restore" },
   "reset-password": { title: "Make a new set-password link?", message: "Their current password stops working and they're signed out until they use the link.", confirmLabel: "Make a link" },
-  "reset-two-factor": { title: "Reset two-step login?", message: "They'll set it up again on their phone when they next sign in.", confirmLabel: "Reset", danger: true },
+  "reset-two-factor": { title: "Reset two-step login?", message: "Their passkeys, authenticator app and recovery codes are removed. Next time they sign in with a code by email, or set up a new way.", confirmLabel: "Reset", danger: true },
 };
 const DONE = {
   suspend: "Suspended.",
   restore: "Restored.",
-  "reset-two-factor": "Two-step login reset. They'll set it up again when they next sign in.",
+  "reset-two-factor": "Two-step login reset. Their passkeys, app and recovery codes are removed.",
 };
 
 export default function PersonActions({ id, username, isActive, superuser, twoFactor }) {

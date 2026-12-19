@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T35.**
+to be made at the end. **Last updated 19 December 2026, after T37.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -180,7 +180,9 @@ their role allows, for their own branch (superusers: any branch, and national po
 | Feature | Status | Task |
 | --- | --- | --- |
 | Secure sign-in with lockout after repeated wrong passwords | Live | Task 5.1 |
-| Two-step login with an authenticator app and 10 recovery codes; required for superusers and branch admins | Live | Task 5.1 |
+| Two-step login with a code by email (the default: nothing to set up), a passkey or an authenticator app, plus 10 recovery codes with a passkey or the app; required for superusers, branch admins and finance admins; sign-in starts with the way chosen first, the others under "Use another way" | Built; codes by email on once Resend's domain and key are in Render | Task 5.1, T37 |
+| The two-step login page: choose the way asked for first, send a test code, add, name and remove passkeys, set up or remove the app, make new recovery codes (removing and new codes ask for the password) | Live | T37 |
+| The Django admin's sign-in takes a code by email ("Email me a code"), an app code or a recovery code | Built; on with codes by email | T37 |
 | Temporary passwords changed at first sign-in; changing your password ends your other sessions | Live | Task 5.1 |
 | Ask for access; the minister or a superuser approves, chooses the role, and the person sets a password from a one-time link | Live | Task 7.2 |
 | Hand over to the app (`/dashboard/app-link`) and see your signed-in phones (`/dashboard/phones`) | Live | T27 |
@@ -253,7 +255,7 @@ Every page and API address checks the person's role and branch; nobody sees anot
 | Every gift and payout, including those waiting, held or with the payer | Live | T21 |
 | Cash and bank giving entered by hand; a wrong record is voided with a reason, never deleted | Live | T21 |
 | The projects members can give to | Live | T21 |
-| Branch wallets (superusers): a fresh authenticator code for every change; a new number waits 24 hours and must receive a K1 check | Live | T20 |
+| Branch wallets (superusers): a fresh authenticator app code for every change (codes by email and passkeys don't approve money); a new number waits 24 hours and must receive a K1 check | Live | T20 |
 
 ### People and branches
 
@@ -339,7 +341,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,321 backend (including an access matrix that tries every staff address as every role), 412 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -353,6 +355,7 @@ person must bring, and share documents only with the people who should see them.
 | Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20% (`mobile/RELEASE.md`) | Gets the app to members through the store |
 | Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
+| Email for sign-in codes: verify a domain in Resend, then put `RESEND_API_KEY` and `EMAIL_FROM` in Render, and give every minister, branch admin and finance admin an email address (`docs/tasks/T37-two-step-choices.md`, "For the owner") | Turns on T37's codes by email |
 | Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
 
 ---

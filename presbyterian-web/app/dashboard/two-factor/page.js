@@ -15,7 +15,7 @@ export default async function TwoStepPage() {
 
   return (
     <main className="dash-main dash-two-step">
-      {!settingUp && <Link href="/dashboard" className="dash-back" prefetch={false}>Back to the overview</Link>}
+      {!settingUp && <Link href="/dashboard" className="dash-link" prefetch={false}>← Overview</Link>}
       <h1 className="dash-heading">Two-step login</h1>
       {settingUp ? (
         <p className="dash-notice-warning dash-text">
