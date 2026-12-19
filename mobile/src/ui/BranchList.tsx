@@ -46,7 +46,8 @@ export function BranchList({ branches, value, onChange }: { branches: Branch[]; 
                 key={b.slug}
                 scaleTo={0.985}
                 accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 accessibilityLabel={b.name}
                 onPress={() => {
                   haptic.select();

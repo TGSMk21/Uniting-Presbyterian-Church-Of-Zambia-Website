@@ -38,7 +38,8 @@ export function LanguageList({ value, onChange }: { value: string; onChange: (co
             key={lang.code}
             scaleTo={0.985}
             accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
+            accessibilityState={{ checked: on }}
+            aria-checked={on}
             accessibilityLabel={detail ? `${lang.native}. ${detail}` : lang.native}
             onPress={() => {
               haptic.select();

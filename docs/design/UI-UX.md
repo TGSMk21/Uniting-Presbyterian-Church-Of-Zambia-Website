@@ -82,6 +82,11 @@ These rules are checked by `mobile/tests/wording.test.mjs` and
 - Labels are sentence case, never spaced or tracked capitals, except the website's small red
   section labels (`.section-label`, `.nat-eyebrow`), which are uppercase by design.
 - Times are Zambia time. Dates read "Sun 20 Dec" (short) or "Sunday 20 December" (long).
+- **The app speaks the member's language** (T38). Every member-facing text goes through `t()`,
+  `tn()` (one or many) or `msg()` (a text kept in a list, translated where shown), from
+  `src/lib/i18n` or `useT()` in a component. Dates go through `formatDate`, `shortMonth` and
+  `weekdayShort`, never `toLocaleDateString`. After adding text, run `npm run words` in
+  `mobile/`. The staff screens, the church's name and what the branch writes stay as written.
 
 ### 2.3 Accessibility, for every surface
 
@@ -230,6 +235,7 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `Rise` | `Bits.tsx` | `i` (order), `children`. The once-only rise. |
 | `Initial` | `Bits.tsx` | `name`, `onPress?`, `size` (38). The round initial that opens You. |
 | `BranchList`, `shortName` | `BranchList.tsx` | Choosing a branch. |
+| `LanguageList` | `LanguageList.tsx` | `value`, `onChange`. The radio list of languages: the native name, then the English name and a note when the language is not fully translated. Used on the first-run language step and the Language page. |
 | `PickField` | `StaffParts.tsx` | `label`, `value`, `placeholder`, `onPress`, `error?`, `icon?`, `onClear?`. A field that opens a picker (date, time, branch). Stack two vertically rather than side by side on phones. |
 | `BranchSwitch` | `StaffParts.tsx` | `branches`, `branch`, `onChange`. Staff who look after more than one branch. |
 | `RemoveRow` | `StaffParts.tsx` | `what`, `onRemove`, `busy?`, `footer?` ("Members will stop seeing it."). The red remove row at the end of an edit screen, with a confirmation. |
@@ -244,14 +250,17 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `CrashScreen` | `CrashScreen.tsx` | Shown when a screen throws. |
 | Icons | `icons.ts`, `phosphor-icons.d.ts` | Phosphor icons, **filled** weight in the tab bar, regular elsewhere. To add one, export it from `icons.ts` **and** declare it in `phosphor-icons.d.ts`. |
 | `ThemeProvider`, `useTheme` | `theme.tsx` | `{ scheme, c, pref, setPref, reduceMotion, appReduceMotion, setAppReduceMotion }`. |
+| `LanguageProvider`, `useLanguage`, `useT` | `src/state/language.tsx` | `{ lang, chosen, choose, t }`. `useT()` returns a `t` that redraws the screen when the language changes. |
 
 ### 3.7 Navigation and screens
 
 - **Four tabs** (`src/app/(tabs)/`): Today (`index.tsx`), Sermons and hymns (`sermons.tsx`),
   Events (`events.tsx`), Give (`give.tsx`). Each tab is a filled icon with its name underneath and
   a soft pill behind the current one; each tab is as wide as its name needs.
+- **First run** (`welcome.tsx`): language, then hello, name and branch. The language step comes
+  first so everything after it is in the member's language.
 - **You** (`you.tsx`) opens from the initial in the top corner of Today. It holds the profile,
-  branch, appearance, reduce motion, reminders, the "From your branch" group (four `ToggleRow`s:
+  branch, language (`language.tsx`, the same `LanguageList`), appearance, reduce motion, reminders, the "From your branch" group (four `ToggleRow`s:
   live services with `Broadcast`, the daily message and verse with `SunHorizon`, new events with
   `CalendarDots`, notices with `Megaphone`; `pushNote` from `lib/push.js` is the footer),
   favourites, privacy, deleting your information and, for staff, the Staff rows.
@@ -317,6 +326,8 @@ from screens; never import a native library directly in a screen.
 4. Put logic that can be tested in `src/lib/*.js` (plain JavaScript) with a test in `tests/`.
 5. Cover the states in 3.9, both themes, reduce motion and text at 1.6 times.
 6. Add the screen to the emulator walk (`scripts/android_smoke.py`) if members reach it.
+7. For a member screen, write every text through `t()`, `tn()` or `msg()` and run `npm run words`
+   (see 2.2). Staff screens stay in English.
 
 ---
 

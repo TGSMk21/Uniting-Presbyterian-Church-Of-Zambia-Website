@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T37.**
+to be made at the end. **Last updated 19 December 2026, after T38.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -33,6 +33,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | Feature | Status | Task |
 | --- | --- | --- |
 | Opening animation: the crest draws itself in on every start (a simple fade with reduce motion) | Live | T25, T26 |
+| Choose your language first: English, Chitumbuka, Chichewa, Chinyanja, then Ichibemba, Chitonga, Silozi, Kikaonde, Chilunda and Luvale. Choosing one changes the page at once; members who started before T38 are not asked | Live | T38 |
 | Welcome: choose your branch and give your name, in a few taps | Live | T25 |
 | Change branch at any time from You | Live | T25 |
 
@@ -88,6 +89,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | --- | --- | --- |
 | Your details and your branch | Live | T25 |
 | Favourites and notices | Live | T06, T25 |
+| Language: change it at any time; the whole app changes at once. Kept when "Delete my information" is used | Live | T38 |
 | Appearance: light, dark or follow the phone | Live | T25 |
 | Reduce motion (as well as the phone's own setting) | Live | T25 |
 | Event reminders on or off, with a plain explanation before Android asks | Live | T04 |
@@ -105,6 +107,7 @@ The app opens to the member's own branch and works offline from what it last sav
 | Photos in the right size for each screen | Live | T11 |
 | Text grows with the phone's text size; works with TalkBack | Live | T25 |
 | Every APK is walked through on an Android emulator in CI | Live | T26 |
+| In the member's language: every member screen, the tabs, the greeting, dates (our own month and day names) and error messages. Tumbuka, Chewa and Nyanja are complete drafts for a native speaker to check; Bemba is started; Tonga, Lozi, Kaonde, Lunda and Luvale show in English until translated, and say so. What the branch writes, server messages and the staff screens stay as written | Live; drafts to check | T38 |
 
 ---
 
@@ -341,7 +344,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 243 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 255 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -356,6 +359,7 @@ person must bring, and share documents only with the people who should see them.
 | Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
 | Email for sign-in codes: verify a domain in Resend, then put `RESEND_API_KEY` and `EMAIL_FROM` in Render, and give every minister, branch admin and finance admin an email address (`docs/tasks/T37-two-step-choices.md`, "For the owner") | Turns on T37's codes by email |
+| Translations: a native speaker reads the Tumbuka, Chewa and Nyanja drafts, and translators fill Bemba, Tonga, Lozi, Kaonde, Lunda and Luvale, all in the sheet `docs/translations/app-words.csv` (`docs/tasks/T38-app-languages.md`, "For the owner") | Members read words that sound right; the other six languages fill in |
 | Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
 
 ---
