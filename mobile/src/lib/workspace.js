@@ -158,6 +158,8 @@ export function workTag(work, today = zambiaDay()) {
   if (work?.status === "changes") return { text: "Sent back for changes", tone: "red" };
   if (work?.overdue || (work?.due_on && work.due_on < today)) return { text: `Overdue, was due ${due}`, tone: "red" };
   if (work?.due_on === today) return { text: "Due today", tone: "tint" };
+  const tomorrow = isoDay(new Date(Date.parse(`${today}T00:00:00Z`) + 24 * 60 * 60 * 1000));
+  if (work?.due_on === tomorrow) return { text: "Due tomorrow", tone: "tint" };
   return { text: due ? `Due ${due}` : "To do", tone: "ink2" };
 }
 
@@ -278,4 +280,11 @@ export function workspaceProblem(status, data) {
     if (first) return first;
   }
   return "Nothing changed. Please try again in a moment.";
+}
+
+// When a page's own item couldn't be loaded.
+export function loadingProblem(status, data) {
+  if (status === 0) return "You're offline. Pull down to try again when you're back online.";
+  if (status >= 500) return "This couldn't be loaded just now. Pull down to try again.";
+  return workspaceProblem(status, data);
 }

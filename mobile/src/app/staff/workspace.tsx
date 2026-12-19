@@ -100,9 +100,9 @@ export default function StaffWorkspace() {
       </View>
 
       {a?.meetings?.length ? (
-        <>
+        <View style={styles.block}>
           <SectionHead title="This week" />
-          <View style={styles.list}>
+          <View style={styles.cards}>
             {a.meetings.map((m) => {
               const tag = meetingTag(m);
               return (
@@ -119,16 +119,16 @@ export default function StaffWorkspace() {
               );
             })}
           </View>
-        </>
+        </View>
       ) : null}
 
-      <SectionHead
-        title={n?.unread ? `Notifications, ${n.unread} new` : "Notifications"}
-        action={n?.unread ? "Mark all as read" : undefined}
-        onAction={busy ? undefined : () => void readAll()}
-      />
-      <View style={styles.pad}>
-        {notes.problem ? <Problem text={notes.problem} /> : null}
+      <View style={styles.block}>
+        <SectionHead
+          title={n?.unread ? `Notifications, ${n.unread} new` : "Notifications"}
+          action={n?.unread ? "Mark all as read" : undefined}
+          onAction={busy ? undefined : () => void readAll()}
+        />
+        {notes.problem ? <View style={styles.space}><Problem text={notes.problem} /></View> : null}
         {n?.results?.length ? (
           <Group>
             {n.results.slice(0, 30).map((note) => (
@@ -156,7 +156,9 @@ export default function StaffWorkspace() {
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: 16, marginBottom: 16, gap: 10 },
-  list: { paddingHorizontal: 16, gap: 12, marginBottom: 16 },
+  block: { paddingHorizontal: 16, marginBottom: 16 },
+  cards: { gap: 12 },
+  space: { marginBottom: 10 },
   item: { padding: 18, gap: 6 },
   unread: { width: 9, height: 9, borderRadius: 5 },
 });

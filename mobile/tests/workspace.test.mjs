@@ -6,7 +6,7 @@ import {
   DOCUMENT_TABS, MEETING_TABS, WORK_TABS, attendeeCounts, attentionRows, documentKind, documentLine, documentsListPath,
   documentsPath, handInBody, joinLink, mayRespond, meetingTag, meetingWhen, meetingWhere, meetingsListPath, meetingsPath,
   notificationPath, oneOf, previewOf, readsInApp, responseLabel, reviewBody, whenAgo, workFor, workListPath, workPath,
-  workTag, workspaceProblem, workspaceRoute, zambiaDay,
+  workTag, workspaceProblem, workspaceRoute, zambiaDay, loadingProblem,
 } from "../src/lib/workspace.js";
 
 // 10:00 in Zambia on Wed 10 March 2027 is 08:00 UTC.
@@ -77,6 +77,7 @@ test("where work stands", () => {
   const today = "2027-03-10";
   assert.deepEqual(workTag({ status: "todo", due_on: "2027-03-12" }, today), { text: "Due Fri 12 Mar", tone: "ink2" });
   assert.deepEqual(workTag({ status: "todo", due_on: today }, today), { text: "Due today", tone: "tint" });
+  assert.deepEqual(workTag({ status: "todo", due_on: "2027-03-11" }, today), { text: "Due tomorrow", tone: "tint" });
   assert.deepEqual(workTag({ status: "todo", due_on: "2027-03-08", overdue: true }, today), { text: "Overdue, was due Mon 8 Mar", tone: "red" });
   assert.deepEqual(workTag({ status: "changes", due_on: "2027-03-08" }, today), { text: "Sent back for changes", tone: "red" });
   assert.deepEqual(workTag({ status: "submitted" }, today), { text: "Handed in", tone: "ink2" });
@@ -160,4 +161,10 @@ test("problems read as sentences", () => {
   assert.match(workspaceProblem(403), /ministers, elders and office holders/);
   assert.equal(workspaceProblem(400, { note: ["Say what needs changing."] }), "Say what needs changing.");
   for (const status of [0, 401, 403, 404, 400, 500]) assert.match(workspaceProblem(status, {}), /[.?]$/);
+});
+
+test("a page that couldn't load says how to try again", () => {
+  assert.equal(loadingProblem(0), "You're offline. Pull down to try again when you're back online.");
+  assert.equal(loadingProblem(502), "This couldn't be loaded just now. Pull down to try again.");
+  assert.match(loadingProblem(404), /couldn't be found/);
 });

@@ -3,7 +3,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { workspaceProblem } from "../lib/workspace.js";
+import { loadingProblem } from "../lib/workspace.js";
 import { useStaff } from "../state/staff";
 import { Empty } from "./Bits";
 import { Card } from "./Card";
@@ -43,7 +43,7 @@ export function useWorkspaceItem<Item>(path: string | null) {
       setItem(data as Item);
       setProblem(null);
     } else {
-      setProblem(workspaceProblem(status, data));
+      setProblem(loadingProblem(status, data));
     }
   }, [path, request, signedIn]);
 
@@ -68,14 +68,15 @@ export function NotInWorkspace() {
 type Run = { text: string; b: boolean; i: boolean; u: boolean };
 type Block = { type: string; level?: number; runs?: Run[]; rows?: string[][] };
 
-function Runs({ runs }: { runs: Run[] }) {
+// Inside a heading the runs keep the heading's type; elsewhere they are body text.
+function Runs({ runs, v = "body" }: { runs: Run[]; v?: "body" | "headline" | "title2" }) {
   return (
     <>
       {runs.map((run, i) => (
         <T
           key={i}
-          v="body"
-          style={[run.b && styles.bold, run.i && styles.italic, run.u && styles.under]}
+          v={v}
+          style={[run.b && v === "body" && styles.bold, run.i && styles.italic, run.u && styles.under]}
         >
           {run.text}
         </T>
@@ -91,7 +92,8 @@ export function DocumentBlocks({ blocks }: { blocks: Block[] }) {
     <Card style={styles.page}>
       {blocks.map((block, i) => {
         if (block.type === "heading") {
-          return <T key={i} v={block.level && block.level > 1 ? "headline" : "title2"} accessibilityRole="header" selectable><Runs runs={block.runs ?? []} /></T>;
+          const v = block.level && block.level > 1 ? "headline" : "title2";
+          return <T key={i} v={v} accessibilityRole="header" selectable><Runs runs={block.runs ?? []} v={v} /></T>;
         }
         if (block.type === "item") {
           return (

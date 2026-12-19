@@ -106,7 +106,6 @@ export default function StaffMeeting() {
                   onPress={() => void respond(answer)}
                   busy={busy === answer}
                   disabled={Boolean(busy)}
-                  style={styles.flex}
                 />
               );
             })}
@@ -180,9 +179,8 @@ export default function StaffMeeting() {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   pad: { paddingHorizontal: 16, marginBottom: 16, gap: 10 },
   card: { padding: 18, gap: 6 },
   label: { marginLeft: 4 },
-  answers: { flexDirection: "row", gap: 10 },
+  answers: { gap: 10 },
 });
