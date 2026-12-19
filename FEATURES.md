@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T38.**
+to be made at the end. **Last updated 19 December 2026, after T39.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -46,13 +46,25 @@ The app opens to the member's own branch and works offline from what it last sav
 | Today's daily message from the branch's minister, with a link to read it all | Live | T07, T25 |
 | A live card when the branch is streaming a service now | Live | T25, T31 |
 | Coming up: the next events; recent ones when nothing is planned | Live | T07 |
+| A calendar button left of the initial opens Events, with a red badge counting coming events not yet seen; opening Events or the event clears it | Live | T39 |
 | Latest sermons | Live | T25 |
 | From your branch: current notices | Live | T25 |
 | Follow your branch: its Facebook page, WhatsApp channel and YouTube channel | Live | T33 |
 | A Give card | Live | T22 |
 | Asks for the phone's permission to show notifications as soon as the branch is chosen (and once on the first open after the update); allowed, every kind below is on | Built; on once Firebase is set up | T35 |
 
-### Sermons and hymns (tab 2)
+### Bible (tab 2)
+
+| Feature | Status | Task |
+| --- | --- | --- |
+| The Bible in English, Chichewa and Chitumbuka, kept in the app so it reads without the internet | Built; waiting for the texts from the owner (the tab says "The Bible is on its way" until then) | T39 |
+| One chapter at a time in paragraphs, with headings and verse numbers; opens where you left off | Built | T39 |
+| Books: Old and New Testament, "Find a book" (own or English names), a grid of chapters | Built | T39 |
+| Previous and Next chapter, across books | Built | T39 |
+| A switch between the Bibles in the app; with no choice yet, the one in the app's language (Nyanja readers get Chichewa) | Built | T39 |
+| Mark verses and share them with the reference and the Bible's short name | Built | T39 |
+
+### Sermons and hymns (tab 3)
 
 | Feature | Status | Task |
 | --- | --- | --- |
@@ -62,10 +74,11 @@ The app opens to the member's own branch and works offline from what it last sav
 | The hymn reader, with its own text size remembered on the phone | Live | T08, T25 |
 | Keep any sermon, message, hymn or verse in favourites | Live | T06 |
 
-### Events (tab 3)
+### Events (from the calendar button on Today)
 
 | Feature | Status | Task |
 | --- | --- | --- |
+| Opens from Today's calendar button (it was a tab until T39) | Live | T39 |
 | Coming up (soonest first) and Earlier (most recent first) | Live | T07 |
 | Event details in a sheet: when, where, details and photo | Live | T25 |
 | Add to the phone's calendar | Live | T03 |
@@ -344,7 +357,7 @@ person must bring, and share documents only with the people who should see them.
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 255 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 268 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -359,6 +372,7 @@ person must bring, and share documents only with the people who should see them.
 | Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
 | Email for sign-in codes: verify a domain in Resend, then put `RESEND_API_KEY` and `EMAIL_FROM` in Render, and give every minister, branch admin and finance admin an email address (`docs/tasks/T37-two-step-choices.md`, "For the owner") | Turns on T37's codes by email |
+| The Bible: English, Chichewa and Chitumbuka texts (USFM files from the Bible society, or a spreadsheet with one verse per row), with written permission to publish each in the app, and which English translation to use (`docs/tasks/T39-bible-and-events.md`, "For the owner") | Fills the Bible tab, which says "The Bible is on its way" until then |
 | Translations: a native speaker reads the Tumbuka, Chewa and Nyanja drafts, and translators fill Bemba, Tonga, Lozi, Kaonde, Lunda and Luvale, all in the sheet `docs/translations/app-words.csv` (`docs/tasks/T38-app-languages.md`, "For the owner") | Members read words that sound right; the other six languages fill in |
 | Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
 

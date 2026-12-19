@@ -16,6 +16,7 @@ import { openPage } from "../platform/links";
 import { onPushOpened } from "../platform/push";
 import { onPostReminderOpened, onReminderOpened } from "../platform/reminders";
 import { AppProvider, useApp } from "../state/app";
+import { BibleProvider } from "../state/bible";
 import { LanguageProvider } from "../state/language";
 import { PushProvider } from "../state/push";
 import { StaffProvider } from "../state/staff";
@@ -49,11 +50,13 @@ export default function Root() {
           <LanguageProvider>
             <ThemeProvider>
               <AppProvider>
-                <StaffProvider>
-                  <PushProvider>
-                    <Shell onReady={() => setAppReady(true)} />
-                  </PushProvider>
-                </StaffProvider>
+                <BibleProvider>
+                  <StaffProvider>
+                    <PushProvider>
+                      <Shell onReady={() => setAppReady(true)} />
+                    </PushProvider>
+                  </StaffProvider>
+                </BibleProvider>
               </AppProvider>
             </ThemeProvider>
           </LanguageProvider>
@@ -111,6 +114,8 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="language" />
           <Stack.Screen name="favourites" />
           <Stack.Screen name="notices" />
+          <Stack.Screen name="events" />
+          <Stack.Screen name="bible-books" />
           <Stack.Screen name="sermon/[id]" />
           <Stack.Screen name="message/[id]" />
           <Stack.Screen name="hymnbook/[collection]" />

@@ -4,12 +4,12 @@ import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { sortAnnouncements } from "../../lib/announcements.js";
-import { eventsOnDate, formatTime, todayIso } from "../../lib/events.js";
+import { eventsOnDate, formatTime, newEvents, todayIso } from "../../lib/events.js";
 import { dateLabel, isFaved, messageFavItem, verseFavItem } from "../../lib/favourites.js";
 import { partOfDay, pickGreetingSync } from "../../lib/greeting.js";
 import { followLinks, timeAgo } from "../../lib/home.js";
 import { unreadOf } from "../../lib/marks.js";
-import { announcementsResource, homeResource } from "../../lib/resources.js";
+import { announcementsResource, eventsResource, homeResource } from "../../lib/resources.js";
 import { openLink, openVideo } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
@@ -19,7 +19,7 @@ import { useLanguage } from "../../state/language";
 import type { ChurchEvent, HomeData, Notice, Verse } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { shortName } from "../../ui/BranchList";
-import { DateStamp, HeartButton, Initial, Rise, SavedNote, SectionHead } from "../../ui/Bits";
+import { DateStamp, EventsButton, HeartButton, Initial, Rise, SavedNote, SectionHead } from "../../ui/Bits";
 import { Card } from "../../ui/Card";
 import { Crest } from "../../ui/Crest";
 import { ArrowRight, ArrowUpRight, Broadcast, CaretRight, FacebookLogo, ShareNetwork, WhatsappLogo, YoutubeLogo } from "../../ui/icons";
@@ -42,13 +42,14 @@ function useNow(everyMs = 60_000) {
 }
 
 export default function Today() {
-  const { profile, branchName, favs, toggleFav, marks } = useApp();
+  const { profile, branchName, favs, toggleFav, marks, seenEvents } = useApp();
   const { c } = useTheme();
   const { t, lang } = useLanguage();
   const now = useNow();
   const slug = profile.branchSlug;
   const home = useResource<Home>(slug ? homeResource(slug) : null);
   const notices = useResource<{ announcements: Notice[] }>(slug ? announcementsResource(slug) : null);
+  const events = useResource<{ events: Event[] }>(slug ? eventsResource(slug) : null);
   const data = home.data;
   const part = partOfDay(now);
   // Chosen once per part of the day, so it never changes under the person's eyes.
@@ -61,6 +62,7 @@ export default function Today() {
     () => unreadOf(sortAnnouncements(notices.data?.announcements ?? []), marks).slice(0, 2) as Notice[],
     [notices.data, marks],
   );
+  const fresh = newEvents(events.data?.events ?? [], seenEvents, todayIso(now)).length;
   const todays = eventsOnDate(data?.events ?? [], today) as Event[];
   const coming = (data?.events ?? []).filter((e) => e.date > today).slice(0, 3);
   const nothing = data && !data.verse && !data.daily_message && !data.sermons?.length && !data.events?.length && !data.live;
@@ -70,8 +72,13 @@ export default function Today() {
     <Screen
       title={t("Today")}
       tabbed
-      onRefresh={() => Promise.all([home.refresh(), notices.refresh()])}
-      right={<Initial name={profile.name} onPress={() => router.push("/you")} />}
+      onRefresh={() => Promise.all([home.refresh(), notices.refresh(), events.refresh()])}
+      right={
+        <>
+          <EventsButton count={fresh} onPress={() => router.push("/events")} />
+          <Initial name={profile.name} onPress={() => router.push("/you")} />
+        </>
+      }
       hero={
         <View style={styles.hero}>
           <Rise i={0}>
@@ -218,7 +225,7 @@ export default function Today() {
 
       {coming.length ? (
         <Rise i={++i} style={styles.block}>
-          <SectionHead title={t("Coming up")} action={t("All events")} onAction={() => router.navigate("/events")} />
+          <SectionHead title={t("Coming up")} action={t("All events")} onAction={() => router.push("/events")} />
           <Card style={styles.events}>
             {coming.map((e, k) => (
               <Press

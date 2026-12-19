@@ -39,5 +39,8 @@ export default {
     "Your tithe, offering or a project, with Mobile Money": "Chakhumi, chopeleka kapena pulojekiti, kudzela mu Mobile Money",
     "Offering": "Chopeleka",
     "With Mobile Money": "Kudzela mu Mobile Money",
+    // T39: the Bible and the events button.
+    "Next": "Chotsatila",
+    "The church is adding the Bible in English, Chichewa and Chitumbuka. It will be here when it is ready, and you will be able to read it without the internet.": "Mpingo ukuika Baibulo mu Chingelezi, Chichewa ndi Chitumbuka. Lidzakhala pano likakonzeka, ndipo mudzatha kuliwelenga popanda intaneti.",
   },
 };

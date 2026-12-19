@@ -1,27 +1,28 @@
 // Events: what is coming at your branch, grouped by month, or a month calendar with the
-// days marked. An event opens in a sheet that rises over the list.
+// days marked. An event opens in a sheet that rises over the list. Since T39 this page opens
+// from the calendar button on Today, and opening it marks every event on it as seen.
 import { router } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { dayAria, dotsFor, eventsOnDate, formatTime, monthGrid, pastEvents, todayIso, upcoming } from "../../lib/events.js";
-import { dateLabel } from "../../lib/favourites.js";
-import { formatDate, weekdayShort } from "../../lib/i18n/index.js";
-import { eventsResource, sermonsResource } from "../../lib/resources.js";
-import { haptic } from "../../platform/haptics";
-import { syncReminders } from "../../platform/reminders";
-import { useApp } from "../../state/app";
-import { useLanguage } from "../../state/language";
-import type { ChurchEvent, Sermon } from "../../state/types";
-import { useResource } from "../../state/useResource";
-import { DateStamp, Empty, Rise, SavedNote } from "../../ui/Bits";
-import { useCardStyle } from "../../ui/Card";
-import { CalendarCheck, CaretLeft, CaretRight, Play } from "../../ui/icons";
-import { Press } from "../../ui/Press";
-import { Screen } from "../../ui/Screen";
-import { Segmented } from "../../ui/Segmented";
-import { T } from "../../ui/Text";
-import { useTheme } from "../../ui/theme";
+import { dayAria, dotsFor, eventsOnDate, formatTime, monthGrid, pastEvents, todayIso, upcoming } from "../lib/events.js";
+import { dateLabel } from "../lib/favourites.js";
+import { formatDate, weekdayShort } from "../lib/i18n/index.js";
+import { eventsResource, sermonsResource } from "../lib/resources.js";
+import { haptic } from "../platform/haptics";
+import { syncReminders } from "../platform/reminders";
+import { useApp } from "../state/app";
+import { useLanguage } from "../state/language";
+import type { ChurchEvent, Sermon } from "../state/types";
+import { useResource } from "../state/useResource";
+import { DateStamp, Empty, Rise, SavedNote } from "../ui/Bits";
+import { useCardStyle } from "../ui/Card";
+import { CalendarCheck, CaretLeft, CaretRight, Play } from "../ui/icons";
+import { Press } from "../ui/Press";
+import { Screen } from "../ui/Screen";
+import { Segmented } from "../ui/Segmented";
+import { T } from "../ui/Text";
+import { useTheme } from "../ui/theme";
 
 type Mode = "list" | "calendar";
 
@@ -30,7 +31,7 @@ const monthOf = (iso: string) => formatDate(iso.slice(0, 10), "monthYear");
 const openEvent = (e: ChurchEvent) => router.push({ pathname: "/event/[id]", params: { id: String(e.id) } });
 
 export default function Events() {
-  const { profile, added } = useApp();
+  const { profile, added, markEventsSeen } = useApp();
   const { t } = useLanguage();
   const slug = profile.branchSlug;
   const [mode, setMode] = useState<Mode>("list");
@@ -38,13 +39,18 @@ export default function Events() {
   const sermons = useResource<{ sermons: Sermon[] }>(slug ? sermonsResource(slug) : null);
   const list = useMemo(() => events.data?.events ?? [], [events.data]);
 
+  // Everything on the page now counts as seen, so the badge on Today clears.
+  useEffect(() => {
+    markEventsSeen(upcoming(list, todayIso()).map((e: ChurchEvent) => e.id));
+  }, [list, markEventsSeen]);
+
   // Keep reminders in step with the latest times, once the branch's events are known.
   useEffect(() => {
     if (events.source === "api" && slug) void syncReminders(list, slug, added);
   }, [events.source, list, slug, added]);
 
   return (
-    <Screen title={t("Events")} tabbed onRefresh={() => Promise.all([events.refresh(), sermons.refresh()])}>
+    <Screen title={t("Events")} back onRefresh={() => Promise.all([events.refresh(), sermons.refresh()])}>
       <View style={styles.switch}>
         <Segmented
           options={[

@@ -5,7 +5,7 @@ import { AppState } from "react-native";
 import { FALLBACK_BRANCHES, loadBranches } from "../lib/api.js";
 import { readAdded, toggleAdded as toggleAddedIn } from "../lib/calendarStore.js";
 import { readFavs, toggleFav as toggleFavIn, emptyFavs } from "../lib/favourites.js";
-import { markRead as markReadIn, readMarks, READ_ANNOUNCEMENTS } from "../lib/marks.js";
+import { markManyRead, markRead as markReadIn, readMarks, READ_ANNOUNCEMENTS, SEEN_EVENTS } from "../lib/marks.js";
 import { emptyProfile, profileFromForm } from "../lib/profile.js";
 import { KEYS, readFlag, readJSON, writeFlag, writeJSON } from "../lib/storage.js";
 import { wipeLocalData } from "../lib/wipe.js";
@@ -30,6 +30,8 @@ type AppValue = {
   toggleFav: (kind: FavKind, item: Record<string, unknown>) => Promise<boolean>;
   marks: string[];
   markRead: (id: number | string) => void;
+  seenEvents: string[];
+  markEventsSeen: (ids: (number | string)[]) => void;
   added: string[];
   toggleAdded: (id: number | string) => Promise<string[]>;
   wipe: () => Promise<void>;
@@ -45,21 +47,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [favs, setFavs] = useState<Favs>(emptyFavs());
   const [marks, setMarks] = useState<string[]>([]);
   const [added, setAdded] = useState<string[]>([]);
+  const [seenEvents, setSeenEvents] = useState<string[]>([]);
 
   useEffect(() => {
     void (async () => {
-      const [done, saved, f, m, a] = await Promise.all([
+      const [done, saved, f, m, a, seen] = await Promise.all([
         readFlag(prefs, KEYS.firstRunDone),
         readJSON(prefs, KEYS.profile, null),
         readFavs(prefs),
         readMarks(prefs, READ_ANNOUNCEMENTS),
         readAdded(prefs),
+        readMarks(prefs, SEEN_EVENTS),
       ]);
       setProfile({ ...emptyProfile(), ...profileFromForm(saved ?? {}) });
       setFirstRunDone(done && Boolean(saved?.branchSlug));
       setFavs(f);
       setMarks(m);
       setAdded(a);
+      setSeenEvents(seen);
       setReady(true);
     })();
     void loadBranches({ prefs, fetchImpl: undefined }).then(({ branches: list }) => setBranches(list));
@@ -102,6 +107,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void markReadIn(prefs, READ_ANNOUNCEMENTS, id).then(setMarks);
   }, []);
 
+  const markEventsSeen = useCallback((ids: (number | string)[]) => {
+    if (ids.length) void markManyRead(prefs, SEEN_EVENTS, ids).then(setSeenEvents);
+  }, []);
+
   const toggleAdded = useCallback(async (id: number | string) => {
     const next = await toggleAddedIn(prefs, id);
     setAdded(next);
@@ -114,6 +123,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFavs(emptyFavs());
     setMarks([]);
     setAdded([]);
+    setSeenEvents([]);
     setFirstRunDone(false);
   }, []);
 
@@ -123,8 +133,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<AppValue>(
-    () => ({ ready, firstRunDone, profile, branches, branchName, saveProfile, finishFirstRun, favs, toggleFav, marks, markRead, added, toggleAdded, wipe }),
-    [ready, firstRunDone, profile, branches, branchName, saveProfile, finishFirstRun, favs, toggleFav, marks, markRead, added, toggleAdded, wipe],
+    () => ({ ready, firstRunDone, profile, branches, branchName, saveProfile, finishFirstRun, favs, toggleFav, marks, markRead, seenEvents, markEventsSeen, added, toggleAdded, wipe }),
+    [ready, firstRunDone, profile, branches, branchName, saveProfile, finishFirstRun, favs, toggleFav, marks, markRead, seenEvents, markEventsSeen, added, toggleAdded, wipe],
   );
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

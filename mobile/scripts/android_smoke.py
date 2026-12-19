@@ -236,7 +236,9 @@ def main(apk):
     adb("logcat", "-c")
 
     film_launch("first-open")
-    step("welcome", lambda: find(r"^Begin$|Uniting Presbyterian", 60))
+    step("language", lambda: find(r"^Choose your language$", 60))
+    step("language-english", lambda: tap(r"^English$"))
+    step("welcome", lambda: tap(r"^Continue$"))
     step("name", lambda: tap(r"^Begin$"))
     def type_name():
         tap(r"^Your first name$")
@@ -249,11 +251,13 @@ def main(apk):
     step("branch-chosen", lambda: tap(r"Presbyterian Church", 40))
     step("today", lambda: tap(r"^Start with"), wait=4)
 
-    for name in ["Sermons and hymns", "Events", "Give", "Today", "Events", "Sermons and hymns", "Give", "Today"]:
+    for name in ["Bible", "Sermons and hymns", "Give", "Today", "Bible", "Sermons and hymns", "Give", "Today"]:
         step(f"tab-{name.split()[0].lower()}", lambda name=name: tab(name))
 
-    step("tab-events-2", lambda: tab("Events"))
+    step("events", lambda: tap(r"^Events"), wait=3)
     step("events-calendar", lambda: tap(r"^Calendar$"))
+    step("events-back", back)
+    step("tab-bible-2", lambda: tab("Bible"))
     step("tab-sermons-2", lambda: tab("Sermons and hymns"))
     step("messages", lambda: tap(r"^Messages$"))
     step("hymns", lambda: tap(r"^Hymns$"))

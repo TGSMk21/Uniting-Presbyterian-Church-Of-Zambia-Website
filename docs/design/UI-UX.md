@@ -234,6 +234,7 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `SavedNote` | `Bits.tsx` | `entry`, `onRetry?`. Shows "Saved on this phone" or the offline note for cached data. |
 | `Rise` | `Bits.tsx` | `i` (order), `children`. The once-only rise. |
 | `Initial` | `Bits.tsx` | `name`, `onPress?`, `size` (38). The round initial that opens You. |
+| `EventsButton` | `Bits.tsx` | `count`, `onPress`. The round calendar button left of the initial on Today, with a red count badge (`badgeText`: "9+" past nine) ringed in the paper colour. Says "Events, 2 new events" to screen readers. |
 | `BranchList`, `shortName` | `BranchList.tsx` | Choosing a branch. |
 | `LanguageList` | `LanguageList.tsx` | `value`, `onChange`. The radio list of languages: the native name, then the English name and a note when the language is not fully translated. Used on the first-run language step and the Language page. |
 | `PickField` | `StaffParts.tsx` | `label`, `value`, `placeholder`, `onPress`, `error?`, `icon?`, `onClear?`. A field that opens a picker (date, time, branch). Stack two vertically rather than side by side on phones. |
@@ -245,7 +246,8 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `Emboss`, `VideoPicture`, `thumbUrl` | `Media.tsx` | The faint crest emboss on navy; a sermon's picture with the play mark. |
 | `HymnShelf`, `HymnBook` | `HymnShelf.tsx`, `HymnBookIcon.tsx` | The hymnbook shelf and the custom book-and-note icon. |
 | `LiveStage` | `LiveStage.tsx` | The Go live camera screen (landscape, navy). Staff only. |
-| `TabBar`, `TabButton`, `TABS` | `TabBar.tsx` | The four tabs. Do not add a fifth. |
+| `TabBar`, `TabButton`, `TABS` | `TabBar.tsx` | The four tabs: Today, Bible, Sermons and hymns, Give. Do not add a fifth. |
+| `BibleProvider`, `useBible`, `chapterOf` | `src/state/bible.tsx` | `{ bibles, bible, place, go, chooseBible }`. The Bibles built into the app (`src/data/bible`) and where the member is reading. |
 | `Crest`, `CrestMark` | `Crest.tsx` | The crest with or without the motto. |
 | `CrashScreen` | `CrashScreen.tsx` | Shown when a screen throws. |
 | Icons | `icons.ts`, `phosphor-icons.d.ts` | Phosphor icons, **filled** weight in the tab bar, regular elsewhere. To add one, export it from `icons.ts` **and** declare it in `phosphor-icons.d.ts`. |
@@ -254,13 +256,20 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 
 ### 3.7 Navigation and screens
 
-- **Four tabs** (`src/app/(tabs)/`): Today (`index.tsx`), Sermons and hymns (`sermons.tsx`),
-  Events (`events.tsx`), Give (`give.tsx`). Each tab is a filled icon with its name underneath and
+- **Four tabs** (`src/app/(tabs)/`): Today (`index.tsx`), Bible (`bible.tsx`), Sermons and hymns
+  (`sermons.tsx`), Give (`give.tsx`). Each tab is a filled icon with its name underneath and
   a soft pill behind the current one; each tab is as wide as its name needs.
 - **First run** (`welcome.tsx`): language, then hello, name and branch. The language step comes
   first so everything after it is in the member's language.
+- **Today's top corner** holds two round buttons: the calendar (`EventsButton`, opens
+  `events.tsx`, the Events page with a back button) and, to its right, the initial (opens You).
+- **The Bible tab** reads one chapter at a time in `type.read`, verse numbers in `caption` and
+  `ink3`, headings in `headline`. The book and chapter in the title open `bible-books.tsx`. Marked
+  verses get the `sunken` colour behind them, and a floating bar (surface, hairline border,
+  radius 18) with the reference, Share and clear sits above the tab bar.
 - **You** (`you.tsx`) opens from the initial in the top corner of Today. It holds the profile,
-  branch, language (`language.tsx`, the same `LanguageList`), appearance, reduce motion, reminders, the "From your branch" group (four `ToggleRow`s:
+  branch, language (`language.tsx`, the same `LanguageList`), appearance, reduce motion,
+  reminders, the "From your branch" group (four `ToggleRow`s:
   live services with `Broadcast`, the daily message and verse with `SunHorizon`, new events with
   `CalendarDots`, notices with `Megaphone`; `pushNote` from `lib/push.js` is the footer),
   favourites, privacy, deleting your information and, for staff, the Staff rows.
@@ -268,7 +277,7 @@ Springs are described by response (seconds) and damping ratio, as Apple does
   the branch is chosen (`state/push.tsx`, `shouldAsk` in `lib/push.js`). There is no card of our
   own before it and no card on Today; any later change happens under You.
 - **Detail pages** push on top: `sermon/[id]`, `message/[id]`, `hymnbook/[collection]`,
-  `hymn/[collection]/[id]`, `notices`, `favourites`, `profile`.
+  `hymn/[collection]/[id]`, `notices`, `favourites`, `profile`, `events`, `bible-books`.
 - **Event details** open as a form sheet over the list (`event/[id].tsx`).
 - **Staff pages** live under `src/app/staff/` and register in `src/app/_layout.tsx`. Pattern: a
   list page (`notices`, `events`, `sermons`, `messages`, `posts`) and an edit page (`notice`,

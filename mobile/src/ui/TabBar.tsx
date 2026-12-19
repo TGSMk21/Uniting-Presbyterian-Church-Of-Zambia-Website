@@ -1,4 +1,5 @@
-// The tab bar: four filled icons on the page's paper, each with its name underneath so people
+// The tab bar: four filled icons (Today, Bible, Sermons and hymns, Give; Events moved to the
+// calendar button on Today in T39) on the page's paper, each with its name underneath so people
 // can find their way, and a soft rounded pill behind the current icon (as in the Claude app).
 // The pill grows in on a spring and the phone ticks once when the tab changes.
 import type { TabTriggerSlotProps } from "expo-router/ui";
@@ -10,7 +11,7 @@ import { msg } from "../lib/i18n/index.js";
 import { haptic } from "../platform/haptics";
 import { useT } from "../state/language";
 import { HymnBook } from "./HymnBookIcon";
-import { CalendarDots, HandHeart, SunHorizon } from "./icons";
+import { BookOpenText, HandHeart, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
 import { useTheme } from "./theme";
 import { springs, type as typeRamp } from "./tokens";
@@ -19,8 +20,8 @@ type ViewType = ComponentRef<typeof View>;
 
 export const TABS = [
   { name: "index", href: "/", label: msg("Today"), Icon: SunHorizon },
+  { name: "bible", href: "/bible", label: msg("Bible"), Icon: BookOpenText },
   { name: "sermons", href: "/sermons", label: msg("Sermons and hymns"), Icon: HymnBook },
-  { name: "events", href: "/events", label: msg("Events"), Icon: CalendarDots },
   { name: "give", href: "/give", label: msg("Give"), Icon: HandHeart },
 ] as const;
 

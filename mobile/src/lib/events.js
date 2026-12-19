@@ -115,3 +115,15 @@ export function formatDuration(iso) {
   if (!hours && !minutes) return t("Under 1 min");
   return [hours ? t("{count} h", { count: hours }) : "", minutes ? t("{count} min", { count: minutes }) : ""].filter(Boolean).join(" ");
 }
+
+// Events from today on that the member has not seen yet (T39), for the badge on Today.
+export function newEvents(events, seen, today) {
+  const read = new Set((seen ?? []).map(String));
+  return upcoming(events ?? [], today).filter((e) => !read.has(String(e.id)));
+}
+
+// What the badge shows: the number, or "9+" so it stays small.
+export function badgeText(count) {
+  if (!count || count < 1) return "";
+  return count > 9 ? "9+" : String(count);
+}

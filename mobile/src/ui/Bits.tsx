@@ -1,18 +1,20 @@
 // Small shared pieces: section heads, the heart, date stamps, empty states, the saved note,
-// entrance motion and the person's initial.
+// entrance motion, the person's initial and the events button with its badge.
 import { useEffect, type ReactNode } from "react";
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
-import { shortMonth } from "../lib/i18n/index.js";
+import { badgeText } from "../lib/events.js";
+import { shortMonth, tn } from "../lib/i18n/index.js";
 import { savedNoteText } from "../lib/notes.js";
 import { haptic } from "../platform/haptics";
 import { useLanguage } from "../state/language";
 import { Button } from "./Button";
 import { CrestMark } from "./Crest";
-import { Heart } from "./icons";
+import { CalendarDots, Heart } from "./icons";
 import { Press } from "./Press";
 import { T } from "./Text";
 import { useTheme } from "./theme";
+import { fonts } from "./tokens";
 
 export function SectionHead({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
@@ -125,12 +127,43 @@ export function Initial({ name, onPress, size = 38 }: { name: string; onPress?: 
   );
 }
 
+// The calendar button that opens Events from Today (T39), with a red count of events the
+// member has not seen yet. The count rides on the button's corner, ringed in the page's paper.
+export function EventsButton({ count, onPress }: { count: number; onPress: () => void }) {
+  const { c, scheme } = useTheme();
+  const { t } = useLanguage();
+  const text = badgeText(count);
+  const label = count > 0 ? tn(count, "Events, 1 new event", "Events, {count} new events") : t("Events");
+  return (
+    <Press onPress={onPress} accessibilityLabel={label} accessibilityRole="button" hitSlop={8} feedback="tap" testID="events-button">
+      <View style={[styles.eventsButton, { backgroundColor: c.sunken }]}>
+        <CalendarDots size={21} color={c.ink} weight="regular" />
+      </View>
+      {text ? (
+        <View
+          style={[styles.badge, { backgroundColor: c.red, borderColor: c.paper }]}
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <T style={[styles.badgeText, { color: scheme === "dark" ? "#1B1A17" : "#FFFFFF" }]} maxFontSizeMultiplier={1.2}>{text}</T>
+        </View>
+      ) : null}
+    </Press>
+  );
+}
+
 export function useOnce(effect: () => void) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(effect, []);
 }
 
 const styles = StyleSheet.create({
+  eventsButton: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  badge: {
+    position: "absolute", top: -5, right: -6, minWidth: 20, height: 20, borderRadius: 10, borderWidth: 2,
+    paddingHorizontal: 4, alignItems: "center", justifyContent: "center",
+  },
+  badgeText: { fontFamily: fonts.uiSemi, fontSize: 11, lineHeight: 13, fontVariant: ["tabular-nums"] },
   sectionHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: 4, marginBottom: 12 },
   heart: { padding: 4 },
   stamp: { borderRadius: 12, alignItems: "center", justifyContent: "center", paddingTop: 2 },

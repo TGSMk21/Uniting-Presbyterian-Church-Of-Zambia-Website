@@ -28,7 +28,7 @@ type CalResult = "added" | "denied" | "failed" | "unavailable" | null;
 export default function EventSheet() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { event, loading } = useChurchEvent(id);
-  const { added, toggleAdded, profile } = useApp();
+  const { added, toggleAdded, profile, markEventsSeen } = useApp();
   const { c } = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -40,6 +40,12 @@ export default function EventSheet() {
   useEffect(() => {
     if (isAdded) void reminderStatus().then((s) => setRemindersOn(s === "granted"));
   }, [isAdded]);
+
+  // Opening an event (from a list or a notification) counts as seeing it.
+  const seenId = event?.id;
+  useEffect(() => {
+    if (seenId != null) markEventsSeen([seenId]);
+  }, [seenId, markEventsSeen]);
 
   const close = () => (router.canGoBack() ? router.back() : router.replace("/events"));
 
