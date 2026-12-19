@@ -243,6 +243,10 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 | `Problem` | `StaffParts.tsx` | `text`. An inline error block; renders nothing when empty. |
 | `NotSignedIn`, `NoBranch` | `StaffParts.tsx` | Full-screen states for staff pages. |
 | `StageTag`, `Words` | `PostParts.tsx` | A social post's stage label; the words for one platform with a copy button. |
+| `Tag` | `WorkspaceParts.tsx` | `text`, `tone` (a palette name: `tint`, `red`, `success`, `ink2`). A small coloured dot and caption at the top of a workspace card: "No reply yet", "Overdue, was due Mon 8 Mar", "PDF, new to you". Tones come from `meetingTag` and `workTag` in `lib/workspace.js`. |
+| `useWorkspaceItem` | `WorkspaceParts.tsx` | `(path)` returns `{ item, problem, loading, load, replace, setProblem }`. One meeting, piece of work or document, fetched each time its page comes into view; `replace` swaps in the answer to a step. |
+| `DocumentBlocks` | `WorkspaceParts.tsx` | `blocks` from `previewOf`. A Word file in a card: headings in `title2` or `headline`, paragraphs in `body` (bold, italic, underline kept), list items with a bullet, tables with hairline rules, and "The rest of this document is on the dashboard." when cut short. |
+| `NotInWorkspace` | `WorkspaceParts.tsx` | The full-screen state for staff whose role isn't in the workspace (content editors, finance admins, the media team). |
 | `Emboss`, `VideoPicture`, `thumbUrl` | `Media.tsx` | The faint crest emboss on navy; a sermon's picture with the play mark. |
 | `HymnShelf`, `HymnBook` | `HymnShelf.tsx`, `HymnBookIcon.tsx` | The hymnbook shelf and the custom book-and-note icon. |
 | `LiveStage` | `LiveStage.tsx` | The Go live camera screen (landscape, navy). Staff only. |
@@ -282,6 +286,16 @@ Springs are described by response (seconds) and damping ratio, as Apple does
 - **Staff pages** live under `src/app/staff/` and register in `src/app/_layout.tsx`. Pattern: a
   list page (`notices`, `events`, `sermons`, `messages`, `posts`) and an edit page (`notice`,
   `event`, `sermon`, `message`, `post`, `post-edit`), plus `live` for going live.
+- **The workspace** (T40, staff with `me.workspace`): `staff/workspace` is the overview (a `Group`
+  of four rows with counts, "This week" meeting cards, the notifications as `Row`s with a `tint`
+  dot for unread, "Mark all as read" as the `SectionHead` action). Lists with a `Segmented` on
+  top: `meetings` (Coming up, Past), `work` (Yours to prepare, To check), `documents` (Shared
+  with you, Yours, with a search `Field`). One-item pages: `meeting`, `work-item`, `document`.
+  Answers and decisions are full-width `Button`s stacked one above the other (the chosen answer
+  is primary with a check), never side by side, so "Sending apologies" never wraps. Anything the
+  app doesn't do (planning, uploading, sharing, PDFs and pictures) is a quiet "Open on the
+  dashboard" or "Manage on the dashboard" button with a footnote saying so. Staff pages stay in
+  English.
 - First run: `welcome.tsx` (choose a branch), gated by `lib/gate.js`.
 
 ### 3.8 Page anatomy

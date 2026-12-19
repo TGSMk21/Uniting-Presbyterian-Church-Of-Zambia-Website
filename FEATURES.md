@@ -1,7 +1,7 @@
 # UPCZ features: what is built and what is still to come
 
 Everything the Uniting Presbyterian Church in Zambia system does, by surface, with what is still
-to be made at the end. **Last updated 19 December 2026, after T39.**
+to be made at the end. **Last updated 19 December 2026, after T40.**
 
 This is a living document. After every task, update the rows it touched, move finished items out
 of "Still to be made", and change the date above. How things look is described separately in
@@ -146,7 +146,12 @@ their role allows, for their own branch (superusers: any branch, and national po
 | When Facebook posts it by itself: the post says when, Post to Facebook and marking Facebook go away, and it links to the post once Facebook has posted it; a post Facebook refused says to share it from the phone; reminders are for WhatsApp only | Planner | Built; on once Meta approves the app | T34 |
 | Told on the phone about posts: a post to approve (ministers; superusers for national posts and branches with no minister), your post sent back or approved, and Facebook trouble; tapping opens the post | Staff signed in on the app | Built; on once Firebase is set up | T35 |
 | Told on the phone about a daily message to check (the branch's minister and content editors); tapping opens Daily messages | Minister, content editor | Built; on once Firebase is set up | T35 |
-| Told on the phone about everything else under the dashboard's bell: meetings, things to prepare or review, shared documents, giving; tapping opens that dashboard page. Staff messages wait until 06:00 at night | Staff signed in on the app | Built; on once Firebase is set up | T35 |
+| Told on the phone about everything else under the dashboard's bell: meetings, things to prepare or review, shared documents, giving. Meetings, work and documents open in the app (T40); the rest opens that dashboard page. Staff messages wait until 06:00 at night | Staff signed in on the app | Built; on once Firebase is set up | T35, T40 |
+| **Workspace**: what needs you now (meetings to answer, work open, work to check, documents not yet opened), this week's meetings, and your notifications; opening a notification marks it read and opens its page | Ministers, elders, office bearers | Live | T40 |
+| **Meetings**: Coming up and Past; the meeting page with when and where, the video call, the agenda, what people are bringing, its documents and who's invited; answer Attending or Sending apologies until it starts | Ministers, elders, office bearers | Live | T40 |
+| **Work to prepare**: hand it in with a note and, if you like, one of your documents (which is then shared with the meeting); **To check**: accept work handed in to you, or send it back with a note | Ministers, elders, office bearers | Live | T40 |
+| **Documents**: Shared with you (new ones marked) and Yours, with search; written documents, Word and text files read in the app, which tells the owner you opened it; PDFs, pictures, Excel and PowerPoint open on the dashboard | Ministers, elders, office bearers | Live | T40 |
+| Reminders on the phone: "Tomorrow: <meeting>" the evening before (17:00 to 21:00, not if you sent apologies), and one message each morning when work is due within a week or overdue. Each is sent once, only to people signed in on the app | Ministers, elders, office bearers | Built; on once Firebase is set up | T40 |
 | Open the dashboard | All staff | Live | T27 |
 
 ---
@@ -342,6 +347,13 @@ person must bring, and share documents only with the people who should see them.
 
 - For invitations, changed or cancelled meetings, work assigned, handed in, accepted or sent back,
   and documents shared. Opening one marks it read and goes to the right page.
+- The same notifications reach the phone of anyone signed in on the app (T35), and open the
+  meeting, work or document in the app (T40), with reminders the evening before a meeting and
+  when work is due.
+
+### In the app (T40)
+
+- Everything above except planning, uploading and sharing is on the phone too: see section 2.
 
 ---
 
@@ -354,10 +366,11 @@ person must bring, and share documents only with the people who should see them.
 | The app's own API (`/api/app/...`) open to the app for public reads only; staff addresses closed to it | Live | T01, T02 |
 | Staff app sessions with their own tokens, listed and ended on the dashboard | Live | T27 |
 | YouTube broadcasts created and ended by the server; the stream key never stored or logged | Live | T30, T31 |
+| Workspace reminders on the phone, made by the regular 10-minute call so no new scheduled job is needed: the evening before a meeting and each morning for work due, each noted so it goes once | Built; on once Firebase is set up | T40 |
 | Push notifications through Firebase Cloud Messaging: an outbox where each message is sent once, in the background as soon as it is saved and again by the regular call; daily messages, events and drafts to check queued whenever they are saved, however that happens; quiet at night (live services excepted); stale messages dropped; phones Google says are gone forgotten; phones unseen for 90 days removed. The key is in Render only and never logged | Built; on once Firebase is set up | T35 |
 | Strict security headers, API rate limits, private files only after an access check, uploads checked by contents | Live | Phase 6 |
 | Clear error messages everywhere: what happened, what is safe, what to do | Live | T24 |
-| Tests: 1,371 backend (including an access matrix that tries every staff address as every role), 418 website, 268 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
+| Tests: 1,385 backend (including an access matrix that tries every staff address as every role), 418 website, 281 app, an end-to-end run for each staff task and the Android emulator walk-through | Live | All |
 | Hosting: website on Vercel; API on Render; database on Supabase (PostgreSQL); files on Cloudflare R2; email through Resend | Live | Phase 1 |
 
 ---
@@ -396,7 +409,7 @@ person must bring, and share documents only with the people who should see them.
 
 | Feature | Surface | Where it was raised |
 | --- | --- | --- |
-| The workspace in the app: meeting invitations, the day before a meeting, work due | App | `AGENT_EXECUTION_PLAN.md`, Task 8.7 |
+| Hand in a new file for work from the phone (a file picker), and read PDFs and pictures in the app | App | T40 |
 | Email reminders for meetings and work | Workspace | Phase 8 |
 | Meetings that repeat on their own | Workspace | Phase 8 |
 | Comparing two versions of a document | Workspace | Phase 8 |

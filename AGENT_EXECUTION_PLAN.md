@@ -635,6 +635,7 @@ Every task follows the same loop: **tests first and seen failing → build → m
   - **Scheduled:** an hourly job calls a new task address (`POST /tasks/workspace-reminders/`, protected like the existing cron address). It sends "Tomorrow: <meeting>" to each attendee once, the day before, and a once-a-day reminder at about 07:00 Zambian time to everyone with open deliverables ("2 things due this week, 1 overdue"). A `ReminderSent` row (person, kind, meeting or date) keeps each reminder to once.
   - **Addresses the app uses:** the same workspace API as the website (me, meetings, deliverables, documents, notifications, attention), signed in with the same tokens.
   - Push service: Firebase Cloud Messaging for both platforms; its key is set on the server only.
+- [x] Built in T35 and T40 (`docs/tasks/T40-workspace-in-the-app.md`). **[rev]** Phones register through the app's own push address (T35), not `/workspace/devices/`. The reminders run inside the regular 10-minute call (`/tasks/sync-youtube/`) rather than a new hourly address, so the owner needs no new cron job; meeting reminders go 17:00 to 21:00 the evening before, work reminders 07:00 to 20:00. The app has the workspace's overview, meetings (answering), work (handing in, checking) and documents (Word, text and written ones read in the app); planning, uploading and sharing stay on the dashboard.
 
 ---
 
