@@ -6,7 +6,6 @@ import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   CHALLENGE_COOKIE,
-  codeFailureMessage,
   cookieOptions,
   isSignInPage,
   loginFailureMessage,
@@ -106,8 +105,3 @@ test("both sign-in steps open without a session; everything else in the dashboar
   }
 });
 
-test("code failures say what to do", () => {
-  assert.match(codeFailureMessage(401), /code isn.t right/i);
-  assert.match(codeFailureMessage(429), /15 minutes/);
-  assert.match(codeFailureMessage(0), /isn.t available/i);
-});

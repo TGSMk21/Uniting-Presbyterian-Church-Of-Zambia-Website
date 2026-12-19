@@ -27,6 +27,23 @@ class User(AbstractUser):
         default=False,
         help_text="Ask this person to choose a new password when they next sign in to the dashboard.",
     )
+    # Two-step login (T37). Which way sign-in starts with; the others are offered as
+    # "Use another way". Email is the default.
+    TWO_STEP_METHODS = [
+        ('email', 'Code by email'),
+        ('passkey', 'Passkey'),
+        ('app', 'Authenticator app'),
+    ]
+    two_step_method = models.CharField(
+        max_length=10, choices=TWO_STEP_METHODS, default='email',
+        help_text="Which way of signing in the dashboard asks for first.",
+    )
+    # For people whose role doesn't need two-step login: they turned on codes by email.
+    # Roles that need it always have codes by email when the account has an email address.
+    email_codes = models.BooleanField(
+        default=False,
+        help_text="Ask for a code sent by email when signing in.",
+    )
 
     class Meta:
         verbose_name = "user"
@@ -126,3 +143,33 @@ class AppSession(models.Model):
 
     def __str__(self):
         return f"{self.user} on {self.device_name}"
+
+
+class Passkey(models.Model):
+    """A passkey a staff member added for two-step login (T37).
+
+    Only the public key is kept; the private key never leaves their phone, computer or
+    security key."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='passkeys')
+    name = models.CharField(max_length=60)
+    credential_id = models.BinaryField(unique=True)
+    public_key = models.BinaryField()
+    sign_count = models.PositiveBigIntegerField(default=0)
+    transports = models.JSONField(default=list, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f"{self.name} ({self.user})"
+
+
+class PasskeyChallenge(models.Model):
+    """The random challenge a passkey must sign, kept until it is used or runs out."""
+    PURPOSES = [('add', 'Add a passkey'), ('sign_in', 'Sign in')]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='+')
+    purpose = models.CharField(max_length=10, choices=PURPOSES)
+    challenge = models.BinaryField()
+    expires_at = models.DateTimeField()

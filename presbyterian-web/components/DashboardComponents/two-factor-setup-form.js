@@ -12,7 +12,7 @@ export default function TwoFactorSetupForm({ qrCode, secretKey }) {
       <>
         <h1 className="dash-title">Save your recovery codes</h1>
         <p className="dash-text">
-          Two-step login is on. If you lose your phone, each of these codes lets you sign in once.
+          The authenticator app is set up. If you lose your phone, each of these codes lets you sign in once.
           Write them down or print them and keep them somewhere safe. They won&apos;t be shown again.
         </p>
         <ul className="dash-codes">
@@ -20,7 +20,7 @@ export default function TwoFactorSetupForm({ qrCode, secretKey }) {
             <li key={code}>{code}</li>
           ))}
         </ul>
-        <Link href="/dashboard" className="btn-primary dash-submit">
+        <Link href="/dashboard/two-factor" className="btn-primary dash-submit">
           I&apos;ve saved them
         </Link>
       </>
@@ -30,10 +30,10 @@ export default function TwoFactorSetupForm({ qrCode, secretKey }) {
   if (!qrCode) {
     return (
       <>
-        <h1 className="dash-title">Two-step login is on</h1>
-        <p className="dash-text">Your account already uses two-step login.</p>
-        <Link href="/dashboard" className="dash-back">
-          Back to the dashboard
+        <h1 className="dash-title">The authenticator app is set up</h1>
+        <p className="dash-text">Your account already uses an authenticator app.</p>
+        <Link href="/dashboard/two-factor" className="dash-back">
+          Back to two-step login
         </Link>
       </>
     );
@@ -41,7 +41,7 @@ export default function TwoFactorSetupForm({ qrCode, secretKey }) {
 
   return (
     <>
-      <h1 className="dash-title">Set up two-step login</h1>
+      <h1 className="dash-title">Set up the authenticator app</h1>
       <ol className="dash-steps">
         <li>Install an authenticator app on your phone, such as Google Authenticator or Microsoft Authenticator.</li>
         <li>In the app, add an account and scan this code.</li>
@@ -61,9 +61,12 @@ export default function TwoFactorSetupForm({ qrCode, secretKey }) {
         </label>
         <p className="dash-error" role="alert">{state.error}</p>
         <button type="submit" className="btn-primary dash-submit" disabled={pending}>
-          {pending ? "Checking…" : "Turn on two-step login"}
+          {pending ? "Checking…" : "Finish setting up"}
         </button>
       </form>
+      <Link href="/dashboard/two-factor" className="dash-back">
+        Back to two-step login
+      </Link>
     </>
   );
 }

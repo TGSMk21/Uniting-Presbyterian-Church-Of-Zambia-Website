@@ -16,6 +16,7 @@
     "@icons-pack/react-simple-icons": "^13.15.1",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.2.0",
+    "@simplewebauthn/browser": "13.3.0",
     "@upstash/ratelimit": "^2.2.0",
     "@upstash/redis": "^1.41.0",
     "@vercel/analytics": "^2.0.1",

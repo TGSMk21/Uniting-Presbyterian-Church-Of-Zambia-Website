@@ -15,3 +15,10 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # accounts/tests/test_two_factor.py turns this on where it's being tested.
 REQUIRE_TWO_FACTOR = False
+
+# Codes by email are off unless a test turns them on (accounts/tests/test_two_step_choices.py).
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+EMAIL_CODES_READY = False
+OTP_EMAIL_SENDER = "UPCZ <sign-in@example.org>"
+WEBAUTHN_ORIGINS = ["https://staff.example.org"]
+WEBAUTHN_RP_ID = "staff.example.org"

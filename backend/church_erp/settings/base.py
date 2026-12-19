@@ -1,6 +1,7 @@
 import os
 from datetime import timedelta
 from pathlib import Path
+from urllib.parse import urlparse
 
 from celery.schedules import crontab
 from dotenv import load_dotenv
@@ -34,6 +35,7 @@ INSTALLED_APPS = [
     "django_otp",
     "django_otp.plugins.otp_totp",
     "django_otp.plugins.otp_static",
+    "django_otp.plugins.otp_email",
     # Local
     "church_erp.core",
     "church_erp.accounts",
@@ -152,10 +154,45 @@ APP_CORS_ORIGINS = [
 ]
 
 # --- Two-step login ---
-# Superusers and branch admins must use it; see accounts/two_factor.py.
+# Superusers and branch admins must use it; see accounts/two_factor.py and
+# docs/tasks/T37-two-step-choices.md. A code by email is the default; an
+# authenticator app and passkeys are the other ways.
 REQUIRE_TWO_FACTOR = True
 OTP_TOTP_ISSUER = "UPCZ Staff"
 OTP_ADMIN_HIDE_SENSITIVE_DATA = True
+
+# Email goes through Resend's HTTP API (church_erp/core/resend_email.py). Codes by
+# email are offered only once both of these are set in Render.
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "")
+EMAIL_BACKEND = (
+    "church_erp.core.resend_email.EmailBackend" if RESEND_API_KEY
+    else "django.core.mail.backends.console.EmailBackend"
+)
+EMAIL_CODES_READY = bool(RESEND_API_KEY and DEFAULT_FROM_EMAIL)
+OTP_EMAIL_SENDER = DEFAULT_FROM_EMAIL or None
+OTP_EMAIL_TOKEN_VALIDITY = 10 * 60  # seconds
+OTP_EMAIL_COOLDOWN_DURATION = 45  # seconds between codes
+OTP_EMAIL_THROTTLE_FACTOR = 1
+OTP_EMAIL_SUBJECT = "{token} is your UPCZ sign-in code"
+OTP_EMAIL_BODY_TEMPLATE = (
+    "Your code to sign in to the UPCZ staff dashboard is {{ token }}.\n\n"
+    "It works once, for 10 minutes.\n\n"
+    "If you didn't just try to sign in, someone may know your password. Change it on the "
+    "dashboard and tell your branch's administrator.\n\n"
+    "Uniting Presbyterian Church in Zambia\n"
+)
+
+# Passkeys belong to the website's address. Changing it (for example to a church
+# domain) means everyone adds their passkeys again; codes by email and the app still work.
+_SITE = (os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0]).strip().rstrip("/")
+WEBAUTHN_ORIGINS = [
+    origin.strip().rstrip("/")
+    for origin in os.environ.get("WEBAUTHN_ORIGINS", _SITE).split(",")
+    if origin.strip()
+]
+WEBAUTHN_RP_ID = os.environ.get("WEBAUTHN_RP_ID") or (urlparse(WEBAUTHN_ORIGINS[0]).hostname if WEBAUTHN_ORIGINS else "")
+WEBAUTHN_RP_NAME = "UPCZ Staff"
 
 # --- CSV export ---
 # A cell starting with "=" could run as a formula when opened in a spreadsheet.

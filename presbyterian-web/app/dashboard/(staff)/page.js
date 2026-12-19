@@ -6,6 +6,7 @@ import { workspaceAttention } from "@/Utilities/deliverables.mjs";
 import { handlesContent } from "@/Utilities/dashboardNav.mjs";
 import { changeSummary } from "@/Utilities/staffAdmin.mjs";
 import { requireStaff, staffRequest } from "../session";
+import { twoStepSummary } from "@/Utilities/twoStep.mjs";
 
 const TIME_ZONE = "Africa/Lusaka";
 
@@ -96,13 +97,13 @@ export default async function DashboardHome() {
           <div><dt>Username</dt><dd>{staff.username}</dd></div>
           <div><dt>Role</dt><dd>{staff.is_superuser ? "Developer (superuser)" : staff.role_label}</dd></div>
           <div><dt>Branch</dt><dd>{staff.branch?.name || "All branches"}</dd></div>
-          <div><dt>Two-step login</dt><dd>{staff.two_factor_enabled ? "On" : "Off"}</dd></div>
+          <div><dt>Two-step login</dt><dd>{twoStepSummary(staff.two_factor_methods)}</dd></div>
         </dl>
         <div className="dash-links">
           <Link href="/dashboard/change-password" className="dash-link" prefetch={false}>Change your password</Link>
-          {!staff.two_factor_enabled && (
-            <Link href="/dashboard/two-factor" className="dash-link" prefetch={false}>Turn on two-step login</Link>
-          )}
+          <Link href="/dashboard/two-factor" className="dash-link" prefetch={false}>
+            {staff.two_factor_enabled ? "Two-step login and passkeys" : "Turn on two-step login"}
+          </Link>
         </div>
       </section>
     </main>

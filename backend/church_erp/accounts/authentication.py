@@ -6,6 +6,7 @@ from .two_factor import must_set_up_two_factor
 # What someone can still do before finishing their account's first-time steps.
 ALLOWED_DURING_SET_UP = {
     "auth-me", "auth-password-change", "auth-two-factor-setup", "auth-two-factor-confirm",
+    "auth-two-step", "auth-two-step-passkey-options", "auth-two-step-passkeys",
 }
 
 

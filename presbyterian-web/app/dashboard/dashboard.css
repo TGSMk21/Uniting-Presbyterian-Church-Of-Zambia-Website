@@ -1266,6 +1266,27 @@ body:has(.dash)::after { display: none; }
 .ws-meeting-docs a.ws-person { text-decoration: none; color: inherit; }
 .ws-meeting-docs a.ws-person:hover .ws-person-name { color: var(--d-brand); }
 
+/* ===== Two-step login choices (T37) ===== */
+.dash-other-ways { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--d-border); }
+.dash-other-ways-title { margin: 0 0 0.25rem; font-size: 0.875rem; font-weight: 600; color: var(--d-text-2); }
+.dash-other-ways ul { list-style: none; margin: 0; padding: 0; }
+.dash-other-ways li a { display: flex; align-items: center; min-height: 2.75rem; }
+.dash-resend { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+.dash-resend .dash-link-button { justify-self: start; min-height: 2.75rem; }
+.dash-two-step .dash-notice-warning { margin-bottom: 1.25rem; }
+.dash-two-step-sections { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.dash-two-step-sections .dash-panel { margin: 0; }
+.dash-two-step-sections .dash-panel > .dash-help,
+.dash-two-step-sections .dash-panel > .dash-text { margin: 0.5rem 0 1rem; }
+.dash-two-step-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.75rem 0; }
+.dash-two-step-row > div:first-child { display: grid; gap: 0.125rem; min-width: 0; }
+.dash-two-step-row .dash-two-step-remove { min-height: 2.75rem; color: var(--d-danger); }
+.dash-two-step-row .dash-two-step-confirm { flex-basis: 100%; }
+.dash-two-step-confirm { display: grid; gap: 0.75rem; margin-top: 0.75rem; max-width: 26rem; }
+.dash-two-step-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem; margin-top: 1rem; }
+.dash-two-step-add .dash-field { flex: 1 1 14rem; margin: 0; }
+.dash-two-step-codes { border-color: var(--d-warning-border); }
+
 /* ===== Polish layer (owner's request, 2026-11-09) =====
    From the apple-design and motionsites-web-builder guidance, like the public site's
    polish layer in globals.css. It only refines what is above: delete it and the
