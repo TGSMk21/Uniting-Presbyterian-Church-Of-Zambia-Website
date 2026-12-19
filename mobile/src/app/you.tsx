@@ -24,7 +24,7 @@ import { shortName } from "../ui/BranchList";
 import { useCardStyle } from "../ui/Card";
 import { Crest } from "../ui/Crest";
 import { Group, Row, ToggleRow } from "../ui/Group";
-import { BellRinging, Broadcast, Browser, CalendarDots, Translate, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
+import { BellRinging, Briefcase, Broadcast, Browser, CalendarDots, Translate, ChatCenteredText, HandHeart, Heart, IdentificationBadge, Info, Megaphone, PencilSimple, ShareNetwork, ShieldCheck, SignOut, SunHorizon, Trash, YoutubeLogo } from "../ui/icons";
 import { Press } from "../ui/Press";
 import { Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
@@ -243,7 +243,7 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
         footer={
           offline
             ? "You're offline. Staff details are from the last time the app was online."
-            : manages
+            : manages || me?.workspace
               ? "Everything else is on the website's dashboard."
               : "Your role's work is on the website's dashboard."
         }
@@ -253,6 +253,14 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
           title={me?.name ?? "Signed in as staff"}
           detail={where || undefined}
         />
+        {me?.workspace ? (
+          <Row
+            icon={<Briefcase size={22} color={c.tint} weight="duotone" />}
+            title="Workspace"
+            detail="Meetings, work to prepare and documents"
+            onPress={() => router.push("/staff/workspace")}
+          />
+        ) : null}
         {manages ? (
           <Row
             icon={<Megaphone size={22} color={c.ink2} weight="duotone" />}

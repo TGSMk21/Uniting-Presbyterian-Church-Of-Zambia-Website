@@ -19,6 +19,8 @@ export type StaffMe = {
   go_live?: { slug: string; name: string } | null;
   // Whose Facebook and WhatsApp posts this person looks after, and whether they approve (T33).
   post_branches?: { slug: string; name: string; may_approve: boolean }[];
+  // Uses the shared workspace: meetings, work to prepare and documents (T40).
+  workspace?: boolean;
 };
 
 type Status = "loading" | "signed-out" | "signing-in" | "signed-in";

@@ -3,6 +3,7 @@
 // phone's side is in src/platform/push.ts, the state in src/state/push.tsx.
 import { t } from "./i18n/index.js";
 import { isPostScope } from "./socialPosts.js";
+import { workspaceRoute } from "./workspace.js";
 
 export const PUSH_KEY = "upcz.push";
 export const PUSH_SENT_KEY = "upcz.pushSent";
@@ -67,7 +68,8 @@ export function needsSending(last, next, now = Date.now()) {
 }
 
 // Where tapping a message from the server goes: a page in the app, or `external` for a page on
-// the website's dashboard (meetings, work, documents and giving aren't in the app). A staff
+// the website's dashboard. Meetings, work to prepare and documents open in the app (T40); giving
+// and the rest of the dashboard open on the website. A staff
 // message about one post (postId) is opened by the post reminders' own handler while the app is
 // running; `cold` covers the app being started by the tap.
 export function routeForPush(data, { cold = false, site = "" } = {}) {
@@ -81,6 +83,10 @@ export function routeForPush(data, { cold = false, site = "" } = {}) {
     return { pathname: "/staff/messages", params: { branch: String(data.scope) } };
   }
   if (data.open === "posts" && isPostScope(data.scope)) return { pathname: "/staff/posts", params: { scope: data.scope } };
+  if (data.open === "dashboard") {
+    const inApp = workspaceRoute(data.link);
+    if (inApp) return inApp;
+  }
   if (data.open === "dashboard" && site && DASHBOARD.test(String(data.link ?? "")) && !String(data.link).includes("//")) {
     return { external: `${site}${data.link}` };
   }

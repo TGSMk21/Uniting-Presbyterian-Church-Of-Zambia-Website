@@ -70,6 +70,15 @@ test("a tapped message opens Today, the message, the event, the notice, the post
   assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/workspace/meetings/4" }, { site }),
     { external: "https://upcz.example/dashboard/workspace/meetings/4" });
   assert.equal(routeForPush({ open: "dashboard", link: "/dashboard/x" }), null, "no site, nowhere to go");
+  // The workspace opens in the app (T40), with or without the website's address.
+  assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/meetings/12" }),
+    { pathname: "/staff/meeting", params: { id: "12" } });
+  assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/documents/7" }, { site }),
+    { pathname: "/staff/document", params: { id: "7" } });
+  assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/deliverables" }, { site }),
+    { pathname: "/staff/work", params: {} });
+  assert.deepEqual(routeForPush({ open: "dashboard", link: "/dashboard/giving" }, { site }),
+    { external: "https://upcz.example/dashboard/giving" }, "giving stays on the website");
   for (const link of ["https://evil.example/dashboard", "//evil.example/dashboard", "/dashboard/../../x y", "/elsewhere", "/dashboard//evil.example"]) {
     assert.equal(routeForPush({ open: "dashboard", link }, { site }), null, link);
   }

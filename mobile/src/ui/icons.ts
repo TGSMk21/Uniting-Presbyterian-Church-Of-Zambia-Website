@@ -62,3 +62,9 @@ export { CopyIcon as Copy } from "phosphor-react-native/src/icons/Copy";
 export { PaperPlaneTiltIcon as PaperPlaneTilt } from "phosphor-react-native/src/icons/PaperPlaneTilt";
 export { ArrowUUpLeftIcon as ArrowUUpLeft } from "phosphor-react-native/src/icons/ArrowUUpLeft";
 export { TranslateIcon as Translate } from "phosphor-react-native/src/icons/Translate";
+// The workspace (T40).
+export { BriefcaseIcon as Briefcase } from "phosphor-react-native/src/icons/Briefcase";
+export { FileTextIcon as FileText } from "phosphor-react-native/src/icons/FileText";
+export { ListChecksIcon as ListChecks } from "phosphor-react-native/src/icons/ListChecks";
+export { VideoCameraIcon as VideoCamera } from "phosphor-react-native/src/icons/VideoCamera";
+export { ChecksIcon as Checks } from "phosphor-react-native/src/icons/Checks";

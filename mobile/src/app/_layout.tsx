@@ -89,7 +89,7 @@ function Shell({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     if (!ready || !firstRunDone) return;
     return onPushOpened((route) => {
-      // Meetings, work, documents and giving are on the website's dashboard, not in the app.
+      // Giving and the rest of the dashboard are on the website; the workspace opens here (T40).
       if ("external" in route && route.external) void openPage(route.external);
       else if (route.pathname === "/") router.navigate("/");
       else router.push(route as never);
@@ -131,6 +131,13 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="staff/posts" />
           <Stack.Screen name="staff/post" />
           <Stack.Screen name="staff/post-edit" />
+          <Stack.Screen name="staff/workspace" />
+          <Stack.Screen name="staff/meetings" />
+          <Stack.Screen name="staff/meeting" />
+          <Stack.Screen name="staff/work" />
+          <Stack.Screen name="staff/work-item" />
+          <Stack.Screen name="staff/documents" />
+          <Stack.Screen name="staff/document" />
           <Stack.Screen
             name="event/[id]"
             options={{

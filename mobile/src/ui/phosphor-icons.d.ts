@@ -64,3 +64,8 @@ export declare const CopyIcon: FC<IconProps>;
 export declare const PaperPlaneTiltIcon: FC<IconProps>;
 export declare const ArrowUUpLeftIcon: FC<IconProps>;
 export declare const TranslateIcon: FC<IconProps>;
+export declare const BriefcaseIcon: FC<IconProps>;
+export declare const FileTextIcon: FC<IconProps>;
+export declare const ListChecksIcon: FC<IconProps>;
+export declare const VideoCameraIcon: FC<IconProps>;
+export declare const ChecksIcon: FC<IconProps>;
