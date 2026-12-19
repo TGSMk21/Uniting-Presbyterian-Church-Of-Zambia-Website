@@ -407,7 +407,7 @@ person must bring, and share documents only with the people who should see them.
 | --- | --- |
 | A phone check of T33: Post to WhatsApp (picture and words arrive together), Post to Facebook (picture, then paste the words), a planned reminder that opens the post | Confirms the sharing works on a real phone |
 | The smoothness check on the lowest-end phone (`MOBILE_APP_PLAN.md`, Phase 0) | Confirms animations run well on cheap phones |
-| Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20% (`mobile/RELEASE.md`) | Gets the app to members through the store |
+| Play Store: internal testing, then a closed beta with a few branches, then a staged release from 20%. In the data safety form, answer location as "not collected" (T42) (`mobile/RELEASE.md`) | Gets the app to members through the store |
 | Meta Business Verification, the Meta app, App Review, and the app's ID and secret in Render (`docs/tasks/T34-facebook-posting.md`, "For the owner") | Turns on T34's Facebook posting; runs on Meta's time |
 | Whether every branch has its own Facebook page and WhatsApp channel | Branch links and posts need them |
 | Email for sign-in codes: verify a domain in Resend, then put `RESEND_API_KEY` and `EMAIL_FROM` in Render, and give every minister, branch admin and finance admin an email address (`docs/tasks/T37-two-step-choices.md`, "For the owner") | Turns on T37's codes by email |
@@ -438,7 +438,6 @@ person must bring, and share documents only with the people who should see them.
 | --- | --- | --- |
 | Hand in a new file for work from the phone (a file picker), and read PDFs and pictures in the app | App | T40 |
 | Email reminders for meetings and work | Workspace | Phase 8 |
-| Meetings that repeat on their own | Workspace | Phase 8 |
 | Comparing two versions of a document | Workspace | Phase 8 |
 | Help writing the giving reports taken to presbytery and synod meetings | Dashboard | `docs/design/GIVING.md` |
 | The app in languages other than English | App | `MOBILE_APP_PLAN.md` |
