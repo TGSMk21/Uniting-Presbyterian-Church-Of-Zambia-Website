@@ -10,6 +10,7 @@ from church_erp.ai_messages.generation import run_daily
 from church_erp.content.tasks import sync_youtube_sermons
 from church_erp.content.facebook_pages import check as check_facebook_posts
 from church_erp.content.push import send_due
+from church_erp.workspace.reminders import send_reminders
 from church_erp.core.backups import make_backup
 from church_erp.finance.giving import check_waiting_gifts
 from church_erp.finance.payouts import check_sent_payouts, run_payouts
@@ -48,6 +49,12 @@ def sync_youtube(request):
     except Exception:
         logger.exception("Checking the posts planned on Facebook failed")
         result["facebook"] = {"error": "The Facebook check failed; see the server's logs."}
+    # Workspace reminders on the phone: the evening before a meeting, and work due (T40).
+    try:
+        result["reminders"] = send_reminders()
+    except Exception:
+        logger.exception("Making the workspace reminders failed")
+        result["reminders"] = {"error": "Making the workspace reminders failed; see the server's logs."}
     # And sends the push notifications that are due, or were left over (T35).
     try:
         result["push"] = send_due(seconds=PUSH_SECONDS)

@@ -329,3 +329,15 @@ class DocumentView(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["version", "person"], name="one_view_per_version")]
+
+
+class ReminderSent(models.Model):
+    """A reminder sent to someone's phone (T40), so each goes once: "meeting:<id>" for the day
+    before a meeting, "work" for the morning's list of work due."""
+    person = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    key = models.CharField(max_length=40)
+    day = models.DateField()
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["person", "key", "day"], name="one_reminder_each")]

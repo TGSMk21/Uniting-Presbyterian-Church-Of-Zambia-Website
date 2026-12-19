@@ -24,6 +24,7 @@ from church_erp.api.throttling import ClientAddressMixin
 from church_erp.content.page_content import NATIONAL, can_edit
 from church_erp.content.youtube_live import go_live_branch
 from church_erp.core.models import Branch
+from church_erp.workspace.scopes import is_member
 
 from .authentication import is_active_staff
 from .models import AppPass, AppSession
@@ -251,6 +252,8 @@ class AppStaffMeView(APIView):
             # Whose Facebook and WhatsApp posts this person looks after (T33), and whether they
             # approve them: their branch, the national church, or every branch for a superuser.
             "post_branches": post_branches(user),
+            # Whether this person uses the shared workspace: meetings, work and documents (T40).
+            "workspace": is_member(user),
         })
 
 

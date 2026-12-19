@@ -14,9 +14,11 @@ class SyncEndpointTests(TestCase):
         with mock.patch(TASK, return_value={"alpha": {"created": 2, "live": 0, "error": ""}}) as task:
             response = self.client.post(URL, HTTP_X_SYNC_TOKEN="s3cret-token")
         self.assertEqual(response.status_code, 200)
-        # The same call also checks the posts planned on Facebook pages (T34).
+        # The same call also checks the posts planned on Facebook pages (T34) and makes the
+        # workspace reminders (T40).
         self.assertEqual(response.json(), {"alpha": {"created": 2, "live": 0, "error": ""},
                                            "facebook": {"published": 0, "given_back": 0, "handed_over": 0},
+                                           "reminders": {"meetings": 0, "work": 0},
                                            "push": {"sent": 0, "dropped": 0, "reached": 0}})
         task.assert_called_once_with()
 
