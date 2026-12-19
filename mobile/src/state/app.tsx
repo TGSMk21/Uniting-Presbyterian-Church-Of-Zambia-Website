@@ -14,7 +14,7 @@ import { cancelAllReminders } from "../platform/reminders";
 import { appBlobs, appStore } from "../platform/store";
 
 export type Profile = { name: string; branchSlug: string; email: string };
-export type Branch = { slug: string; name: string };
+export type Branch = { slug: string; name: string; lat?: number; lng?: number };
 type Favs = ReturnType<typeof emptyFavs>;
 type FavKind = "messages" | "verses" | "sermons" | "hymns";
 

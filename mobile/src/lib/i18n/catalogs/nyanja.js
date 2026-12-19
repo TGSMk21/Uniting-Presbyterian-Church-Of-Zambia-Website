@@ -42,5 +42,10 @@ export default {
     // T39: the Bible and the events button.
     "Next": "Chotsatila",
     "The church is adding the Bible in English, Chichewa and Chitumbuka. It will be here when it is ready, and you will be able to read it without the internet.": "Mpingo ukuika Baibulo mu Chingelezi, Chichewa ndi Chitumbuka. Lidzakhala pano likakonzeka, ndipo mudzatha kuliwelenga popanda intaneti.",
+    // T42: the nearest branch.
+    "Find the nearest branch to me": "Pezani nthambi imene ili pafupi ndi ine",
+    "Or choose another": "Kapena sankhani inzake",
+    "We couldn't find where you are just now. Please try again, or choose your branch from the list.": "Sitinathe kupeza kumene muli pakali pano. Chonde yeselaninso, kapena sankhani nthambi yanu pa mndandanda.",
+    "Your phone's location is turned off. Turn it on and try again, or choose your branch from the list.": "Malo a foni yanu azimitsidwa. Ayatseni ndipo yeselaninso, kapena sankhani nthambi yanu pa mndandanda.",
   },
 };

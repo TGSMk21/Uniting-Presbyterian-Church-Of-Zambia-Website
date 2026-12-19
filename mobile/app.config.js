@@ -33,12 +33,14 @@ module.exports = {
         monochromeImage: "./assets/adaptive-monochrome.png",
       },
       // Only what the app uses: the internet, reminders, the phone's calendar, the camera for
-      // staff photos of their branch's events, and the camera and microphone when staff go live
-      // (both asked only then, never of members).
+      // staff photos of their branch's events, the camera and microphone when staff go live
+      // (both asked only then, never of members), and the location while the app is open, only
+      // when someone taps "Find the nearest branch to me" (T42). Never in the background.
       blockedPermissions: [
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
       ],
     },
     web: {
@@ -72,6 +74,17 @@ module.exports = {
         },
       ],
       ["expo-notifications", { icon: "./assets/notification-icon.png", color: NAVY }],
+      [
+        "expo-location",
+        {
+          // Asked only when someone taps "Find the nearest branch to me". The place stays on the
+          // phone: the app works out the distances itself and sends nothing (T42).
+          locationWhenInUsePermission: "UPCZ uses your location on this phone to find the branch nearest to you.",
+          isAndroidBackgroundLocationEnabled: false,
+          isAndroidForegroundServiceEnabled: false,
+          isIosBackgroundLocationEnabled: false,
+        },
+      ],
       [
         "expo-calendar",
         { calendarPermission: "UPCZ adds the church events you choose to your calendar.", remindersPermission: false },

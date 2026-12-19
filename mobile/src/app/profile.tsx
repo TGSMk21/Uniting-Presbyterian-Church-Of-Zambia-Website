@@ -51,7 +51,7 @@ export default function ProfilePage() {
       </View>
       <View style={styles.pad}>
         <T v="subhead" color="ink2" style={styles.label}>{t("Your branch")}</T>
-        <BranchList branches={branches} value={branch} onChange={setBranch} />
+        <BranchList branches={branches} value={branch} onChange={setBranch} findNearest />
         {tried && !branch ? <T v="footnote" color="red" style={styles.label}>{t("Choose your branch to carry on.")}</T> : null}
       </View>
       <View style={styles.pad}>

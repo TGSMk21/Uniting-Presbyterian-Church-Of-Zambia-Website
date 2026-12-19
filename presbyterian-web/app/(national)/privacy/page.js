@@ -16,7 +16,7 @@ export default function PrivacyPolicy() {
         <div className="page-banner-inner">
           <span className="page-banner-label">UPCZ app</span>
           <h1 style={{ fontFamily: "var(--font-playfair)" }}>Privacy policy</h1>
-          <p>Last updated: 18 December 2026</p>
+          <p>Last updated: 19 December 2026</p>
         </div>
       </section>
       <section className="page-section">
@@ -85,6 +85,13 @@ export default function PrivacyPolicy() {
             <strong>On your phone:</strong> while a payment is waiting, the app keeps a code for that gift so it
             can show you the result if you close the app. Your number is saved only if you turn on
             &ldquo;Remember this number&rdquo;. Both are removed by Settings &rarr; Delete my information.
+          </p>
+          <h2>Finding the nearest branch</h2>
+          <p>
+            When you choose your branch, you can tap &ldquo;Find the nearest branch to me&rdquo;. Only then does the
+            app ask your phone&rsquo;s permission to use your location, and only while you are using the app. Your
+            phone works out where you are, and the app compares that with where each branch is, on your phone. Your location is never sent to the church or anyone else, and it is not saved. You can
+            say no and choose your branch from the list instead.
           </p>
           <h2>Calendar and reminders</h2>
           <p>

@@ -24,6 +24,7 @@
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
     "expo-live-stream": "1.4.4",
+    "expo-location": "~58.0.24",
     "expo-navigation-bar": "~58.0.4",
     "expo-network": "~58.0.6",
     "expo-notifications": "~58.1.11",

@@ -68,3 +68,4 @@ export { FileTextIcon as FileText } from "phosphor-react-native/src/icons/FileTe
 export { ListChecksIcon as ListChecks } from "phosphor-react-native/src/icons/ListChecks";
 export { VideoCameraIcon as VideoCamera } from "phosphor-react-native/src/icons/VideoCamera";
 export { ChecksIcon as Checks } from "phosphor-react-native/src/icons/Checks";
+export { NavigationArrowIcon as NavigationArrow } from "phosphor-react-native/src/icons/NavigationArrow";

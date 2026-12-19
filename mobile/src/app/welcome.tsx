@@ -133,7 +133,7 @@ export default function Welcome() {
             <T v="callout" color="ink2" style={styles.explain}>
               {t("The app shows your branch's sermons, messages and events. You can change it later.")}
             </T>
-            <BranchList branches={branches} value={branch} onChange={setBranch} />
+            <BranchList branches={branches} value={branch} onChange={setBranch} findNearest />
           </ScrollView>
           <Animated.View
             entering={FadeIn.duration(300)}

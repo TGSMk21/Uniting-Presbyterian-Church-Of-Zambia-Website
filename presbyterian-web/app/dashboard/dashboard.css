@@ -181,7 +181,11 @@ body:has(.dash)::after { display: none; }
   padding: 2rem 1.5rem;
 }
 .dash-card-wide { max-width: 32rem; }
-.dash-card-crest { --crest-h: 64px; margin-bottom: 1.25rem; color: var(--d-text); }
+/* The motto sits on two short lines under the crest, as in the site's header and footer, so it
+   is no wider than the crest (owner's request, 2026-12-19). */
+.dash-card-crest { --crest-h: 72px; margin-bottom: 1.5rem; color: var(--d-text); }
+.dash-card-crest .crest-motto { font-size: 11px; letter-spacing: 0.1em; line-height: 1.2; }
+.dash-card-crest .crest-motto span { display: block; }
 .dash-card-footer,
 .dash-text.dash-card-footer {
   margin-top: 1.5rem;
@@ -189,7 +193,7 @@ body:has(.dash)::after { display: none; }
   border-top: 1px solid var(--d-border);
   font-size: 0.875rem;
 }
-.dash-card-footer a { color: var(--d-brand); font-weight: 500; }
+.dash-card-footer a { color: var(--d-brand); font-weight: 500; white-space: nowrap; }
 .dash-title {
   font-size: 1.375rem;
   font-weight: 600;

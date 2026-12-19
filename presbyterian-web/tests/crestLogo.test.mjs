@@ -60,3 +60,15 @@ test("the site's icons are the crest", () => {
   assert.equal(png.readUInt32BE(16), 512);
   assert.equal(png.readUInt32BE(20), 512);
 });
+
+// On the staff sign-in card the motto sat on one line, far wider than the crest (owner's
+// request, 2026-12-19). It now stacks on two lines there, as in the header and footer.
+test("the sign-in card stacks the motto under the crest", () => {
+  const css = read("app/dashboard/dashboard.css");
+  assert.match(css, /\.dash-card-crest \{ --crest-h: 72px;/);
+  assert.match(css, /\.dash-card-crest \.crest-motto span \{ display: block; \}/);
+  assert.match(css, /\.dash-card-footer a \{[^}]*white-space: nowrap;/);
+  for (const page of ["login", "request-access", "set-password", "app-link"]) {
+    assert.match(read(`app/dashboard/${page}/page.js`), /<CrestLogo className="dash-card-crest" \/>/, page);
+  }
+});
