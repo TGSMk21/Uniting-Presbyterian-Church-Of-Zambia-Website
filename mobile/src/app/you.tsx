@@ -315,7 +315,7 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
           <Row
             icon={<Broadcast size={22} color={c.red} weight="duotone" />}
             title="Go live"
-            detail={`Stream a service to ${shortName(me.go_live.name)}'s YouTube channel`}
+            detail={`Stream a service to ${shortName(me.go_live.name)}'s YouTube or Facebook`}
             onPress={() => router.push("/staff/live")}
           />
         ) : null}

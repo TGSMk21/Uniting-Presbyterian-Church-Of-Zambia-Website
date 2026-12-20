@@ -309,6 +309,11 @@ FACEBOOK_CONNECT_RETURN_URL = os.environ.get("FACEBOOK_CONNECT_RETURN_URL") or (
     os.environ.get("FRONTEND_URL", "http://localhost:3000").split(",")[0].strip().rstrip("/")
     + "/dashboard/facebook/connected"
 )
+# Relay server for streaming native video to YouTube and Facebook at the same time from one phone
+# (relay/README.md). Both stay empty until the relay VPS is set up; single-platform streaming works
+# directly without them.
+LIVE_RELAY_URL = os.environ.get("LIVE_RELAY_URL", "").strip().rstrip("/")
+LIVE_RELAY_TOKEN = os.environ.get("LIVE_RELAY_TOKEN", "").strip()
 
 # Push notifications to the app (docs/tasks/T35-push-notifications.md), through Firebase Cloud
 # Messaging. The service account key (the whole JSON file from Firebase) lives in Render's settings

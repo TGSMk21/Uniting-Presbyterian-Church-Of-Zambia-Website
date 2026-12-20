@@ -7,14 +7,18 @@ import {
   TITLE_MAX,
   WHO_CAN_WATCH,
   dataWarning,
+  destinationChoices,
+  endedSummary,
   gigabytesPerHour,
   liveMark,
   livePaths,
   liveProblem,
+  liveStatusWords,
   qualityChoices,
   serviceTitle,
   startedWords,
   titleProblem,
+  whoCanWatchDetail,
   youtubeWords,
 } from "../src/lib/goLive.js";
 import { liveStep, readyState } from "../src/lib/live.js";
@@ -45,6 +49,53 @@ test("who can watch, the camera and quality are plain choices; public comes firs
   for (const words of [...WHO_CAN_WATCH, ...CAMERAS, ...qualityChoices()].flatMap((o) => [o.label, o.detail ?? ""])) {
     assert.doesNotMatch(words, NO_DASHES);
   }
+  for (const dest of ["youtube", "facebook", "both"]) {
+    for (const priv of ["public", "unlisted"]) {
+      const detail = whoCanWatchDetail(priv, dest);
+      assert.ok(detail.length > 10);
+      assert.doesNotMatch(detail, NO_DASHES);
+    }
+  }
+});
+
+test("destination choices reflect YouTube, Facebook and the relay server", () => {
+  const allReady = destinationChoices({
+    set_up: true, connected: true, channel_title: "UPCZ Alpha",
+    facebook: { set_up: true, connected: true, page_name: "UPCZ Alpha Page" },
+    relay: { set_up: true },
+  });
+  assert.deepEqual(allReady.options.map((o) => o.key), ["youtube", "facebook", "both"]);
+  assert.equal(allReady.defaultKey, "both");
+  assert.equal(allReady.note, null);
+  assert.match(allReady.footer("both"), /UPCZ Alpha/);
+  assert.match(allReady.footer("both"), /UPCZ Alpha Page/);
+
+  const noRelay = destinationChoices({
+    set_up: true, connected: true, channel_title: "UPCZ Alpha",
+    facebook: { set_up: true, connected: true, page_name: "UPCZ Alpha Page" },
+    relay: { set_up: false },
+  });
+  assert.deepEqual(noRelay.options.map((o) => o.key), ["youtube", "facebook"]);
+  assert.equal(noRelay.defaultKey, "youtube");
+  assert.match(noRelay.note, /relay server/);
+  assert.doesNotMatch(noRelay.note, NO_DASHES);
+
+  const fbOnly = destinationChoices({
+    set_up: true, connected: false,
+    facebook: { set_up: true, connected: true, page_name: "UPCZ Alpha Page" },
+    relay: { set_up: false },
+  });
+  assert.deepEqual(fbOnly.options.map((o) => o.key), ["facebook"]);
+  assert.equal(fbOnly.defaultKey, "facebook");
+  assert.equal(fbOnly.ready, true);
+  assert.match(fbOnly.footer("facebook"), /UPCZ Alpha Page/);
+
+  const none = destinationChoices({
+    set_up: false, connected: false,
+    facebook: { set_up: false, connected: false },
+    relay: { set_up: false },
+  });
+  assert.equal(none.ready, false);
 });
 
 test("data use matches the design: about 0.5 GB an hour for Standard, 1.2 GB for Clear", () => {
@@ -95,13 +146,27 @@ test("a running service says who started it, and when in Zambia", () => {
   assert.equal(startedWords(null), "");
 });
 
-test("what YouTube shows is told plainly", () => {
+test("what YouTube and Facebook show is told plainly", () => {
   assert.equal(youtubeWords(null), "");
   assert.match(youtubeWords({ stage: "waiting" }), /getting ready/);
   assert.match(youtubeWords({ stage: "live", health: "good" }), /On YouTube now/);
   assert.match(youtubeWords({ stage: "live", health: "bad" }), /weak/);
   assert.match(youtubeWords({ stage: "live", health: "noData" }), /isn't receiving/);
   assert.match(youtubeWords({ stage: "ended" }), /ended/);
+
+  assert.equal(liveStatusWords(null, { stage: "live" }), "On Facebook now.");
+  assert.match(liveStatusWords(null, { stage: "waiting" }), /Facebook is getting ready/);
+  assert.equal(liveStatusWords({ stage: "live", health: "good" }, { stage: "live" }), "On YouTube and Facebook now.");
+  assert.match(liveStatusWords({ stage: "live", health: "good" }, { stage: "waiting" }), /Facebook is still getting ready/);
+  assert.match(liveStatusWords({ stage: "ended" }, { stage: "ended" }), /YouTube and Facebook say this service has ended/);
+
+  for (const dest of ["youtube", "facebook", "both"]) {
+    for (const err of [null, "didn't hear"]) {
+      const s = endedSummary({ destination: dest }, err);
+      assert.ok(s.length > 10);
+      assert.doesNotMatch(s, NO_DASHES);
+    }
+  }
 });
 
 test("the red Live mark shows only while live, with the time", () => {

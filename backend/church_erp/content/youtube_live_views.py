@@ -16,13 +16,13 @@ from church_erp.accounts.auth_views import IsStaff
 from church_erp.core.changes import record
 from church_erp.core.models import Branch
 
-from . import youtube_connect
+from . import live_facebook, youtube_connect
 from .models import LiveBroadcast, YouTubeConnection
 from .push import queue_live
 from .social_posts import post_for_live
 from .youtube_live import (
-    NOT_ALLOWED, PRIVACY, LiveProblem, can_end, can_go_live, clean_title, end, open_broadcast, resume, start,
-    youtube_state,
+    DESTINATIONS, NOT_ALLOWED, PRIVACY, LiveProblem, can_end, can_go_live, clean_title, end, live_states,
+    open_broadcast, resume, start, youtube_state,
 )
 
 
@@ -31,7 +31,9 @@ def broadcast_data(user, broadcast):
         "id": broadcast.pk,
         "title": broadcast.title,
         "privacy": broadcast.privacy,
+        "destination": broadcast.destination,
         "watch_url": broadcast.watch_url,
+        "facebook_watch_url": broadcast.facebook_watch_url,
         "started_by": broadcast.started_by_name,
         "started_at": broadcast.started_at.isoformat(),
         "ended_at": broadcast.ended_at.isoformat() if broadcast.ended_at else None,
@@ -82,6 +84,8 @@ class LiveStatusView(LiveBase):
             "connected": connection is not None and not connection.broken_at,
             "needs_connecting_again": bool(connection and connection.broken_at),
             "channel_title": connection.channel_title if connection else "",
+            "facebook": live_facebook.facebook_status(self.branch),
+            "relay": {"set_up": live_facebook.relay_is_set_up()},
             "current": broadcast_data(request.user, current) if current else None,
         })
 
@@ -90,14 +94,17 @@ class LiveStartView(LiveBase):
     def post(self, request, scope):
         title, problem = clean_title(request.data.get("title"))
         privacy = request.data.get("privacy", "public")
+        destination = request.data.get("destination", "youtube")
         errors = {}
         if problem:
             errors["title"] = [problem]
         if privacy not in PRIVACY:
             errors["privacy"] = ["Please choose who can watch."]
+        if destination not in DESTINATIONS:
+            errors["destination"] = ["Please choose where to go live."]
         if errors:
             return Response(errors, status=400)
-        broadcast, ingest = start(request.user, self.branch, title, privacy)
+        broadcast, ingest = start(request.user, self.branch, title, privacy, destination=destination)
         record(request.user, "live", "started", branch=self.branch, target=broadcast.title, target_id=broadcast.pk)
         post_for_live(broadcast, request.user)
         return with_ingest(broadcast_data(request.user, broadcast), ingest, status=201)
@@ -108,10 +115,19 @@ class LiveDetailView(LiveBase):
         broadcast = self.broadcast(pk)
         data = broadcast_data(request.user, broadcast)
         if broadcast.ended_at is None:
-            data["youtube"] = youtube_state(broadcast)
-            # YouTube shows the picture: members who asked are told the branch is live (T35).
-            if data["youtube"]["stage"] == "live":
-                queue_live(broadcast.branch, broadcast.broadcast_id, broadcast.title, broadcast.privacy)
+            if broadcast.facebook_video_id:
+                yt, fb = live_states(broadcast)
+            else:
+                yt, fb = youtube_state(broadcast), None
+            if yt is not None:
+                data["youtube"] = yt
+            if fb is not None:
+                data["facebook"] = fb
+            # When the stream is live on either platform, members who asked are told (T35).
+            if (yt and yt["stage"] == "live") or (fb and fb["stage"] == "live"):
+                live_ref = broadcast.broadcast_id or f"fb-{broadcast.facebook_video_id}"
+                queue_live(broadcast.branch, live_ref, broadcast.title, broadcast.privacy)
+            data["facebook_watch_url"] = broadcast.facebook_watch_url
             data["ended_at"] = broadcast.ended_at.isoformat() if broadcast.ended_at else None
         return Response(data)
 

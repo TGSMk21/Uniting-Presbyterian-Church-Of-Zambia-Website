@@ -10,13 +10,14 @@ Who may go live: the branch's minister (a Branch Admin of that branch) and the p
 or a national admin has switched "May go live" on for, on their own branch only.
 """
 import logging
+import secrets
 from dataclasses import dataclass
 
 import httpx
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
-from . import youtube_connect
+from . import live_facebook, youtube_connect
 from .models import LiveBroadcast, YouTubeConnection
 from .youtube_sync import API_BASE
 
@@ -25,6 +26,7 @@ logger = logging.getLogger(__name__)
 TIMEOUT_SECONDS = 15
 TITLE_MAX = 100
 PRIVACY = ("public", "unlisted")
+DESTINATIONS = ("youtube", "facebook", "both")
 
 NOT_ALLOWED = "Only the branch's minister and the people they name for its media team can go live."
 NOT_CONNECTED = (
@@ -205,53 +207,96 @@ def _already_live(broadcast):
     )
 
 
-def start(user, branch, title, privacy, client=None):
-    """A new live service. Returns (LiveBroadcast, Ingest)."""
+def _start_youtube_resources(youtube, branch, title, privacy, made):
+    now = timezone.now()
+    broadcast = youtube.call("POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, {
+        "snippet": {
+            "title": title,
+            "description": _description(branch),
+            "scheduledStartTime": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        },
+        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "contentDetails": {
+            # Shown as soon as the phone's picture arrives, without a separate "go live" step.
+            "enableAutoStart": True,
+            # Not ended by YouTube a minute after the picture stops: the phone keeps trying
+            # for two minutes when the signal drops, and ending is the person's choice.
+            "enableAutoStop": False,
+            "enableDvr": True,
+            "recordFromStart": True,
+            "latencyPreference": "normal",
+            "monitorStream": {"enableMonitorStream": False},
+        },
+    })
+    made["broadcast"] = broadcast["id"]
+    stream = youtube.call("POST", "liveStreams", {"part": "snippet,cdn,contentDetails"}, {
+        "snippet": {"title": f"UPCZ {branch.name} {timezone.localtime(now):%Y-%m-%d %H:%M}"},
+        "cdn": {"ingestionType": "rtmp", "resolution": "variable", "frameRate": "variable"},
+        # A key for this service only.
+        "contentDetails": {"isReusable": False},
+    })
+    made["stream"] = stream["id"]
+    ingest = _ingest_of(stream)
+    youtube.call("POST", "liveBroadcasts/bind", {
+        "id": made["broadcast"], "part": "id,contentDetails", "streamId": made["stream"],
+    })
+    return ingest
+
+
+def start(user, branch, title, privacy, destination="youtube", client=None):
+    """A new live service on YouTube, Facebook, or both via the relay server.
+    Returns (LiveBroadcast, Ingest)."""
     if not can_go_live(user, branch):
         raise LiveProblem(NOT_ALLOWED, 403, "not_allowed")
     current = open_broadcast(branch)
     if current is not None:
         raise _already_live(current)
-    youtube = YouTube(branch, client)
-    made = {}
+    if destination == "both" and not live_facebook.relay_is_set_up():
+        raise LiveProblem(live_facebook.RELAY_NOT_SET_UP, 503, "relay_not_set_up")
+
+    youtube = YouTube(branch, client) if destination in ("youtube", "both") else None
+    made_yt = {}
+    fb_live = None
+    relay_session_id = ""
+    relay_opened = False
+    committed = False
     try:
-        now = timezone.now()
-        broadcast = youtube.call("POST", "liveBroadcasts", {"part": "snippet,status,contentDetails"}, {
-            "snippet": {
-                "title": title,
-                "description": _description(branch),
-                "scheduledStartTime": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            },
-            "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
-            "contentDetails": {
-                # Shown as soon as the phone's picture arrives, without a separate "go live" step.
-                "enableAutoStart": True,
-                # Not ended by YouTube a minute after the picture stops: the phone keeps trying
-                # for two minutes when the signal drops, and ending is the person's choice.
-                "enableAutoStop": False,
-                "enableDvr": True,
-                "recordFromStart": True,
-                "latencyPreference": "normal",
-                "monitorStream": {"enableMonitorStream": False},
-            },
-        })
-        made["broadcast"] = broadcast["id"]
-        stream = youtube.call("POST", "liveStreams", {"part": "snippet,cdn,contentDetails"}, {
-            "snippet": {"title": f"UPCZ {branch.name} {timezone.localtime(now):%Y-%m-%d %H:%M}"},
-            "cdn": {"ingestionType": "rtmp", "resolution": "variable", "frameRate": "variable"},
-            # A key for this service only.
-            "contentDetails": {"isReusable": False},
-        })
-        made["stream"] = stream["id"]
-        ingest = _ingest_of(stream)
-        youtube.call("POST", "liveBroadcasts/bind", {
-            "id": made["broadcast"], "part": "id,contentDetails", "streamId": made["stream"],
-        })
+        yt_ingest = None
+        if youtube is not None:
+            yt_ingest = _start_youtube_resources(youtube, branch, title, privacy, made_yt)
+        if destination in ("facebook", "both"):
+            fb_live = live_facebook.start_facebook_live(branch, title, privacy, client=client)
+
+        if destination == "both":
+            relay_session_id = f"upcz-{branch.slug}-{secrets.token_hex(6)}"
+            ingest = live_facebook.open_relay_session(
+                relay_session_id,
+                [
+                    {"name": "youtube", "url": yt_ingest.url},
+                    {"name": "facebook", "url": fb_live.ingest_url},
+                ],
+                client=client,
+            )
+            relay_opened = True
+        elif destination == "facebook":
+            ingest = Ingest(fb_live.ingest_url)
+        else:
+            ingest = yt_ingest
+
         try:
             with transaction.atomic():
                 row = LiveBroadcast.objects.create(
-                    branch=branch, broadcast_id=made["broadcast"], stream_id=made["stream"], title=title,
-                    privacy=privacy, started_by=user, started_by_name=user.get_full_name() or user.username,
+                    branch=branch,
+                    destination=destination,
+                    broadcast_id=made_yt.get("broadcast"),
+                    stream_id=made_yt.get("stream", ""),
+                    facebook_video_id=fb_live.video_id if fb_live else "",
+                    facebook_watch_url=fb_live.watch_url if fb_live else "",
+                    relay_session_id=relay_session_id,
+                    title=title,
+                    privacy=privacy,
+                    started_by=user,
+                    started_by_name=user.get_full_name() or user.username,
                 )
         except IntegrityError:
             # Someone else started one at the same moment: theirs stands.
@@ -259,15 +304,22 @@ def start(user, branch, title, privacy, client=None):
             if current is None:
                 raise
             raise _already_live(current)
-        made.clear()
+        committed = True
         return row, ingest
     finally:
-        # Anything made on YouTube for a service that didn't start is removed again.
-        if "broadcast" in made:
-            youtube.quietly("DELETE", "liveBroadcasts", {"id": made["broadcast"]})
-        if "stream" in made:
-            youtube.quietly("DELETE", "liveStreams", {"id": made["stream"]})
-        youtube.close()
+        # Anything made for a service that didn't start is removed or ended cleanly.
+        if not committed:
+            if relay_opened:
+                live_facebook.close_relay_session(relay_session_id, client=client)
+            if fb_live is not None:
+                live_facebook.end_facebook_live(branch, fb_live.video_id, client=client, quiet=True)
+            if youtube is not None:
+                if "broadcast" in made_yt:
+                    youtube.quietly("DELETE", "liveBroadcasts", {"id": made_yt["broadcast"]})
+                if "stream" in made_yt:
+                    youtube.quietly("DELETE", "liveStreams", {"id": made_yt["stream"]})
+        if youtube is not None:
+            youtube.close()
 
 
 def resume(user, broadcast, client=None):
@@ -277,11 +329,28 @@ def resume(user, broadcast, client=None):
         raise LiveProblem(NOT_ALLOWED, 403, "not_allowed")
     if broadcast.ended_at:
         raise LiveProblem(ENDED, 410, "ended")
+
+    if broadcast.destination == "facebook":
+        return Ingest(live_facebook.resume_facebook_live(broadcast.branch, broadcast.facebook_video_id, client=client))
+
     youtube = YouTube(broadcast.branch, client)
     try:
-        return youtube.ingest(broadcast.stream_id)
+        yt_ingest = youtube.ingest(broadcast.stream_id)
     finally:
         youtube.close()
+
+    if broadcast.destination == "both":
+        fb_ingest = live_facebook.resume_facebook_live(broadcast.branch, broadcast.facebook_video_id, client=client)
+        session_id = broadcast.relay_session_id or f"upcz-{broadcast.branch.slug}-{secrets.token_hex(6)}"
+        if session_id != broadcast.relay_session_id:
+            broadcast.relay_session_id = session_id
+            broadcast.save(update_fields=["relay_session_id"])
+        return live_facebook.open_relay_session(
+            session_id,
+            [{"name": "youtube", "url": yt_ingest.url}, {"name": "facebook", "url": fb_ingest}],
+            client=client,
+        )
+    return yt_ingest
 
 
 STAGES = {
@@ -292,9 +361,9 @@ STAGES = {
 }
 
 
-def youtube_state(broadcast, client=None):
+def youtube_state(broadcast, client=None, mark_ended=True):
     """What YouTube shows: {"stage": waiting | starting | live | ended, "health": good | ok | bad |
-    noData | ""}. A service YouTube has ended is marked ended here too."""
+    noData | ""}. A service YouTube has ended is marked ended here too (when mark_ended is True)."""
     youtube = YouTube(broadcast.branch, client)
     try:
         found = youtube.call("GET", "liveBroadcasts", {"part": "status", "id": broadcast.broadcast_id})
@@ -308,46 +377,87 @@ def youtube_state(broadcast, client=None):
                 health = rows[0].get("status", {}).get("healthStatus", {}).get("status", "")
     finally:
         youtube.close()
-    if stage == "ended" and broadcast.ended_at is None:
+    if mark_ended and stage == "ended" and broadcast.ended_at is None:
         broadcast.ended_at = timezone.now()
         broadcast.ended_by_name = "YouTube"
         broadcast.save(update_fields=["ended_at", "ended_by_name"])
     return {"stage": stage, "health": health}
 
 
+def live_states(broadcast, client=None):
+    """Status from YouTube and/or Facebook for an open broadcast. Marks ended once every active
+    platform has ended."""
+    yt = None
+    fb = None
+    if broadcast.broadcast_id:
+        yt = youtube_state(broadcast, client=client, mark_ended=False)
+    if broadcast.facebook_video_id:
+        fb = live_facebook.facebook_live_state(broadcast, client=client)
+
+    stages = [item["stage"] for item in (yt, fb) if item is not None]
+    if stages and all(stage == "ended" for stage in stages) and broadcast.ended_at is None:
+        if broadcast.relay_session_id:
+            live_facebook.close_relay_session(broadcast.relay_session_id, client=client)
+        broadcast.ended_at = timezone.now()
+        broadcast.ended_by_name = "YouTube" if yt and not fb else ("Facebook" if fb and not yt else "YouTube and Facebook")
+        broadcast.save(update_fields=["ended_at", "ended_by_name"])
+    return yt, fb
+
+
 def end(user, broadcast, client=None):
-    """Tell YouTube the service is over (a broadcast that never showed is removed instead), then
-    delete its stream so the key stops working."""
+    """Stop any relay session, tell YouTube and/or Facebook the service is over, and delete any
+    YouTube stream so every key stops working."""
     if not can_end(user, broadcast.branch):
         raise LiveProblem(NOT_ALLOWED, 403, "not_allowed")
     if broadcast.ended_at:
         return broadcast
-    try:
-        youtube = YouTube(broadcast.branch, client)
-    except LiveProblem as problem:
-        if problem.code in ("not_connected", "connect_again"):
-            # YouTube can't be told: the service is finished here, and the channel's owner ends it
-            # in YouTube Studio if it still shows.
-            _mark_ended(user, broadcast)
-            return broadcast
-        raise
-    try:
+
+    if broadcast.relay_session_id:
+        live_facebook.close_relay_session(broadcast.relay_session_id, client=client)
+
+    yt_error = None
+    if broadcast.broadcast_id:
         try:
-            youtube.call("POST", "liveBroadcasts/transition", {
-                "broadcastStatus": "complete", "id": broadcast.broadcast_id, "part": "status",
-            })
+            youtube = YouTube(broadcast.branch, client)
         except LiveProblem as problem:
-            if problem.code == "google_down":
-                raise LiveProblem(END_NOT_HEARD, 502, "google_down")
-            if problem.code == "daily_limit":
-                raise
-            # Refused: either it never showed (nothing to complete), so the empty broadcast is
-            # removed from the channel, or it is already over or gone.
-            if not _shown(youtube, broadcast):
-                youtube.quietly("DELETE", "liveBroadcasts", {"id": broadcast.broadcast_id})
-        youtube.quietly("DELETE", "liveStreams", {"id": broadcast.stream_id})
-    finally:
-        youtube.close()
+            if problem.code not in ("not_connected", "connect_again"):
+                yt_error = problem
+            youtube = None
+        if youtube is not None:
+            try:
+                try:
+                    youtube.call("POST", "liveBroadcasts/transition", {
+                        "broadcastStatus": "complete", "id": broadcast.broadcast_id, "part": "status",
+                    })
+                except LiveProblem as problem:
+                    if problem.code == "google_down":
+                        yt_error = LiveProblem(END_NOT_HEARD, 502, "google_down")
+                    elif problem.code == "daily_limit":
+                        yt_error = problem
+                    else:
+                        # Refused: either it never showed (nothing to complete), so the empty broadcast
+                        # is removed from the channel, or it is already over or gone.
+                        if not _shown(youtube, broadcast):
+                            youtube.quietly("DELETE", "liveBroadcasts", {"id": broadcast.broadcast_id})
+                if yt_error is None:
+                    youtube.quietly("DELETE", "liveStreams", {"id": broadcast.stream_id})
+            finally:
+                youtube.close()
+
+    fb_error = None
+    if broadcast.facebook_video_id:
+        try:
+            # When ending both, don't block YouTube cleanup on a Facebook timeout; raise only if nothing succeeded.
+            live_facebook.end_facebook_live(
+                broadcast.branch, broadcast.facebook_video_id, client=client, quiet=bool(broadcast.broadcast_id),
+            )
+        except LiveProblem as problem:
+            fb_error = problem
+
+    if yt_error is not None:
+        raise yt_error
+    if fb_error is not None:
+        raise fb_error
     _mark_ended(user, broadcast)
     return broadcast
 

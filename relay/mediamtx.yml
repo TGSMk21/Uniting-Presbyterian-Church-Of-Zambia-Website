@@ -1,0 +1,26 @@
+# MediaMTX configuration for the UPCZ live stream relay.
+# Only paths registered by relay/server.mjs (live/<random-key>) are accepted.
+
+logLevel: warn
+logDestinations: [stdout]
+
+api: yes
+apiAddress: 127.0.0.1:9997
+
+rtsp: no
+hls: no
+webrtc: no
+srt: no
+
+rtmp: yes
+rtmpAddress: :1935
+
+pathDefaults:
+  runOnReady: >
+    curl -sf -X POST -H "x-relay-internal: ${INTERNAL_HOOK_SECRET}"
+    "http://127.0.0.1:${PORT:-8080}/internal/ready?path=${MTX_PATH}"
+  runOnNotReady: >
+    curl -sf -X POST -H "x-relay-internal: ${INTERNAL_HOOK_SECRET}"
+    "http://127.0.0.1:${PORT:-8080}/internal/stopped?path=${MTX_PATH}"
+
+paths: {}

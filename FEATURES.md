@@ -141,7 +141,7 @@ their role allows, for their own branch (superusers: any branch, and national po
 | **Events**: add with day, start and end, place, details and a photo (take or choose) | Minister, content editor | Live | T28 |
 | **Sermons**: add by pasting a YouTube link (title and date filled in), change the words, hide from members | Minister, content editor | Live | T29 |
 | **Daily messages**: write one, check an AI draft, publish or turn it down | Minister, content editor | Live | T29 |
-| **Go live**: stream a service to the branch's YouTube channel from the phone, with title, quality, who can watch, front or back camera; continue a stream on this phone; end it | Minister, media team, if the branch may go live | Live | T30, T31 |
+| **Go live**: stream a service to the branch's YouTube channel, connected Facebook page, or both at the same time (via `relay/`) from the phone, with title, quality, who can watch, front or back camera; continue a stream on this phone; end it | Minister, media team, if the branch may go live | Live (YouTube); Built on working branch (Facebook & relay) | T30, T31 |
 | **Social posts**: drafts, Waiting, Approved and Posted lists; write or change a post; approve or send back with a note | Writers; ministers approve | Live | T33 |
 | **Post to WhatsApp** and **Post to Facebook**: the picture and words go straight to the app (Facebook gets the picture, the words are copied to paste) | Planner | Live; owner's phone check pending | T33 |
 | A reminder on the phone when a post you planned is due; tapping it opens the post | Planner | Live; owner's phone check pending | T33 |
@@ -417,6 +417,7 @@ person must bring, and share documents only with the people who should see them.
 | Translations: a native speaker reads the Tumbuka, Chewa and Nyanja drafts, and translators fill Bemba, Tonga, Lozi, Kaonde, Lunda and Luvale, all in the sheet `docs/translations/app-words.csv` (`docs/tasks/T38-app-languages.md`, "For the owner") | Members read words that sound right; the other six languages fill in |
 | Search engines: add the site to Google Search Console, put the check code in Vercel as `GOOGLE_SITE_VERIFICATION`, redeploy, verify and submit `sitemap.xml`; then import it into Bing Webmaster Tools. If the church gets its own domain, set `NEXT_PUBLIC_SITE_URL` in Vercel. Give every branch its address, map point and service times on the dashboard, and claim a free Google Business Profile for each branch (`docs/tasks/T41-seo.md`, "For the owner") | People searching "Presbyterian church near me" or a branch's name find it, with its times and directions |
 | Firebase: create the project, add the Android app, put `google-services.json` in the GitHub secret `UPCZ_GOOGLE_SERVICES` and the service account key in Render as `FCM_SERVICE_ACCOUNT`, then go live once to check (`docs/tasks/T35-push-notifications.md`, "For the owner") | Turns on T35's push notifications |
+| Live relay server (`relay/README.md`): deploy `relay/` on a small VPS and set `LIVE_RELAY_URL` and `LIVE_RELAY_TOKEN` in Render | Turns on simultaneous YouTube + Facebook streaming ("Both") on the Go live screen |
 
 ---
 
@@ -427,12 +428,6 @@ person must bring, and share documents only with the people who should see them.
 | Feature | Surface | Task | Needs first |
 | --- | --- | --- | --- |
 | **Comments and numbers**: read and answer comments on the branches' Facebook posts; reach, reactions and shares per post | Dashboard | T36 (Stage 3) | A second App Review; decided after T34 is in use |
-
-### On hold
-
-| Feature | Notes |
-| --- | --- |
-| **Live on Facebook as well as YouTube** | Put on hold by the owner on 2026-12-18. Options are written in `docs/design/STAFF-APP.md` ("Also live on Facebook"); the cheapest (a Facebook post with the YouTube link when a service starts) works with T34: going live makes a draft post with the link, and once the minister approves it with a time, Facebook posts it by itself. |
 
 ### Ideas (mentioned, not yet designed)
 

@@ -207,15 +207,25 @@ class YouTubeConnectAttempt(models.Model):
 
 
 class LiveBroadcast(models.Model):
-    """A live service started from the app on a branch's YouTube channel (T31).
+    """A live service started from the app on a branch's YouTube channel, Facebook page, or both
+    through the live relay server (docs/design/STAFF-APP.md).
 
-    The stream key is never kept: YouTube gives it out again for the phone that continues the
-    stream, and it stops working when the broadcast ends."""
+    Stream keys are never kept here: YouTube, Facebook and the relay give them out again for a
+    phone continuing the stream, and revoke them when the broadcast ends."""
     PRIVACY = [("public", "Anyone"), ("unlisted", "Only people with the link")]
+    DESTINATIONS = [
+        ("youtube", "YouTube"),
+        ("facebook", "Facebook"),
+        ("both", "YouTube and Facebook"),
+    ]
 
     branch = models.ForeignKey(Branch, on_delete=models.CASCADE, related_name="live_broadcasts")
-    broadcast_id = models.CharField(max_length=64, unique=True)
-    stream_id = models.CharField(max_length=128)
+    destination = models.CharField(max_length=16, choices=DESTINATIONS, default="youtube")
+    broadcast_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    stream_id = models.CharField(max_length=128, blank=True, default="")
+    facebook_video_id = models.CharField(max_length=64, blank=True, default="")
+    facebook_watch_url = models.URLField(max_length=500, blank=True, default="")
+    relay_session_id = models.CharField(max_length=64, blank=True, default="")
     title = models.CharField(max_length=100)
     privacy = models.CharField(max_length=10, choices=PRIVACY, default="public")
     started_by = models.ForeignKey(
@@ -240,7 +250,9 @@ class LiveBroadcast(models.Model):
 
     @property
     def watch_url(self):
-        return f"https://www.youtube.com/watch?v={self.broadcast_id}"
+        if self.broadcast_id:
+            return f"https://www.youtube.com/watch?v={self.broadcast_id}"
+        return self.facebook_watch_url
 
 
 class SocialPost(models.Model):

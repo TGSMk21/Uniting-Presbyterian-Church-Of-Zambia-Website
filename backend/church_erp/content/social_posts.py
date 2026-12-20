@@ -173,6 +173,19 @@ def words_for_message(message):
 
 def words_for_live(broadcast):
     link = broadcast.watch_url
+    fb = getattr(broadcast, "facebook_watch_url", "") or ""
+    dest = getattr(broadcast, "destination", "youtube")
+    if dest == "facebook":
+        return {
+            "title": broadcast.title,
+            "link": link,
+            "facebook_text": join(
+                f"We are live now: {broadcast.title}",
+                f"Join the service from {broadcast.branch.name} on Facebook: {link}",
+            ),
+            "whatsapp_text": join(f"*Live now:* {broadcast.title}", f"Watch on Facebook: {link}"),
+        }
+    extra = f"Or on Facebook: {fb}" if dest == "both" and fb else ""
     return {
         "title": broadcast.title,
         "link": link,
@@ -180,7 +193,7 @@ def words_for_live(broadcast):
             f"We are live now: {broadcast.title}",
             f"Join the service from {broadcast.branch.name} on YouTube: {link}",
         ),
-        "whatsapp_text": join(f"*Live now:* {broadcast.title}", f"Watch on YouTube: {link}"),
+        "whatsapp_text": join(f"*Live now:* {broadcast.title}", f"Watch on YouTube: {link}", extra),
     }
 
 

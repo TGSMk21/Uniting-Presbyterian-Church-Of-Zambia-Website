@@ -134,28 +134,21 @@ a test server).
 2. Ministers and the branch's media team may go live; the minister names the media team.
 3. Streams are public by default.
 
-## Also live on Facebook (on hold)
+## Also live on Facebook
 
-**On hold by the owner on 2026-12-18:** going live is YouTube only for now (T30, T31). The notes
-below are kept for when it comes back.
+**Chosen by the owner on 2026-12-20 (Way B):** a branch can go live on YouTube, on its connected
+Facebook page, or on **both at the same time** via the church's own relay server (`relay/`).
 
-The owner suggested (2026-12-17) that a live service go out on the branch's Facebook page as
-well as on YouTube, from the same Go live button.
+**What Facebook needs.** Each branch connects its Facebook page once on the dashboard (Social
+posts, T34). Broadcasting a live video to a Page uses the same Page access token
+(`pages_read_engagement`, `pages_manage_posts`), so no second Facebook connection is needed.
 
-**What Facebook needs.** Each branch connects its Facebook page once on the dashboard, as with
-YouTube. Starting a Facebook live from our app needs Facebook's permission to publish video on
-the page, which Meta gives only after Business Verification and App Review: the same steps as
-Stage 2 of `SOCIAL.md`, so one review can cover both.
+**How the video gets to both (Way B).** The phone sends **one** RTMP stream to `relay/`
+(MediaMTX + FFmpeg `-c copy` `tee` fan-out with `onfail=ignore`, deployed on a small US$5 VPS).
+The backend registers a single-use stream key via `LIVE_RELAY_URL` and `LIVE_RELAY_TOKEN`, and
+deletes the relay session when the service ends. Stream keys are never stored or logged.
 
-**How the video gets to both.** A phone sends one picture and sound; something has to send it to
-two places:
-
-| Way | What it costs | Weakness |
-| --- | --- | --- |
-| A. The phone sends two streams | Nothing extra | Twice the data (about 2.2 GB an hour at Clear) and twice the work for the phone; most phones and connections in a church can't hold it |
-| B. Our own relay server takes one stream and sends it to both | A small video server, about US$5 to 10 a month | One more server for us to run; Render's free plan can't do it |
-| C. A paid relay service (such as Restream) | About US$16 a month and up, per account | Another company holds the stream keys |
-| D. YouTube live from the phone; Facebook gets a post with the YouTube link the moment it starts | Nothing extra | Facebook viewers tap through to YouTube rather than watching on Facebook |
-
-D comes with Stage 2 of `SOCIAL.md` at no extra cost. B is the way to have the service play on
-both at once without asking more of the phone.
+- If only YouTube or only Facebook is connected (or `LIVE_RELAY_URL` is not yet configured in
+  Render), staff can still go live directly on whichever platform is connected.
+- Once both channels are connected and `LIVE_RELAY_URL` + `LIVE_RELAY_TOKEN` are set in Render,
+  **Both** appears automatically on the **Go live** screen and becomes the default.

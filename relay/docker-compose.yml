@@ -1,0 +1,13 @@
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    ports:
+      # Put HTTPS (Caddy or Nginx) in front of 8080 for LIVE_RELAY_URL.
+      - "127.0.0.1:8080:8080"
+      # RTMP ingest from the phone app.
+      - "1935:1935"
+    environment:
+      LIVE_RELAY_TOKEN: ${LIVE_RELAY_TOKEN}
+      PUBLIC_RTMP_URL: ${PUBLIC_RTMP_URL}
+      PORT: "8080"

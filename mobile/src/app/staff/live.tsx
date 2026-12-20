@@ -1,13 +1,14 @@
-// Staff: go live on the branch's YouTube channel (docs/design/STAFF-APP.md, T31). The branch's
-// minister and its media team choose a title, who can watch, the camera and the quality, then
-// start from the camera. The server makes the YouTube broadcast and ends it; the phone sends the
-// picture and sound straight to YouTube.
+// Staff: go live on the branch's YouTube channel, Facebook page, or both at the same time
+// (docs/design/STAFF-APP.md, T31). The branch's minister and its media team choose where to go
+// live, a title, who can watch, the camera and the quality, then start from the camera. The
+// server sets up YouTube, Facebook and any relay session, and ends them; the phone sends one
+// stream of picture and sound.
 import { useNetworkState } from "expo-network";
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  CAMERAS, WHO_CAN_WATCH, dataWarning, livePaths, liveProblem, qualityChoices, serviceTitle, startedWords,
-  titleProblem, youtubeWords,
+  CAMERAS, WHO_CAN_WATCH, dataWarning, destinationChoices, endedSummary, livePaths, liveProblem,
+  liveStatusWords, qualityChoices, serviceTitle, startedWords, titleProblem, whoCanWatchDetail,
 } from "../../lib/goLive.js";
 import { DEFAULT_QUALITY, quality } from "../../lib/live.js";
 import { ActivityIndicator, Linking, StyleSheet, View } from "react-native";
@@ -23,15 +24,26 @@ import { NotSignedIn, Problem } from "../../ui/StaffParts";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 
+type Destination = "youtube" | "facebook" | "both";
+
 type Broadcast = {
   id: number;
   title: string;
   privacy: string;
+  destination?: Destination;
   watch_url: string;
+  facebook_watch_url?: string;
   started_by: string;
   started_at: string;
   ended_at: string | null;
   yours: boolean;
+};
+
+type FacebookStatus = {
+  set_up: boolean;
+  connected: boolean;
+  needs_connecting_again: boolean;
+  page_name: string;
 };
 
 type Status = {
@@ -41,6 +53,8 @@ type Status = {
   connected: boolean;
   needs_connecting_again: boolean;
   channel_title: string;
+  facebook?: FacebookStatus;
+  relay?: { set_up: boolean };
   current: Broadcast | null;
 };
 
@@ -61,6 +75,7 @@ export default function GoLive() {
   const [status, setStatus] = useState<Status | null>(null);
   const [loadProblem, setLoadProblem] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("setup");
+  const [destination, setDestination] = useState<Destination | null>(null);
   const [title, setTitle] = useState(() => serviceTitle());
   const [titleError, setTitleError] = useState<string | null>(null);
   const [privacy, setPrivacy] = useState<Privacy>("public");
@@ -70,7 +85,7 @@ export default function GoLive() {
   const [resuming, setResuming] = useState<Broadcast | null>(null);
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [youtube, setYoutube] = useState("");
+  const [liveStatus, setLiveStatus] = useState("");
   const [phase, setPhase] = useState("ready");
   const [ending, setEnding] = useState(false);
   const [endProblem, setEndProblem] = useState<string | null>(null);
@@ -97,14 +112,20 @@ export default function GoLive() {
     };
   }, [branch, request, asked]);
 
-  // What YouTube shows, now and then, while the phone is sending.
+  // What YouTube and/or Facebook show, now and then, while the phone is sending.
   const sending = phase === "live" || phase === "reconnecting";
   useEffect(() => {
     if (!branch || !broadcast || !sending) return;
     let current = true;
     const ask = async () => {
       const { status: code, data } = await request(livePaths.detail(branch.slug, broadcast.id));
-      if (current && code === 200) setYoutube(youtubeWords((data as { youtube?: { stage: string; health: string } }).youtube));
+      if (current && code === 200) {
+        const d = data as {
+          youtube?: { stage: string; health: string };
+          facebook?: { stage: string };
+        };
+        setLiveStatus(liveStatusWords(d.youtube, d.facebook));
+      }
     };
     void ask();
     const every = setInterval(() => void ask(), POLL_MS);
@@ -128,6 +149,11 @@ export default function GoLive() {
     );
   }
 
+  const dest = destinationChoices(status);
+  const activeDestination: Destination = destination && dest.options.some((o) => o.key === destination)
+    ? destination
+    : (dest.defaultKey as Destination);
+
   const connect = async (): Promise<string | null> => {
     setProblem(null);
     if (resuming) {
@@ -141,7 +167,10 @@ export default function GoLive() {
       setProblem(liveProblem(code, data).message);
       return null;
     }
-    const { status: code, data } = await request(livePaths.start(branch.slug), { method: "POST", body: { title: title.trim(), privacy } });
+    const { status: code, data } = await request(livePaths.start(branch.slug), {
+      method: "POST",
+      body: { title: title.trim(), privacy, destination: activeDestination },
+    });
     if (code === 201) {
       const made = data as Broadcast & { ingest_url: string };
       setBroadcast(made);
@@ -180,7 +209,7 @@ export default function GoLive() {
     }
     setResuming(continuing);
     setProblem(null);
-    setYoutube("");
+    setLiveStatus("");
     setStep("camera");
   };
 
@@ -199,7 +228,7 @@ export default function GoLive() {
             void load();
           }}
           problem={problem}
-          youtube={youtube}
+          youtube={liveStatus}
           onState={onState}
         />
       </>
@@ -208,19 +237,26 @@ export default function GoLive() {
 
   if (step === "done") {
     const ended = broadcast;
+    const hasYouTube = Boolean(ended && ended.destination !== "facebook" && ended.watch_url);
+    const hasFacebook = Boolean(ended?.facebook_watch_url);
     return (
       <Screen title="Service ended" back>
         <View style={styles.pad}>
-          <T v="body" color="ink2">
-            {endProblem
-              ? "The phone has stopped sending, but YouTube still shows the service as live."
-              : "The live service has ended. YouTube finishes the recording, then it appears in Sermons by itself."}
-          </T>
+          <T v="body" color="ink2">{endedSummary(ended, endProblem)}</T>
           <Problem text={endProblem} />
           {endProblem ? (
-            <Button label="Tell YouTube again" busy={ending} onPress={() => void tellServerItEnded(ended)} />
+            <Button label="Try ending again" busy={ending} onPress={() => void tellServerItEnded(ended)} />
           ) : null}
-          {ended ? <Button label="Watch on YouTube" kind="secondary" onPress={() => void Linking.openURL(ended.watch_url).catch(() => {})} /> : null}
+          {hasYouTube && ended ? (
+            <Button label="Watch on YouTube" kind="secondary" onPress={() => void Linking.openURL(ended.watch_url).catch(() => {})} />
+          ) : null}
+          {hasFacebook && ended?.facebook_watch_url ? (
+            <Button
+              label="Watch on Facebook"
+              kind="secondary"
+              onPress={() => void Linking.openURL(ended.facebook_watch_url!).catch(() => {})}
+            />
+          ) : null}
           <Button
             label="Done"
             kind="secondary"
@@ -239,24 +275,32 @@ export default function GoLive() {
 
   const warning = dataWarning(network, qualityKey);
   const current = status?.current ?? null;
-  const ready = status && status.connected && status.set_up;
+  const ready = Boolean(status && dest.ready);
+
+  const setupNotice = (() => {
+    if (!status || dest.ready) return null;
+    if (!status.set_up && !status.facebook?.set_up) {
+      return "Going live isn't set up yet: the church's YouTube and Facebook apps are still to be added.";
+    }
+    if (status.needs_connecting_again && status.facebook?.needs_connecting_again) {
+      return "YouTube and Facebook no longer accept this branch's permission. The minister connects them again on the website.";
+    }
+    if (status.needs_connecting_again) {
+      return "Google no longer accepts the branch's YouTube permission. The minister connects the channel again on the website: Branch content, Details and YouTube.";
+    }
+    if (status.facebook?.needs_connecting_again) {
+      return "Facebook no longer accepts the branch's page permission. The minister connects the page again on the website: Social posts.";
+    }
+    return "Neither a YouTube channel nor a Facebook page is connected for this branch yet. The minister connects them on the website.";
+  })();
 
   return (
     <Screen title="Go live" eyebrow={branch.name} back onRefresh={async () => load()}>
       {loadProblem ? <View style={styles.pad}><Problem text={loadProblem} /></View> : null}
       {!status && !loadProblem ? <ActivityIndicator style={styles.spinner} color={c.ink2} /> : null}
-      {status && !status.set_up ? (
+      {setupNotice ? (
         <View style={styles.pad}>
-          <Problem text="Going live isn't set up yet: the church's Google project is still to be made." />
-        </View>
-      ) : null}
-      {status && status.set_up && !status.connected ? (
-        <View style={styles.pad}>
-          <Problem
-            text={status.needs_connecting_again
-              ? "Google no longer accepts the branch's YouTube permission. The minister connects the channel again on the website: Branch content, Details and YouTube."
-              : "The branch's YouTube channel isn't connected yet. The minister connects it on the website: Branch content, Details and YouTube."}
-          />
+          <Problem text={setupNotice} />
         </View>
       ) : null}
       {ready && current ? (
@@ -285,7 +329,22 @@ export default function GoLive() {
       ) : null}
       {ready && !current ? (
         <>
-          <Group title="The service" footer={status.channel_title ? `On YouTube: ${status.channel_title}` : undefined}>
+          {dest.options.length > 1 ? (
+            <Group title="Where to go live" footer={dest.footer(activeDestination)}>
+              <View style={styles.inside}>
+                <Segmented
+                  options={dest.options as { key: Destination; label: string }[]}
+                  value={activeDestination}
+                  onChange={setDestination}
+                />
+                {dest.note ? <T v="footnote" color="ink2">{dest.note}</T> : null}
+              </View>
+            </Group>
+          ) : null}
+          <Group
+            title="The service"
+            footer={dest.options.length === 1 ? dest.footer(activeDestination) : undefined}
+          >
             <View style={styles.inside}>
               <Field
                 label="Title"
@@ -299,7 +358,7 @@ export default function GoLive() {
               />
             </View>
           </Group>
-          <Group title="Who can watch" footer={WHO_CAN_WATCH.find((w) => w.key === privacy)?.detail}>
+          <Group title="Who can watch" footer={whoCanWatchDetail(privacy, activeDestination)}>
             <View style={styles.inside}>
               <Segmented options={WHO_CAN_WATCH as { key: Privacy; label: string }[]} value={privacy} onChange={setPrivacy} />
             </View>
