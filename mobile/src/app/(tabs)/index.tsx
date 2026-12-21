@@ -30,6 +30,7 @@ import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
+import { fonts } from "../../ui/tokens";
 
 type Event = ChurchEvent;
 type Home = HomeData;
@@ -119,7 +120,7 @@ export default function Today() {
                 accessibilityLabel={`${hymnLine.text}. ${t(hymnbookLabel(hymnLine.collection))} ${hymnLine.number}`}
               >
                 <T v="hero" center accessibilityRole="header" style={[styles.greeting, styles.hymnGreeting]}>
-                  {hymnLine.text}
+                  {`\u201C${hymnLine.text}\u201D`}
                 </T>
                 <T v="footnote" color="tint" center style={styles.hymnRef}>
                   {t(hymnbookLabel(hymnLine.collection))} · {hymnLine.number}
@@ -380,7 +381,7 @@ function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFa
 const styles = StyleSheet.create({
   hero: { alignItems: "center", paddingTop: 8, paddingBottom: 12, gap: 22 },
   greeting: { paddingHorizontal: 8 },
-  hymnGreeting: { fontSize: 25, lineHeight: 32, letterSpacing: -0.35, paddingHorizontal: 14 },
+  hymnGreeting: { fontFamily: fonts.displayItalic, fontSize: 26, lineHeight: 33, letterSpacing: -0.2, paddingHorizontal: 14 },
   hymnRef: { marginTop: 6 },
   date: { marginTop: 8 },
   block: { paddingHorizontal: 16, marginBottom: 16 },
