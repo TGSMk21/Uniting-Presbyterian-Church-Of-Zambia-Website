@@ -405,5 +405,8 @@ export default {
     "Pause auto-scroll": "Imitsani kupita kwa mawu",
     "Slower": "Pang'onopang'ono",
     "Faster": "Mofulumira",
+    // Bible API offline chapter notice.
+    "This chapter isn't saved on this phone yet": "Mutu uwu sunasungidwe pa foni iyi",
+    "Connect to the internet to read it. Chapters you open stay saved for offline reading.": "Lumikizani ku intaneti kuti muwerenge. Mitu yomwe mumatsegula imasungidwa kuti muwerenge popanda intaneti.",
   },
 };

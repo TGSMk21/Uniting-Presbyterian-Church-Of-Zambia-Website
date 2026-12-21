@@ -4,14 +4,14 @@
 // marks them, and the bar that appears shares them. The texts come with the app, so it all
 // works without the internet.
 import { router } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { shareWords, stepChapter } from "../../lib/bible.js";
 import { languageInfo } from "../../lib/i18n/index.js";
 import { haptic } from "../../platform/haptics";
 import { shareText } from "../../platform/share";
-import { chapterOf, useBible, type Bible, type BibleItem, type Place } from "../../state/bible";
+import { useBible, useBibleChapter, type Bible, type BibleItem, type Place } from "../../state/bible";
 import { useLanguage } from "../../state/language";
 import { Empty } from "../../ui/Bits";
 import { Button } from "../../ui/Button";
@@ -51,7 +51,7 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
 }) {
   const { c, reduceMotion } = useTheme();
   const { t } = useLanguage();
-  const items = useMemo(() => chapterOf(bible, place) ?? [], [bible, place]);
+  const { items, status, retry } = useBibleChapter(bible, place);
   const [chosen, setChosen] = useState<string[]>([]);
   const name = bookName(bible, place.book);
   const title = `${name} ${place.chapter}`;
@@ -93,7 +93,7 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
             {bibles.length > 1 && bibles.length <= 4 ? (
               <View style={styles.switch}>
                 <Segmented
-                  options={bibles.map((b) => ({ key: b.code, label: languageInfo(b.language).native }))}
+                  options={bibles.map((b) => ({ key: b.code, label: b.tabLabel || b.short || languageInfo(b.language).native }))}
                   value={bible.code}
                   onChange={chooseBible}
                 />
@@ -103,7 +103,16 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
         }
       >
         <View style={styles.text}>
-          {items.length ? (
+          {status === "loading" ? (
+            <ChapterSkeleton />
+          ) : status === "offline" ? (
+            <Empty
+              title={t("This chapter isn't saved on this phone yet")}
+              text={t("Connect to the internet to read it. Chapters you open stay saved for offline reading.")}
+              action={t("Try again")}
+              onAction={retry}
+            />
+          ) : items.length ? (
             blocks(items).map((block, k) =>
               block.kind === "heading" ? (
                 <T key={k} v="headline" accessibilityRole="header" style={styles.heading}>{block.text}</T>
@@ -140,6 +149,10 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
             <Step label={t("Next")} place={`${bookName(bible, next.book)} ${next.chapter}`} onPress={() => go(next)} />
           ) : <View style={styles.stepGap} />}
         </View>
+
+        {bible.attribution ? (
+          <T v="caption" color="ink3" center style={styles.attribution}>{bible.attribution}</T>
+        ) : null}
       </Screen>
 
       {chosen.length ? (
@@ -155,6 +168,27 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
           </Press>
         </Animated.View>
       ) : null}
+    </View>
+  );
+}
+
+const SKELETON_WIDTHS = ["58%", "100%", "96%", "92%", "78%", "100%", "94%", "86%"] as const;
+
+function ChapterSkeleton() {
+  const { c } = useTheme();
+  return (
+    <View style={styles.skeleton} accessibilityLabel="Loading">
+      {SKELETON_WIDTHS.map((w, idx) => (
+        <View
+          key={idx}
+          style={[
+            styles.skeletonLine,
+            idx === 0 ? styles.skeletonHead : null,
+            idx === 5 ? styles.skeletonGap : null,
+            { width: w, backgroundColor: c.sunken },
+          ]}
+        />
+      ))}
     </View>
   );
 }
@@ -204,11 +238,16 @@ const styles = StyleSheet.create({
   heading: { marginTop: 18, marginBottom: 6 },
   paragraph: { marginBottom: 12 },
   number: { fontVariant: ["tabular-nums"] },
+  skeleton: { paddingTop: 12, gap: 12 },
+  skeletonLine: { height: 15, borderRadius: 8 },
+  skeletonHead: { height: 18, marginBottom: 6 },
+  skeletonGap: { marginTop: 10 },
   steps: { flexDirection: "row", gap: 12, paddingHorizontal: 20, marginTop: 20 },
   step: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 12 },
   stepNext: { justifyContent: "flex-end" },
   stepGap: { flex: 1 },
   alignEnd: { alignItems: "flex-end" },
+  attribution: { marginTop: 16, paddingHorizontal: 20 },
   roomForBar: { paddingBottom: 96 },
   bar: {
     position: "absolute", left: 12, right: 12, bottom: 12, flexDirection: "row", alignItems: "center", gap: 10,
