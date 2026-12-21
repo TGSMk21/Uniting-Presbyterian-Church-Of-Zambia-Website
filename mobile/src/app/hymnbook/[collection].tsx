@@ -1,8 +1,9 @@
 // One hymnbook: find a hymn by number or by its first words.
 import { router, useLocalSearchParams } from "expo-router";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { filterHymns, sortHymns } from "../../lib/hymns.js";
+import { bundledHymns } from "../../data/hymns/index.js";
+import { filterHymns, mergeHymns } from "../../lib/hymns.js";
 import { hymnsResource } from "../../lib/resources.js";
 import type { Hymn } from "../../state/types";
 import { useResource } from "../../state/useResource";
@@ -24,8 +25,10 @@ export default function Hymnbook() {
   const t = useT();
   const card = useCardStyle();
   const [q, setQ] = useState("");
-  const all = useMemo(() => sortHymns(entry.data?.hymns ?? []) as Hymn[], [entry.data]);
-  const rows = useMemo(() => filterHymns(all, q) as Hymn[], [all, q]);
+  const deferredQ = useDeferredValue(q);
+  const bundled = useMemo(() => (collection ? bundledHymns(collection) : []) as Hymn[], [collection]);
+  const all = useMemo(() => mergeHymns(bundled, entry.data?.hymns) as Hymn[], [bundled, entry.data]);
+  const rows = useMemo(() => filterHymns(all, deferredQ) as Hymn[], [all, deferredQ]);
   const label = t(hymnbookLabel(collection ?? ""));
 
   return (
@@ -41,7 +44,7 @@ export default function Hymnbook() {
           accessibilityLabel={t("Search {book}", { book: label })}
         />
       </View>
-      <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />
+      {bundled.length ? null : <SavedNote entry={entry} onRetry={entry.refresh} style={styles.note} />}
       {rows.length ? (
         <View style={styles.pad}>
           <View style={[card, styles.rows]}>

@@ -2,9 +2,11 @@
 // hymnbooks print it, a text size that is remembered, and the screen kept awake.
 import { useKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { bundledHymns } from "../../../data/hymns/index.js";
 import { hymnFavItem, isFaved } from "../../../lib/favourites.js";
+import { findHymn, mergeHymns } from "../../../lib/hymns.js";
 import { hymnsResource } from "../../../lib/resources.js";
 import { readJSON, writeJSON } from "../../../lib/storage.js";
 import { prefs } from "../../../platform/prefs";
@@ -33,8 +35,10 @@ export default function HymnPage() {
   const { c } = useTheme();
   const t = useT();
   const [size, setSize] = useState(1);
+  const bundled = useMemo(() => (collection ? bundledHymns(collection) : []) as Hymn[], [collection]);
+  const merged = useMemo(() => mergeHymns(bundled, entry.data?.hymns) as Hymn[], [bundled, entry.data]);
   const fav = (favs.hymns as { id: number; snapshot?: Hymn }[]).find((f) => String(f.id) === String(id))?.snapshot;
-  const hymn = entry.data?.hymns?.find((h) => String(h.id) === String(id)) ?? fav ?? null;
+  const hymn = (findHymn(merged, id) as Hymn | null) ?? fav ?? null;
   const label = t(hymnbookLabel(collection ?? ""));
 
   useEffect(() => {

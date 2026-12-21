@@ -2,6 +2,8 @@
 // a shelf, then any hymns kept in favourites.
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
+import { bundledHymnCount } from "../data/hymns/index.js";
+import { collectionCount } from "../lib/hymns.js";
 import { useApp } from "../state/app";
 import { HYMNBOOKS } from "../state/hymnbooks";
 import type { Hymn, HymnCollection } from "../state/types";
@@ -19,6 +21,7 @@ export type CollectionsEntry = ReturnType<typeof useResource<{ collections: Hymn
 
 export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
   const counts = new Map((collections.data?.collections ?? []).map((c) => [c.collection, c.count]));
+  const hasBundled = HYMNBOOKS.every((b) => bundledHymnCount(b.key) > 0);
   const { favs } = useApp();
   const { c } = useTheme();
   const t = useT();
@@ -30,10 +33,10 @@ export function HymnShelf({ collections }: { collections: CollectionsEntry }) {
       <T v="callout" color="ink2" style={styles.lede}>
         {t("The church's hymnbooks. Each one downloads once, then opens without the internet.")}
       </T>
-      <SavedNote entry={collections} onRetry={collections.refresh} style={styles.note} />
+      {hasBundled ? null : <SavedNote entry={collections} onRetry={collections.refresh} style={styles.note} />}
       <View style={styles.shelf}>
         {HYMNBOOKS.map((book, i) => {
-          const count = counts.get(book.key);
+          const count = collectionCount(counts.get(book.key), bundledHymnCount(book.key));
           return (
             <Rise key={book.key} i={i} style={styles.slot}>
               <Press
