@@ -1,12 +1,13 @@
 // Today: the crest and motto, a plain greeting and the date, then only what the branch has
 // for today. Nothing empty is shown as an empty box.
-import { router } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { router, useFocusEffect, useNavigation } from "expo-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FlatList, StyleSheet, View } from "react-native";
 import { sortAnnouncements } from "../../lib/announcements.js";
 import { eventsOnDate, formatTime, newEvents, todayIso } from "../../lib/events.js";
 import { dateLabel, isFaved, messageFavItem, verseFavItem } from "../../lib/favourites.js";
 import { partOfDay, pickGreetingSync } from "../../lib/greeting.js";
+import { createHomeGreetingSession, pickHymnGreeting } from "../../lib/hymnGreeting.js";
 import { followLinks, timeAgo } from "../../lib/home.js";
 import { unreadOf } from "../../lib/marks.js";
 import { announcementsResource, eventsResource, homeResource } from "../../lib/resources.js";
@@ -15,6 +16,7 @@ import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
 import { formatDate } from "../../lib/i18n/index.js";
 import { useApp } from "../../state/app";
+import { hymnbookLabel } from "../../state/hymnbooks";
 import { useLanguage } from "../../state/language";
 import type { ChurchEvent, HomeData, Notice, Verse } from "../../state/types";
 import { useResource } from "../../state/useResource";
@@ -31,6 +33,11 @@ import { useTheme } from "../../ui/theme";
 
 type Event = ChurchEvent;
 type Home = HomeData;
+type HymnStatement = { collection: string; number: number; text: string };
+
+// Lives in memory for one app run: cold open shows the usual greeting; returning to Home
+// from any other screen rotates to a fresh brief statement drawn from a hymn.
+const homeGreetingSession = createHomeGreetingSession();
 
 function useNow(everyMs = 60_000) {
   const [now, setNow] = useState(() => new Date());
@@ -45,6 +52,7 @@ export default function Today() {
   const { profile, branchName, favs, toggleFav, marks, seenEvents } = useApp();
   const { c } = useTheme();
   const { t, lang } = useLanguage();
+  const navigation = useNavigation();
   const now = useNow();
   const slug = profile.branchSlug;
   const home = useResource<Home>(slug ? homeResource(slug) : null);
@@ -55,6 +63,19 @@ export default function Today() {
   // Chosen once per part of the day, so it never changes under the person's eyes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const greeting = useMemo(() => pickGreetingSync(now, profile.name, syncStorage as unknown as Storage), [part, profile.name, lang]);
+  const [hymnLine, setHymnLine] = useState<HymnStatement | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (homeGreetingSession.onFocus() === "hymn") {
+        setHymnLine(pickHymnGreeting(lang, syncStorage as unknown as Storage));
+      }
+      return () => {
+        homeGreetingSession.onBlur(navigation.isFocused());
+      };
+    }, [lang, navigation]),
+  );
+
   const today = data?.date ?? todayIso(now);
   const name = data?.branch?.name || branchName;
 
@@ -85,10 +106,33 @@ export default function Today() {
             <Crest height={52} />
           </Rise>
           <Rise i={1}>
-            <T v="hero" center accessibilityRole="header" style={styles.greeting}>
-              {greeting.salutation.replace(/\.$/, "")}
-            </T>
-            {greeting.gloss ? <T v="footnote" color="ink3" center>{greeting.gloss}</T> : null}
+            {hymnLine ? (
+              <Press
+                onPress={() =>
+                  router.push({
+                    pathname: "/hymn/[collection]/[id]",
+                    params: { collection: hymnLine.collection, id: String(hymnLine.number) },
+                  })
+                }
+                scaleTo={0.98}
+                accessibilityRole="button"
+                accessibilityLabel={`${hymnLine.text}. ${t(hymnbookLabel(hymnLine.collection))} ${hymnLine.number}`}
+              >
+                <T v="hero" center accessibilityRole="header" style={[styles.greeting, styles.hymnGreeting]}>
+                  {hymnLine.text}
+                </T>
+                <T v="footnote" color="tint" center style={styles.hymnRef}>
+                  {t(hymnbookLabel(hymnLine.collection))} · {hymnLine.number}
+                </T>
+              </Press>
+            ) : (
+              <>
+                <T v="hero" center accessibilityRole="header" style={styles.greeting}>
+                  {greeting.salutation.replace(/\.$/, "")}
+                </T>
+                {greeting.gloss ? <T v="footnote" color="ink3" center>{greeting.gloss}</T> : null}
+              </>
+            )}
             <T v="footnote" color="ink2" center style={styles.date}>
               {[formatDate(now, "dayMonth"), name ? shortName(name) : null]
                 .filter(Boolean)
@@ -336,6 +380,8 @@ function VerseCard({ verse, faved, onFav }: { verse: Verse; faved: boolean; onFa
 const styles = StyleSheet.create({
   hero: { alignItems: "center", paddingTop: 8, paddingBottom: 12, gap: 22 },
   greeting: { paddingHorizontal: 8 },
+  hymnGreeting: { fontSize: 25, lineHeight: 32, letterSpacing: -0.35, paddingHorizontal: 14 },
+  hymnRef: { marginTop: 6 },
   date: { marginTop: 8 },
   block: { paddingHorizontal: 16, marginBottom: 16 },
   blockWide: { marginBottom: 20, marginTop: 8 },
