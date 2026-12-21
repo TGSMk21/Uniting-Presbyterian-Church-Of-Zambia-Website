@@ -17,6 +17,8 @@ export { UserIcon as User } from "phosphor-react-native/src/icons/User";
 export { CheckIcon as Check } from "phosphor-react-native/src/icons/Check";
 export { ArrowClockwiseIcon as ArrowClockwise } from "phosphor-react-native/src/icons/ArrowClockwise";
 export { PlayIcon as Play } from "phosphor-react-native/src/icons/Play";
+export { PauseIcon as Pause } from "phosphor-react-native/src/icons/Pause";
+export { MinusIcon as Minus } from "phosphor-react-native/src/icons/Minus";
 export { MapPinIcon as MapPin } from "phosphor-react-native/src/icons/MapPin";
 export { ClockIcon as Clock } from "phosphor-react-native/src/icons/Clock";
 export { CalendarPlusIcon as CalendarPlus } from "phosphor-react-native/src/icons/CalendarPlus";

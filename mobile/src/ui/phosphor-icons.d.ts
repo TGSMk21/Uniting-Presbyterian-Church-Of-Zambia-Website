@@ -71,3 +71,5 @@ export declare const VideoCameraIcon: FC<IconProps>;
 export declare const ChecksIcon: FC<IconProps>;
 export declare const NavigationArrowIcon: FC<IconProps>;
 export declare const RepeatIcon: FC<IconProps>;
+export declare const PauseIcon: FC<IconProps>;
+export declare const MinusIcon: FC<IconProps>;

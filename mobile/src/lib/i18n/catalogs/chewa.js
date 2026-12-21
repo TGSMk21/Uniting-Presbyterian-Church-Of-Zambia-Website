@@ -400,5 +400,10 @@ export default {
     "Waiting for payment": "Kudikira malipiro",
     "Your gifts": "Mphatso zanu",
     "Your payment arrived and is being checked by the church's treasurer.": "Malipiro anu afika ndipo akuunikidwa ndi msungichuma wa mpingo.",
+    // Hymn lyrics auto-scroll controls.
+    "Start auto-scroll": "Yambani kupita kwa mawu",
+    "Pause auto-scroll": "Imitsani kupita kwa mawu",
+    "Slower": "Pang'onopang'ono",
+    "Faster": "Mofulumira",
   },
 };

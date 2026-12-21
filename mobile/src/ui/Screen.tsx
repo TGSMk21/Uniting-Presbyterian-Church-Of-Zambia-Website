@@ -7,6 +7,7 @@ import { RefreshControl, StyleSheet, View, type StyleProp, type ViewStyle } from
 import Animated, {
   Extrapolation,
   interpolate,
+  runOnJS,
   useAnimatedRef,
   useAnimatedScrollHandler,
   useAnimatedStyle,
@@ -29,21 +30,43 @@ type Props = {
   tabbed?: boolean;
   onRefresh?: () => Promise<unknown>;
   children: ReactNode;
+  footer?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
   titleLines?: number;
+  scrollRef?: ReturnType<typeof useAnimatedRef<Animated.ScrollView>>;
+  onScrollY?: (y: number) => void;
+  onDragChange?: (dragging: boolean, y?: number) => void;
+  onViewportLayout?: (height: number) => void;
+  onContentHeight?: (height: number) => void;
 };
 
-export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, children, contentStyle, titleLines = 2 }: Props) {
+export function Screen({
+  title, eyebrow, hero, right, back, tabbed, onRefresh, children, footer, contentStyle, titleLines = 2,
+  scrollRef: externalScrollRef, onScrollY, onDragChange, onViewportLayout, onContentHeight,
+}: Props) {
   const insets = useSafeAreaInsets();
   const t = useT();
   const { c } = useTheme();
-  const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const internalScrollRef = useAnimatedRef<Animated.ScrollView>();
+  const scrollRef = externalScrollRef ?? internalScrollRef;
   const y = useSharedValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const top = insets.top + BAR;
 
-  const onScroll = useAnimatedScrollHandler((e) => {
-    y.value = e.contentOffset.y;
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (e) => {
+      y.value = e.contentOffset.y;
+      if (onScrollY) runOnJS(onScrollY)(e.contentOffset.y);
+    },
+    onBeginDrag: () => {
+      if (onDragChange) runOnJS(onDragChange)(true);
+    },
+    onEndDrag: (e) => {
+      if (onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
+    },
+    onMomentumEnd: (e) => {
+      if (onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
+    },
   });
   const material = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [8, 40], [0, 1], Extrapolation.CLAMP) }));
   const smallTitle = useAnimatedStyle(() => ({
@@ -74,6 +97,8 @@ export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, c
         scrollEventThrottle={16}
         contentInsetAdjustmentBehavior="never"
         keyboardShouldPersistTaps="handled"
+        onLayout={onViewportLayout ? (e) => onViewportLayout(e.nativeEvent.layout.height) : undefined}
+        onContentSizeChange={onContentHeight ? (_w, h) => onContentHeight(h) : undefined}
         contentContainerStyle={[
           { paddingTop: top, paddingBottom: tabbed ? 28 : 40 + insets.bottom },
           contentStyle,
@@ -101,6 +126,8 @@ export function Screen({ title, eyebrow, hero, right, back, tabbed, onRefresh, c
         </Animated.View>
         {children}
       </Animated.ScrollView>
+
+      {footer}
 
       <View style={[styles.bar, { height: top, paddingTop: insets.top }]} pointerEvents="box-none">
         <Animated.View style={[StyleSheet.absoluteFill, material]} pointerEvents="none">
