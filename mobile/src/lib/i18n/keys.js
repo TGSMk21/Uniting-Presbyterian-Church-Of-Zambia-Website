@@ -3,6 +3,7 @@
 export const APP_KEYS = [
   "{amount} to {branch}, with {network}.",
   "{amount} to {branch}.",
+  "{bible}, {count} books",
   "{book} chapter {n}",
   "{book}, {count} chapters",
   "{book}, {count} hymns",
@@ -67,6 +68,7 @@ export const APP_KEYS = [
   "Check your phone and enter your Mobile Money PIN",
   "Check your phone and enter your Mobile Money PIN.",
   "Chewa Hymns",
+  "Choose a Bible to read. Good News Bible works without the internet, and other chapters save as you open them.",
   "Choose another book or chapter.",
   "Choose or enter an amount.",
   "Choose your branch",
@@ -86,6 +88,7 @@ export const APP_KEYS = [
   "Connect to the internet to read it. Chapters you open stay saved for offline reading.",
   "Connect to the internet to read this message.",
   "Continue",
+  "Continue reading",
   "Couldn't cancel this gift. Please try again.",
   "Couldn't make the picture. You can share the receipt as text.",
   "Couldn't reach the church's server, and nothing is saved on this phone yet. Check your internet connection, then try again.",

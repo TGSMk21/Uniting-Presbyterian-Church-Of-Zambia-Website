@@ -29,7 +29,7 @@ export default function BibleBooks() {
     haptic.select();
     go({ book, chapter });
     if (router.canGoBack()) router.back();
-    else router.replace("/bible");
+    else router.replace("/bible-read");
   };
 
   if (!bible) {

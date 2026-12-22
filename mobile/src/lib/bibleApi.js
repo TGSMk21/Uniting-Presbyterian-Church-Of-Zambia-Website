@@ -44,16 +44,6 @@ function makeBooks(names = null) {
 
 export const REMOTE_BIBLES = [
   {
-    code: "bsb",
-    apiId: "BSB",
-    name: "Berean Standard Bible",
-    short: "BSB",
-    tabLabel: "BSB",
-    language: "en",
-    attribution: "",
-    books: makeBooks(),
-  },
-  {
     code: "kjv",
     apiId: "eng_kjv",
     name: "King James Version",
