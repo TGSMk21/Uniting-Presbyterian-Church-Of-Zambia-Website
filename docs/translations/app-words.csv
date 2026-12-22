@@ -1,7 +1,6 @@
 "English","Tumbuka","Chewa","Nyanja","Bemba","Tonga","Lozi","Kaonde","Lunda","Luvale"
 "{amount} to {branch}, with {network}.","{amount} ku {branch}, kwizira mu {network}.","{amount} kwa {branch}, kudzera mu {network}.","{amount} kwa {branch}, kudzera mu {network}.","","","","","",""
 "{amount} to {branch}.","{amount} ku {branch}.","{amount} kwa {branch}.","{amount} kwa {branch}.","","","","","",""
-"{bible}, {count} books","{bible}, mabuku {count}","{bible}, mabuku {count}","{bible}, mabuku {count}","","","","","",""
 "{book} chapter {n}","{book} chaputala {n}","{book} mutu {n}","{book} mutu {n}","","","","","",""
 "{book}, {count} chapters","{book}, vyaputala {count}","{book}, mitu {count}","{book}, mitu {count}","","","","","",""
 "{book}, {count} hymns","{book}, sumu {count}","{book}, nyimbo {count}","{book}, nyimbo {count}","","","","","",""

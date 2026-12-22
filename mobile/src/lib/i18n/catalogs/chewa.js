@@ -409,7 +409,6 @@ export default {
     "This chapter isn't saved on this phone yet": "Mutu uwu sunasungidwe pa foni iyi",
     "Connect to the internet to read it. Chapters you open stay saved for offline reading.": "Lumikizani ku intaneti kuti muwerenge. Mitu yomwe mumatsegula imasungidwa kuti muwerenge popanda intaneti.",
     "Choose a Bible to read. Good News Bible works without the internet, and other chapters save as you open them.": "Sankhani Baibulo loŵerenga. Good News Bible limagwira ntchito popanda intaneti, ndipo mitu ina imasungidwa pamene mukuitsegula.",
-    "{bible}, {count} books": "{bible}, mabuku {count}",
     "Continue reading": "Pitirizani kuwerenga",
   },
 };

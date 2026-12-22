@@ -6,8 +6,7 @@ import { useBible, type Bible } from "../../state/bible";
 import { useLanguage } from "../../state/language";
 import { Empty, Rise } from "../../ui/Bits";
 import { useCardStyle } from "../../ui/Card";
-import { CrestMark } from "../../ui/Crest";
-import { BookOpenText, CaretRight } from "../../ui/icons";
+import { BookOpenText, CaretRight, Cross } from "../../ui/icons";
 import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
@@ -66,15 +65,13 @@ export default function BibleTab() {
                 scaleTo={0.96}
                 feedback="tap"
                 accessibilityRole="button"
-                accessibilityLabel={t("{bible}, {count} books", { bible: subtitle, count: b.books.length })}
+                accessibilityLabel={subtitle}
                 style={[styles.cover, { backgroundColor: c.deep }]}
               >
                 <View style={styles.inset} pointerEvents="none" />
                 <View style={styles.spine} pointerEvents="none" />
                 <View style={styles.coverTop}>
-                  <View style={[styles.seal, { backgroundColor: c.paper }]}>
-                    <CrestMark height={28} />
-                  </View>
+                  <Cross size={34} color="rgba(255,255,255,0.9)" weight="duotone" />
                 </View>
                 <View style={styles.coverMid}>
                   <T v="title2" center style={styles.coverName} numberOfLines={1} adjustsFontSizeToFit>
@@ -83,9 +80,6 @@ export default function BibleTab() {
                   <View style={styles.coverRule} />
                   <T v="label" center style={styles.coverKind}>{t("Bible")}</T>
                 </View>
-                <T v="caption" center style={styles.coverCount}>
-                  {`${b.books.length}`}
-                </T>
               </Press>
               <T v="footnote" color="ink2" center style={styles.lang} numberOfLines={2}>
                 {subtitle}
@@ -130,19 +124,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 12,
     borderBottomRightRadius: 12,
     overflow: "hidden",
-    justifyContent: "space-between",
-    paddingVertical: 16,
-    paddingHorizontal: 8,
-    boxShadow: "0px 2px 3px rgba(10,14,40,0.18), 0px 12px 24px rgba(10,14,40,0.18)",
-  },
-  seal: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
     justifyContent: "center",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.5)",
+    gap: 14,
+    paddingVertical: 16,
+    paddingLeft: 14,
+    paddingRight: 8,
+    boxShadow: "0px 2px 3px rgba(10,14,40,0.18), 0px 12px 24px rgba(10,14,40,0.18)",
   },
   inset: {
     position: "absolute",
@@ -157,12 +144,11 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   spine: { position: "absolute", left: 0, top: 0, bottom: 0, width: 6, backgroundColor: "rgba(0,0,0,0.22)" },
-  coverTop: { alignItems: "center", paddingTop: 4 },
-  coverMid: { alignItems: "center", paddingLeft: 4 },
+  coverTop: { alignItems: "center" },
+  coverMid: { alignItems: "center" },
   coverName: { color: "#FFFFFF", fontSize: 21, lineHeight: 25 },
   coverRule: { width: 18, height: 1, backgroundColor: "rgba(255,255,255,0.45)", marginVertical: 7 },
   coverKind: { color: "rgba(255,255,255,0.72)", fontSize: 9.5, letterSpacing: 2.2 },
-  coverCount: { color: "rgba(255,255,255,0.55)", paddingLeft: 4 },
   lang: { marginTop: 10, paddingHorizontal: 2 },
   pad: { paddingHorizontal: 16, marginBottom: 16 },
   groupTitle: { marginLeft: 4, marginBottom: 8 },

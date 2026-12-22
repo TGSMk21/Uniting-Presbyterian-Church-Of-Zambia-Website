@@ -3,7 +3,6 @@
 export const APP_KEYS = [
   "{amount} to {branch}, with {network}.",
   "{amount} to {branch}.",
-  "{bible}, {count} books",
   "{book} chapter {n}",
   "{book}, {count} chapters",
   "{book}, {count} hymns",

@@ -73,3 +73,4 @@ export declare const NavigationArrowIcon: FC<IconProps>;
 export declare const RepeatIcon: FC<IconProps>;
 export declare const PauseIcon: FC<IconProps>;
 export declare const MinusIcon: FC<IconProps>;
+export declare const CrossIcon: FC<IconProps>;

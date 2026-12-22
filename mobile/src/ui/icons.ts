@@ -72,3 +72,4 @@ export { VideoCameraIcon as VideoCamera } from "phosphor-react-native/src/icons/
 export { ChecksIcon as Checks } from "phosphor-react-native/src/icons/Checks";
 export { NavigationArrowIcon as NavigationArrow } from "phosphor-react-native/src/icons/NavigationArrow";
 export { RepeatIcon as Repeat } from "phosphor-react-native/src/icons/Repeat";
+export { CrossIcon as Cross } from "phosphor-react-native/src/icons/Cross";
