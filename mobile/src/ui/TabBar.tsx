@@ -10,8 +10,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { msg } from "../lib/i18n/index.js";
 import { haptic } from "../platform/haptics";
 import { useT } from "../state/language";
+import { BibleIcon } from "./BibleIcon";
 import { HymnBook } from "./HymnBookIcon";
-import { BookOpenText, HandHeart, SunHorizon } from "./icons";
+import { HandHeart, SunHorizon } from "./icons";
 import { TAB_HEIGHT } from "./layout";
 import { useTheme } from "./theme";
 import { springs, type as typeRamp } from "./tokens";
@@ -20,7 +21,7 @@ type ViewType = ComponentRef<typeof View>;
 
 export const TABS = [
   { name: "index", href: "/", label: msg("Today"), Icon: SunHorizon },
-  { name: "bible", href: "/bible", label: msg("Bible"), Icon: BookOpenText },
+  { name: "bible", href: "/bible", label: msg("Bible"), Icon: BibleIcon },
   { name: "sermons", href: "/sermons", label: msg("Sermons and hymns"), Icon: HymnBook },
   { name: "give", href: "/give", label: msg("Give"), Icon: HandHeart },
 ] as const;
