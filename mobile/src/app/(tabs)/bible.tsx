@@ -159,13 +159,15 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
         <Animated.View
           entering={reduceMotion ? undefined : FadeInDown.duration(180)}
           exiting={reduceMotion ? undefined : FadeOutDown.duration(140)}
-          style={[styles.bar, { backgroundColor: c.surface, borderColor: c.hairline }]}
+          style={[styles.bar, { backgroundColor: c.surface, borderColor: c.hairline, shadowColor: c.shadow }]}
         >
-          <T v="subhead" numberOfLines={1} style={styles.shrink}>{shared}</T>
-          <Button label={t("Share")} small icon={<ShareNetwork size={18} color={c.onPrimary} weight="bold" />} onPress={share} />
-          <Press onPress={() => setChosen([])} accessibilityLabel={t("Clear the marked verses")} hitSlop={8} style={[styles.clear, { backgroundColor: c.sunken }]}>
-            <X size={16} color={c.ink} weight="bold" />
-          </Press>
+          <T v="subhead" numberOfLines={1} style={styles.barRef}>{shared}</T>
+          <View style={styles.barActions}>
+            <Button label={t("Share")} small icon={<ShareNetwork size={18} color={c.onPrimary} weight="bold" />} onPress={share} />
+            <Press onPress={() => setChosen([])} accessibilityLabel={t("Clear the marked verses")} hitSlop={8} style={[styles.clear, { backgroundColor: c.sunken }]}>
+              <X size={16} color={c.ink} weight="bold" />
+            </Press>
+          </View>
         </Animated.View>
       ) : null}
     </View>
@@ -250,8 +252,11 @@ const styles = StyleSheet.create({
   attribution: { marginTop: 16, paddingHorizontal: 20 },
   roomForBar: { paddingBottom: 96 },
   bar: {
-    position: "absolute", left: 12, right: 12, bottom: 12, flexDirection: "row", alignItems: "center", gap: 10,
-    paddingLeft: 16, paddingRight: 10, paddingVertical: 10, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth,
+    position: "absolute", left: 16, right: 16, bottom: 12, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12,
+    paddingLeft: 18, paddingRight: 12, paddingVertical: 10, borderRadius: 20, borderWidth: StyleSheet.hairlineWidth,
+    shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 6,
   },
-  clear: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
+  barRef: { flex: 1, minWidth: 0 },
+  barActions: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 0 },
+  clear: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
 });
