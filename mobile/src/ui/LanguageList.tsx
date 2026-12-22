@@ -1,38 +1,25 @@
 // The app's languages as one list of choices (T38), used at first open and in You. Each row
-// gives the language's own name, then its English name; a language that is only partly
-// translated says so, because the rest of the app stays in English until it is done.
+// gives the language's own name, then its English name; languages not yet translated stay hidden
+// until their catalog is filled in.
 import { StyleSheet, View } from "react-native";
-import { coverage, LANGUAGES } from "../lib/i18n/index.js";
+import { readyLanguages } from "../lib/i18n/index.js";
 import { APP_KEYS } from "../lib/i18n/keys.js";
 import { haptic } from "../platform/haptics";
-import { useT } from "../state/language";
 import { useCardStyle } from "./Card";
 import { Check } from "./icons";
 import { Press } from "./Press";
 import { T } from "./Text";
 import { useTheme } from "./theme";
 
-// Below this share of the app's words, a language is marked as partly translated.
-const MOSTLY_DONE = 0.9;
-
-export function translationNote(code: string, t: (text: string) => string) {
-  const share = coverage(code, APP_KEYS);
-  if (share === 0) return t("Not translated yet, shown in English");
-  if (share < MOSTLY_DONE) return t("Partly translated, the rest in English");
-  return "";
-}
-
 export function LanguageList({ value, onChange }: { value: string; onChange: (code: string) => void }) {
   const { c } = useTheme();
-  const t = useT();
   const card = useCardStyle();
+  const visible = readyLanguages(APP_KEYS);
   return (
     <View style={[card, styles.list]} accessibilityRole="radiogroup">
-      {LANGUAGES.map((lang, i) => {
+      {visible.map((lang, i) => {
         const on = lang.code === value;
-        const detail = [lang.native !== lang.name ? lang.name : "", translationNote(lang.code, t)]
-          .filter(Boolean)
-          .join(". ");
+        const detail = lang.native !== lang.name ? lang.name : "";
         return (
           <Press
             key={lang.code}

@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
   CATALOGS, coverage, DEFAULT_LANGUAGE, fill, formatDate, getLanguage, isLanguage, LANGUAGES, languageInfo,
-  setLanguage, shortMonth, t, tn, translate, weekdayShort,
+  readyLanguages, setLanguage, shortMonth, t, tn, translate, weekdayShort,
 } from "../src/lib/i18n/index.js";
 import { APP_KEYS } from "../src/lib/i18n/keys.js";
 import { eventLabel } from "../src/lib/events.js";
@@ -151,10 +151,14 @@ test("month and weekday names are complete or left to English", () => {
   }
 });
 
-test("Tumbuka, Chewa, Nyanja, Bemba, Tonga and Lozi cover the whole app; the others stay ready for translators", () => {
+test("Tumbuka, Chewa, Nyanja, Bemba, Tonga and Lozi cover the whole app; unfinished languages stay hidden", () => {
   for (const code of ["tumbuka", "chewa", "nyanja", "bemba", "tonga", "lozi"]) {
     assert.equal(coverage(code, APP_KEYS), 1, code);
   }
   for (const code of ["kaonde", "lunda", "luvale"]) assert.equal(coverage(code, APP_KEYS), 0, code);
   assert.equal(coverage("en", APP_KEYS), 1);
+  assert.deepEqual(
+    readyLanguages(APP_KEYS).map((l) => l.code),
+    ["en", "tumbuka", "chewa", "nyanja", "bemba", "tonga", "lozi"],
+  );
 });

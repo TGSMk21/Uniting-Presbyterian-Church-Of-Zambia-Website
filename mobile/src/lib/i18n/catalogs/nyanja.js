@@ -14,8 +14,6 @@ export default {
     "Language": "Chinenelo",
     "Good morning, {name}.": "Mwauka bwanji, {name}.",
     "Good afternoon, {name}.": "Mwaswela bwanji, {name}.",
-    "Not translated yet, shown in English": "Sichinasinthidwe, chili mu Chingelezi",
-    "Partly translated, the rest in English": "Chasinthidwa pang'ono, zina zili mu Chingelezi",
     "English Hymns": "Nyimbo za Chingelezi",
     "Sermons, messages and notices stay in the language your branch writes them in.": "Maulaliki, mauthenga ndi zilengezo zimakhala m'chinenelo chomwe nthambi yanu yalembela.",
     "The app will speak to you in this language. You can change it later in You.": "Pulogalamu iyi idzalankhula nanu m'chinenelo ichi. Mungasinthe pambuyo pake mu Inu.",

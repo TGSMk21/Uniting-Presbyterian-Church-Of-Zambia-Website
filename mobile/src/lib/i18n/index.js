@@ -160,3 +160,9 @@ export function coverage(code, keys) {
   const done = keys.filter((k) => Object.hasOwn(strings, k) && strings[k]).length;
   return done / keys.length;
 }
+
+/** Languages ready to show in the app picker (unfinished catalogs stay hidden until translated). */
+export function readyLanguages(keys, minCoverage = 0.9) {
+  return LANGUAGES.filter((lang) => coverage(lang.code, keys) >= minCoverage);
+}
+
