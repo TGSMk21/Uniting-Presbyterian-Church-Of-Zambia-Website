@@ -52,7 +52,10 @@ test("an unknown or missing language means English", () => {
 
 test("words fall back to English and fill their gaps", () => {
   assert.equal(translate("chewa", "Today"), "Lero");
-  assert.equal(translate("tonga", "Today"), "Today");
+  assert.equal(translate("bemba", "Today"), "Lelo");
+  assert.equal(translate("tonga", "Today"), "Sunu");
+  assert.equal(translate("lozi", "Today"), "Kacenu");
+  assert.equal(translate("kaonde", "Today"), "Today");
   assert.equal(translate("chewa", "A text no catalog has"), "A text no catalog has");
   assert.equal(translate("chewa", "Start with {branch}", { branch: "Kabwata" }), "Yambani ndi Kabwata");
   assert.equal(fill("Hello {name}, {missing}", { name: "Mary" }), "Hello Mary, {missing}");
@@ -84,13 +87,16 @@ test("dates use each language's own month and weekday names", () => {
   assert.equal(formatDate("2026-12-19", "dayMonth", "chewa"), "Loweruka 19 Disembala");
   assert.equal(formatDate("2026-03-01", "dayMonth", "nyanja"), "Lamulungu 1 Machi");
   assert.equal(formatDate("2026-12-18", "weekday", "tumbuka"), "Chinkhondi");
+  assert.equal(formatDate("2026-12-19", "dayMonth", "bemba"), "Pachibelushi 19 Disemba");
+  assert.equal(formatDate("2026-12-19", "dayMonth", "tonga"), "Mujibelo 19 Disembala");
+  assert.equal(formatDate("2026-12-19", "dayMonth", "lozi"), "La Pelekelo 19 Disemba");
   assert.equal(formatDate("2026-12-19 14:05".replace(" ", "T"), "dateTime", "chewa"), "19 Disembala 2026 nthawi ya 14:05");
   assert.equal(shortMonth(11, "chewa"), "Dis");
   assert.equal(weekdayShort(1, "en"), "M");
   assert.equal(weekdayShort(1, "chewa"), "Lol");
   // A language without its own names yet shows English ones.
-  assert.equal(formatDate("2026-12-19", "dayMonth", "lozi"), "Saturday 19 December");
-  assert.equal(weekdayShort(0, "lozi"), "Sun");
+  assert.equal(formatDate("2026-12-19", "dayMonth", "kaonde"), "Saturday 19 December");
+  assert.equal(weekdayShort(0, "kaonde"), "Sun");
 });
 
 test("app helpers speak the current language", () => {
@@ -145,9 +151,10 @@ test("month and weekday names are complete or left to English", () => {
   }
 });
 
-test("Tumbuka, Chewa and Nyanja cover the whole app; the others say how far they are", () => {
-  for (const code of ["tumbuka", "chewa", "nyanja"]) assert.equal(coverage(code, APP_KEYS), 1, code);
-  assert.ok(coverage("bemba", APP_KEYS) > 0 && coverage("bemba", APP_KEYS) < 0.9);
-  for (const code of ["tonga", "lozi", "kaonde", "lunda", "luvale"]) assert.equal(coverage(code, APP_KEYS), 0, code);
+test("Tumbuka, Chewa, Nyanja, Bemba, Tonga and Lozi cover the whole app; the others stay ready for translators", () => {
+  for (const code of ["tumbuka", "chewa", "nyanja", "bemba", "tonga", "lozi"]) {
+    assert.equal(coverage(code, APP_KEYS), 1, code);
+  }
+  for (const code of ["kaonde", "lunda", "luvale"]) assert.equal(coverage(code, APP_KEYS), 0, code);
   assert.equal(coverage("en", APP_KEYS), 1);
 });
