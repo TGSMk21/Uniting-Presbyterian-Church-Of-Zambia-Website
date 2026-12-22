@@ -136,3 +136,27 @@ test("loadBibleChapter prefers bundled offline books without calling the network
   assert.equal(res.items[0].t, "In the beginning.");
   assert.equal(called, false);
 });
+
+test("bundled Good News Bible (GNT) has all 66 books, 1,189 chapters, and merges first ahead of API Bibles", async () => {
+  const { readFileSync } = await import("node:fs");
+  const dir = new URL("../src/data/bible/gnt/", import.meta.url);
+  const meta = JSON.parse(readFileSync(new URL("meta.json", dir), "utf8"));
+  assert.equal(meta.code, "gnt");
+  assert.equal(meta.short, "GNT");
+  assert.equal(meta.books.length, 66);
+  let totalChapters = 0;
+  for (const b of meta.books) {
+    const data = JSON.parse(readFileSync(new URL(`${b.id}.json`, dir), "utf8"));
+    assert.equal(data.chapters.length, b.chapters, `${b.id} chapter count mismatch`);
+    for (let i = 0; i < data.chapters.length; i += 1) {
+      assert.ok(data.chapters[i].length > 0, `${b.id} ch ${i + 1} should not be empty`);
+      totalChapters += 1;
+    }
+  }
+  assert.equal(totalChapters, 1189);
+  const merged = mergeBibles([meta], REMOTE_BIBLES);
+  assert.deepEqual(merged.map((b) => b.code), ["gnt", "bsb", "kjv", "chewa"]);
+  assert.equal(pickBible(merged, {}, "en").code, "gnt");
+  assert.equal(pickBible(merged, {}, "chewa").code, "chewa");
+});
+

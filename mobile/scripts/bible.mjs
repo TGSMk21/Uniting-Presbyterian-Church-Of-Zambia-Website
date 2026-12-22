@@ -95,7 +95,7 @@ export function indexModule(bibles) {
     code: ${JSON.stringify(m.code)},
     name: ${JSON.stringify(m.name)},
     short: ${JSON.stringify(m.short)},
-    language: ${JSON.stringify(m.language)},
+    language: ${JSON.stringify(m.language)},${m.attribution ? `\n    attribution: ${JSON.stringify(m.attribution)},` : ""}
     books: [
 ${books}
     ],
