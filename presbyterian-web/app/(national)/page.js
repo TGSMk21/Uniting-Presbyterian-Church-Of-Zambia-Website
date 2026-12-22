@@ -66,7 +66,7 @@ export default async function NationalLanding() {
           <div className="section-header">
             <div>
               <div className="section-label">{f.fellowships_label}</div>
-              <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+              <h2 className="section-title">
                 <RichText text={f.fellowships_title} />
               </h2>
             </div>

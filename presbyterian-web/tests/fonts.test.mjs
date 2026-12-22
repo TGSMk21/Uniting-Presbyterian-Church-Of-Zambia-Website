@@ -1,33 +1,38 @@
-// The fonts ship with the site and are registered under next/font's own names, so a rule
-// that names a font directly ('Playfair Display') gets the browser's plain fallback instead.
-// Every rule uses the CSS variables. Run: npm test
+// Unified Apple HIG typography (apple-design-skill › typography.md & tokens.md):
+// the site loads one variable typeface (--font-inter) paired with Apple's system font
+// stack (--font-sans / --font-display), with zero Playfair or Cormorant font mixing.
+// Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
-test("each font has a CSS variable, set on the page", () => {
+test("a single variable font is loaded and exposed on the root html element", () => {
   const fonts = read("app/fonts.js");
-  for (const name of ["--font-inter", "--font-playfair", "--font-cormorant"]) {
-    assert.match(fonts, new RegExp(`variable: "${name}"`), name);
-  }
-  assert.match(read("app/layout.js"), /\$\{inter\.variable\} \$\{playfair\.variable\} \$\{cormorant\.variable\}/);
+  assert.match(fonts, /variable: "--font-inter"/);
+  assert.doesNotMatch(fonts, /--font-playfair|--font-cormorant|playfair-display|cormorant-garamond/i);
+  const layout = read("app/layout.js");
+  assert.match(layout, /className=\{inter\.variable\}/);
+  assert.doesNotMatch(layout, /playfair|cormorant/i);
 });
 
-test("no style names a font directly", () => {
+test("no stylesheet names a bundled font directly or mixes serif fonts back in", () => {
   for (const path of ["app/globals.css", "app/dashboard/dashboard.css"]) {
     const css = read(path);
     assert.doesNotMatch(css, /font-family:[^;]*["'](Inter|Playfair Display|Cormorant Garamond)["']/, path);
     assert.doesNotMatch(css, /font-family:\s*(Inter|Playfair Display|Cormorant Garamond)\b/, path);
+    assert.doesNotMatch(css, /--font-playfair|--font-cormorant/, path);
   }
 });
 
-test("national and sermon headings use the serif fonts through their variables", () => {
+test("Apple HIG unified font tokens and display rules govern headings and quotes", () => {
   const css = read("app/globals.css");
-  for (const selector of [".nat-h1", ".nat-h2", ".nat-closing-title", ".nat-event-day", ".nat-event-title", ".sermon-title", ".sermon-about-title", ".sermon-related-title"]) {
+  assert.match(css, /--font-sans:\s*-apple-system,\s*BlinkMacSystemFont,\s*"SF Pro Text",\s*var\(--font-inter\)/);
+  assert.match(css, /--font-display:\s*-apple-system,\s*BlinkMacSystemFont,\s*"SF Pro Display",\s*var\(--font-inter\)/);
+  for (const selector of [".nat-h1", ".nat-h2", ".nat-closing-title", ".nat-manifesto-text", ".nat-event-day", ".nat-event-title", ".sermon-title", ".sermon-about-title", ".sermon-related-title"]) {
     const rule = css.match(new RegExp(`\\n${selector.replace(".", "\\.")} \\{[^}]*\\}`))?.[0] ?? "";
-    assert.match(rule, /font-family: var\(--font-playfair\)/, selector);
+    assert.match(rule, /font-family: var\(--font-display\)/, selector);
   }
-  assert.match(css.match(/\n\.nat-manifesto-text \{[^}]*\}/)?.[0] ?? "", /font-family: var\(--font-cormorant\)/);
+  assert.match(read("app/dashboard/dashboard.css"), /\.dash-preview-title \{[^}]*font-family: var\(--font-display\)/);
 });

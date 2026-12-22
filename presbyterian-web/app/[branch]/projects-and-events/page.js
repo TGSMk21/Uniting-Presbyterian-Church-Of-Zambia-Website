@@ -54,7 +54,7 @@ export default async function ProjectsAndActivities({ params }) {
       <section className="page-banner">
         <div className="page-banner-inner">
           <div className="page-banner-label">{f.banner_label}</div>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>
+          <h1>
             <RichText text={f.banner_title} />
           </h1>
           <p className="page-banner-desc">{f.banner_text}</p>

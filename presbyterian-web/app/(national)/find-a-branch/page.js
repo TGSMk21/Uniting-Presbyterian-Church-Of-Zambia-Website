@@ -22,7 +22,7 @@ export default async function FindABranch() {
       <section className="page-banner">
         <div className="page-banner-inner">
           <span className="page-banner-label">{f.banner_label}</span>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>
+          <h1>
             <RichText text={f.banner_title} />
           </h1>
           <p className="page-banner-desc">{f.banner_text}</p>

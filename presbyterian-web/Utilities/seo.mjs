@@ -7,7 +7,7 @@ import { plainDashes } from "./plainText.mjs";
 export const CHURCH_NAME = "Uniting Presbyterian Church In Zambia";
 export const SHORT_NAME = "UPCZ";
 export const CHURCH_DESCRIPTION =
-  "One church, many homes. A family of branches across Zambia, rooted in the Gospel. Find a branch near you, service times, sermons and events.";
+  "Uniting Presbyterian Church branches across Zambia. Find a branch near you for Sunday worship, prayer, sermons, and community events.";
 
 // The public address. Set NEXT_PUBLIC_SITE_URL when the church moves to its own domain; every
 // canonical link, the sitemap and the link previews follow it.

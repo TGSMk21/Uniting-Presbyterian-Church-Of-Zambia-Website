@@ -73,13 +73,13 @@ export default async function BranchHome({ params }) {
         <section className="year-theme">
           <div className="year-theme-inner">
             <div className="year-theme-label">{year} Church Theme</div>
-            <h2 className="year-theme-title" style={{ fontFamily: "var(--font-playfair)" }}>
+            <h2 className="year-theme-title">
               {f.year_theme_title}
             </h2>
             {f.year_theme_text && (
               <>
                 <div className="year-theme-divider" />
-                <p className="year-theme-desc" style={{ fontFamily: "var(--font-cormorant)" }}>
+                <p className="year-theme-desc">
                   {f.year_theme_text}
                 </p>
               </>
@@ -92,7 +92,7 @@ export default async function BranchHome({ params }) {
         <section className="daily-verse">
           <div className="daily-verse-inner">
             <div className="daily-verse-badge">{f.verse_label}</div>
-            <p className="daily-verse-text" style={{ fontFamily: "var(--font-cormorant)" }}>
+            <p className="daily-verse-text">
               {verse.text}
             </p>
             <p className="daily-verse-ref">{verse.ref}</p>
@@ -105,7 +105,7 @@ export default async function BranchHome({ params }) {
         <div className="section-inner announce-layout">
           <div className="announce-head">
             <div className="section-label">{f.announcements_label}</div>
-            <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+            <h2 className="section-title">
               <RichText text={f.announcements_title} />
             </h2>
           </div>
@@ -136,7 +136,7 @@ export default async function BranchHome({ params }) {
             <div className="section-header">
               <div>
                 <div className="section-label">{f.devotion_label}</div>
-                <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 className="section-title">
                   <RichText text={f.devotion_title} />
                 </h2>
               </div>
@@ -146,7 +146,7 @@ export default async function BranchHome({ params }) {
                 <div className="devotion-visual">
                   <div>
                     <div className="devotion-badge">{f.devotion_label}</div>
-                    <h3 className="devotion-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                    <h3 className="devotion-title">
                       {plainDashes(msg.title)}
                     </h3>
                     <p className="devotion-ref">{msg.reference_verse}</p>
@@ -180,7 +180,7 @@ export default async function BranchHome({ params }) {
             <div className="section-header">
               <div>
                 <div className="section-label">{f.schedule_label}</div>
-                <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 className="section-title">
                   <RichText text={f.schedule_title} />
                 </h2>
               </div>
@@ -232,7 +232,7 @@ export default async function BranchHome({ params }) {
             <div className="glimpse-head">
               <div>
                 <div className="section-label">{f.glimpse_label}</div>
-                <h2 id="glimpse-title" className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+                <h2 id="glimpse-title" className="section-title">
                   <RichText text={f.glimpse_title} />
                 </h2>
               </div>
@@ -279,7 +279,7 @@ export default async function BranchHome({ params }) {
           <div className="section-header" style={{ justifyContent: "center", textAlign: "center" }}>
             <div>
               <div className="section-label" style={{ justifyContent: "center" }}>{f.contact_label}</div>
-              <h2 className="section-title" style={{ fontFamily: "var(--font-playfair)", maxWidth: "none" }}>
+              <h2 className="section-title" style={{ maxWidth: "none" }}>
                 <RichText text={f.contact_title} />
               </h2>
             </div>

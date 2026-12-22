@@ -44,7 +44,7 @@ export default async function About({ params }) {
             <span className="page-banner-label">{f.banner_label}</span>
           </ScrollReveal>
           <ScrollReveal delay={1}>
-            <h1 style={{ fontFamily: "var(--font-playfair)" }}>
+            <h1>
               <RichText text={f.banner_title} />
             </h1>
           </ScrollReveal>
@@ -61,11 +61,11 @@ export default async function About({ params }) {
             <ScrollReveal>
               <div className="mission-vision">
                 <div className="mission-card">
-                  <h3 style={{ fontFamily: "var(--font-playfair)" }}>{f.mission_title}</h3>
+                  <h3>{f.mission_title}</h3>
                   <p>{f.mission_text}</p>
                 </div>
                 <div className="vision-card">
-                  <h3 style={{ fontFamily: "var(--font-playfair)" }}>{f.vision_title}</h3>
+                  <h3>{f.vision_title}</h3>
                   <p>{f.vision_text}</p>
                   <ul className="vision-list">
                     {listLines(f.vision_list).map((point) => (
@@ -85,7 +85,6 @@ export default async function About({ params }) {
                     <span className="section-label">{f.minister_label}</span>
                     <h2
                       className="section-title"
-                      style={{ fontFamily: "var(--font-playfair)" }}
                     >
                       <RichText text={f.minister_title} />
                     </h2>
@@ -104,7 +103,7 @@ export default async function About({ params }) {
                           />
                         )}
                       </div>
-                      <h3 className="reverend-portrait-name" style={{ fontFamily: "var(--font-playfair)" }}>
+                      <h3 className="reverend-portrait-name">
                         Rev. {reverend.name}
                       </h3>
                       <p className="reverend-portrait-role">{f.minister_role}</p>
@@ -112,7 +111,7 @@ export default async function About({ params }) {
                   </div>
 
                   <div className="reverend-content">
-                    <h3 style={{ fontFamily: "var(--font-playfair)" }}>
+                    <h3>
                       Reverend {reverend.name}
                     </h3>
                     {bioParagraphs.map((paragraph, i) => (
@@ -132,7 +131,6 @@ export default async function About({ params }) {
                     <span className="section-label">{f.find_label}</span>
                     <h2
                       className="section-title"
-                      style={{ fontFamily: "var(--font-playfair)" }}
                     >
                       <RichText text={f.find_title} />
                     </h2>

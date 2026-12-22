@@ -19,7 +19,7 @@ import {
 
 test("a page nobody has edited shows its original wording", () => {
   const fields = pageFields("national", "home");
-  assert.equal(fields.hero_title, "One family.\n*Many houses.*");
+  assert.equal(fields.hero_title, "Come and worship\n*with us.*");
   assert.equal(fields.closing_button, "Find your branch");
 });
 
@@ -35,8 +35,8 @@ test("a failed API call (no changes available) still gives a full page", () => {
 });
 
 test("empty values fall back to the original", () => {
-  assert.equal(pageFields("branch", "home", { tagline: "" }).tagline, "A place of *grace,* belonging & purpose.");
-  assert.equal(pageFields("branch", "home", { tagline: null }).tagline, "A place of *grace,* belonging & purpose.");
+  assert.equal(pageFields("branch", "home", { tagline: "" }).tagline, "Worship, prayer, and *community together.*");
+  assert.equal(pageFields("branch", "home", { tagline: null }).tagline, "Worship, prayer, and *community together.*");
 });
 
 test("fields that aren't on the page are ignored", () => {
@@ -45,28 +45,27 @@ test("fields that aren't on the page are ignored", () => {
 
 test("{branch} becomes the branch's name, in originals and edits alike", () => {
   const original = pageFields("branch", "about", {}, { branchName: "Chilanga" });
-  assert.match(original.banner_text, /grace, Chilanga is a community/);
+  assert.match(original.banner_text, /^Chilanga is a welcoming community/);
   const edited = pageFields("branch", "about", { banner_text: "Welcome to {branch}!" }, { branchName: "Kabwata" });
   assert.equal(edited.banner_text, "Welcome to Kabwata!");
 });
 
 test("{branch} reads naturally if the branch's name isn't known", () => {
-  assert.match(pageFields("branch", "about").banner_text, /grace, our church is a community/);
+  assert.match(pageFields("branch", "about").banner_text, /^our church is a welcoming community/i);
 });
 
 test("stars become emphasis", () => {
-  assert.deepEqual(parseRichText("We'd love to *hear* from you"), [
-    { type: "text", value: "We'd love to " },
-    { type: "em", value: "hear" },
-    { type: "text", value: " from you" },
+  assert.deepEqual(parseRichText("Get in touch *with us*"), [
+    { type: "text", value: "Get in touch " },
+    { type: "em", value: "with us" },
   ]);
 });
 
 test("line breaks are kept", () => {
-  assert.deepEqual(parseRichText("One family.\n*Many houses.*"), [
-    { type: "text", value: "One family." },
+  assert.deepEqual(parseRichText("Come and worship\n*with us.*"), [
+    { type: "text", value: "Come and worship" },
     { type: "br" },
-    { type: "em", value: "Many houses." },
+    { type: "em", value: "with us." },
   ]);
 });
 
@@ -94,8 +93,8 @@ test("markup is only ever plain text to the formatter", () => {
 
 test("the original wording renders the same headings as before", () => {
   assert.deepEqual(parseRichText(pageFields("branch", "sermons").banner_title), [
-    { type: "text", value: "Teaching that " },
-    { type: "em", value: "transforms" },
+    { type: "text", value: "Listen to " },
+    { type: "em", value: "God's Word" },
   ]);
 });
 

@@ -9,8 +9,7 @@ export default function NotFound() {
           We couldn&apos;t find <em>that page.</em>
         </h1>
         <p className="nat-lede">
-          The branch or page you&apos;re looking for doesn&apos;t exist, but
-          you&apos;re always welcome at one of our homes.
+          The branch or page you&apos;re looking for isn&apos;t here. You can go back to the home page or find a branch near you.
         </p>
         <div className="nat-hero-actions" style={{ justifyContent: "center" }}>
           <Link href="/?all=1" className="btn-primary">Back to home</Link>

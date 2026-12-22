@@ -23,7 +23,7 @@ export default async function FacebookDataDeletion({ searchParams }) {
       <section className="page-banner">
         <div className="page-banner-inner">
           <span className="page-banner-label">Facebook pages</span>
-          <h1 style={{ fontFamily: "var(--font-playfair)" }}>Facebook data deletion</h1>
+          <h1>Facebook data deletion</h1>
         </div>
       </section>
       <section className="page-section">

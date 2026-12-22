@@ -94,10 +94,27 @@
   --nav-links-bg: rgba(255, 255, 255, 0.04);
 }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* Unified Apple HIG typography tokens (apple-design-skill › typography.md & tokens.md):
+     system San Francisco on Apple devices with bundled Inter Variable as the unified cross-platform face. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-inter), "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-large-title: 2.125rem;
+  --text-title-1: 1.75rem;
+  --text-title-2: 1.375rem;
+  --text-title-3: 1.25rem;
+  --text-headline: 1.0625rem;
+  --text-body: 1.0625rem;
+  --text-callout: 1rem;
+  --text-subhead: 0.9375rem;
+  --text-footnote: 0.8125rem;
+  --text-caption-1: 0.75rem;
+  --text-caption-2: 0.6875rem;
+}
 
 body {
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans);
   background: var(--cream);
   color: var(--text);
   line-height: 1.6;
@@ -171,7 +188,7 @@ body::after {
 .nav-title span {
   display: block;
   font-size: 0.65rem;
-  font-family: var(--font-inter), system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-weight: 500;
   color: var(--muted);
   letter-spacing: 0.12em;
@@ -230,8 +247,8 @@ body::after {
 }
 .crest img { display: block; height: var(--crest-h); width: auto; }
 .crest-motto {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-weight: 600;
   font-size: max(9px, calc(var(--crest-h) * 0.17));
   letter-spacing: 0.09em;
   line-height: 1.1;
@@ -539,23 +556,24 @@ body::after {
 }
 
 .year-theme-title {
-  font-size: clamp(3rem, 7vw, 6rem);
-  font-weight: 500;
-  line-height: 1;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.06;
   color: var(--heading);
   margin-bottom: 1rem;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 
 .year-theme-title em { font-style: italic; color: var(--red); font-weight: 500; }
 
 .year-theme-desc {
-  font-size: 1.1rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
   color: var(--text-soft);
   max-width: 600px;
   margin: 2rem auto 0;
-  line-height: 1.7;
-  font-style: italic;
+  line-height: 1.65;
 }
 
 .year-theme-divider {
@@ -598,9 +616,11 @@ body::after {
 }
 
 .section-title {
-  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 3.6vw, 2.75rem);
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
   max-width: 600px;
 }
 
@@ -657,10 +677,11 @@ body::after {
 }
 
 .daily-verse-text {
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.8vw, 2.2rem);
   font-weight: 500;
-  line-height: 1.4;
-  font-style: italic;
+  line-height: 1.42;
+  letter-spacing: -0.015em;
   margin-bottom: 2rem;
   color: white;
 }
@@ -842,11 +863,11 @@ body::after {
 }
 
 .ministry-verse {
-  font-style: italic;
-  font-size: 0.8rem;
+  font-style: normal;
+  font-size: var(--text-footnote);
   color: var(--red);
   margin-bottom: 0.75rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .ministry-desc { font-size: 0.875rem; color: var(--text-soft); line-height: 1.6; }
@@ -1075,7 +1096,11 @@ body::after {
 }
 
 .page-banner h1 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.028em;
   color: white;
   margin-bottom: 1.25rem;
   max-width: 700px;
@@ -1510,7 +1535,9 @@ body::after {
 }
 
 .mission-card h3 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: white;
   margin-bottom: 1.5rem;
   position: relative;
@@ -1535,7 +1562,9 @@ body::after {
 }
 
 .vision-card h3 {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin-bottom: 1.5rem;
 }
 
@@ -1634,7 +1663,9 @@ body::after {
 }
 
 .reverend-content h3 {
-  font-size: 2rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin-bottom: 1.5rem;
 }
 
@@ -2084,10 +2115,10 @@ body::after {
   z-index: 1;
 }
 .nat-h1 {
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: clamp(3.4rem, 7.2vw, 6.4rem);
-  font-weight: 600;
-  line-height: 0.98;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  font-weight: 700;
+  line-height: 1.06;
   letter-spacing: -0.03em;
   color: var(--heading);
   margin: 1.6rem 0 1.9rem;
@@ -2216,10 +2247,11 @@ body::after {
 .nat-manifesto .nat-eyebrow { margin-bottom: 2.4rem; }
 .nat-manifesto .nat-eyebrow::before { display: none; }
 .nat-manifesto-text {
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: clamp(1.6rem, 3.1vw, 2.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.8vw, 2.15rem);
   font-weight: 500;
-  line-height: 1.5;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
   color: var(--heading);
 }
 .nat-manifesto-text em {
@@ -2229,11 +2261,11 @@ body::after {
 
 /* ===== BRANCH INDEX ===== */
 .nat-h2 {
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: clamp(2.3rem, 4.5vw, 3.6rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
   color: var(--heading);
   margin: 1.4rem 0 1.1rem;
 }
@@ -2261,11 +2293,11 @@ body::after {
 }
 .nat-closing-inner { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; }
 .nat-closing-title {
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: clamp(2.6rem, 5.4vw, 4.6rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(2.15rem, 4.6vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
   margin: 1.6rem 0 1.4rem;
 }
 .nat-closing-title em { font-style: italic; color: var(--red-soft); }
@@ -2325,9 +2357,10 @@ body::after {
   text-align: center;
 }
 .nat-event-day {
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: 2rem;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--heading);
   line-height: 1;
 }
@@ -2349,7 +2382,7 @@ body::after {
   flex-wrap: wrap;
 }
 .nat-event-title {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(1.3rem, 2.2vw, 1.6rem);
   font-weight: 600;
   color: var(--heading);
@@ -2481,7 +2514,7 @@ body::after {
   margin-bottom: 1.25rem;
 }
 .sermon-title {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display);
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 600;
   color: var(--heading);
@@ -2511,7 +2544,7 @@ body::after {
   margin: 0 0 1.75rem;
 }
 .sermon-about-title {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 600;
   color: var(--heading);
@@ -2529,7 +2562,7 @@ body::after {
   min-width: 0;
 }
 .sermon-related-title {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 1.4rem;
   font-weight: 600;
   color: var(--heading);
@@ -2636,7 +2669,7 @@ body::after {
 .loc-card.selected { border-color: var(--heading); box-shadow: 0 0 0 1px var(--heading); }
 .loc-card-name {
   display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
-  font-family: var(--font-playfair), serif; font-size: 1.0625rem; font-weight: 600; color: var(--heading);
+  font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; color: var(--heading);
 }
 .loc-card-name:hover { color: var(--red); }
 .loc-card-text { font-size: 0.875rem; color: var(--text-soft); margin-top: 0.25rem; }
@@ -2771,7 +2804,7 @@ body::after {
   text-align: center;
   line-height: 1.1;
 }
-.pa-date strong { display: block; font-size: 1.35rem; color: var(--heading); font-family: var(--font-playfair); }
+.pa-date strong { display: block; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--heading); font-family: var(--font-display); }
 .pa-date span { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); }
 .pa-card-body { flex: 1; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem 1.4rem 1.4rem; }
 .pa-card-title { font-size: 1.12rem; font-weight: 600; color: var(--heading); line-height: 1.35; }
@@ -2919,7 +2952,7 @@ body::after {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.pa-dialog-title { margin-top: 0.6rem; font-family: var(--font-playfair); font-size: 1.85rem; color: var(--heading); line-height: 1.2; }
+.pa-dialog-title { margin-top: 0.6rem; font-family: var(--font-display); font-size: 1.85rem; color: var(--heading); line-height: 1.2; }
 .pa-dialog-meta { list-style: none; margin: 1.1rem 0 0; padding: 0; display: grid; gap: 0.5rem; color: var(--text-soft); font-size: 0.92rem; }
 .pa-dialog-meta li { display: flex; align-items: center; gap: 0.55rem; }
 .pa-dialog-meta svg { color: var(--muted); flex: none; }
@@ -2991,11 +3024,11 @@ a.pa-card { text-decoration: none; }
 .hero-slide-inner { position: relative; z-index: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 9rem 2.5rem 7rem; }
 .hero-slide-copy { max-width: 42rem; }
 .hero-slide-title {
-  font-family: var(--font-playfair);
-  font-size: clamp(2.6rem, 6vw, 4.9rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5.4vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   color: white;
   text-wrap: balance;
 }
@@ -3213,7 +3246,7 @@ button.mybranch-chip:hover { border-color: var(--heading); }
 .loc-nearest:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 @keyframes loc-found { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
 .loc-nearest-label { display: inline-flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
-.loc-nearest-name { margin: 0.4rem 0 0; font-family: var(--font-playfair); font-size: 1.35rem; line-height: 1.2; color: var(--heading); text-wrap: balance; }
+.loc-nearest-name { margin: 0.4rem 0 0; font-family: var(--font-display); font-size: 1.35rem; line-height: 1.2; color: var(--heading); text-wrap: balance; }
 .loc-nearest-meta { margin: 0.3rem 0 0; font-size: 0.88rem; color: var(--muted); }
 .loc-nearest-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-top: 0.9rem; font-size: 0.88rem; font-weight: 600; }
 .loc-nearest-actions a { color: var(--red); }
@@ -3233,7 +3266,7 @@ html { -webkit-tap-highlight-color: transparent; }
 body { text-rendering: optimizeLegibility; font-optical-sizing: auto; }
 
 /* Lines of a heading share the width, and paragraphs avoid a lone last word. */
-h1, h2, h3, .section-title, .nat-h1, .hero-slide-title, .nat-manifesto-text, .pa-dialog-title { text-wrap: balance; }
+h1, h2, h3, .section-title, .nat-h1, .hero-slide-title, .nat-manifesto-text, .pa-dialog-title { font-family: var(--font-display); text-wrap: balance; }
 p, li, .pa-card-meta, .announce-body { text-wrap: pretty; }
 
 /* Large type is tighter, small caps labels are looser (size-specific tracking). */
@@ -3341,6 +3374,9 @@ aside.mybranch-prompt {
 /* Italic words: a lighter navy, never red or pink. */
 .section-title em, .hero h1 em, .year-theme-title em, .nat-h1 em, .nat-manifesto-text em, .nat-h2 em { color: var(--em); }
 .hero-slide-title em, .page-banner h1 em, .nat-closing-title em { color: #c9d3f5; }
+/* Keep unified sans-serif headings crisp without browser faux-oblique slanting. */
+.section-title em, .hero h1 em, .year-theme-title em, .nat-h1 em, .nat-manifesto-text em, .nat-h2 em,
+.hero-slide-title em, .page-banner h1 em, .nat-closing-title em { font-style: normal; font-weight: inherit; }
 
 /* Plain reading pages, such as the app's privacy policy: one readable column of prose. */
 .page-section { padding: 3rem 1.25rem 4rem; }
@@ -3350,7 +3386,7 @@ aside.mybranch-prompt {
 .prose h2 {
   margin-top: 2.5rem;
   color: var(--heading);
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 1.5rem;
   line-height: 1.25;
 }

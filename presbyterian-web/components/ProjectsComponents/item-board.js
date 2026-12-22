@@ -296,7 +296,7 @@ export default function ItemBoard({ sections }) {
         <section key={section.id} className="pa-section" aria-labelledby={`pa-${section.id}`}>
           <div className="pa-section-head">
             <div className="section-label">{section.eyebrow}</div>
-            <h2 id={`pa-${section.id}`} className="section-title" style={{ fontFamily: "var(--font-playfair)" }}>
+            <h2 id={`pa-${section.id}`} className="section-title">
               <RichText text={section.title} />
             </h2>
           </div>

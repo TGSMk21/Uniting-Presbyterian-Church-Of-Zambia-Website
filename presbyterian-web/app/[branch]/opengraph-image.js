@@ -10,7 +10,7 @@ export const contentType = "image/png";
 export default async function Image({ params }) {
   const { branch } = await params;
   const data = await getBranch(branch);
-  if (!data) return socialCard({ title: "One church, many homes.", line: "Branches across Zambia, rooted in the Gospel." });
+  if (!data) return socialCard({ title: "Come and worship with us.", line: "Find a branch near you across Zambia for Sunday worship and fellowship." });
   const where = String(data.address ?? "").trim();
   return socialCard({ title: branchTitle(data), line: where || "A branch of the Uniting Presbyterian Church." });
 }
