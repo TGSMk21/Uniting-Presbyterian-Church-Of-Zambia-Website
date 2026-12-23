@@ -50,24 +50,36 @@ export function Screen({
   const internalScrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollRef = externalScrollRef ?? internalScrollRef;
   const y = useSharedValue(0);
+  const lastSentY = useSharedValue(0);
   const [refreshing, setRefreshing] = useState(false);
   const top = insets.top + BAR;
+  const hasScrollY = Boolean(onScrollY);
+  const hasDragChange = Boolean(onDragChange);
 
-  const onScroll = useAnimatedScrollHandler({
-    onScroll: (e) => {
-      y.value = e.contentOffset.y;
-      if (onScrollY) runOnJS(onScrollY)(e.contentOffset.y);
+  const onScroll = useAnimatedScrollHandler(
+    {
+      onScroll: (e) => {
+        const nextY = e.contentOffset.y;
+        y.value = nextY;
+        if (hasScrollY && onScrollY && Math.abs(nextY - lastSentY.value) >= 8) {
+          lastSentY.value = nextY;
+          runOnJS(onScrollY)(nextY);
+        }
+      },
+      onBeginDrag: () => {
+        if (hasDragChange && onDragChange) runOnJS(onDragChange)(true);
+      },
+      onEndDrag: (e) => {
+        lastSentY.value = e.contentOffset.y;
+        if (hasDragChange && onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
+      },
+      onMomentumEnd: (e) => {
+        lastSentY.value = e.contentOffset.y;
+        if (hasDragChange && onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
+      },
     },
-    onBeginDrag: () => {
-      if (onDragChange) runOnJS(onDragChange)(true);
-    },
-    onEndDrag: (e) => {
-      if (onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
-    },
-    onMomentumEnd: (e) => {
-      if (onDragChange) runOnJS(onDragChange)(false, e.contentOffset.y);
-    },
-  });
+    [hasScrollY, onScrollY, hasDragChange, onDragChange],
+  );
   const material = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [8, 40], [0, 1], Extrapolation.CLAMP) }));
   const smallTitle = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [36, 64], [0, 1], Extrapolation.CLAMP),

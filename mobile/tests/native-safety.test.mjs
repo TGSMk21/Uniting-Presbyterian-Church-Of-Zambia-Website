@@ -42,3 +42,9 @@ test("GWP-ASan stays off, so Android 14 cannot kill the app at random", async ()
   const result = await mod({ ...out, ...fake, modRequest: {}, modRawConfig: {} });
   assert.equal(result.modResults.manifest.application[0].$["android:gwpAsanMode"], "never");
 });
+
+test("the hymnbook list is virtualized with FlatList so 462 hymns never freeze Android", () => {
+  const screen = readFileSync(join(root, "src/app/hymnbook/[collection].tsx"), "utf8");
+  assert.match(screen, /FlatList\b/);
+  assert.doesNotMatch(screen, /rows\.map\(/);
+});

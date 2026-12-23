@@ -1,15 +1,15 @@
 // A hymn to sing from: large numbered verses, the chorus once after the first verse as
 // hymnbooks print it, a text size that is remembered, smooth adjustable auto-scroll with
 // active-stanza focus while singing, and the screen kept awake.
-import { useKeepAwake } from "expo-keep-awake";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedRef } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { bundledHymns } from "../../../data/hymns/index.js";
 import { hymnFavItem, isFaved } from "../../../lib/favourites.js";
-import { findHymn, mergeHymns } from "../../../lib/hymns.js";
+import { findHymn } from "../../../lib/hymns.js";
 import {
   DEFAULT_PACE,
   PACE_KEY,
@@ -50,7 +50,13 @@ export default function HymnPage() {
 }
 
 function HymnReader({ collection, id }: { collection?: string; id?: string }) {
-  useKeepAwake();
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    void activateKeepAwakeAsync("upcz-hymn").catch(() => {});
+    return () => {
+      void deactivateKeepAwake("upcz-hymn").catch(() => {});
+    };
+  }, []);
   const insets = useSafeAreaInsets();
   const entry = useResource<{ collection: string; hymns: Hymn[] }>(collection ? hymnsResource(collection) : null);
   const { favs, toggleFav } = useApp();
@@ -66,15 +72,29 @@ function HymnReader({ collection, id }: { collection?: string; id?: string }) {
   const contentHeightRef = useRef(0);
   const viewportHeightRef = useRef(0);
   const draggingRef = useRef(false);
+  const playingRef = useRef(false);
   const bodyTopRef = useRef(0);
   const stanzaBoxesRef = useRef<({ relY: number; height: number } | undefined)[]>([]);
   const paceRef = useRef(paceIndex);
   const scaleRef = useRef(SCALES[size]);
 
-  const bundled = useMemo(() => (collection ? bundledHymns(collection) : []) as Hymn[], [collection]);
-  const merged = useMemo(() => mergeHymns(bundled, entry.data?.hymns) as Hymn[], [bundled, entry.data]);
-  const fav = (favs.hymns as { id: number; snapshot?: Hymn }[]).find((f) => String(f.id) === String(id))?.snapshot;
-  const hymn = (findHymn(merged, id) as Hymn | null) ?? fav ?? null;
+  const hymn = useMemo<Hymn | null>(() => {
+    const bundled = (collection ? bundledHymns(collection) : []) as Hymn[];
+    const local = findHymn(bundled, id) as Hymn | null;
+    const remoteList = entry.data?.hymns;
+    if (remoteList?.length) {
+      if (local) {
+        const updated = remoteList.find((h) => h.number === local.number);
+        if (updated) return { ...local, ...updated, id: local.id };
+      } else {
+        const remote = findHymn(remoteList, id) as Hymn | null;
+        if (remote) return remote;
+      }
+    }
+    if (local) return local;
+    const fav = (favs.hymns as { id: number; snapshot?: Hymn }[]).find((f) => String(f.id) === String(id))?.snapshot;
+    return fav ?? null;
+  }, [collection, id, entry.data, favs.hymns]);
   const label = t(hymnbookLabel(collection ?? ""));
 
   const stanzas = useMemo<StanzaItem[]>(() => {
@@ -100,6 +120,10 @@ function HymnReader({ collection, id }: { collection?: string; id?: string }) {
   useEffect(() => {
     scaleRef.current = SCALES[size];
   }, [size]);
+
+  useEffect(() => {
+    playingRef.current = playing;
+  }, [playing]);
 
   useEffect(() => {
     void readJSON(prefs, SIZE_KEY, 1).then((v: unknown) => {
@@ -137,14 +161,14 @@ function HymnReader({ collection, id }: { collection?: string; id?: string }) {
 
   const onScrollY = useCallback((y: number) => {
     scrollYRef.current = y;
-    updateActiveForScroll(y);
+    if (playingRef.current) updateActiveForScroll(y);
   }, [updateActiveForScroll]);
 
   const onDragChange = useCallback((dragging: boolean, y?: number) => {
     draggingRef.current = dragging;
     if (typeof y === "number") {
       scrollYRef.current = y;
-      updateActiveForScroll(y);
+      if (playingRef.current) updateActiveForScroll(y);
     }
   }, [updateActiveForScroll]);
 
