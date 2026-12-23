@@ -74,3 +74,6 @@ export declare const RepeatIcon: FC<IconProps>;
 export declare const PauseIcon: FC<IconProps>;
 export declare const MinusIcon: FC<IconProps>;
 export declare const CrossIcon: FC<IconProps>;
+export declare const PictureInPictureIcon: FC<IconProps>;
+export declare const ArrowsOutSimpleIcon: FC<IconProps>;
+export declare const DotsSixVerticalIcon: FC<IconProps>;

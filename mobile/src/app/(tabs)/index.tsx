@@ -11,13 +11,14 @@ import { createHomeGreetingSession, pickHymnGreeting } from "../../lib/hymnGreet
 import { followLinks, timeAgo } from "../../lib/home.js";
 import { unreadOf } from "../../lib/marks.js";
 import { announcementsResource, eventsResource, homeResource } from "../../lib/resources.js";
-import { openLink, openVideo } from "../../platform/links";
+import { openLink } from "../../platform/links";
 import { syncStorage } from "../../platform/prefs";
 import { shareText } from "../../platform/share";
 import { formatDate } from "../../lib/i18n/index.js";
 import { useApp } from "../../state/app";
 import { hymnbookLabel } from "../../state/hymnbooks";
 import { useLanguage } from "../../state/language";
+import { useVideoPlayer } from "../../state/player";
 import type { ChurchEvent, HomeData, Notice, Verse } from "../../state/types";
 import { useResource } from "../../state/useResource";
 import { shortName } from "../../ui/BranchList";
@@ -53,6 +54,7 @@ export default function Today() {
   const { profile, branchName, favs, toggleFav, marks, seenEvents } = useApp();
   const { c } = useTheme();
   const { t, lang } = useLanguage();
+  const { openVideoPlayer } = useVideoPlayer();
   const navigation = useNavigation();
   const now = useNow();
   const slug = profile.branchSlug;
@@ -147,7 +149,20 @@ export default function Today() {
 
       {data?.live ? (
         <Rise i={++i} style={styles.block}>
-          <Card onPress={() => openVideo(data.live!.video_id)} style={styles.live} accessibilityLabel={t("Live now: {title}. Watch on YouTube", { title: data.live.title })}>
+          <Card
+            onPress={() =>
+              openVideoPlayer({
+                videoId: data.live!.video_id,
+                title: data.live!.title,
+                isLive: true,
+                ministerName: data.live!.minister_name,
+                referenceVerse: data.live!.reference_verse,
+                sermonId: data.live!.id != null ? String(data.live!.id) : undefined,
+              })
+            }
+            style={styles.live}
+            accessibilityLabel={`${t("Live now")}: ${data.live.title}`}
+          >
             <View style={[styles.liveDot, { backgroundColor: c.red }]} />
             <View style={styles.grow}>
               <T v="label" color="red">{t("Live now")}</T>

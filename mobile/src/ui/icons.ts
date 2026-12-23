@@ -73,3 +73,6 @@ export { ChecksIcon as Checks } from "phosphor-react-native/src/icons/Checks";
 export { NavigationArrowIcon as NavigationArrow } from "phosphor-react-native/src/icons/NavigationArrow";
 export { RepeatIcon as Repeat } from "phosphor-react-native/src/icons/Repeat";
 export { CrossIcon as Cross } from "phosphor-react-native/src/icons/Cross";
+export { PictureInPictureIcon as PictureInPicture } from "phosphor-react-native/src/icons/PictureInPicture";
+export { ArrowsOutSimpleIcon as ArrowsOutSimple } from "phosphor-react-native/src/icons/ArrowsOutSimple";
+export { DotsSixVerticalIcon as DotsSixVertical } from "phosphor-react-native/src/icons/DotsSixVertical";

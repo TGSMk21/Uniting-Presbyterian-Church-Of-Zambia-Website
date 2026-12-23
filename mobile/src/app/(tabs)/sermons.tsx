@@ -1,7 +1,7 @@
 // Sermons and hymns: sermons, daily messages and the hymnbooks, one choice at a time. The
 // newest sermon leads as a large picture, the rest follow as rows. Daily messages read like an
 // index of short readings, with a search. Hymns shows the three hymnbooks.
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { filterMessages } from "../../lib/content.js";
@@ -32,8 +32,16 @@ const shortDate = (iso: string) => formatDate(String(iso).slice(0, 10), "short")
 export default function Sermons() {
   const { profile } = useApp();
   const { t } = useLanguage();
+  const { view: requestedView } = useLocalSearchParams<{ view?: string }>();
   const slug = profile.branchSlug;
-  const [view, setView] = useState<View_>("sermons");
+  const paramView: View_ | null =
+    requestedView === "hymns" || requestedView === "messages" || requestedView === "sermons" ? requestedView : null;
+  const [picked, setPicked] = useState<View_>("sermons");
+  const view: View_ = paramView ?? picked;
+  const chooseView = (next: View_) => {
+    setPicked(next);
+    if (requestedView) router.setParams({ view: undefined });
+  };
   const sermons = useResource<{ sermons: Sermon[] }>(slug ? sermonsResource(slug) : null);
   const messages = useResource<{ messages: Message[] }>(slug ? messagesResource(slug) : null);
   const collections = useResource<{ collections: HymnCollection[] }>(hymnCollectionsResource());
@@ -49,7 +57,7 @@ export default function Sermons() {
             { key: "hymns", label: t("Hymns") },
           ]}
           value={view}
-          onChange={setView}
+          onChange={chooseView}
         />
       </View>
       {view === "sermons" ? <SermonList entry={sermons} /> : null}

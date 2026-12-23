@@ -20,10 +20,12 @@ import { BibleProvider } from "../state/bible";
 import { LanguageProvider } from "../state/language";
 import { PushProvider } from "../state/push";
 import { StaffProvider } from "../state/staff";
+import { VideoPlayerProvider } from "../state/player";
 import { CrashScreen } from "../ui/CrashScreen";
 import { FONT_FILES } from "../ui/fonts";
 import { Opening } from "../ui/Opening";
 import { ThemeProvider, useTheme } from "../ui/theme";
+import { VideoOverlay } from "../ui/VideoOverlay";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 SplashScreen.setOptions({ duration: 120, fade: true });
@@ -53,7 +55,9 @@ export default function Root() {
                 <BibleProvider>
                   <StaffProvider>
                     <PushProvider>
-                      <Shell onReady={() => setAppReady(true)} />
+                      <VideoPlayerProvider>
+                        <Shell onReady={() => setAppReady(true)} />
+                      </VideoPlayerProvider>
                     </PushProvider>
                   </StaffProvider>
                 </BibleProvider>
@@ -156,6 +160,7 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="welcome" options={{ animation: "fade" }} />
         </Stack.Protected>
       </Stack>
+      {firstRunDone ? <VideoOverlay /> : null}
     </>
   );
 }
