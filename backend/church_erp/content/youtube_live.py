@@ -68,7 +68,11 @@ class Ingest:
 
 
 def can_go_live(user, branch):
-    if not user.is_active or user.branch_id != branch.pk:
+    if not user.is_active:
+        return False
+    if user.is_superuser:
+        return True
+    if user.branch_id != branch.pk:
         return False
     return user.role == "branch_admin" or user.may_go_live
 
@@ -78,12 +82,26 @@ def can_end(user, branch):
     return can_go_live(user, branch) or user.is_superuser
 
 
-def go_live_branch(user):
-    """The branch this person may go live for, or None."""
+def go_live_branches(user):
+    """Active branches this person may go live for."""
+    if not user.is_active:
+        return []
+    if user.is_superuser:
+        from church_erp.core.models import Branch
+        return list(Branch.objects.filter(is_active=True).order_by("name"))
     branch = user.branch
     if branch is None or not branch.is_active or not can_go_live(user, branch):
-        return None
-    return branch
+        return []
+    return [branch]
+
+
+def go_live_branch(user):
+    """The default branch this person may go live for, or None."""
+    branch = user.branch
+    if branch is not None and branch.is_active and can_go_live(user, branch):
+        return branch
+    branches = go_live_branches(user)
+    return branches[0] if branches else None
 
 
 def open_broadcast(branch):

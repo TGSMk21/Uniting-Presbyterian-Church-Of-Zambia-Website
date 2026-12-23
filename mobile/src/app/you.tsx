@@ -311,11 +311,15 @@ function StaffSection({ staff }: { staff: ReturnType<typeof useStaff> }) {
             onPress={() => router.push("/staff/posts")}
           />
         ) : null}
-        {me?.go_live ? (
+        {me?.go_live || me?.go_live_branches?.length ? (
           <Row
             icon={<Broadcast size={22} color={c.red} weight="duotone" />}
             title="Go live"
-            detail={`Stream a service to ${shortName(me.go_live.name)}'s YouTube or Facebook`}
+            detail={
+              (me?.go_live_branches?.length ?? 0) > 1
+                ? "Stream a service to a branch's YouTube or Facebook"
+                : `Stream a service to ${shortName((me?.go_live ?? me?.go_live_branches?.[0])!.name)}'s YouTube or Facebook`
+            }
             onPress={() => router.push("/staff/live")}
           />
         ) : null}

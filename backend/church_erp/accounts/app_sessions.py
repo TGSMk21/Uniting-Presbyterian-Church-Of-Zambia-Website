@@ -22,7 +22,7 @@ from rest_framework_simplejwt.tokens import AccessToken
 
 from church_erp.api.throttling import ClientAddressMixin
 from church_erp.content.page_content import NATIONAL, can_edit
-from church_erp.content.youtube_live import go_live_branch
+from church_erp.content.youtube_live import go_live_branch, go_live_branches
 from church_erp.core.models import Branch
 from church_erp.workspace.scopes import is_member
 
@@ -235,6 +235,7 @@ class AppStaffMeView(APIView):
         user = request.user
         branch = user.branch
         live = go_live_branch(user)
+        live_list = go_live_branches(user)
         return Response({
             "name": user.get_full_name() or user.username,
             "first_name": user.first_name or user.get_full_name() or user.username,
@@ -247,8 +248,10 @@ class AppStaffMeView(APIView):
                 {"slug": b.slug, "name": b.name, "youtube_linked": bool(b.youtube_channel_id)}
                 for b in editable_branches(user)
             ],
-            # The branch this person may go live for on YouTube (T31): its minister and media team.
+            # The branch(es) this person may go live for on YouTube or Facebook (T31):
+            # the branch's minister and media team, plus superusers across all active branches.
             "go_live": {"slug": live.slug, "name": live.name} if live else None,
+            "go_live_branches": [{"slug": b.slug, "name": b.name} for b in live_list],
             # Whose Facebook and WhatsApp posts this person looks after (T33), and whether they
             # approve them: their branch, the national church, or every branch for a superuser.
             "post_branches": post_branches(user),

@@ -15,8 +15,9 @@ export type StaffMe = {
   role_label: string;
   branch: { slug: string; name: string } | null;
   content_branches: { slug: string; name: string }[];
-  // The branch whose YouTube channel this person may go live on, if any (T31).
+  // The branch(es) whose YouTube or Facebook this person may go live on, if any (T31).
   go_live?: { slug: string; name: string } | null;
+  go_live_branches?: { slug: string; name: string }[];
   // Whose Facebook and WhatsApp posts this person looks after, and whether they approve (T33).
   post_branches?: { slug: string; name: string; may_approve: boolean }[];
   // Uses the shared workspace: meetings, work to prepare and documents (T40).

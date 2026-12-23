@@ -123,8 +123,8 @@ class GoLiveTests(StaffContentTestCase):
     # --- Who may go live -----------------------------------------------------------------------
 
     def test_the_minister_and_the_media_team_may_go_live_and_nobody_else(self):
-        for user, allowed in ((self.minister, True), (self.media, True), (self.editor, False),
-                              (self.beta_media, False), (self.national, False)):
+        for user, allowed in ((self.minister, True), (self.media, True), (self.national, True),
+                              (self.editor, False), (self.beta_media, False)):
             with self.subTest(user=user.username):
                 self.client.force_authenticate(user)
                 answer = self.client.get(live_url())
@@ -135,12 +135,18 @@ class GoLiveTests(StaffContentTestCase):
                     self.assertEqual(answer.data["can_go_live"], allowed)
 
     def test_people_who_may_not_go_live_cant_start(self):
-        for user in (self.editor, self.beta_media, self.national):
+        for user in (self.editor, self.beta_media):
             with self.subTest(user=user.username):
                 fake = FakeYouTube()
                 self.assertEqual(self.go(user, fake).status_code, 403)
                 self.assertEqual(fake.calls, [])
         self.assertFalse(LiveBroadcast.objects.exists())
+
+    def test_a_superuser_can_start_a_broadcast_for_any_active_branch(self):
+        fake = FakeYouTube()
+        answer = self.go(self.national, fake)
+        self.assertEqual(answer.status_code, 201)
+        self.assertEqual(LiveBroadcast.objects.filter(branch=self.alpha).count(), 1)
 
     def test_a_suspended_media_team_member_cant_go_live(self):
         self.media.is_active = False
@@ -449,3 +455,9 @@ class MayGoLiveSwitchTests(StaffContentTestCase):
         token = app_token_for(self.editor)
         data = self.client.get(reverse("app-staff-me"), HTTP_AUTHORIZATION=f"Bearer {token}").data
         self.assertEqual(data["go_live"], {"slug": "alpha", "name": self.alpha.name})
+        self.assertEqual(data["go_live_branches"], [{"slug": "alpha", "name": self.alpha.name}])
+
+        su_token = app_token_for(self.national)
+        su_data = self.client.get(reverse("app-staff-me"), HTTP_AUTHORIZATION=f"Bearer {su_token}").data
+        self.assertEqual(su_data["go_live"]["slug"], "alpha")
+        self.assertEqual([b["slug"] for b in su_data["go_live_branches"]], ["alpha", "beta"])

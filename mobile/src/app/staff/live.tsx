@@ -4,8 +4,9 @@
 // server sets up YouTube, Facebook and any relay session, and ends them; the phone sends one
 // stream of picture and sound.
 import { useNetworkState } from "expo-network";
+import { router, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   CAMERAS, WHO_CAN_WATCH, dataWarning, destinationChoices, endedSummary, livePaths, liveProblem,
   liveStatusWords, qualityChoices, serviceTitle, startedWords, titleProblem, whoCanWatchDetail,
@@ -20,7 +21,7 @@ import { Group } from "../../ui/Group";
 import { LiveStage, type LiveState } from "../../ui/LiveStage";
 import { Screen } from "../../ui/Screen";
 import { Segmented } from "../../ui/Segmented";
-import { NotSignedIn, Problem } from "../../ui/StaffParts";
+import { BranchSwitch, NotSignedIn, Problem } from "../../ui/StaffParts";
 import { T } from "../../ui/Text";
 import { useTheme } from "../../ui/theme";
 
@@ -66,10 +67,26 @@ type Quality = "standard" | "clear";
 const POLL_MS = 20000;
 
 export default function GoLive() {
+  const params = useLocalSearchParams<{ branch?: string }>();
   const staff = useStaff();
   const { c } = useTheme();
   const { request } = staff;
-  const branch = staff.me?.go_live ?? null;
+  const branches = useMemo(() => {
+    if (staff.me?.go_live_branches?.length) return staff.me.go_live_branches;
+    return staff.me?.go_live ? [staff.me.go_live] : [];
+  }, [staff.me]);
+  const branch = useMemo(() => {
+    if (!branches.length) return null;
+    if (params.branch) {
+      const picked = branches.find((b) => b.slug === params.branch);
+      if (picked) return picked;
+    }
+    if (staff.me?.go_live) {
+      const def = branches.find((b) => b.slug === staff.me?.go_live?.slug);
+      if (def) return def;
+    }
+    return branches[0];
+  }, [branches, params.branch, staff.me?.go_live]);
   const network = useNetworkState();
 
   const [status, setStatus] = useState<Status | null>(null);
@@ -104,6 +121,7 @@ export default function GoLive() {
         setStatus(data as Status);
         setLoadProblem(null);
       } else {
+        setStatus(null);
         setLoadProblem(liveProblem(code, data).message);
       }
     });
@@ -274,21 +292,23 @@ export default function GoLive() {
   }
 
   const warning = dataWarning(network, qualityKey);
-  const current = status?.current ?? null;
-  const ready = Boolean(status && dest.ready);
+  const branchStatus = status && status.branch.slug === branch.slug ? status : null;
+  const current = branchStatus?.current ?? null;
+  const activeDest = destinationChoices(branchStatus);
+  const ready = Boolean(branchStatus && activeDest.ready);
 
   const setupNotice = (() => {
-    if (!status || dest.ready) return null;
-    if (!status.set_up && !status.facebook?.set_up) {
+    if (!branchStatus || activeDest.ready) return null;
+    if (!branchStatus.set_up && !branchStatus.facebook?.set_up) {
       return "Going live isn't set up yet: the church's YouTube and Facebook apps are still to be added.";
     }
-    if (status.needs_connecting_again && status.facebook?.needs_connecting_again) {
+    if (branchStatus.needs_connecting_again && branchStatus.facebook?.needs_connecting_again) {
       return "YouTube and Facebook no longer accept this branch's permission. The minister connects them again on the website.";
     }
-    if (status.needs_connecting_again) {
+    if (branchStatus.needs_connecting_again) {
       return "Google no longer accepts the branch's YouTube permission. The minister connects the channel again on the website: Branch content, Details and YouTube.";
     }
-    if (status.facebook?.needs_connecting_again) {
+    if (branchStatus.facebook?.needs_connecting_again) {
       return "Facebook no longer accepts the branch's page permission. The minister connects the page again on the website: Social posts.";
     }
     return "Neither a YouTube channel nor a Facebook page is connected for this branch yet. The minister connects them on the website.";
@@ -296,8 +316,20 @@ export default function GoLive() {
 
   return (
     <Screen title="Go live" eyebrow={branch.name} back onRefresh={async () => load()}>
+      <BranchSwitch
+        branches={branches}
+        branch={branch}
+        onChange={(slug) => {
+          setStatus(null);
+          setLoadProblem(null);
+          setDestination(null);
+          setConfirmEnd(false);
+          setEndProblem(null);
+          router.setParams({ branch: slug });
+        }}
+      />
       {loadProblem ? <View style={styles.pad}><Problem text={loadProblem} /></View> : null}
-      {!status && !loadProblem ? <ActivityIndicator style={styles.spinner} color={c.ink2} /> : null}
+      {!branchStatus && !loadProblem ? <ActivityIndicator style={styles.spinner} color={c.ink2} /> : null}
       {setupNotice ? (
         <View style={styles.pad}>
           <Problem text={setupNotice} />
