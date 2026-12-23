@@ -6,7 +6,7 @@ import { useBible, type Bible } from "../../state/bible";
 import { useLanguage } from "../../state/language";
 import { Empty, Rise } from "../../ui/Bits";
 import { useCardStyle } from "../../ui/Card";
-import { BookOpenText, CaretRight, Cross } from "../../ui/icons";
+import { BookOpenText, CaretRight, Cross, MagnifyingGlass } from "../../ui/icons";
 import { Press } from "../../ui/Press";
 import { Screen } from "../../ui/Screen";
 import { T } from "../../ui/Text";
@@ -53,6 +53,20 @@ export default function BibleTab() {
       <T v="callout" color="ink2" style={styles.lede}>
         {t("Choose a Bible to read. Good News Bible works without the internet, and other chapters save as you open them.")}
       </T>
+
+      <View style={styles.searchPad}>
+        <Press
+          onPress={() => router.push("/bible-search")}
+          scaleTo={0.985}
+          feedback="tap"
+          accessibilityRole="button"
+          accessibilityLabel={t("Search the Bible")}
+          style={[styles.searchBar, { backgroundColor: c.sunken }]}
+        >
+          <MagnifyingGlass size={18} color={c.ink3} />
+          <T v="body" color="ink3" numberOfLines={1} style={styles.grow}>{t("Phrase, verse or topic")}</T>
+        </Press>
+      </View>
 
       <View style={styles.shelf}>
         {bibles.map((b, i) => {
@@ -115,7 +129,16 @@ export default function BibleTab() {
 }
 
 const styles = StyleSheet.create({
-  lede: { paddingHorizontal: 20, marginBottom: 20 },
+  lede: { paddingHorizontal: 20, marginBottom: 16 },
+  searchPad: { paddingHorizontal: 16, marginBottom: 20 },
+  searchBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    minHeight: 50,
+  },
   shelf: { flexDirection: "row", paddingHorizontal: 16, gap: 12, marginBottom: 28 },
   slot: { flex: 1 },
   cover: {

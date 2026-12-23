@@ -4,12 +4,12 @@ import { T } from "./Text";
 import { useTheme } from "./theme";
 import { fonts } from "./tokens";
 
-type Props = TextInputProps & { label?: string; hint?: string; error?: string | null; big?: boolean; prefix?: string; icon?: ReactNode };
+type Props = TextInputProps & { label?: string; hint?: string; error?: string | null; big?: boolean; prefix?: string; icon?: ReactNode; right?: ReactNode };
 
 // A text field: a sunken well that lifts to Surface with a navy edge while you type.
 export type FieldRef = ComponentRef<typeof TextInput>;
 
-export const Field = forwardRef<FieldRef, Props>(function Field({ label, hint, error, big, prefix, icon, style, onFocus, onBlur, ...rest }, ref) {
+export const Field = forwardRef<FieldRef, Props>(function Field({ label, hint, error, big, prefix, icon, right, style, onFocus, onBlur, ...rest }, ref) {
   const { c } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
@@ -43,6 +43,7 @@ export const Field = forwardRef<FieldRef, Props>(function Field({ label, hint, e
           }}
           style={[styles.input, big && styles.bigInput, { color: c.ink }, style]}
         />
+        {right ? <View style={styles.rightSlot}>{right}</View> : null}
       </View>
       {error ? <T v="footnote" style={[styles.after, { color: c.red }]} accessibilityLiveRegion="polite">{error}</T> : null}
       {!error && hint ? <T v="footnote" color="ink2" style={styles.after}>{hint}</T> : null}
@@ -60,5 +61,6 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontFamily: fonts.ui, fontSize: 17, paddingVertical: 14, outlineStyle: "none" } as object,
   bigInput: { fontVariant: ["lining-nums"], fontFamily: fonts.display, fontSize: 30, paddingVertical: 12 },
   icon: { marginRight: 10 },
+  rightSlot: { marginLeft: 8 },
   after: { marginTop: 8, marginLeft: 4 },
 });

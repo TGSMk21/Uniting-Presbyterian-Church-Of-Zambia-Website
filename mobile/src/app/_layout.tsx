@@ -123,6 +123,7 @@ function Shell({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="events" />
           <Stack.Screen name="bible-read" />
           <Stack.Screen name="bible-books" />
+          <Stack.Screen name="bible-search" />
           <Stack.Screen name="sermon/[id]" />
           <Stack.Screen name="message/[id]" />
           <Stack.Screen name="hymnbook/[collection]" />

@@ -1,31 +1,45 @@
 // The Bible reader: one chapter at a time, in paragraphs, opening where the member left off.
 // The book and chapter at the top open the list of books; the three Bibles (GNT, KJV, Chichewa)
 // switch underneath. Tapping verses marks them, and the floating bar shares them.
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { shareWords, stepChapter } from "../lib/bible.js";
 import { languageInfo } from "../lib/i18n/index.js";
+import { writeJSON } from "../lib/storage.js";
 import { haptic } from "../platform/haptics";
+import { prefs } from "../platform/prefs";
 import { shareText } from "../platform/share";
 import { useBible, useBibleChapter, type Bible, type BibleItem, type Place } from "../state/bible";
 import { useLanguage } from "../state/language";
 import { Empty } from "../ui/Bits";
 import { Button } from "../ui/Button";
 import { useCardStyle } from "../ui/Card";
-import { CaretDown, CaretLeft, CaretRight, ShareNetwork, X } from "../ui/icons";
+import { CaretDown, CaretLeft, CaretRight, MagnifyingGlass, ShareNetwork, X } from "../ui/icons";
 import { Press } from "../ui/Press";
-import { Screen } from "../ui/Screen";
+import { RoundButton, Screen } from "../ui/Screen";
 import { Segmented } from "../ui/Segmented";
 import { T } from "../ui/Text";
 import { useTheme } from "../ui/theme";
+
+const SCALES = [0.9, 1, 1.15, 1.3, 1.45];
+const SIZE_KEY = "upcz.textSize";
+
+function readInitialSize() {
+  try {
+    const parsed = JSON.parse(prefs.getSync(SIZE_KEY) ?? "1");
+    if (Number.isInteger(parsed)) return Math.max(0, Math.min(SCALES.length - 1, parsed));
+  } catch {}
+  return 1;
+}
 
 const bookName = (bible: Bible, id: string) => bible.books.find((b) => b.id === id)?.name ?? id;
 
 export default function BibleReadScreen() {
   const { bibles, bible, place, go, chooseBible } = useBible();
+  const { verse } = useLocalSearchParams<{ verse?: string }>();
   const { t } = useLanguage();
 
   if (!bible || !place) {
@@ -38,25 +52,52 @@ export default function BibleReadScreen() {
       </Screen>
     );
   }
-  return <Reader key={`${bible.code}.${place.book}.${place.chapter}`} bibles={bibles} bible={bible} place={place} go={go} chooseBible={chooseBible} />;
+  return (
+    <Reader
+      key={`${bible.code}.${place.book}.${place.chapter}`}
+      bibles={bibles}
+      bible={bible}
+      place={place}
+      go={go}
+      chooseBible={chooseBible}
+      focusVerse={verse ? String(verse) : null}
+    />
+  );
 }
 
-function Reader({ bibles, bible, place, go, chooseBible }: {
+function Reader({ bibles, bible, place, go, chooseBible, focusVerse }: {
   bibles: Bible[];
   bible: Bible;
   place: Place;
   go: (p: Place) => void;
   chooseBible: (code: string) => void;
+  focusVerse: string | null;
 }) {
   const { c, reduceMotion } = useTheme();
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const { items, status, retry } = useBibleChapter(bible, place);
   const [chosen, setChosen] = useState<string[]>([]);
+  const [size, setSize] = useState<number>(readInitialSize);
   const name = bookName(bible, place.book);
   const title = `${name} ${place.chapter}`;
   const prev = stepChapter(bible, place, -1) as Place | null;
   const next = stepChapter(bible, place, 1) as Place | null;
+
+  const changeSize = (by: number) =>
+    setSize((now) => {
+      const nextSize = Math.max(0, Math.min(SCALES.length - 1, now + by));
+      if (nextSize !== now) {
+        haptic.select();
+        void writeJSON(prefs, SIZE_KEY, nextSize);
+      }
+      return nextSize;
+    });
+
+  const scale = SCALES[size];
+  const readStyle = { fontSize: 19 * scale, lineHeight: 30 * scale };
+  const numberStyle = { fontSize: 12 * scale, lineHeight: 16 * scale };
+  const headingStyle = { fontSize: 16.5 * scale, lineHeight: 22 * scale };
 
   const toggle = (v: string) => {
     haptic.select();
@@ -74,22 +115,50 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
       <Screen
         title={title}
         back
+        right={
+          <RoundButton onPress={() => router.push("/bible-search")} label={t("Search the Bible")}>
+            <MagnifyingGlass size={19} color={c.ink} weight="bold" />
+          </RoundButton>
+        }
         contentStyle={chosen.length ? styles.roomForBar : undefined}
         hero={
           <View>
             <T v="label" color="ink2" style={styles.eyebrow}>{bible.name}</T>
-            <Press
-              onPress={() => router.push("/bible-books")}
-              accessibilityRole="button"
-              accessibilityLabel={t("{place}. Choose a book and chapter", { place: title })}
-              scaleTo={0.98}
-              style={styles.titleRow}
-            >
-              <T v="largeTitle" accessibilityRole="header" numberOfLines={2} style={styles.shrink}>{title}</T>
-              <View style={[styles.caret, { backgroundColor: c.sunken }]}>
-                <CaretDown size={16} color={c.ink} weight="bold" />
+            <View style={styles.headRow}>
+              <Press
+                onPress={() => router.push("/bible-books")}
+                accessibilityRole="button"
+                accessibilityLabel={t("{place}. Choose a book and chapter", { place: title })}
+                scaleTo={0.98}
+                style={styles.titleRow}
+              >
+                <T v="largeTitle" accessibilityRole="header" numberOfLines={2} style={styles.shrink}>{title}</T>
+                <View style={[styles.caret, { backgroundColor: c.sunken }]}>
+                  <CaretDown size={16} color={c.ink} weight="bold" />
+                </View>
+              </Press>
+              <View style={[styles.sizer, { backgroundColor: c.sunken }]}>
+                <Press
+                  onPress={() => changeSize(-1)}
+                  disabled={size === 0}
+                  accessibilityLabel={t("Smaller text")}
+                  style={styles.sizeBtn}
+                  hitSlop={4}
+                >
+                  <T v="subhead" color={size === 0 ? "ink3" : "ink"}>A</T>
+                </Press>
+                <View style={[styles.sizeRule, { backgroundColor: c.hairline }]} />
+                <Press
+                  onPress={() => changeSize(1)}
+                  disabled={size === SCALES.length - 1}
+                  accessibilityLabel={t("Larger text")}
+                  style={styles.sizeBtn}
+                  hitSlop={4}
+                >
+                  <T v="title2" color={size === SCALES.length - 1 ? "ink3" : "ink"} style={styles.bigA}>A</T>
+                </Press>
               </View>
-            </Press>
+            </View>
             {bibles.length > 1 && bibles.length <= 4 ? (
               <View style={styles.switch}>
                 <Segmented
@@ -115,20 +184,21 @@ function Reader({ bibles, bible, place, go, chooseBible }: {
           ) : items.length ? (
             blocks(items).map((block, k) =>
               block.kind === "heading" ? (
-                <T key={k} v="headline" accessibilityRole="header" style={styles.heading}>{block.text}</T>
+                <T key={k} v="headline" accessibilityRole="header" style={[styles.heading, headingStyle]}>{block.text}</T>
               ) : (
-                <T key={k} v="read" style={styles.paragraph}>
+                <T key={k} v="read" style={[styles.paragraph, readStyle]}>
                   {block.verses.map((it) => {
                     const on = chosen.includes(it.v!);
+                    const focused = !on && focusVerse != null && it.v === focusVerse;
                     return (
                       <T
                         key={it.v}
                         v="read"
                         onPress={() => toggle(it.v!)}
-                        style={on ? { backgroundColor: c.sunken } : undefined}
+                        style={[readStyle, on || focused ? { backgroundColor: c.sunken } : undefined]}
                         accessibilityLabel={t("Verse {n}", { n: it.v! })}
                       >
-                        <T v="caption" color="ink3" style={styles.number}>{`${it.v}\u00A0`}</T>
+                        <T v="caption" color={focused ? "red" : "ink3"} style={[styles.number, numberStyle]}>{`${it.v}\u00A0`}</T>
                         {`${it.t} `}
                       </T>
                     );
@@ -240,9 +310,14 @@ function blocks(items: BibleItem[]): Block[] {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   eyebrow: { marginBottom: 6 },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, alignSelf: "flex-start" },
+  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, flexShrink: 1 },
   shrink: { flexShrink: 1 },
   caret: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center", marginTop: 4 },
+  sizer: { flexDirection: "row", alignItems: "center", borderRadius: 999, height: 38, paddingHorizontal: 4, flexShrink: 0 },
+  sizeBtn: { width: 40, height: 38, alignItems: "center", justifyContent: "center" },
+  sizeRule: { width: 1, height: 18 },
+  bigA: { fontSize: 22, lineHeight: 26 },
   switch: { marginTop: 16 },
   text: { paddingHorizontal: 20 },
   heading: { marginTop: 18, marginBottom: 6 },
