@@ -302,7 +302,7 @@ def cancel_gift(gift, now=None):
         if gift.status not in (Gift.PENDING, Gift.NO_ANSWER):
             return gift
     with transaction.atomic():
-        locked = Gift.objects.select_for_update().select_related("branch", "project").get(pk=gift.pk)
+        locked = Gift.objects.select_for_update(of=("self",)).select_related("branch", "project").get(pk=gift.pk)
         if locked.status in (Gift.PENDING, Gift.NO_ANSWER):
             locked.status = Gift.VOID
             locked.void_reason = "Cancelled by the giver in the app."
